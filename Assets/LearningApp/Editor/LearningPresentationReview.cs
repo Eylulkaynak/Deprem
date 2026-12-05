@@ -103,8 +103,8 @@ namespace Deprem.Learning.Editor
             Check(UI.Q("Header").Q<Image>(className: "institution-logo") == null, context + ": institution logo must not be in the fixed header");
             if (UI.Q<Button>("Map_child-0") != null)
             {
-                var logo = UI.Q<ScrollView>("Body").Q(className: "journey-logo");
-                Check(logo != null && logo.resolvedStyle.backgroundImage.texture != null, context + ": game logo missing from the scrolling map");
+                var panorama = UI.Q<ScrollView>("Body").Q(className: "city-panorama");
+                Check(panorama != null && panorama.resolvedStyle.backgroundImage.texture != null, context + ": first city panorama missing from the scrolling route");
             }
             Check(UI.Q("Header").worldBound.yMax <= UI.Q<ScrollView>("Body").worldBound.yMin + 1, context + ": header overlap");
             foreach (var element in UI.Q<ScrollView>("Body").Query<VisualElement>().ToList())
@@ -112,7 +112,7 @@ namespace Deprem.Learning.Editor
                 if (element.resolvedStyle.display == DisplayStyle.None || element.worldBound.width == 0) continue;
                 Check(element.worldBound.xMin >= safe.xMin - 1 && element.worldBound.xMax <= safe.xMax + 1, context + ": horizontal overflow in " + element.name + " / " + string.Join(" ", element.GetClasses()));
             }
-            report.Add("PASS: " + context + "; scrolling home-page logo, icons, touch targets, header, scroll area and safe bottom navigation.");
+            report.Add("PASS: " + context + "; header, navigation icons, touch targets, scroll area and safe bottom navigation.");
         }
         private static IEnumerator Run()
         {

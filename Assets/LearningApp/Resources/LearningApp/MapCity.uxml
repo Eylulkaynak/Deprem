@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement name="CityBanner" class="city-banner" picking-mode="Ignore">
+    <ui:VisualElement class="city-panorama" picking-mode="Ignore" />
+    <ui:VisualElement class="city-band" picking-mode="Ignore">
+      <ui:VisualElement class="city-heading" picking-mode="Ignore">
+        <ui:Label name="CityName" class="city-name" />
+        <ui:Label name="CityPlace" class="city-place" />
+      </ui:VisualElement>
+      <ui:VisualElement class="city-progress" picking-mode="Ignore">
+        <ui:Label name="CityCount" class="city-count" />
+        <ui:VisualElement class="city-track" picking-mode="Ignore">
+          <ui:VisualElement name="CityFill" class="city-fill" picking-mode="Ignore" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+  <ui:VisualElement name="CityStops" class="city-stops" picking-mode="Ignore" />
+</ui:UXML>

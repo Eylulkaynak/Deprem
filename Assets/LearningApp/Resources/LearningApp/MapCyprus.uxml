@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Template name="City" src="MapCity.uxml" />
+  <ui:Template name="MapTools" src="MapBadgeGoal.uxml" />
+  <ui:VisualElement name="CityControls" picking-mode="Ignore">
+    <ui:VisualElement class="city-rail" picking-mode="Ignore">
+      <ui:VisualElement class="city-rail-line" picking-mode="Ignore" />
+      <ui:VisualElement name="CityLinks" class="city-links" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:Instance template="MapTools" picking-mode="Ignore" />
+  </ui:VisualElement>
+  <ui:VisualElement name="MapCatchUp" picking-mode="Ignore" />
+  <ui:Instance template="City" name="Girne" class="map-city city-girne" view-data-key="child-0">
+    <ui:AttributeOverrides element-name="CityName" text="Girne" />
+    <ui:AttributeOverrides element-name="CityPlace" text="Eski liman ve Girne Kalesi" />
+  </ui:Instance>
+  <ui:Instance template="City" name="Magusa" class="map-city city-magusa" view-data-key="child-12">
+    <ui:AttributeOverrides element-name="CityName" text="Mağusa" />
+    <ui:AttributeOverrides element-name="CityPlace" text="Suriçi ve Lala Mustafa Paşa Camisi" />
+  </ui:Instance>
+  <ui:Instance template="City" name="Lefkosa" class="map-city city-lefkosa" view-data-key="child-24">
+    <ui:AttributeOverrides element-name="CityName" text="Lefkoşa" />
+    <ui:AttributeOverrides element-name="CityPlace" text="Büyük Han’ın avlusu" />
+  </ui:Instance>
+  <ui:Instance template="City" name="Guzelyurt" class="map-city city-guzelyurt" view-data-key="child-36">
+    <ui:AttributeOverrides element-name="CityName" text="Güzelyurt" />
+    <ui:AttributeOverrides element-name="CityPlace" text="Portakal bahçeleri" />
+  </ui:Instance>
+  <ui:Instance template="City" name="Lefke" class="map-city city-lefke" view-data-key="child-48">
+    <ui:AttributeOverrides element-name="CityName" text="Lefke" />
+    <ui:AttributeOverrides element-name="CityPlace" text="Su kemerleri ve hurma ağaçları" />
+  </ui:Instance>
+</ui:UXML>

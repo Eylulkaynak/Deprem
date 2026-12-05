@@ -1574,20 +1574,26 @@ namespace Deprem.Learning.Editor
                     var picked = UI.panel.Pick(rect.center);
                     Check(rect.height >= 43 && area.Contains(rect.center) && (picked == button || button.Contains(picked)), "Unreachable map control " + name + " at " + size);
                 }
-                foreach (var name in new[] { "OpenHeaderMenu", "MapBadgeGoal", "CloseLessonMap", "Map_child-0", "Nav_profile" }) CheckTarget(name);
+                foreach (var name in new[] { "OpenHeaderMenu", "MapBadgeGoal", "CloseLessonMap", "Map_child-0", "Nav_profile",
+                    "Visit_Girne", "Visit_Magusa", "Visit_Lefkosa", "Visit_Guzelyurt", "Visit_Lefke" }) CheckTarget(name);
                 var header = UI.Q("Header");
                 var streak = UI.Q<Label>("StreakDays");
-                Check(string.IsNullOrEmpty(header.Q<Label>("ToolbarTitle").text) && header.Q(className: "toolbar-heading").resolvedStyle.display == DisplayStyle.None &&
-                    header.resolvedStyle.backgroundColor.a == 0 && header.worldBound.height <= 52, "The map still reserves a separate title bar at " + size);
+                var title = header.Q<Label>("ToolbarTitle");
+                Check(title.text == "Kıbrıs ders yolu" && !title.isElided && header.worldBound.height <= 52 &&
+                    streak.worldBound.xMax < title.worldBound.xMin && title.worldBound.xMax < UI.Q("OpenHeaderMenu").worldBound.xMin,
+                    "The route title does not fit in the toolbar at " + size);
                 Check(!streak.isElided && streak.worldBound.center.x < header.worldBound.center.x &&
                     streak.worldBound.xMax < UI.Q("OpenHeaderMenu").worldBound.xMin, "Map controls overlap or are clipped at " + size);
                 var goal = UI.Q("MapBadgeGoal");
-                var logo = UI.Q(className: "journey-logo");
+                Check(goal.worldBound.height <= 69 && !goal.Q<Label>("GoalTitle").isElided && goal.Q<Label>("GoalTitle").worldBound.height < 30,
+                    "Badge text wraps or clips the map shortcuts at " + size);
+                var panorama = UI.Q("Girne").Q(className: "city-panorama");
                 var stop = UI.Q<Button>("Map_child-0");
                 var landmark = UI.Q("Stop_child-0").Q(className: "map-landmark");
-                Check(logo.worldBound.xMax <= goal.worldBound.xMin && goal.worldBound.yMax < stop.worldBound.yMin, "Map heading overlaps the first stop");
+                Check(panorama.resolvedStyle.backgroundImage.texture != null && goal.worldBound.yMax <= panorama.worldBound.yMin + 1 &&
+                    panorama.worldBound.yMax < stop.worldBound.yMin, "Missing or overlapping harbour panorama");
                 Check(landmark.resolvedStyle.backgroundImage.texture != null && !landmark.worldBound.Overlaps(stop.worldBound) &&
-                    landmark.pickingMode == PickingMode.Ignore, "The house is missing or overlaps the first lesson");
+                    landmark.pickingMode == PickingMode.Ignore, "The castle is missing or overlaps the first lesson");
                 Check(UI.Query<Button>(className: "map-stop").ToList().Count == App.Catalog.Courses(false).Length && !UI.Q<Button>("Map_child-1").enabledInHierarchy, "Map stops or locks changed");
                 ScreenCapture.CaptureScreenshot(Folder + $"/ana-harita-{size.x}x{size.y}.png"); yield return new EditorWaitForSeconds(.25f);
                 Press("OpenHeaderMenu"); yield return new EditorWaitForSeconds(.22f);
@@ -1619,6 +1625,8 @@ namespace Deprem.Learning.Editor
             Check(UI.Q<Label>("GoalRemaining").text == "1 ders kaldı" && UI.Q<Label>("GoalCount").text == "4 / 5", "Earned progress did not reach the map heading");
             Check(UI.Q<Label>("StreakDays").text == "1 gün" && UI.Q(className: "hud-streak").ClassListContains("active-streak"), "Daily streak did not update");
             Check(UI.Q("Stop_child-0").ClassListContains("map-complete") && UI.Q("Stop_child-4").ClassListContains("map-current"), "Completed and current pins swapped");
+            Check(UI.Q<ScrollView>("Body").contentViewport.worldBound.Contains(UI.Q("Map_child-4").worldBound.center),
+                "Reopening the map did not bring the next lesson into view");
             ScreenCapture.CaptureScreenshot(Folder + "/ana-harita-ilerleme.png"); yield return new EditorWaitForSeconds(.25f);
             var scroll = UI.Q<ScrollView>("Body");
             var lastStop = UI.Q("Map_" + App.Catalog.Courses(false).Last().id);
@@ -1642,6 +1650,40 @@ namespace Deprem.Learning.Editor
             Check(App.CurrentCourseId == lessons[21].id && UI.Q<Label>("Title").text == lessons[21].exercises[1].prompt,
                 "The first new scenario did not open from the map");
             results.Add("PASS: a profile with 21 completed lessons continues straight into the first new scenario.");
+            LearningProgress.Current.AddProfile("Ada’nın Kıbrıs yolu");
+            string[] cityNames = { "Girne", "Magusa", "Lefkosa", "Guzelyurt", "Lefke" };
+            string[] labels = { "Girne", "Mağusa", "Lefkoşa", "Güzelyurt", "Lefke" };
+            int first = 0;
+            for (int i = 0; i < cityNames.Length; i++)
+            {
+                string name = cityNames[i];
+                App.ShowTab("education"); yield return new EditorWaitForSeconds(.6f);
+                var city = UI.Q(name);
+                var pins = city.Query<Button>(className: "map-stop").ToList();
+                int total = i < 4 ? 12 : 15;
+                Check(pins.Count == total && pins[0].name == "Map_" + lessons[first].id && pins[0].enabledInHierarchy &&
+                    !pins[1].enabledInHierarchy && city.Q<Label>("CityCount").text == $"0 / {total} ders",
+                    "Incorrect lesson boundary or unlock in " + name);
+                Check(UI.Q("Visit_" + name).ClassListContains("city-selected") && UI.Q<ScrollView>("Body").contentViewport.worldBound.Contains(pins[0].worldBound.center),
+                    "The saved profile did not return to its next city " + name);
+                Check(city.Q<Label>("CityName").text == labels[i] && city.Q(className: "city-panorama").resolvedStyle.backgroundImage.texture != null &&
+                    city.Query(className: "map-landmark").ToList().All(e => e.resolvedStyle.backgroundImage.texture != null),
+                    "Missing city label, scenery or panorama in " + name);
+                ScreenCapture.CaptureScreenshot(Path.Combine(Folder, $"kibris-{i + 1}-{name}.png")); yield return new EditorWaitForSeconds(.3f);
+                Press("Visit_" + cityNames[(i + 1) % 5]); yield return new EditorWaitForSeconds(.18f);
+                Check(UI.Q("Visit_" + cityNames[(i + 1) % 5]).ClassListContains("city-selected") &&
+                    !pins[1].enabledInHierarchy, "Visiting another city changed the lesson locks or failed to move the route");
+                Press("Visit_" + name); yield return new EditorWaitForSeconds(.18f);
+                Press(pins[0].name);
+                Check(UI.Q<Button>("Derse başla") != null, "First lesson preview did not open in " + name);
+                for (int j = 0; j < total; j++) App.ActiveProfile.CompleteCourse(lessons[first + j].id, DateTime.Today);
+                App.ActiveProfile.badgesInitialized = false;
+                first += total;
+            }
+            App.ShowTab("education"); yield return new EditorWaitForSeconds(.4f);
+            Check(first == lessons.Length && UI.Query(className: "city-done").ToList().Count == 5 &&
+                UI.Query(className: "map-complete").ToList().Count == lessons.Length, "Completed trip lost a lesson or a city");
+            results.Add("PASS: all 63 lessons, five city panoramas and touch links, artwork, saved progression and completion across every city boundary.");
         }
 
         private static IEnumerator VerifyLessonAnswerAudio()

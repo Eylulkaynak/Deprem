@@ -420,44 +420,112 @@ namespace Deprem.Learning
 
         private void ShowLessonMap()
         {
-            ResetPage(string.Empty, string.Empty, toolbarReturn: () => ShowTab("education"));
+            ResetPage("Kıbrıs ders yolu", string.Empty, toolbarReturn: () => ShowTab("education"));
             SetScreenLook("journey-screen");
             backAction = () => Confirm("Bugünlük bu kadar mı?", "Derslerine kaldığın yerden devam edebilirsin.", "Uygulamadan çık", Application.Quit);
             var courses = catalog.Courses(false);
             var map = Box(body, "lesson-map");
-            Resources.Load<VisualTreeAsset>("LearningApp/MapBadgeGoal").CloneTree(map);
-            map.Q<Button>("CloseLessonMap").clicked += () => { PlayCue(clickTone); OpenLessonList(); };
-            map.Q<Button>("MapBadgeGoal").clicked += () => OpenBadgeAlbum(() => ShowTab("education"));
+            Resources.Load<VisualTreeAsset>("LearningApp/MapCyprus").CloneTree(map);
+            var controls = map.Q("CityControls");
+            root.Q("MapNavigation").Add(controls);
+            controls.Q<Button>("CloseLessonMap").clicked += () => { PlayCue(clickTone); OpenLessonList(); };
+            controls.Q<Button>("MapBadgeGoal").clicked += () => OpenBadgeAlbum(() => ShowTab("education"));
             RefreshMapBadgeGoal();
-            AddDailyReviewEntry(map, () => ShowTab("education"));
-            AddReviewEntry(map, () => ShowTab("education"));
-            var template = Resources.Load<VisualTreeAsset>("LearningApp/MapStep");
-            for (int i = 0; i < courses.Length; i++)
+            AddDailyReviewEntry(controls.Q("MapDaily"), () => ShowTab("education"));
+            AddReviewEntry(map.Q("MapCatchUp"), () => ShowTab("education"));
+            var cities = map.Query<TemplateContainer>(className: "map-city").ToList();
+            var links = controls.Q("CityLinks");
+            var linkTemplate = Resources.Load<VisualTreeAsset>("LearningApp/MapCityLink");
+            var stepTemplate = Resources.Load<VisualTreeAsset>("LearningApp/MapStep");
+            int first = 0;
+            VisualElement resumeTarget = null;
+            for (int i = 0; i < cities.Count; i++)
             {
-                var courseOnMap = courses[i];
-                bool done = Profile.completed.Contains(courseOnMap.id);
-                bool open = done || i == 0 || Profile.completed.Contains(courses[i - 1].id);
-                var step = template.Instantiate();
-                step.name = "Stop_" + courseOnMap.id;
-                map.Add(step); step.EnableInClassList("map-right", i % 2 == 1);
-                step.EnableInClassList("map-current", open && !done);
-                step.EnableInClassList("map-complete", done);
-                step.AddToClassList("chapter-" + (i / 3));
-                step.EnableInClassList("gold-road", done && i + 1 < courses.Length && !Profile.completed.Contains(courses[i + 1].id));
-                if (i + 1 == courses.Length) step.Q("Trail").style.display = DisplayStyle.None;
-                var node = step.Q<Button>("Stop"); node.name = "Map_" + courseOnMap.id;
-                node.SetEnabled(open); node.tooltip = courseOnMap.title;
-                step.Q<Label>("Number").text = (i + 1).ToString();
-                step.Q<Label>("Unit").text = courseOnMap.title;
-                step.Q<Label>("Status").text = done ? "Tamamlandı" : open ? courseOnMap.subtitle : "Kilitli";
-                node.clicked += () => {
+                var city = cities[i];
+                bool isFirst = i == 0;
+                string nextStart = i + 1 < cities.Count ? cities[i + 1].viewDataKey : null;
+                var banner = city.Q("CityBanner");
+                var stops = city.Q("CityStops");
+                var link = linkTemplate.Instantiate().Q<Button>("CityLink");
+                link.name = "Visit_" + city.name;
+                link.Q<Label>("LinkName").text = city.Q<Label>("CityName").text;
+                links.Add(link);
+                link.clicked += () => {
                     PlayCue(clickTone);
-                    if (Profile.resumeCourse == courseOnMap.id) StartCourse(courseOnMap.id, true);
-                    else PreviewCourse(courseOnMap);
+                    if (isFirst) body.scrollOffset = Vector2.zero;
+                    else AlignTo(banner, false);
                 };
-                if (open && !done)
-                    step.schedule.Execute(() => step.ToggleInClassList("map-pulse")).Every(1500);
+                int end = first;
+                int completed = 0;
+                while (end < courses.Length && courses[end].id != nextStart)
+                {
+                    var courseOnMap = courses[end];
+                    bool done = Profile.completed.Contains(courseOnMap.id);
+                    bool open = done || end == 0 || Profile.completed.Contains(courses[end - 1].id);
+                    var step = stepTemplate.Instantiate();
+                    stops.Add(step);
+                    step.name = "Stop_" + courseOnMap.id;
+                    step.EnableInClassList("map-right", (end - first) % 2 == 1);
+                    step.AddToClassList("scenery-" + (end - first) % 3);
+                    step.EnableInClassList("map-current", open && !done);
+                    step.EnableInClassList("map-complete", done);
+                    if (end + 1 == courses.Length || courses[end + 1].id == nextStart)
+                        step.Q("Trail").style.display = DisplayStyle.None;
+                    var node = step.Q<Button>("Stop"); node.name = "Map_" + courseOnMap.id;
+                    node.SetEnabled(open); node.tooltip = courseOnMap.title;
+                    step.Q<Label>("Number").text = (end + 1).ToString();
+                    step.Q<Label>("Unit").text = courseOnMap.title;
+                    step.Q<Label>("Status").text = done ? "Tamamlandı" : open ? "Derse başla" : "Kilitli";
+                    node.clicked += () => {
+                        PlayCue(clickTone);
+                        if (Profile.resumeCourse == courseOnMap.id) StartCourse(courseOnMap.id, true);
+                        else PreviewCourse(courseOnMap);
+                    };
+                    if (done) completed++;
+                    if (open && Profile.resumeCourse == courseOnMap.id)
+                    {
+                        step.Q<Label>("Status").text = "Devam et";
+                        resumeTarget = end == first ? banner : node;
+                    }
+                    if (open && !done)
+                    {
+                        resumeTarget ??= end == first ? banner : node;
+                        step.schedule.Execute(() => step.ToggleInClassList("map-pulse")).Every(1500);
+                    }
+                    end++;
+                }
+                int total = end - first;
+                city.Q<Label>("CityCount").text = $"{completed} / {total} ders";
+                city.Q("CityFill").style.width = Length.Percent(total == 0 ? 0 : 100f * completed / total);
+                link.EnableInClassList("city-done", total > 0 && completed == total);
+                first = end;
             }
+
+            void AlignTo(VisualElement target, bool center)
+            {
+                var viewport = body.contentViewport.worldBound;
+                float delta = center ? target.worldBound.center.y - viewport.center.y : target.worldBound.yMin - viewport.yMin;
+                body.scrollOffset = new Vector2(0, body.scrollOffset.y + delta);
+            }
+            void MarkCity(float offset)
+            {
+                int visible = 0;
+                for (int i = 1; i < cities.Count; i++)
+                    if (cities[i].worldBound.yMin - body.contentContainer.worldBound.yMin <= offset + 2) visible = i;
+                for (int i = 0; i < links.childCount; i++)
+                    links[i].EnableInClassList("city-selected", i == visible);
+            }
+            body.verticalScroller.valueChanged += MarkCity;
+            map.RegisterCallback<DetachFromPanelEvent>(_ => {
+                body.verticalScroller.valueChanged -= MarkCity;
+                controls.RemoveFromHierarchy();
+            });
+            map.RegisterCallbackOnce<GeometryChangedEvent>(_ => map.schedule.Execute(() => {
+                if (resumeTarget == null) resumeTarget = cities.Last().Q("CityBanner");
+                if (resumeTarget != cities[0].Q("CityBanner"))
+                    AlignTo(resumeTarget, resumeTarget is Button);
+                MarkCity(body.scrollOffset.y);
+            }));
         }
 
         private (LearningBadge badge, int current, int target, string unit) NextChildBadgeGoal() =>
@@ -466,7 +534,7 @@ namespace Deprem.Learning
 
         private void RefreshMapBadgeGoal()
         {
-            var card = body.Q("MapBadgeGoal");
+            var card = root.Q("MapBadgeGoal");
             if (card == null) return;
             var goal = NextChildBadgeGoal();
             bool finished = goal.badge == null;
