@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Button class="match-pair">
+    <ui:VisualElement class="match-slot" picking-mode="Ignore">
+      <ui:Label text="+" class="match-plus" picking-mode="Ignore" />
+      <ui:Image name="PairedItem" class="match-item" picking-mode="Ignore" />
+      <ui:Label text="✓" class="match-check" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement class="match-rule" picking-mode="Ignore" />
+    <ui:VisualElement class="match-text" picking-mode="Ignore">
+      <ui:Label name="MatchedName" class="match-object-name" picking-mode="Ignore" />
+      <ui:Label name="UseName" class="match-use-name" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:Image name="UseScene" class="match-scene" picking-mode="Ignore" />
+  </ui:Button>
+</ui:UXML>

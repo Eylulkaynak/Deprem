@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="order-review">
+    <ui:Label name="ReviewPrompt" class="order-prompt" />
+    <ui:VisualElement name="ReviewSteps" class="order-list" />
+    <ui:VisualElement class="quiz-review-nav">
+      <ui:Button name="ReviewPrevious" text="‹  Önceki" class="kit-link" />
+      <ui:Label name="ReviewCount" class="quiz-review-count" />
+      <ui:Button name="ReviewNext" text="Sonraki  ›" class="kit-link" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

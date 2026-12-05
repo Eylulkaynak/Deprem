@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="quiz-page">
+    <ui:VisualElement class="quiz-track" picking-mode="Ignore">
+      <ui:VisualElement name="QuizFill" class="quiz-fill" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="QuizScene" class="story-window quiz-scene" picking-mode="Ignore" />
+    <ui:Label name="QuizSituation" class="quiz-situation" />
+    <ui:Label name="QuizPrompt" class="quiz-prompt" />
+    <ui:VisualElement name="QuizChoices" class="quiz-choices" />
+  </ui:VisualElement>
+</ui:UXML>

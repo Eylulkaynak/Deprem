@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="danger-review">
+    <ui:VisualElement class="danger-review-pair">
+      <ui:VisualElement class="danger-review-panel danger-risk-panel">
+        <ui:Label text="Tehlike" class="danger-category" />
+        <ui:Image name="RiskScene" class="danger-review-art" picking-mode="Ignore" />
+        <ui:Label name="RiskLabel" class="danger-review-label" />
+      </ui:VisualElement>
+      <ui:VisualElement class="danger-review-panel danger-safe-panel">
+        <ui:Label text="Güvenli davranış" class="danger-category" />
+        <ui:Image name="ReviewScene" class="danger-review-art" picking-mode="Ignore" />
+        <ui:Label name="ReviewAnswer" class="danger-review-label" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Label name="ReviewNote" class="danger-review-note" />
+    <ui:VisualElement class="quiz-review-nav">
+      <ui:Button name="ReviewPrevious" text="‹  Önceki" class="kit-link" />
+      <ui:Label name="ReviewCount" class="quiz-review-count" />
+      <ui:Button name="ReviewNext" text="Sonraki  ›" class="kit-link" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

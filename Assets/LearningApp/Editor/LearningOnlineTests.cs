@@ -31,6 +31,23 @@ namespace Deprem.Learning.Tests
             File.WriteAllText(path,"{broken");
             Assert.That(new OnlineIdentityStore(path).Identity("ada","https://games.example.com").credential, Is.EqualTo(credential));
         }
+        [Test] public void DeletionPendingSurvivesRecoveryAndAcknowledgedKeyIsRemovedFromBothCopies()
+        {
+            string path = Path.Combine(folder,"online.json");
+            var store = new OnlineIdentityStore(path);
+            var player = store.Identity("ada","https://game.example.test");
+            player.authorized = true; Assert.That(store.Save(), Is.True);
+            player.pendingDeletion = true; player.authorized = false;
+            Assert.That(store.Save(redactBackup:true), Is.True);
+            File.WriteAllText(path,"{damaged");
+            store = new OnlineIdentityStore(path);
+            Assert.That(store.Data.identities[0].pendingDeletion, Is.True);
+            Assert.That(store.Data.identities[0].authorized, Is.False);
+            store.Data.identities.Clear();
+            Assert.That(store.Save(redactBackup:true), Is.True);
+            foreach (var candidate in new[] { path, path + ".bak" })
+                Assert.That(File.ReadAllText(candidate), Does.Not.Contain(player.credential));
+        }
         [TestCase("https://games.example.com/",false,true)]
         [TestCase("http://127.0.0.1:8765",true,true)]
         [TestCase("http://games.example.com",false,false)]

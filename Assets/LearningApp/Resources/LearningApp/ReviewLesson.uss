@@ -1,0 +1,141 @@
+.review-page {
+    --review-ink: #203e37;
+    --review-green: #176752;
+    --review-line: #b9c9b3;
+    --review-white: #fffef8;
+    flex-grow: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 640px;
+    align-self: center;
+    color: var(--review-ink);
+}
+.review-nav { flex-direction: row; align-items: center; flex-shrink: 0; height: 49px; }
+.review-nav Button {
+    flex-shrink: 0; min-height: 44px; margin: 0; padding: 0;
+    border-width: 1px; border-color: #d8ddc9; border-radius: 16px;
+    color: var(--review-green); background-color: var(--review-white);
+}
+.review-nav Button:hover, .review-nav Button:focus { border-color: var(--review-green); background-color: #e5f2df; }
+.review-nav .review-back { width: 45px; height: 44px; font-size: 34px; }
+.review-nav .review-settings { padding: 0 12px; font-size: 16px; }
+.review-chapter, .review-counter, .review-topic, .review-question, .review-narrator {
+    -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf");
+    -unity-font-style: normal;
+}
+.review-chapter { flex-grow: 1; min-width: 0; padding: 0; margin: 0 10px; color: var(--review-ink); font-size: 22px; }
+.review-progress { flex-shrink: 0; flex-direction: row; align-items: center; margin: 3px 0 10px; height: 23px; }
+.review-progress .study-progress { margin: 0 10px 0 0; }
+.review-progress .reader-dot { height: 8px; margin: 0 2px; border-radius: 5px; background-color: #d7dfca; }
+.review-progress .reader-dot.filled { background-color: #258265; }
+.review-counter { margin: 0; padding: 0 2px; color: var(--review-green); font-size: 15px; }
+
+.review-content { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.review-postcard {
+    flex-grow: 1; flex-basis: 0; min-height: 0; max-height: 445px;
+    padding: 5px 5px 0;
+    background-color: var(--review-white); border-width: 1px; border-bottom-width: 3px; border-color: #d6cdae; border-radius: 25px;
+}
+.review-window {
+    flex-grow: 1; flex-basis: 0; min-height: 0; overflow: hidden; border-radius: 19px;
+    background-color: #f4e9cc; background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+.scene-family { background-image: url("ReviewScenes/AilePlani.jpg"); }
+.scene-communication { background-image: url("ReviewScenes/Haberlesme.jpg"); }
+.scene-bag { background-image: url("ReviewScenes/AcilCanta.jpg"); }
+.scene-rescue { background-image: url("ReviewScenes/Enkaz.jpg"); }
+.scene-first-aid { background-image: url("ReviewScenes/IlkYardim.jpg"); }
+.scene-news { background-image: url("ReviewScenes/Duyuru.jpg"); }
+.scene-assembly { background-image: url("ReviewScenes/Toplanma.jpg"); }
+.scene-damaged-house { background-image: url("ReviewScenes/HasarliEv.jpg"); }
+.scene-home { background-image: url("ReviewScenes/EvdeHazirlik.jpg"); }
+.scene-outdoors { background-image: url("ReviewScenes/AcikAlan.jpg"); }
+.scene-school { background-image: url("ReviewScenes/Sinif.jpg"); }
+.scene-travel { background-image: url("ReviewScenes/Yolculuk.jpg"); }
+.review-story { flex-shrink: 0; padding: 10px 12px 12px; }
+.review-topic {
+    align-self: flex-start; max-width: 100%; min-width: 0; padding: 1px 8px 2px; margin: 0 0 5px; border-radius: 8px;
+    color: #594317; background-color: #ffedb5; font-size: 18px; white-space: normal;
+}
+.review-situation { padding: 0; margin: 0; color: var(--review-ink); font-size: 21px; white-space: normal; }
+.review-task { flex-shrink: 0; margin: 13px 0 5px; }
+.review-question { margin: 0 0 7px; padding: 0; font-size: 31px; color: var(--review-ink); white-space: normal; }
+.review-task .study-copy Button.lesson-hint-toggle { color: var(--review-green); }
+.review-task .lesson-hint-text { color: #354f43; border-color: #96b79a; }
+.review-task .study-choices { margin: 0; }
+.review-task .study-choices Button.choice {
+    min-height: 66px; padding: 8px 15px; margin: 3px 0;
+    border-width: 2px; border-bottom-width: 4px; border-color: var(--review-line);
+    border-radius: 18px; background-color: var(--review-white);
+}
+.review-task .study-choices Button.choice Label {
+    flex-grow: 1; flex-shrink: 1; min-width: 0; color: var(--review-ink); font-size: 21px;
+    -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf");
+    -unity-font-style: normal;
+}
+.review-choice-mark {
+    flex-shrink: 0; width: 23px; height: 23px; margin-left: 9px;
+    border-radius: 12px; border-width: 2px; border-color: #90a898; background-color: #ffffff;
+}
+.review-task .study-choices Button.choice:hover, .review-task .study-choices Button.choice:focus { border-color: #54886d; }
+.review-task .study-choices Button.choice.choice-selected { background-color: #e1f3e8; border-color: var(--review-green); }
+.review-task .study-choices Button.choice.choice-selected Label { color: #164e3d; }
+.review-task .choice-selected .review-choice-mark, .review-task .correct .review-choice-mark, .review-task .wrong .review-choice-mark {
+    border-width: 6px; border-color: var(--review-green); background-color: #ffffff;
+}
+.review-page #Choices.study-picture-choices { flex-grow: 0; flex-basis: auto; justify-content: flex-start; max-height: none; }
+.review-task .study-picture-row { flex-grow: 0; flex-basis: auto; height: 151px; max-height: none; margin: 0 -3px; }
+.review-task .study-picture-row Button.choice { min-height: 0; min-width: 0; padding: 7px 8px; margin: 3px; }
+.review-task .study-picture-row Button.choice .art { flex-grow: 1; min-height: 0; width: 90%; margin: 0; }
+.review-task .study-picture-row Button.choice Label { flex-grow: 0; width: 100%; font-size: 19px; }
+.review-task .study-picture-row .review-choice-mark { position: absolute; width: 20px; height: 20px; right: 9px; top: 9px; }
+
+.review-many-answers .review-task .study-choices Button.choice { min-height: 52px; margin-top: 2px; margin-bottom: 2px; padding: 4px 12px; }
+.review-many-answers .review-task .study-choices Button.choice Label { font-size: 19px; }
+.review-many-answers .review-task .study-picture-row { height: 116px; }
+.review-many-answers .review-task .study-picture-row Button.choice { min-height: 0; padding: 4px 6px; }
+.review-short-screen .review-postcard, .review-hint-open .review-postcard, .review-many-answers.lesson-answered .review-postcard {
+    flex-direction: row; flex-grow: 0; flex-shrink: 0; flex-basis: auto; padding: 4px; min-height: 78px;
+}
+.review-short-screen .review-window, .review-hint-open .review-window, .review-many-answers.lesson-answered .review-window {
+    flex-grow: 0; flex-basis: 74px; border-radius: 14px;
+}
+.review-short-screen .review-story, .review-hint-open .review-story, .review-many-answers.lesson-answered .review-story {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; justify-content: center; padding: 4px 9px;
+}
+.review-short-screen .review-topic { margin-bottom: 2px; font-size: 16px; }
+.review-short-screen .review-situation { font-size: 18px; }
+.review-short-screen .review-question { font-size: 26px; margin-bottom: 5px; }
+.review-short-screen .review-task { margin: 8px 0 3px; }
+
+.lesson-answered .review-postcard { max-height: 340px; }
+.lesson-answered .review-task .study-choices Button.choice { opacity: 1; }
+.lesson-answered .review-task .study-choices Button.choice.correct { background-color: #ddf2d9; border-color: #38764d; }
+.lesson-answered .review-task .study-choices Button.choice.wrong { background-color: #fff0e3; border-color: #a05235; }
+.lesson-answered .review-task .wrong .review-choice-mark { border-color: #a05235; }
+.review-footer { flex-shrink: 0; padding-top: 6px; }
+.review-footer .feedback { margin: 0 0 6px; padding: 8px 13px; border-width: 1px; border-radius: 15px; border-color: #90b397; background-color: #e5f4df; }
+.review-footer .feedback.wrong { border-color: #dcae8b; background-color: #ffedda; }
+.review-footer .feedback .path-name { color: #21593a; font-size: 20px; }
+.review-footer .feedback.wrong .path-name { color: #833c28; }
+.review-footer .feedback .paragraph { margin: 2px 0; padding: 0; color: var(--review-ink); font-size: 17px; white-space: normal; }
+.review-footer #Actions.study-actions Button.arcade-button {
+    margin: 0; width: 100%; height: 54px; border-radius: 18px; border-width: 1px; border-bottom-width: 4px;
+    background-color: var(--review-green); border-color: #104d3c; color: #ffffff; font-size: 21px;
+}
+.review-footer #Actions.study-actions Button.arcade-button:hover { background-color: #125841; }
+.review-footer #Actions.study-actions Button.arcade-button:focus { border-width: 3px; border-color: #183c31; }
+.review-footer #Actions.study-actions Button.arcade-button:disabled { opacity: 1; background-color: #e0e6d4; border-color: #c4cfba; color: #526348; }
+.review-voice { flex-shrink: 0; flex-direction: row; align-items: center; justify-content: center; min-height: 50px; }
+.review-wave { flex-direction: row; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 15px; background-color: #ffdf8a; }
+.review-wave VisualElement { margin: 0 1px; width: 3px; border-radius: 2px; background-color: #6e4b1b; }
+.review-wave .wave-short { height: 8px; } .review-wave .wave-tall { height: 16px; } .review-wave .wave-mid { height: 11px; }
+.review-narrator { margin: 0 10px 0 6px; padding: 0; color: var(--review-ink); font-size: 17px; }
+.review-voice .narration-controls { flex-direction: row; flex-wrap: nowrap; margin: 0; }
+.review-voice .narration-controls Button {
+    flex-shrink: 0; min-height: 44px; height: 44px; width: auto; margin: 0 0 0 3px; padding: 0 10px; border-width: 0;
+    border-radius: 13px; color: var(--review-green); background-color: transparent; font-size: 17px;
+}
+.review-voice .narration-controls Button:hover, .review-voice .narration-controls Button:focus { background-color: #e5efdc; }
+.review-voice .narration-controls Button:disabled { opacity: 1; color: #637061; }
+.review-voice .narration-status { display: none; }

@@ -1,0 +1,25 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="LessonCompletion.uss" />
+  <Style src="ChildIdentity.uss" />
+  <ui:VisualElement name="DailySummary" class="completion-page daily-summary">
+    <ui:ScrollView name="SummaryScroll" class="daily-summary-scroll" horizontal-scroller-visibility="Hidden">
+      <ui:VisualElement class="summary-body">
+        <ui:Image name="ChildPortrait" class="summary-portrait" picking-mode="Ignore" />
+        <ui:Label text="Günlük tekrar tamamlandı" class="completion-title daily-summary-title" />
+        <ui:Label name="SummaryScore" class="completion-course daily-summary-score" />
+        <ui:VisualElement name="Recalled" class="summary-group summary-recalled">
+          <ui:Label name="Heading" text="Öğrendiğin adımları uyguladın." class="summary-heading" />
+          <ui:VisualElement name="Topics" />
+        </ui:VisualElement>
+        <ui:VisualElement name="Tomorrow" class="summary-group summary-tomorrow">
+          <ui:Label name="Heading" text="Bir gün sonra farklı bir deprem senaryosunda birlikte bir daha düşünelim." class="summary-heading" />
+          <ui:VisualElement name="Topics" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:ScrollView>
+    <ui:VisualElement class="completion-footer">
+      <ui:VisualElement name="Listen" />
+      <ui:Button name="FinishReview" text="Devam et" class="completion-primary" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

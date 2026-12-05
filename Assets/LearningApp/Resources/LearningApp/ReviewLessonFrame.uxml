@@ -1,0 +1,42 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="ChildLesson.uss" />
+  <Style src="ReviewLesson.uss" />
+  <ui:VisualElement class="review-page">
+    <ui:VisualElement class="review-nav">
+      <ui:Button name="LeaveLesson" text="‹" tooltip="Tekrardan çık" class="review-back" />
+      <ui:Label name="Chapter" class="review-chapter" />
+      <ui:Button name="LessonSettings" text="Ayarlar" tooltip="Ders ayarları" class="review-settings" />
+    </ui:VisualElement>
+    <ui:VisualElement class="review-progress">
+      <ui:VisualElement name="Dots" class="study-progress" />
+      <ui:Label name="Hearts" class="review-counter" />
+    </ui:VisualElement>
+    <ui:VisualElement name="Card" class="review-content">
+      <ui:VisualElement class="review-postcard">
+        <ui:VisualElement name="ReviewScene" class="review-window" picking-mode="Ignore" />
+        <ui:VisualElement class="review-story">
+          <ui:Label name="Heading" class="review-topic" />
+          <ui:Label name="Situation" class="review-situation" style="display: none;" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement class="review-task">
+        <ui:Label name="Title" class="review-question" />
+        <ui:VisualElement name="Copy" class="study-copy" />
+        <ui:VisualElement name="Choices" class="study-choices" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="review-footer">
+      <ui:VisualElement name="Feedback" />
+      <ui:VisualElement name="Actions" class="study-actions" />
+      <ui:VisualElement class="review-voice">
+        <ui:VisualElement class="review-wave" picking-mode="Ignore">
+          <ui:VisualElement class="wave-short" /><ui:VisualElement class="wave-tall" /><ui:VisualElement class="wave-mid" />
+        </ui:VisualElement>
+        <ui:Label text="Nisa" class="review-narrator" />
+        <ui:VisualElement name="Listen" />
+      </ui:VisualElement>
+      <ui:Button name="RestartLesson" style="display: none;" />
+      <ui:Label name="LessonPoints" style="display: none;" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

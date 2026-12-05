@@ -1,11 +1,52 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <Style src="LearningStyles.uss" />
+  <Style src="BagGame.uss" />
+  <Style src="MatchGame.uss" />
+  <Style src="QuizGame.uss" />
+  <Style src="DangerGame.uss" />
+  <Style src="CatchGame.uss" />
+  <Style src="SequenceGame.uss" />
+  <Style src="MemoryGame.uss" />
   <ui:VisualElement name="SafeArea" class="safe-area">
-    <ui:VisualElement name="App" class="app">
-      <ui:VisualElement name="Header" class="header" />
-      <ui:ScrollView name="Body" class="body" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
-      <ui:VisualElement name="BottomNav" class="bottom-nav" />
+    <ui:VisualElement class="safe-frame" picking-mode="Ignore">
+      <ui:VisualElement name="App" class="app">
+        <ui:VisualElement name="MenuBackdrop" class="menu-backdrop" picking-mode="Ignore">
+          <ui:VisualElement class="journey-grid" picking-mode="Ignore" />
+          <ui:VisualElement class="backdrop-band band-mint" picking-mode="Ignore" />
+          <ui:VisualElement class="backdrop-band band-sun" picking-mode="Ignore" />
+          <ui:VisualElement class="backdrop-band band-blue" picking-mode="Ignore" />
+          <ui:VisualElement class="backdrop-band band-leaf" picking-mode="Ignore" />
+          <ui:VisualElement class="paper-rules" picking-mode="Ignore">
+            <ui:VisualElement picking-mode="Ignore"/><ui:VisualElement picking-mode="Ignore"/><ui:VisualElement picking-mode="Ignore"/>
+            <ui:VisualElement picking-mode="Ignore"/><ui:VisualElement picking-mode="Ignore"/><ui:VisualElement picking-mode="Ignore"/>
+          </ui:VisualElement>
+          <ui:VisualElement class="paper-rules paper-columns" picking-mode="Ignore">
+            <ui:VisualElement picking-mode="Ignore"/><ui:VisualElement picking-mode="Ignore"/><ui:VisualElement picking-mode="Ignore"/>
+            <ui:VisualElement picking-mode="Ignore"/>
+          </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="Header" class="header" />
+        <ui:ScrollView name="Body" class="body" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+        <ui:VisualElement name="LessonViewport" class="lesson-viewport" />
+        <ui:VisualElement name="BottomNav" class="bottom-nav" />
+      </ui:VisualElement>
+      <ui:VisualElement name="ModalLayer" class="modal-layer" style="display: none;" />
+      <ui:VisualElement class="badge-notice-layer" picking-mode="Ignore">
+        <ui:VisualElement name="BadgeNotice" class="badge-notice" picking-mode="Ignore">
+          <ui:VisualElement class="badge-notice-medal" picking-mode="Ignore">
+            <ui:Image name="NoticeArt" class="badge-notice-art" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:VisualElement class="badge-notice-copy" picking-mode="Ignore">
+            <ui:Label text="Rozet kazandın!" class="badge-notice-caption" picking-mode="Ignore" />
+            <ui:Label name="NoticeTitle" class="badge-notice-title" picking-mode="Ignore" />
+          </ui:VisualElement>
+        </ui:VisualElement>
+      </ui:VisualElement>
     </ui:VisualElement>
-    <ui:VisualElement name="ModalLayer" class="modal-layer" style="display: none;" />
+    <ui:VisualElement name="Startup" class="app-startup">
+      <ui:VisualElement class="startup-mark" tooltip="Deprem Kahramanları" picking-mode="Ignore" />
+      <ui:Label text="Yükleniyor…" class="startup-caption" />
+      <ui:ProgressBar name="StartupProgress" low-value="0" high-value="100" />
+    </ui:VisualElement>
   </ui:VisualElement>
 </ui:UXML>

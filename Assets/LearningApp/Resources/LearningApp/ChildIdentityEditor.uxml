@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement name="ChildIdentityEditor" class="identity-editor">
+    <ui:Label text="Profilini düzenle" class="identity-title" />
+    <ui:Label text="Adın" class="identity-label" />
+    <ui:TextField name="ChildNameInput" max-length="24" class="identity-input" />
+    <ui:Label text="Profil resmin" class="identity-label" />
+    <ui:VisualElement class="identity-choices">
+      <ui:Button name="ChooseDuo" class="identity-choice">
+        <ui:VisualElement class="identity-preview identity-duo" picking-mode="Ignore" />
+        <ui:Label text="Ada ve Efe" picking-mode="Ignore" />
+        <ui:Label text="✓" class="identity-check" picking-mode="Ignore" />
+      </ui:Button>
+      <ui:Button name="ChooseAda" class="identity-choice identity-spaced">
+        <ui:VisualElement class="identity-preview identity-ada" picking-mode="Ignore" />
+        <ui:Label text="Ada" picking-mode="Ignore" />
+        <ui:Label text="✓" class="identity-check" picking-mode="Ignore" />
+      </ui:Button>
+      <ui:Button name="ChooseEfe" class="identity-choice identity-spaced">
+        <ui:VisualElement class="identity-preview identity-efe" picking-mode="Ignore" />
+        <ui:Label text="Efe" picking-mode="Ignore" />
+        <ui:Label text="✓" class="identity-check" picking-mode="Ignore" />
+      </ui:Button>
+    </ui:VisualElement>
+    <ui:VisualElement class="identity-actions">
+      <ui:Button name="CancelIdentity" text="Vazgeç" class="identity-cancel" />
+      <ui:Button name="SaveIdentity" text="Kaydet" class="identity-save" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

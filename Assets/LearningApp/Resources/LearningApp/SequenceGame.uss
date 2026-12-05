@@ -1,0 +1,45 @@
+.sequence-board .kit-heading-row { min-height: 42px; padding: 0 4px; }
+.sequence-board .kit-title { font-size: 21px; letter-spacing: -0.3px; }
+.sequence-board .kit-count { font-size: 16px; }
+.sequence-board .kit-drop { flex-grow: 1; min-height: 0; max-height: 790px; margin: 0 2px 4px; }
+.sequence-board .kit-shelf, .sequence-board .kit-feedback { display: none; }
+.order-page, .order-list, .order-review { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.order-prompt, .order-label, .order-number, .order-check {
+    -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal;
+}
+.order-prompt { margin: 4px 4px 0; padding: 0; font-size: 27px; color: var(--ink); white-space: normal; flex-shrink: 0; }
+.order-message { min-height: 44px; flex-shrink: 0; margin: 0 4px; padding: 0; font-size: 16px; color: #52644f; white-space: normal; -unity-text-align: middle-left; }
+.order-list Button.order-row {
+    flex-direction: row; justify-content: flex-start; align-items: center; flex-grow: 1; flex-basis: 0;
+    min-height: 0; min-width: 0; margin: 3px 0; padding: 4px 10px 4px 7px; background-image: none;
+    background-color: var(--surface); border-width: 1px; border-bottom-width: 3px; border-radius: 13px; border-color: var(--line);
+}
+.order-list Button.order-row:hover, .order-list Button.order-row:focus { border-color: var(--focus); }
+.order-list Button.order-row.order-picked, .order-list Button.order-row.kit-over { border-color: var(--focus); background-color: var(--selected); }
+.order-list Button.order-row.kit-dragging .order-art { opacity: 0.46; }
+.order-list Button.order-row.order-miss { border-color: #b77753; background-color: #fbefe1; }
+.order-list Button.order-row.order-locked:disabled { opacity: 1; border-color: #9baf94; background-color: #edf1e3; }
+.order-number {
+    width: 30px; height: 30px; flex-shrink: 0; margin: 0 3px; padding: 0; -unity-text-align: middle-center;
+    border-radius: 15px; font-size: 18px; color: var(--accent); background-color: var(--tint);
+}
+.order-art { width: 30%; height: 100%; max-height: 151px; min-height: 0; flex-shrink: 0; }
+.order-label { flex-grow: 1; flex-basis: 0; min-width: 0; padding: 0; margin: 0 7px; color: var(--ink); font-size: 20px; white-space: normal; -unity-text-align: middle-left; }
+.order-handle, .order-mark { width: 22px; flex-shrink: 0; align-items: center; justify-content: center; }
+.order-grip-line { width: 15px; height: 2px; border-radius: 1px; margin: 2px 0; background-color: #b4c5d7; }
+.order-mark { display: none; margin: 0; padding: 0; color: #466b4d; -unity-text-align: middle-center; font-size: 20px; }
+.order-locked .order-mark { display: flex; }
+.order-locked .order-handle { display: none; }
+.order-page Button.order-check {
+    align-self: stretch; min-height: 48px; flex-shrink: 0; margin: 6px 0 0; padding: 0 14px; border-width: 1px;
+    border-bottom-width: 3px; border-color: var(--accent-pressed); border-radius: 10px; background-color: var(--accent); color: var(--surface); font-size: 19px;
+}
+.order-page Button.order-check:hover { background-color: var(--accent-hover); }
+.order-page Button.order-check:disabled { opacity: 0.52; }
+.kit-reward .kit-drop.order-result { min-height: 207px; max-height: 354px; margin: 5px 3px; }
+.order-review .order-prompt { font-size: 18px; -unity-text-align: middle-center; margin: 0 0 3px; }
+.order-review .order-list Button.order-row:disabled { opacity: 1; margin: 1px 0; padding: 1px 5px; border-bottom-width: 1px; border-radius: 7px; border-color: var(--line); background-color: var(--surface); }
+.order-review .order-number { width: 22px; height: 22px; font-size: 14px; }
+.order-review .order-art { width: 24%; max-height: 70px; }
+.order-review .order-label { font-size: 16px; }
+.order-review .order-handle { display: none; }

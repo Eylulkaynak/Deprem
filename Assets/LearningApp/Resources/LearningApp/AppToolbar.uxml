@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Template name="DailyStreak" src="DailyStreak.uxml" />
+  <ui:VisualElement class="app-toolbar" picking-mode="Ignore">
+    <ui:VisualElement class="toolbar-heading" picking-mode="Ignore">
+      <ui:Label name="ToolbarTitle" class="toolbar-title" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:Instance template="DailyStreak" picking-mode="Ignore" />
+    <ui:VisualElement class="toolbar-divider" picking-mode="Ignore" />
+    <ui:Button name="OpenHeaderMenu" class="toolbar-menu-button" tooltip="Menüyü aç">
+      <ui:VisualElement class="toolbar-menu-glyph" picking-mode="Ignore">
+        <ui:VisualElement class="toolbar-stroke" picking-mode="Ignore" />
+        <ui:VisualElement class="toolbar-stroke toolbar-stroke-short" picking-mode="Ignore" />
+        <ui:VisualElement class="toolbar-menu-dot" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:Label text="Menü" class="toolbar-menu-label" picking-mode="Ignore" />
+    </ui:Button>
+  </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="hud-streak" tooltip="Günlük seri">
+    <ui:VisualElement class="hud-flame" picking-mode="Ignore" />
+    <ui:Label name="StreakDays" class="hud-days" picking-mode="Ignore" />
+  </ui:VisualElement>
+</ui:UXML>

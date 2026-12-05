@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="catch-guide" picking-mode="Ignore">
+    <ui:VisualElement class="catch-examples" picking-mode="Ignore">
+      <ui:VisualElement class="catch-example" picking-mode="Ignore">
+        <ui:VisualElement class="catch-example-art catch-water" picking-mode="Ignore" />
+        <ui:Label text="Suyu yakala" class="catch-example-label" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:VisualElement class="catch-example" picking-mode="Ignore">
+        <ui:VisualElement class="catch-example-art catch-vase" picking-mode="Ignore" />
+        <ui:Label text="Vazoyu bırak" class="catch-example-label" picking-mode="Ignore" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Label text="Çantayı alttaki tutamaçla kaydır." class="catch-guide-line" picking-mode="Ignore" />
+    <ui:Button name="StartCatch" text="Başla" class="catch-start" />
+  </ui:VisualElement>
+</ui:UXML>

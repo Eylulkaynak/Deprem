@@ -1,0 +1,87 @@
+.catch-board .kit-heading-row { min-height: 48px; padding: 0 4px; }
+.catch-board .kit-title { font-size: 26px; letter-spacing: -0.6px; }
+.catch-board .kit-count { font-size: 16px; }
+.catch-board .kit-drop { min-height: 0; max-height: 780px; flex-grow: 1; margin: 0 2px; }
+.catch-board .kit-shelf { display: none; }
+.catch-board .kit-feedback { min-height: 44px; padding: 0 5px; }
+.catch-layout, .catch-field { min-width: 0; min-height: 0; flex-grow: 1; flex-basis: 0; }
+.catch-field {
+    overflow: hidden; justify-content: center; align-items: center;
+    border-width: 1px; border-bottom-width: 3px; border-radius: 14px; border-color: var(--line);
+    background-color: #f5f9fd; background-image: url("SourceSkin/catch-cupboard.png");
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: rgba(107,166,255,0.30);
+}
+.catch-field:focus { border-color: var(--focus); }
+.catch-sky, .catch-bag-art, .catch-pocket-art { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.catch-item { position: absolute; top: -80px; width: 80px; height: 80px; }
+.catch-basket { position: absolute; bottom: 3%; left: 50%; translate: -50% 0; width: 158px; height: 92px; }
+.catch-bag-art, .catch-receipt-bag { -unity-background-scale-mode: scale-to-fit; }
+.catch-bag-art { transition-property: top; transition-duration: 0.10s; transition-timing-function: ease-out; }
+.catch-bag-art.catch-landed { top: 4px; }
+.catch-mouth { position: absolute; left: 11%; right: 11%; top: 22%; height: 10%; }
+.catch-ready { width: 84%; max-width: 320px; margin-bottom: 44px; }
+.catch-guide { padding: 13px 12px 9px; border-radius: 12px; border-width: 1px; border-color: var(--line); background-color: var(--surface); }
+.catch-examples { flex-direction: row; justify-content: center; }
+.catch-example { flex-grow: 1; flex-basis: 0; align-items: center; }
+.catch-example-art { width: 57px; height: 59px; -unity-background-scale-mode: scale-to-fit; }
+.catch-water { background-image: url("FieldItems/item-water.png"); }
+.catch-vase { background-image: url("FieldItems/item-vase.png"); }
+.catch-guide-line, .catch-example-label, .catch-receipt-title, .catch-pocket-name {
+    margin: 0; padding: 0; color: var(--ink); white-space: normal; -unity-text-align: middle-center;
+}
+.catch-example-label, .catch-receipt-title, .catch-pocket-name {
+    -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal;
+}
+.catch-example-label { font-size: 16px; }
+.catch-guide-line { margin: 7px 0 0; font-size: 16px; color: var(--muted); }
+.catch-guide Button.catch-start { display: none; }
+.catch-ready Button.catch-start {
+    display: flex; align-self: center; min-height: 46px; min-width: 130px; margin: 10px 0 2px;
+    border-width: 1px; border-bottom-width: 3px; border-radius: 10px; border-color: var(--accent-pressed);
+    background-color: var(--accent); color: var(--surface); font-size: 19px; -unity-font-style: bold;
+}
+.catch-steer {
+    flex-shrink: 0; height: 50px; min-height: 50px; margin: 4px 4px 0; padding: 0 8px;
+    background-color: var(--paper); border-color: var(--line); border-width: 1px; border-radius: 12px;
+}
+.catch-steer .unity-base-field__input { margin: 0; }
+.catch-steer .unity-base-slider__tracker { height: 6px; margin-top: -3px; border-radius: 3px; border-width: 0; background-color: var(--line); }
+.catch-steer .unity-base-slider__dragger { width: 50px; height: 29px; margin-top: -14px; border-radius: 12px; border-width: 2px; border-color: var(--accent-pressed); background-color: var(--accent); }
+.catch-steer .unity-base-slider__dragger-border { display: none; }
+.catch-grip { position: absolute; left: 0; right: 0; top: 0; bottom: 0; flex-direction: row; align-items: center; justify-content: center; }
+.catch-grip-line { width: 2px; height: 12px; border-radius: 1px; margin: 0 2px; background-color: var(--tint); }
+.catch-steer:focus .unity-base-slider__dragger { border-color: #8f632c; }
+.catch-board .catch-haul { display: none; }
+.catch-haul { margin: 6px 2px 0; flex-shrink: 0; }
+.catch-receipt-heading, .catch-pocket-name, .catch-recorded-mark { display: none; }
+.catch-pockets { height: 43px; flex-direction: row; align-items: stretch; justify-content: center; }
+.catch-pocket { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; padding: 1px 2px; }
+.catch-pocket-well {
+    min-height: 0; min-width: 0; flex-grow: 1; flex-basis: 0; align-items: center; justify-content: center;
+    border-width: 1px; border-color: var(--line); border-radius: 8px; background-color: var(--paper);
+}
+.catch-stitch { width: 24%; height: 2px; border-radius: 1px; background-color: var(--line); }
+.catch-pocket-art { display: none; margin: 3px; }
+.catch-filled .catch-pocket-well, .catch-recorded .catch-pocket-well { background-color: #edf0df; border-color: #a8b497; }
+.catch-filled .catch-stitch, .catch-recorded .catch-stitch { display: none; }
+.catch-filled .catch-pocket-art, .catch-recorded .catch-recorded-mark { display: flex; }
+.catch-recorded-mark { color: #557158; -unity-text-align: middle-center; }
+.catch-help-sheet .catch-guide { border-width: 0; }
+.catch-help-sheet Button.kit-primary { align-self: center; margin-top: 7px; }
+.kit-reward .kit-drop.catch-result { min-height: 182px; max-height: 296px; margin: 6px 3px; }
+.catch-result .catch-haul {
+    flex-grow: 1; flex-shrink: 1; min-height: 0; margin: 0; padding: 4px 7px 7px; border-width: 1px;
+    border-bottom-width: 2px; border-color: var(--line); border-radius: 13px; background-color: var(--surface);
+}
+.catch-result .catch-receipt-heading { display: flex; flex-direction: row; justify-content: center; align-items: center; height: 43px; flex-shrink: 0; }
+.catch-receipt-bag { width: 55px; height: 38px; margin-right: 7px; }
+.catch-receipt-title { font-size: 19px; }
+.catch-result .catch-pockets { height: auto; min-height: 0; flex-grow: 1; flex-basis: 0; flex-wrap: wrap; align-content: center; }
+.catch-result .catch-pocket { flex-grow: 0; flex-basis: auto; width: 25%; height: 100%; padding: 2px 3px; justify-content: center; }
+.catch-result .catch-three-across .catch-pocket { width: 33.3%; }
+.catch-result .catch-five-across .catch-pocket { width: 20%; }
+.catch-result .catch-two-rows .catch-pocket { height: 50%; }
+.catch-result .catch-pocket-well { max-height: 84px; border-width: 0; background-color: transparent; }
+.catch-result .catch-pocket-art { margin: 1px; }
+.catch-result .catch-pocket-name { display: flex; font-size: 16px; margin-top: 2px; flex-shrink: 0; }
+.catch-result .catch-five-across .catch-pocket-name { font-size: 14px; }

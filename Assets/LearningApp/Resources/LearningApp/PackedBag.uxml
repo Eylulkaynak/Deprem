@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Template name="Pockets" src="KitPockets.uxml" />
+  <ui:VisualElement name="BagArt" class="kit-shell" picking-mode="Ignore" style="background-image: url('SourceSkin/bag-interior.png');">
+    <ui:Instance template="Pockets" name="PackedItems" class="kit-pockets" picking-mode="Ignore" />
+  </ui:VisualElement>
+</ui:UXML>

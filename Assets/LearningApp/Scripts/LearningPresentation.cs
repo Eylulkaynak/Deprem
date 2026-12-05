@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -9,6 +10,76 @@ namespace Deprem.Learning
     public sealed partial class LearningAppController
     {
         private int pageRevision;
+        private string screenLook;
+        private VisualElement badgeNotice;
+        private LearningProfile noticeOwner;
+        private readonly Queue<LearningBadge> pendingNotices = new Queue<LearningBadge>();
+        private IVisualElementScheduledItem noticeTimer;
+
+        private static void BindChildPortrait(Image portrait, string avatar)
+        {
+            bool ada = avatar == "ada";
+            bool efe = avatar == "efe";
+            portrait.EnableInClassList("identity-ada", ada);
+            portrait.EnableInClassList("identity-efe", efe);
+            portrait.scaleMode = ScaleMode.ScaleToFit;
+            portrait.image = ada || efe ? null : Resources.Load<Texture2D>("LearningApp/Profile/ChildPortrait");
+        }
+
+        private void EditChildIdentity()
+        {
+            var profile = Profile;
+            var panel = Modal("", "");
+            panel.Clear();
+            panel.AddToClassList("identity-panel");
+            panel.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/ChildIdentity"));
+            Resources.Load<VisualTreeAsset>("LearningApp/ChildIdentityEditor").CloneTree(panel);
+            var nameField = panel.Q<TextField>("ChildNameInput");
+            var save = panel.Q<Button>("SaveIdentity");
+            nameField.SetValueWithoutNotify(profile.name);
+            save.SetEnabled(!string.IsNullOrWhiteSpace(nameField.value));
+            nameField.RegisterValueChangedCallback(change => save.SetEnabled(!string.IsNullOrWhiteSpace(change.newValue)));
+
+            var choices = new[] {
+                (button: panel.Q<Button>("ChooseDuo"), avatar: "duo"),
+                (button: panel.Q<Button>("ChooseAda"), avatar: "ada"),
+                (button: panel.Q<Button>("ChooseEfe"), avatar: "efe")
+            };
+            string draft = profile.avatar == "ada" || profile.avatar == "efe" ? profile.avatar : "duo";
+            void Select(string avatar)
+            {
+                draft = avatar;
+                foreach (var choice in choices)
+                    choice.button.EnableInClassList("identity-selected", choice.avatar == avatar);
+            }
+            foreach (var choice in choices)
+                choice.button.clicked += () => Select(choice.avatar);
+            Select(draft);
+            panel.Q<Button>("CancelIdentity").clicked += CloseModal;
+            save.clicked += () =>
+            {
+                if (string.IsNullOrWhiteSpace(nameField.value)) return;
+                var previousName = profile.name;
+                var previousAvatar = profile.avatar;
+                profile.name = nameField.value.Trim();
+                profile.avatar = draft;
+                if (!Save())
+                {
+                    profile.name = previousName;
+                    profile.avatar = previousAvatar;
+                    return;
+                }
+                CloseModal();
+                ShowProfile();
+            };
+        }
+
+        private void SetScreenLook(string style)
+        {
+            if (screenLook != null) safeArea.RemoveFromClassList(screenLook);
+            screenLook = style;
+            safeArea.AddToClassList(style);
+        }
 
         // One small vector icon set keeps navigation and status symbols consistent at every DPI.
         private VisualElement LineIcon(VisualElement parent, string symbol, string classes = "")
@@ -73,102 +144,231 @@ namespace Deprem.Learning
             return icon;
         }
 
-        private void RewardEmblem(VisualElement parent)
+        private static void Reveal(VisualElement item, string motion, long delay = 25)
         {
-            var emblem = Box(parent, "reward-emblem");
-            var star = Box(emblem, "reward-star"); star.pickingMode = PickingMode.Ignore;
-            // Vector geometry stays sharp on high-density screens; the menu icon is only 64px.
-            star.generateVisualContent += context => {
-                var painter = context.painter2D;
-                Vector2 center = star.contentRect.center;
-                float radius = Mathf.Min(star.contentRect.width, star.contentRect.height) * 0.46f;
-                painter.fillColor = new Color32(255, 197, 51, 255);
-                painter.strokeColor = new Color32(212, 142, 29, 255); painter.lineWidth = 3;
-                painter.BeginPath();
-                for (int i = 0; i < 10; i++)
-                {
-                    float angle = (i * 36 - 90) * Mathf.Deg2Rad;
-                    float distance = radius * (i % 2 == 0 ? 1 : 0.49f);
-                    var point = center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
-                    if (i == 0) painter.MoveTo(point); else painter.LineTo(point);
-                }
-                painter.ClosePath(); painter.Fill(); painter.Stroke();
-            };
+            item.AddToClassList(motion);
+            item.RegisterCallbackOnce<GeometryChangedEvent>(_ =>
+                item.schedule.Execute(() => item.AddToClassList("revealed")).StartingIn(delay));
         }
 
-        private void BuildHeader(string title, string subtitle)
+        private void QueueBadgeNotices(LearningBadge[] badges)
         {
-            var identity = Box(header, "identity grow");
-            Text(identity, title, "header-title");
-            Text(identity, subtitle, "header-subtitle");
+            if (noticeOwner != null && noticeOwner != Profile) ClearBadgeNotices();
+            noticeOwner = Profile;
+            foreach (var badge in badges) pendingNotices.Enqueue(badge);
+            if (noticeTimer == null) ShowNextBadgeNotice();
+        }
+
+        private void ShowNextBadgeNotice()
+        {
+            if (pendingNotices.Count == 0 || noticeOwner != Profile)
+            {
+                ClearBadgeNotices();
+                return;
+            }
+            var badge = pendingNotices.Dequeue();
+            badgeNotice.Q<Image>("NoticeArt").image = BadgeTexture(badge);
+            badgeNotice.Q<Label>("NoticeTitle").text = badge.title;
+            badgeNotice.style.visibility = Visibility.Visible;
+            badgeNotice.AddToClassList("notice-visible");
+            PlayCue(badgeTone);
+            noticeTimer = badgeNotice.schedule.Execute(() => {
+                badgeNotice.RemoveFromClassList("notice-visible");
+                noticeTimer = badgeNotice.schedule.Execute(ShowNextBadgeNotice).StartingIn(250);
+            }).StartingIn(3100);
+        }
+
+        private void ClearBadgeNotices()
+        {
+            noticeTimer?.Pause();
+            noticeTimer = null;
+            pendingNotices.Clear();
+            noticeOwner = null;
+            if (badgeNotice == null) return;
+            badgeNotice.RemoveFromClassList("notice-visible");
+            badgeNotice.style.visibility = Visibility.Hidden;
+        }
+
+        private void ShowEarnedBadgeSummary(LearningBadge[] earned, VisualElement parent, bool offerDetails = false)
+        {
+            if (earned.Length == 0) return;
+            var panel = Box(parent, "badge-announcement"); panel.name = "NewBadges";
+            var heading = Box(panel, "row"); LineIcon(heading, "stars");
+            Text(heading, earned.Length == 1 ? "Yeni rozet" : "Yeni rozetler", "eyebrow");
+            var chips = Box(panel, "badge-chips");
+            foreach (var badge in earned)
+            {
+                var chip = Box(chips, "badge-chip"); BadgeArt(chip, badge);
+                Text(chip, badge.title, "small");
+            }
+            Reveal(panel, "feedback-enter", 180);
+            if (offerDetails) Button(panel, earned.Length == 1 ? "Rozeti incele" : "Rozetleri incele",
+                () => PresentBadge(earned, 0), "secondary compact", "ViewEarnedBadges");
+        }
+        private void PresentBadge(LearningBadge[] earned, int index)
+        {
+            var badge = earned[index];
+            var panel = Modal("Rozet kazandın!", badge.title); panel.Clear();
+            panel.name = "BadgeCelebration"; panel.AddToClassList("award-sheet");
+            Text(panel, "YENİ ROZET!", "award-ribbon");
+            var emblem = Box(panel, "award-medal"); BadgeArt(emblem, badge); Reveal(emblem, "star-enter", 90);
+            Text(panel, badge.title, "title"); Text(panel, badge.description, "paragraph");
+            bool more = index + 1 < earned.Length;
+            Button(panel, more ? "Sonraki rozet için dokun" : "Devam için dokun", () => {
+                if (more) PresentBadge(earned, index + 1); else CloseModal();
+            }, "award-continue", "ContinueBadge");
+        }
+        private static Texture2D BadgeTexture(LearningBadge badge) => Resources.Load<Texture2D>("LearningApp/Badges/" + badge.id);
+
+        private static void BadgeArt(VisualElement parent, LearningBadge badge)
+        {
+            var image = new Image { image = BadgeTexture(badge),
+                scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+            image.AddToClassList("badge-art"); parent.Add(image);
+        }
+
+        private void BuildHeader(string title, string subtitle, Action toolbarReturn)
+        {
             header.tooltip = subtitle;
+            EnterPageMotion();
+            if (toolbarReturn == null)
+            {
+                var identity = Box(header, "identity grow");
+                Text(identity, title, "header-title");
+                Text(identity, subtitle, "header-subtitle");
+                Button(header, Profile.adult ? "Yetişkin" : "Çocuk", SwitchEducationMode, "secondary compact", "ModeSwitch");
+                return;
+            }
+            header.AddToClassList("source-hud");
+            Resources.Load<VisualTreeAsset>("LearningApp/AppToolbar").CloneTree(header);
+            header.Q<Label>("ToolbarTitle").text = title;
+            header.Q<Button>("OpenHeaderMenu").clicked += () => { PlayCue(clickTone); OpenHeaderMenu(toolbarReturn); };
+        }
+        private void EnterPageMotion(VisualElement content = null)
+        {
+            content ??= body.contentContainer;
             int revision = ++pageRevision;
-            body.contentContainer.RemoveFromClassList("page-visible");
-            body.contentContainer.AddToClassList("page-enter");
-            body.schedule.Execute(() => {
-                if (revision == pageRevision) body.contentContainer.AddToClassList("page-visible");
-            }).StartingIn(20);
+            content.AddToClassList("page-reset");
+            content.RemoveFromClassList("page-visible");
+            content.AddToClassList("page-enter");
+            content.schedule.Execute(() => {
+                if (revision != pageRevision) return;
+                content.RemoveFromClassList("page-reset");
+                content.AddToClassList("page-visible");
+            }).StartingIn(35);
         }
 
         private void BuildNavigation()
         {
             string[] keys = { "education", "games", "family", "profile" };
-            string[] names = { "Öğren", "Oyna", "Arkadaşlar", "Profilim" };
+            string[] names = { "Eğitim", "Oyunlar", "Arkadaşlar", "Profil" };
             for (int i = 0; i < keys.Length; i++)
             {
                 string key = keys[i];
+                if (Profile.adult && key == "games") continue;
                 var button = Button(nav, "", () => ShowTab(key), "nav-button", "Nav_" + key);
                 button.tooltip = names[i];
                 button.EnableInClassList("active", key == tab);
                 var iconWell = Box(button, "nav-icon-well");
-                LineIcon(iconWell, key, "nav-icon"); Text(button, names[i], "nav-label");
+                Box(iconWell, "source-nav-icon nav-" + key).pickingMode = PickingMode.Ignore;
+                Text(button, names[i], "nav-label"); Box(button, "nav-indicator").pickingMode = PickingMode.Ignore;
             }
+        }
+
+        private void RefreshProgressIndicators()
+        {
+            var streak = header.Q(className: "hud-streak");
+            if (streak != null)
+            {
+                int days = Profile.DisplayStreak(DateTime.Now);
+                streak.Q<Label>("StreakDays").text = days + " gün";
+                streak.EnableInClassList("active-streak", days > 0);
+            }
+            var counter = modalLayer.Q<Label>("MenuBadgeCount");
+            if (counter != null) counter.text = Profile.badges.Count + "/" + catalog.badges.Length;
+            bool unread = Profile.badges.Any(b => !b.seen);
+            header.EnableInClassList("has-unread-badges", unread);
+            if (!unread) return;
+            var profileButton = nav.Q<Button>("Nav_profile");
+            if (profileButton != null && profileButton.Q("UnseenBadgeDot") == null)
+            {
+                var dot = Box(profileButton.Q(className: "nav-icon-well"), "unseen-dot");
+                dot.name = "UnseenBadgeDot"; dot.pickingMode = PickingMode.Ignore;
+                profileButton.tooltip = "Profil · Yeni rozet";
+            }
+        }
+        private void SwitchEducationMode()
+        {
+            Profile.adult = !Profile.adult;
+            Save();
+            ShowTab("education");
+        }
+        private void OpenHeaderMenu(Action returnTo)
+        {
+            OpenModalLayer();
+            modalLayer.AddToClassList("toolbar-menu-open");
+            Resources.Load<VisualTreeAsset>("LearningApp/ToolbarMenu").CloneTree(modalLayer);
+            modalLayer.Q<Label>("MenuModeAction").text = Profile.adult ? "Çocuk moduna geç" : "Yetişkin moduna geç";
+            modalLayer.Q<Button>("DismissHeaderMenu").clicked += CloseModal;
+            modalLayer.Q<Button>("CloseHeaderMenu").clicked += CloseModal;
+            modalLayer.Q<Button>("ModeSwitch").clicked += () => { PlayCue(clickTone); SwitchEducationMode(); };
+            var settings = modalLayer.Q<Button>("Ayarlar");
+            settings.clicked += () => { PlayCue(clickTone); ShowSettings(); backAction = returnTo; };
+            modalLayer.Q<Button>("Rozet albümü").clicked += () => OpenBadgeAlbum(returnTo);
+            RefreshProgressIndicators();
+            settings.Focus();
+        }
+        private void OpenBadgeAlbum(Action returnTo)
+        {
+            PlayCue(clickTone);
+            ShowAchievements();
+            backAction = returnTo;
         }
 
         private void ShowEducation()
         {
-            ResetPage("Deprem Kahramanları", "Küçük adımlar, güvenli yarınlar.");
+            ResetPage("Ders listesi", "Deprem Kahramanları", toolbarReturn: () => ShowTab("education"));
+            SetScreenLook("lesson-index-screen");
             backAction = () => Confirm("Bugünlük bu kadar mı?", "İlerlemen kaydedildi. Yarın kaldığın yerden devam edebilirsin.", "Uygulamadan çık", Application.Quit);
             var courses = catalog.Courses(Profile.adult);
             int done = courses.Count(c => Profile.completed.Contains(c.id));
             var resume = courses.FirstOrDefault(c => c.id == Profile.resumeCourse);
             var next = resume ?? courses.FirstOrDefault(c => !Profile.completed.Contains(c.id)) ?? courses[0];
 
-            var greeting = Box(body, "greeting");
-            Text(greeting, "Merhaba, " + Profile.name + "!", "greeting-title");
-            Text(greeting, "Birlikte daha güvenli yarınlara.", "greeting-caption");
+            bool isReview = Profile.completed.Contains(next.id);
             var hero = Box(body, "card hero");
             var heroRow = Box(hero, "row");
             var intro = Box(heroRow, "grow");
-            Text(intro, "BUGÜNÜN KÜÇÜK ADIMI", "eyebrow");
-            Text(intro, Profile.adult ? "Bugün öğren.\nYarına hazırlan." : "Hazır olmayı\nbirlikte öğren.", "title hero-title");
-            Text(intro, "Bir ders, bir oyun.\nHer gün biraz daha hazır.", "subtitle");
+            Text(intro, resume != null ? "Yarım kalan ders" : isReview ? "Ders tekrarı" : "Sıradaki ders", "eyebrow");
+            Text(intro, next.title, "title hero-title");
+            Text(intro, next.subtitle, "subtitle");
             var artWell = Box(heroRow, "hero-art-well");
-            Box(artWell, "hero-orbit");
-            Art(artWell, "item-emergency-bag", "hero-art");
+            Art(artWell, next.icon, "hero-art");
             var badge = Box(artWell, "hero-badge row");
-            bool isReview = Profile.completed.Contains(next.id);
             LineIcon(badge, isReview ? "check" : "xp");
             Text(badge, isReview ? "TEKRAR" : "+30 XP", "hero-badge-text");
             var action = Button(hero, "", () => {
                 if (resume != null) StartCourse(resume.id, true); else PreviewCourse(next);
             }, "hero-action", resume != null ? "ResumeLesson" : "ContinueJourney");
             var actionCopy = Box(action, "grow");
-            Text(actionCopy, resume != null ? "Kaldığın yerden devam et" : done == courses.Length ? "Bilgini tazele" : done == 0 ? "Hadi başlayalım" : "Yolculuğa devam et", "action-title");
-            Text(actionCopy, next.title + "  ·  " + next.exercises.Length + " kısa adım", "action-caption");
+            Text(actionCopy, resume != null ? "Derse devam et" : isReview ? "Tekrar et" : "Dersi aç", "action-title");
+            Text(actionCopy, next.exercises.Length + " adım", "action-caption");
             LineIcon(action, "arrow", "action-arrow");
 
+            AddDailyReviewEntry(body, () => ShowTab("education"));
+            AddReviewEntry(body, () => ShowTab("education"));
             var stats = Box(body, "row stats dashboard-stats");
             JourneyStat(stats, Profile.xp.ToString(), "Toplam XP", "xp");
             JourneyStat(stats, Profile.DisplayStreak(DateTime.Now) + " gün", "Günlük seri", "streak");
             JourneyStat(stats, Profile.TotalStars.ToString(), "Yıldız", "stars");
             var summary = Box(body, "row spread journey-heading");
-            Text(summary, "Öğrenme yolculuğun", "section-title");
+            Text(summary, "Dersler", "section-title");
             Text(summary, done + " / " + courses.Length + " ders", "count-chip");
             Progress(body, (float)done / courses.Length);
+            if (!Profile.adult) Button(body, "Haritayı aç", () => {
+                Profile.hasLessonViewChoice = true; Profile.useLessonMap = true; Save(); ShowTab("education");
+            }, "secondary compact", "OpenLessonMap");
 
-            string[] chapters = { "Hazırlık seninle başlar", "Sarsıntı anında", "Her yerde güvende", "Sonrasında doğru adımlar", "Birbirimize ulaşalım", "Birlikte güçlüyüz", "Hazır olmak bir alışkanlık" };
-            string[] descriptions = { "Çantanı, aileni ve evini hazırla.", "Güvenli davranışları öğren.", "Farklı yerlerde öğrendiklerini uygula.", "Sakin kal, güvenle ilerle.", "İletişim kur, doğru bilgiye ulaş.", "Kendini ve çevrendekileri koru.", "Bilgini her gün güçlendir." };
             VisualElement chapter = null;
             for (int i = 0; i < courses.Length; i++)
             {
@@ -180,8 +380,7 @@ namespace Deprem.Learning
                     var chapterHeader = Box(chapter, "chapter-header row");
                     Text(chapterHeader, (i / 3 + 1).ToString("00"), "chapter-number");
                     var chapterCopy = Box(chapterHeader, "grow");
-                    Text(chapterCopy, Profile.adult ? "Hazırlık yolculuğu · " + (i / 3 + 1) : chapters[Math.Min(i / 3, chapters.Length - 1)], "chapter-title");
-                    Text(chapterCopy, Profile.adult ? "Bilgini günlük yaşamına taşı." : descriptions[Math.Min(i / 3, descriptions.Length - 1)], "small");
+                    Text(chapterCopy, string.IsNullOrEmpty(item.chapter) ? "Bölüm " + (i / 3 + 1) : item.chapter, "chapter-title");
                 }
                 if (i % 3 != 0) Box(chapter, "path-connector");
                 var row = Button(chapter, "", () => PreviewCourse(item), "path-row", "Course_" + item.id);
@@ -192,22 +391,24 @@ namespace Deprem.Learning
                 node.EnableInClassList("completed", complete); node.EnableInClassList("current", unlocked && !complete);
                 Art(node, item.icon, "path-art");
                 var details = Box(row, "path-text grow");
-                Text(details, "ADIM " + (i + 1).ToString("00") + (complete ? "  ·  TAMAMLANDI" : unlocked ? "  ·  SIRA SENDE" : ""), "step-label");
+                Text(details, "Ders " + (i + 1) + (complete ? " · Tamamlandı" : ""), "step-label");
                 Text(details, item.title, "path-name");
-                Text(details, complete ? "Bilgini tazele" : unlocked ? item.subtitle : "Önceki adımı tamamla", "small");
+                Text(details, item.subtitle, "small");
                 LineIcon(row, complete ? "check" : unlocked ? "arrow" : "lock", "path-status");
             }
             var guide = Box(body, "card guide-card");
-            Text(guide, "Birlikte daha güvendeyiz.", "section-title");
-            Text(guide, "Öğrendiklerini ailenle paylaş. Rehberin her zaman yanında.", "subtitle");
             Button(guide, "Deprem rehberini aç", ShowGuide, "secondary");
-            var institution = Box(body, "institution-footer");
+            AddInstitutionLogo(Box(body, "institution-footer"));
+        }
+
+        private static void AddInstitutionLogo(VisualElement parent)
+        {
             var logo = new Image {
                 image = Resources.Load<Texture2D>("LearningApp/Brand/imo-logo-full"),
                 scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore,
                 tooltip = "KTMMOB İnşaat Mühendisleri Odası"
             };
-            logo.AddToClassList("institution-logo"); institution.Add(logo);
+            logo.AddToClassList("institution-logo"); parent.Add(logo);
         }
 
         private void JourneyStat(VisualElement parent, string value, string label, string kind)
@@ -217,39 +418,74 @@ namespace Deprem.Learning
             Text(stat, label, "small");
         }
 
-        private void ShowGames()
+        private void ShowLessonMap()
         {
-            ResetPage("Oyun zamanı", "Öğrendiklerini deneyerek pekiştir.");
-            AddOnlineGameEntry();
-            Text(body, "KEŞFET · DENE · ÖĞREN", "eyebrow");
-            Text(body, "Bilgini oyuna taşı.", "title");
-            Text(body, "Her macera, daha hazır bir sen.", "subtitle");
-            var label = Box(body, "row spread journey-heading");
-            Text(label, "3D maceralar", "section-title"); Text(label, "3 keşif alanı", "count-chip");
-            GameCard("Yan Yana", "Ailenle hazırlan, birlikte güvenliğe ulaş.", "item-meet-family", () => OpenGame("adventure"), "Maceraya başla");
-            GameCard("Deprem Hikâyesi", "Hazırlıktan tahliyeye dört oynanabilir bölüm.", "item-drop-cover-hold", () => OpenGame("story"), "Hikâyeye gir");
-            GameCard("3D Pratik Alanı", "Hazırlık, korunma, tahliye ve yardım: altı aşamalı deprem senaryosu.", "item-first-aid", () => OpenGame("minigames"), "Pratik yap");
-            Text(body, "Kısa oyunlar", "section-title");
-            Text(body, "Bir oyun seç, becerilerini güçlendir.", "subtitle");
-            foreach (var level in catalog.Levels(Profile.adult))
+            ResetPage(string.Empty, string.Empty, toolbarReturn: () => ShowTab("education"));
+            SetScreenLook("journey-screen");
+            backAction = () => Confirm("Bugünlük bu kadar mı?", "Derslerine kaldığın yerden devam edebilirsin.", "Uygulamadan çık", Application.Quit);
+            var courses = catalog.Courses(false);
+            var map = Box(body, "lesson-map");
+            Resources.Load<VisualTreeAsset>("LearningApp/MapBadgeGoal").CloneTree(map);
+            map.Q<Button>("CloseLessonMap").clicked += () => { PlayCue(clickTone); OpenLessonList(); };
+            map.Q<Button>("MapBadgeGoal").clicked += () => OpenBadgeAlbum(() => ShowTab("education"));
+            RefreshMapBadgeGoal();
+            AddDailyReviewEntry(map, () => ShowTab("education"));
+            AddReviewEntry(map, () => ShowTab("education"));
+            var template = Resources.Load<VisualTreeAsset>("LearningApp/MapStep");
+            for (int i = 0; i < courses.Length; i++)
             {
-                var selected = level; var result = Profile.results.FirstOrDefault(r => r.id == level.SaveId);
-                GameCard(level.title, level.shortTitle + (result != null ? "\n" + result.stars + " yıldız  ·  " + result.score + " puan" : ""), level.previewTextureKey, () => StartMiniGame(selected), "Oyna");
+                var courseOnMap = courses[i];
+                bool done = Profile.completed.Contains(courseOnMap.id);
+                bool open = done || i == 0 || Profile.completed.Contains(courses[i - 1].id);
+                var step = template.Instantiate();
+                step.name = "Stop_" + courseOnMap.id;
+                map.Add(step); step.EnableInClassList("map-right", i % 2 == 1);
+                step.EnableInClassList("map-current", open && !done);
+                step.EnableInClassList("map-complete", done);
+                step.AddToClassList("chapter-" + (i / 3));
+                step.EnableInClassList("gold-road", done && i + 1 < courses.Length && !Profile.completed.Contains(courses[i + 1].id));
+                if (i + 1 == courses.Length) step.Q("Trail").style.display = DisplayStyle.None;
+                var node = step.Q<Button>("Stop"); node.name = "Map_" + courseOnMap.id;
+                node.SetEnabled(open); node.tooltip = courseOnMap.title;
+                step.Q<Label>("Number").text = (i + 1).ToString();
+                step.Q<Label>("Unit").text = courseOnMap.title;
+                step.Q<Label>("Status").text = done ? "Tamamlandı" : open ? courseOnMap.subtitle : "Kilitli";
+                node.clicked += () => {
+                    PlayCue(clickTone);
+                    if (Profile.resumeCourse == courseOnMap.id) StartCourse(courseOnMap.id, true);
+                    else PreviewCourse(courseOnMap);
+                };
+                if (open && !done)
+                    step.schedule.Execute(() => step.ToggleInClassList("map-pulse")).Every(1500);
             }
         }
 
-        private void GameCard(string title, string description, string icon, Action action, string button)
+        private (LearningBadge badge, int current, int target, string unit) NextChildBadgeGoal() =>
+            PendingBadgeProgress(forMap: true).OrderByDescending(g => (double)g.current / g.target)
+                .ThenByDescending(g => g.unit == "ders").ThenBy(g => g.target).FirstOrDefault();
+
+        private void RefreshMapBadgeGoal()
         {
-            bool is3D = title == "Yan Yana" || title == "Deprem Hikâyesi" || title == "3D Pratik Alanı";
-            var card = Box(body, "card game-panel" + (is3D ? " adventure-card" : ""));
-            card.EnableInClassList("featured-game", title == "Yan Yana");
-            var row = Box(card, "game-card");
-            var art = Box(row, "game-art-well"); Art(art, icon, "game-art");
-            var copy = Box(row, "grow");
-            if (is3D) Text(copy, title == "Yan Yana" ? "BİRLİKTE KEŞFET" : "3D DENEYİM", "eyebrow");
-            Text(copy, title, "title"); Text(copy, description, "subtitle");
-            var play = Button(card, "", action, "game-action row" + (title == "Yan Yana" ? "" : " secondary"), "Play_" + title);
-            Text(play, button, "grow"); LineIcon(play, "arrow");
+            var card = body.Q("MapBadgeGoal");
+            if (card == null) return;
+            var goal = NextChildBadgeGoal();
+            bool finished = goal.badge == null;
+            card.Q<Label>("GoalCaption").text = finished ? "Rozet albümü" : "Sıradaki rozet";
+            card.Q<Label>("GoalTitle").text = finished ? "Tüm rozetleri kazandın!" : goal.badge.title;
+            card.Q<Image>("GoalArt").image = finished ? Resources.Load<Texture2D>("LearningApp/Art/icon-star") : BadgeTexture(goal.badge);
+            int current = finished ? catalog.badges.Length : goal.current;
+            int target = finished ? catalog.badges.Length : goal.target;
+            card.Q<Label>("GoalCount").text = $"{current} / {target}";
+            card.Q("GoalFill").style.width = Length.Percent(100f * current / target);
+            var remaining = card.Q<Label>("GoalRemaining");
+            remaining.style.display = finished ? DisplayStyle.None : DisplayStyle.Flex;
+            if (!finished) remaining.text = goal.unit == "oyun" && goal.target == 1 && goal.badge.id != "first-step"
+                ? goal.badge.description : $"{target - current} {goal.unit} kaldı";
+        }
+        private void OpenLessonList()
+        {
+            Profile.hasLessonViewChoice = true; Profile.useLessonMap = false;
+            Save(); ShowEducation();
         }
     }
 }

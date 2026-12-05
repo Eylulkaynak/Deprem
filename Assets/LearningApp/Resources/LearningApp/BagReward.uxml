@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement name="BagReward" class="kit-reward">
+    <ui:VisualElement class="kit-stars">
+      <ui:VisualElement name="Star0" class="result-star" /><ui:VisualElement name="Star1" class="result-star center-star" /><ui:VisualElement name="Star2" class="result-star" />
+    </ui:VisualElement>
+    <ui:Label name="ResultTitle" class="kit-title" />
+    <ui:VisualElement name="ResultArt" class="kit-drop" picking-mode="Ignore" />
+    <ui:VisualElement class="kit-receipt">
+      <ui:VisualElement class="kit-metric"><ui:Label name="ResultScore" class="kit-value" /><ui:Label text="Puan" /></ui:VisualElement>
+      <ui:VisualElement class="kit-metric"><ui:Label name="ResultTime" class="kit-value" /><ui:Label text="Süre" /></ui:VisualElement>
+      <ui:VisualElement class="kit-metric"><ui:Label name="ResultErrors" class="kit-value" /><ui:Label text="Hata" /></ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="kit-bonuses">
+      <ui:Label text="Hız bonusu" /><ui:Label name="SpeedBonus" class="kit-bonus-value" />
+      <ui:Label text="İsabet bonusu" /><ui:Label name="AccuracyBonus" class="kit-bonus-value" />
+    </ui:VisualElement>
+    <ui:VisualElement name="ResultExtras" class="kit-extras" />
+    <ui:VisualElement name="ResultActions" class="kit-actions" />
+  </ui:VisualElement>
+</ui:UXML>

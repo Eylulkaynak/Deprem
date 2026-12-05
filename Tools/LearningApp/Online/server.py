@@ -17,6 +17,7 @@ import random
 import re
 import secrets
 import sqlite3
+import sys
 from socketserver import ThreadingMixIn
 import threading
 import time
@@ -25,6 +26,9 @@ from wsgiref.simple_server import WSGIServer, WSGIRequestHandler, make_server
 
 SOURCE_DIR = Path(__file__).resolve().parent
 ROOT = SOURCE_DIR.parents[2] if len(SOURCE_DIR.parents) >= 3 else SOURCE_DIR
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+from Services.Family import consents
 CATALOG = Path(os.environ.get("DEPREM_ONLINE_CATALOG",str(ROOT / "Assets/LearningApp/Resources/LearningApp/catalog.json")))
 TERMINAL = {"finished", "cancelled", "expired"}
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -38,14 +42,6 @@ class ApiError(Exception):
 def require(condition, message, status=400):
     if not condition:
         raise ApiError(status, message)
-
-
-def public_name(value):
-    require(isinstance(value, str), "Bir oyuncu adı yaz.")
-    value = value.strip()
-    require(1 <= len(value) <= 24 and not any(ord(c) < 32 for c in value),
-            "Oyuncu adı 1–24 karakter olmalı.")
-    return value
 
 
 def integer(value, minimum, maximum):
@@ -65,6 +61,7 @@ class OnlineService:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys=ON")
         self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.executescript(consents.SCHEMA)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS players (
                 id TEXT PRIMARY KEY, credential TEXT UNIQUE NOT NULL,
@@ -88,13 +85,28 @@ class OnlineService:
                 last_seen REAL NOT NULL, acknowledged INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY(room, player));
             CREATE TABLE IF NOT EXISTS results (
-                room TEXT NOT NULL REFERENCES rooms(id), player TEXT NOT NULL REFERENCES players(id),
+                room TEXT NOT NULL, player TEXT NOT NULL REFERENCES players(id),
                 game TEXT NOT NULL, adult INTEGER NOT NULL, score INTEGER NOT NULL,
                 elapsed REAL NOT NULL, outcome TEXT NOT NULL, finished REAL NOT NULL,
                 PRIMARY KEY(room, player));
             CREATE INDEX IF NOT EXISTS member_player ON members(player);
             CREATE INDEX IF NOT EXISTS result_board ON results(adult, game, finished);
         """)
+        # Old installations linked both players' earned results to one room. Keep independent
+        # results after either player exercises account deletion, including on upgraded databases.
+        if any(row["table"] == "rooms" for row in self.db.execute("PRAGMA foreign_key_list(results)")):
+            self.db.executescript("""
+                BEGIN IMMEDIATE;
+                ALTER TABLE results RENAME TO old_room_results;
+                CREATE TABLE results (room TEXT NOT NULL, player TEXT NOT NULL REFERENCES players(id),
+                    game TEXT NOT NULL, adult INTEGER NOT NULL, score INTEGER NOT NULL, elapsed REAL NOT NULL,
+                    outcome TEXT NOT NULL, finished REAL NOT NULL, PRIMARY KEY(room, player));
+                INSERT INTO results SELECT room,player,game,adult,score,elapsed,outcome,finished FROM old_room_results;
+                DROP TABLE old_room_results;
+                CREATE INDEX result_board ON results(adult,game,finished);
+                COMMIT;
+            """)
+        self.db.execute("UPDATE players SET name='Oyuncu ' || upper(substr(id,1,6)) WHERE name!='Oyuncu ' || upper(substr(id,1,6))")
         self.db.commit()
 
     def code(self, table):
@@ -111,7 +123,9 @@ class OnlineService:
         return self.db.execute("SELECT 1 FROM friends WHERE status='accepted' AND ((sender=? AND recipient=?) OR (sender=? AND recipient=?))", (a,b,b,a)).fetchone() is not None
 
     def friends(self, player, status="accepted", direction=None):
-        rows = self.db.execute("SELECT * FROM friends WHERE status=? AND (sender=? OR recipient=?)", (status,player,player))
+        rows = self.db.execute("""SELECT f.* FROM friends f JOIN players p ON p.id=CASE WHEN f.sender=? THEN f.recipient ELSE f.sender END
+            JOIN permissions a ON a.subject=p.credential AND a.scope='race' AND a.notice_version=?
+            WHERE status=? AND (sender=? OR recipient=?)""", (player,consents.VERSION,status,player,player))
         return [self.player_view(r["recipient"] if r["sender"] == player else r["sender"]) for r in rows
                 if direction is None or r[direction] == player]
 
@@ -299,7 +313,9 @@ class OnlineService:
         require(adult in {"true","false"} and scope in {"global","friends"} and period in {"all","week"}, "Geçersiz sıralama filtresi.")
         require(not game or (game,adult=="true") in self.levels, "Oyun bulunamadı.")
         params = [int(adult == "true"), self.clock()-7*86400 if period == "week" else 0]
-        where = "adult=? AND finished>=? AND score>0"
+        where = """adult=? AND finished>=? AND score>0 AND player IN
+            (SELECT p.id FROM players p JOIN permissions a ON a.subject=p.credential AND a.scope='race' AND a.notice_version=?)"""
+        params.append(consents.VERSION)
         if game:
             where += " AND game=?"
             params.append(game)
@@ -316,7 +332,7 @@ class OnlineService:
         entries = []
         me = None
         for rank,row in enumerate(rows,1):
-            entry = self.player_view(row["player"])
+            entry = {"id":row["player"], "name":"Oyuncu " + row["player"][:6].upper()}
             entry.update(rank=rank,score=row["score"],wins=row["wins"],played=row["played"])
             if row["player"] == player:
                 me = entry
@@ -332,6 +348,7 @@ class OnlineService:
                 return {"ok":True, "service":"deprem-online", "version":1, "serverTime":now}
             require(re.fullmatch(r"[a-f0-9]{64}",credential) is not None, "Çevrimiçi hesaba bağlan.", 401)
             digest = hashlib.sha256(credential.encode()).hexdigest()
+            self.db.execute("BEGIN IMMEDIATE")
             bucket = self.rate[digest]
             while bucket and bucket[0] < now-60:
                 bucket.popleft()
@@ -342,9 +359,21 @@ class OnlineService:
                 for k in list(self.rate):
                     if not self.rate[k] or self.rate[k][-1]<now-60:
                         del self.rate[k]
+            if method == "DELETE" and path == "/v1/account":
+                consents.erase_racer(self.db, digest)
+                return {"ok": True}
+            if method == "POST" and path == "/v1/account/authorize":
+                attempts = self.rate["approval:" + ip]
+                while attempts and attempts[0] <= now-600:
+                    attempts.popleft()
+                require(len(attempts) < 20, "Çok fazla kod denemesi. Daha sonra tekrar deneyin.", 429)
+                attempts.append(now)
+                grant = consents.redeem(self.db, digest, "race", payload.get("code"), int(now))
+                require(grant is not None, "Geçerli bir yarış izin kodu girin.", 403)
+                return {"ok": True, "id": grant["id"]}
+            require(consents.permitted(self.db, digest, "race"), "Yarış için yetişkin onayı gerekiyor.", 428)
             p = self.db.execute("SELECT * FROM players WHERE credential=?", (digest,)).fetchone()
             if method == "POST" and path == "/v1/session":
-                name = public_name(payload.get("name"))
                 if p is None:
                     recent = self.rate["register:"+ip]
                     while recent and recent[0]<now-3600:
@@ -352,10 +381,11 @@ class OnlineService:
                     require(len(recent)<40, "Yeni hesap sınırına ulaşıldı. Daha sonra tekrar dene.", 429)
                     recent.append(now)
                     player = secrets.token_hex(16)
-                    self.db.execute("INSERT INTO players VALUES (?,?,?,?,?)", (player,digest,name,self.code("players"),now))
+                    code = self.code("players")
+                    self.db.execute("INSERT INTO players VALUES (?,?,?,?,?)", (player,digest,"Oyuncu " + player[:6].upper(),code,now))
                 else:
                     player = p["id"]
-                    self.db.execute("UPDATE players SET name=?,last_seen=? WHERE id=?", (name,now,player))
+                    self.db.execute("UPDATE players SET name=?,last_seen=? WHERE id=?", ("Oyuncu " + player[:6].upper(),now,player))
             else:
                 require(p is not None, "Önce çevrimiçi hesabına bağlan.", 401)
                 player = p["id"]
@@ -369,7 +399,8 @@ class OnlineService:
                 return self.leaderboard(player,query)
             if method == "POST" and path == "/v1/friends/request":
                 code = str(payload.get("code","")).strip().upper().replace("-","")
-                other = self.db.execute("SELECT id FROM players WHERE code=?", (code,)).fetchone()
+                other = self.db.execute("SELECT p.id FROM players p JOIN permissions a ON a.subject=p.credential "
+                                        "AND a.scope='race' AND a.notice_version=? WHERE p.code=?", (consents.VERSION,code)).fetchone()
                 require(other is not None, "Bu arkadaş kodu bulunamadı.", 404)
                 other = other["id"]
                 require(other != player, "Kendine arkadaşlık isteği gönderemezsin.")
@@ -496,7 +527,7 @@ class WsgiApplication:
             logging.exception("Online API failed")
             status,data = 500,{"error":"Sunucu isteği tamamlayamadı. Tekrar dene."}
         body = json.dumps(data,ensure_ascii=False,allow_nan=False).encode("utf-8")
-        reason = {200:"OK",400:"Bad Request",401:"Unauthorized",403:"Forbidden",404:"Not Found",409:"Conflict",413:"Payload Too Large",429:"Too Many Requests",500:"Internal Server Error"}[status]
+        reason = {200:"OK",400:"Bad Request",401:"Unauthorized",403:"Forbidden",404:"Not Found",409:"Conflict",413:"Payload Too Large",428:"Precondition Required",429:"Too Many Requests",500:"Internal Server Error"}[status]
         start_response(f"{status} {reason}",[("Content-Type","application/json; charset=utf-8"),("Content-Length",str(len(body))),("Cache-Control","no-store"),("X-Content-Type-Options","nosniff")])
         return [body]
 

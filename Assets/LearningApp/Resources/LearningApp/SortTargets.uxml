@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Template name="OpenBag" src="PackedBag.uxml" />
+  <ui:Template name="Pockets" src="KitPockets.uxml" />
+  <ui:VisualElement name="SortTargets" class="sort-targets">
+    <ui:Button name="Çantaya koy" class="sort-bin">
+      <ui:Instance template="OpenBag" class="sort-vessel" picking-mode="Ignore" />
+      <ui:Label name="PackLabel" text="Çantaya koy" class="sort-caption" picking-mode="Ignore" />
+    </ui:Button>
+    <ui:Button name="Dışarıda bırak" class="sort-bin sort-home">
+      <ui:VisualElement name="DrawerArt" class="sort-vessel sort-drawer" picking-mode="Ignore" style="background-image: url('SourceSkin/home-drawer.png');">
+        <ui:Instance template="Pockets" name="DrawerItems" class="kit-pockets" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:Label name="LeaveLabel" text="Evde bırak" class="sort-caption" picking-mode="Ignore" />
+    </ui:Button>
+  </ui:VisualElement>
+</ui:UXML>

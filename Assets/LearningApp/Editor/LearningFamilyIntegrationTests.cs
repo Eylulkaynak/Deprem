@@ -18,7 +18,7 @@ namespace Deprem.Learning.Tests
     public sealed class LearningFamilyIntegrationTests
     {
         private static string Endpoint => Environment.GetEnvironmentVariable("DEPREM_FAMILY_TEST_URL") ?? "http://127.0.0.1:8791";
-        private const string ReportDirectory = "ClientExports/DepremApp/Family";
+        private static string ReportDirectory => Environment.GetEnvironmentVariable("DEPREM_FAMILY_TEST_REPORT_DIR") ?? "ClientExports/DepremApp/Family";
         private static readonly MethodInfo Click = typeof(Clickable).GetMethod("SimulateSingleClick", BindingFlags.NonPublic | BindingFlags.Instance);
         private static LearningAppController App => UnityEngine.Object.FindFirstObjectByType<LearningAppController>();
         private static VisualElement UI => App.GetComponent<UIDocument>().rootVisualElement;
@@ -26,6 +26,8 @@ namespace Deprem.Learning.Tests
         {
             var button = UI.Q<Button>(name);
             Assert.That(button, Is.Not.Null, name); Assert.That(button.enabledInHierarchy, Is.True, name);
+            for (var item = button.parent; item != null; item = item.parent)
+                if (item is Foldout section) section.value = true;
             Click.Invoke(button.clickable, new object[] { null, 0 });
         }
         private static IEnumerator WaitFor(Func<bool> condition, string message, float seconds = 35)
@@ -67,11 +69,23 @@ namespace Deprem.Learning.Tests
                 LearningFamilyConfig.EditorEndpointOverride = Endpoint;
                 LearningProgress.UseVerificationStore(Path.Combine(temporary, "child.json"));
                 SceneManager.LoadScene(LearningGameBridge.SceneName);
-                yield return new WaitForSecondsRealtime(.7f);
                 typeof(MobilePortraitGameView).GetMethod("ConfigureAndSelect", BindingFlags.NonPublic | BindingFlags.Static)
                     .Invoke(null, new object[] { 1080, 1920, "Family Review 1080x1920", false });
-                yield return new WaitForSecondsRealtime(.5f);
-                Assert.That(App, Is.Not.Null);
+                yield return WaitFor(() => App != null && App.Catalog != null && UI.Q<Button>("OpenHeaderMenu") != null,
+                    "The learning home did not open after the splash animation");
+                yield return new WaitForSecondsRealtime(1.2f); // The intro Timeline finishes its activation clip.
+                string email = Environment.GetEnvironmentVariable("DEPREM_TEST_PARENT");
+                string password = Environment.GetEnvironmentVariable("DEPREM_TEST_PASSWORD");
+                App.ShowTab("family"); Press("OpenParentPanel"); Press("ParentToggleRegister");
+                UI.Q<TextField>("VerificationEmail").value = email;
+                Press("SendVerificationEmail");
+                Assert.That(UI.Q<Label>("VerificationError").text, Does.Contain("ülkeyi"));
+                UI.Q<DropdownField>("VerificationCountry").index = 2;
+                Press("SendVerificationEmail");
+                yield return WaitFor(() => UI.Q<Button>("VerificationSignIn") != null && !App.FamilyService.Busy,
+                    "Parent e-mail request did not reach the local test mailbox");
+                Press("VerificationSignIn");
+                Assert.That(UI.Q<TextField>("ParentPassword"), Is.Not.Null);
                 App.ActiveProfile.name = "Ada";
                 App.ActiveProfile.CompleteCourse("child-0", DateTime.Now);
                 App.ActiveProfile.CompleteGame("child:bag-packing", 3, 900, DateTime.Now);
@@ -80,8 +94,26 @@ namespace Deprem.Learning.Tests
                 App.ActiveProfile.RecordMistake(question, "private-answer", "private-correct");
                 LearningProgress.Current.Save();
                 App.ShowTab("profile"); Press("Veli bağlantısı");
-                Assert.That(UI.Q<Button>("ChildCreateCode").enabledInHierarchy, Is.False, "Sharing needs explicit consent");
-                UI.Q<Toggle>("ChildShareConsent").value = true; Press("ChildCreateCode");
+                Assert.That(UI.Q<TextField>("ProgressApprovalCode"), Is.Not.Null, "Child screen after navigation: " +
+                    string.Join(", ", UI.Query<Button>().ToList().Select(b => b.name)));
+                Assert.That(UI.Q<Button>("ChildCreateCode"), Is.Null, "Sharing needs verified adult approval");
+                parentPhone = new GameObject("Family verification parent phone");
+                var parentService = parentPhone.AddComponent<LearningFamilyService>();
+                parentService.Initialize(new LearningProgress(Path.Combine(temporary, "parent.json")), App.Catalog);
+                bool completed = false; string error = null; FamilyPairCode permission = null;
+                parentService.SignIn(email, password, message => { error = message; completed = true; });
+                yield return WaitFor(() => completed && !parentService.Busy, "Parent login timed out");
+                Assert.That(parentService.ParentVerified, Is.True, error);
+                parentService.IssueApproval("progress", (grant, message) => { permission = grant; error = message; });
+                yield return WaitFor(() => !parentService.Busy, "Parent approval timed out");
+                Assert.That(permission, Is.Not.Null, error);
+                Assert.That(UI.Q<TextField>("ProgressApprovalCode"), Is.Not.Null, "Child screen before redeem: " +
+                    string.Join(", ", UI.Query<Button>().ToList().Select(b => b.name)));
+                UI.Q<TextField>("ProgressApprovalCode").value = permission.code; Press("AuthorizeProgress");
+                yield return WaitFor(() => !App.FamilyService.Busy && (UI.Q<Button>("ChildCreateCode") != null ||
+                    !string.IsNullOrEmpty(UI.Q<Label>("ChildConnectionError")?.text)), "Progress approval did not update the child screen");
+                Assert.That(UI.Q<Button>("ChildCreateCode"), Is.Not.Null, UI.Q<Label>("ChildConnectionError")?.text);
+                Press("ChildCreateCode");
                 yield return WaitFor(() => !App.FamilyService.Busy, "Child code creation timed out");
                 Assert.That(UI.Q<Label>("ChildPairCode"), Is.Not.Null, UI.Q<Label>("ChildConnectionError")?.text);
                 string code = UI.Q<Label>("ChildPairCode").text.Replace(" ", "");
@@ -89,14 +121,6 @@ namespace Deprem.Learning.Tests
                 yield return new WaitForSecondsRealtime(.3f); Layout("child connection"); Capture("child-connection");
                 yield return new WaitForSecondsRealtime(.2f);
 
-                parentPhone = new GameObject("Family verification parent phone");
-                var parentService = parentPhone.AddComponent<LearningFamilyService>();
-                parentService.Initialize(new LearningProgress(Path.Combine(temporary, "parent.json")), App.Catalog);
-                string email = "review-" + Guid.NewGuid().ToString("N") + "@example.test";
-                bool completed = false; string error = null;
-                parentService.Authenticate(email, "Birlikte2026!", "Derya", true, message => { error = message; completed = true; });
-                yield return WaitFor(() => completed && !parentService.Busy, "Parent account request timed out");
-                Assert.That(error, Is.Null); Assert.That(parentService.Children, Is.Empty);
                 completed = false;
                 parentService.LinkChild(code, message => { error = message; completed = true; });
                 yield return WaitFor(() => completed && !parentService.Busy, "Two phones did not link");
@@ -110,7 +134,7 @@ namespace Deprem.Learning.Tests
                 Assert.That(error, Is.Not.Null, "A consumed code must not be reusable");
 
                 App.ActiveProfile.adult = true; App.ShowTab("profile"); Press("Veli bağlantısı");
-                UI.Q<TextField>("ParentEmail").value = email; UI.Q<TextField>("ParentPassword").value = "Birlikte2026!";
+                UI.Q<TextField>("ParentEmail").value = email; UI.Q<TextField>("ParentPassword").value = password;
                 Press("ParentSubmit"); yield return WaitFor(() => !App.FamilyService.Busy, "Parent UI login timed out");
                 Assert.That(UI.Q("ParentChild_" + childId), Is.Not.Null, UI.Q<Label>("ParentAuthError")?.text);
                 yield return new WaitForSecondsRealtime(.3f); Layout("parent dashboard"); Capture("parent-dashboard");
@@ -146,6 +170,10 @@ namespace Deprem.Learning.Tests
                 offlinePhone = new GameObject("Family verification offline phone");
                 var offlineStore = new LearningProgress(Path.Combine(temporary, "offline.json"));
                 offlineStore.Data.Active.CompleteCourse("child-0", DateTime.Now); offlineStore.Save();
+                var savedDevice = new FamilyDeviceStore(offlineStore.SavePath + ".family.json", "http://127.0.0.1:9");
+                var credential = savedDevice.Add(offlineStore.Data.Active.id);
+                credential.token = FamilyDeviceStore.NewDeviceToken(); credential.enabled = true; credential.consentVersion = 1;
+                Assert.That(savedDevice.Save(), Is.True);
                 var offlineService = offlinePhone.AddComponent<LearningFamilyService>(); offlineService.Initialize(offlineStore, App.Catalog);
                 completed = false;
                 offlineService.CreateCode(offlineStore.Data.Active.id, (pair, message) => { error = message; completed = true; });
@@ -169,7 +197,31 @@ namespace Deprem.Learning.Tests
                 Assert.That(parentService.Children, Is.Empty);
                 Assert.That(App.ActiveProfile.completed, Does.Contain("child-0").And.Contain("child-1"));
                 Assert.That(App.ActiveProfile.TotalStars, Is.EqualTo(3));
-                File.WriteAllText(ReportDirectory + "/runtime-verification.txt", "PASS: real Unity UI consent, expiring one-use code, two independent phone clients, parent login/dashboard/report, private-data projection, background progress sync after page changes, parent locking, unreachable-network learning persistence, queued offline revocation, live access revocation and preserved local achievements.\nPASS: 1080x1920, 750x1334 and 1080x2340 portrait UI layout.\n");
+                var client = App.GetComponent<LearningOnlineClient>();
+                Assert.That(client.SetEndpoint(Endpoint), Is.True);
+                App.ShowTab("family");
+                Press("OnlineTab_play");
+                Assert.That(UI.Q("RaceApprovalCode"), Is.Not.Null);
+                Assert.That(client.HasSavedAccount, Is.False, "Visiting Friends must not create a race account");
+                Press("OpenParentPanel");
+                UI.Q<TextField>("ParentEmail").value = email; UI.Q<TextField>("ParentPassword").value = password;
+                Press("ParentSubmit");
+                yield return WaitFor(() => !App.FamilyService.Busy && UI.Q<Button>("ApproveRace") != null, "Guardian dashboard did not open");
+                Press("ApproveRace"); Press("İzin ver");
+                yield return WaitFor(() => UI.Q<Button>("ApplyApprovalHere") != null && !App.FamilyService.Busy, "Race approval did not appear");
+                Press("ApplyApprovalHere");
+                yield return WaitFor(() => client.Connected && !client.Busy, "Approved racer did not connect");
+                Assert.That(client.State.me.name, Does.StartWith("Oyuncu "));
+                App.ShowTab("profile"); Press("Ses ve profil ayarları"); Press("DeleteRaceAccount"); Press("Yarış hesabımı sil");
+                yield return WaitFor(() => !client.HasSavedAccount && !client.Busy, "Race deletion did not complete");
+                Assert.That(App.ActiveProfile.TotalStars, Is.EqualTo(3));
+                Press("Tamam"); Press("PrivacyPolicy");
+                Assert.That(UI.Q<ScrollView>("Body").Query<Label>().ToList().Any(l => l.text.Contains("Kids Web Services")), Is.True);
+                File.WriteAllText(ReportDirectory + "/runtime-verification.txt",
+                    "Unity requested a verification email for Cyprus and then signed in. A local simulated KWS mailbox supplied the signed browser return and submitted the guardian's password through the normal activation form. No external mail was sent.\n" +
+                    "Two independent Unity clients shared learning progress, revoked sharing, retained local progress offline and queued an offline stop.\n" +
+                    "The Friends screen waited for race permission. The approved player received a generated alias and deleted the account through Profile settings. Local stars were preserved.\n" +
+                    "Portrait layouts checked at 1080x1920, 750x1334 and 1080x2340.\n");
             }
             finally
             {

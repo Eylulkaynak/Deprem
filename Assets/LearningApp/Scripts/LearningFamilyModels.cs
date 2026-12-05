@@ -32,13 +32,25 @@ namespace Deprem.Learning
             var done = profile.completed.Where(courseIds.Contains).Distinct().OrderBy(id => id).ToArray();
             var games = profile.results.Where(r => gameIds.Contains(r.id) && r.stars > 0).GroupBy(r => r.id)
                 .Select(g => new LearningResult { id = g.Key, stars = Math.Clamp(g.Max(r => r.stars), 1, 3), score = Math.Clamp(g.Max(r => r.score), 0, 1000000) }).ToArray();
-            var topics = courses.Select(c => new FamilyReviewTopic {
-                courseId = c.id,
-                count = (int)Math.Clamp(profile.mistakes.Where(m => c.exercises.Any(e => e.kind != "info" && e.prompt == m.question)).Sum(m => (long)m.count), 0L, 1000000L)
-            }).Where(t => t.count > 0).ToArray();
+            var adultQuestions = catalog.Questions(true);
+            var childMistakes = profile.mistakes.Where(m => m.reviewWins < 2 && (m.mode == "child" ||
+                (string.IsNullOrEmpty(m.mode) && !adultQuestions.Any(q => q.MatchesPrompt(m.question))))).ToArray();
+            var bank = catalog.Questions(false);
+            var topics = new Dictionary<string, long>();
+            foreach (var mistake in childMistakes)
+            {
+                var question = LearningCatalog.FindSavedQuestion(bank, mistake);
+                if (question == null) continue;
+                var course = Array.Find(courses, c => Array.IndexOf(c.exercises, question) >= 0)
+                    ?? Array.Find(courses, c => c.exercises.Any(e => e.skill == question.skill && e.kind == "question"));
+                if (course == null) continue;
+                topics.TryGetValue(course.id, out long count);
+                topics[course.id] = count + mistake.count;
+            }
             bool hasResume = courseIds.Contains(profile.resumeCourse);
             return new FamilySnapshot {
-                name = profile.name, completed = done, results = games, reviewTopics = topics,
+                name = profile.name, completed = done, results = games,
+                reviewTopics = topics.Select(t => new FamilyReviewTopic { courseId = t.Key, count = (int)Math.Clamp(t.Value, 0L, 1000000L) }).ToArray(),
                 xp = done.Length * 30 + games.Length * 20,
                 streak = Math.Clamp(profile.streak, 0, 10000), longestStreak = Math.Clamp(profile.longestStreak, 0, 10000),
                 todayActivities = Math.Clamp(profile.todayActivities, 0, 10000), lastActivity = profile.lastActivity ?? "",
@@ -48,12 +60,15 @@ namespace Deprem.Learning
     }
     [Serializable] public sealed class FamilyProgressRequest { public FamilySnapshot progress; }
     [Serializable] public sealed class FamilyChild { public string id, linkedAt, updatedAt; public FamilySnapshot progress; }
-    [Serializable] public sealed class FamilyChildrenResponse { public FamilyChild[] children = Array.Empty<FamilyChild>(); public string serverTime; }
+    [Serializable] public sealed class FamilyPermission { public string id, scope, approvedAt, label; }
+    [Serializable] public sealed class FamilyChildrenResponse { public FamilyChild[] children; public FamilyPermission[] permissions; public bool verified; public string serverTime; }
     [Serializable] public sealed class FamilyGuardian { public string id, name, linkedAt; }
     [Serializable] public sealed class FamilyGuardiansResponse { public FamilyGuardian[] guardians = Array.Empty<FamilyGuardian>(); }
     [Serializable] public sealed class FamilyPairCode { public string code, expiresAt; }
-    [Serializable] public sealed class FamilyAuthRequest { public string email, password, name; }
-    [Serializable] public sealed class FamilySession { public string token, email, name, expiresAt; }
+    [Serializable] public sealed class FamilyVerificationRequest { public string email, country; }
+    [Serializable] public sealed class FamilyAuthRequest { public string email, password; }
+    [Serializable] public sealed class FamilySession { public string token, email, name, expiresAt; public bool verified; }
+    [Serializable] public sealed class FamilyApprovalRequest { public string scope; public int noticeVersion = 1; }
     [Serializable] public sealed class FamilyCodeRequest { public string code; }
     [Serializable] public sealed class FamilyOk { public bool ok; public string id, updatedAt; }
     [Serializable] public sealed class FamilyError { public string error, message; }
@@ -102,6 +117,8 @@ namespace Deprem.Learning
     {
         public string profileId, token, lastSyncUtc = "";
         public bool enabled, pendingStop;
+        public int consentVersion;
+        public string permissionId;
         [NonSerialized] public string uploadedJson, syncError;
         [NonSerialized] public float retryAfter;
         [NonSerialized] public int failures;

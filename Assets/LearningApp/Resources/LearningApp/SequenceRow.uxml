@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Button class="order-row">
+    <ui:Label name="OrderNumber" class="order-number" picking-mode="Ignore" />
+    <ui:Image name="OrderArt" class="order-art" picking-mode="Ignore" />
+    <ui:Label name="OrderLabel" class="order-label" picking-mode="Ignore" />
+    <ui:VisualElement class="order-handle" picking-mode="Ignore">
+      <ui:VisualElement class="order-grip-line" picking-mode="Ignore" />
+      <ui:VisualElement class="order-grip-line" picking-mode="Ignore" />
+      <ui:VisualElement class="order-grip-line" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:Label text="✓" class="order-mark" picking-mode="Ignore" />
+  </ui:Button>
+</ui:UXML>

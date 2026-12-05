@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement name="SceneTransition" class="scene-curtain">
+    <ui:VisualElement name="TransitionLogo" class="transition-logo" picking-mode="Ignore" />
+    <ui:Label text="Yükleniyor…" class="transition-caption" picking-mode="Ignore" />
+    <ui:ProgressBar name="TransitionProgress" low-value="0" high-value="1" picking-mode="Ignore" />
+  </ui:VisualElement>
+</ui:UXML>

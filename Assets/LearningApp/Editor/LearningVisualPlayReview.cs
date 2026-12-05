@@ -86,9 +86,63 @@ namespace Deprem.Learning.Editor
         }
         private static void CheckVisualStage(string game)
         {
+            var bag = UI.Q(className: "kit-board");
+            if (bag != null)
+            {
+                var count = bag.Q<Label>("BagCount").text;
+                Check(count.Contains(bag.name switch { "DangerBoard" => "kaldı", "MemoryBoard" => "eşya", _ => " / " }), game + ": missing progress");
+                if (bag.name == "QuizBoard")
+                {
+                    Check(!string.IsNullOrEmpty(bag.Q<Label>("QuizPrompt").text), game + ": missing question");
+                    var choices = bag.Query<Button>(className: "quiz-choice").ToList();
+                    Check(choices.Count == 3 && choices.All(b => b.Q<Image>("ChoiceArt").image != null &&
+                        !string.IsNullOrWhiteSpace(b.Q<Label>("ChoiceLabel").text) && b.worldBound.height >= 44 &&
+                        bag.worldBound.Contains(b.worldBound.center)), game + ": missing or inaccessible answer");
+                }
+                else if (bag.name == "CatchBoard")
+                {
+                    var field = bag.Q("CatchField"); var basket = field.Q("CatchBagArt");
+                    Check(field.resolvedStyle.backgroundImage.texture != null && basket.resolvedStyle.backgroundImage.texture != null &&
+                        field.worldBound.Contains(basket.worldBound.center) && bag.Q("CatchPockets").childCount >= 7, game + ": missing field, canvas bag or pockets");
+                }
+                else if (bag.name == "SequenceBoard")
+                {
+                    var cards = bag.Query<Button>(className: "order-row").ToList();
+                    Check(cards.Count >= 3 && cards.All(row => row.Q<Image>("OrderArt").image != null &&
+                        !row.Q<Label>("OrderLabel").isElided && row.worldBound.height >= 44) &&
+                        bag.Q<Button>("CheckOrder").enabledSelf, game + ": missing illustrated sorting cards or check button");
+                }
+                else if (bag.name == "MemoryBoard")
+                {
+                    var pads = bag.Query<Button>(className: "mem-pad").ToList();
+                    Check(pads.Count == 4 && pads.All(pad => pad.Q<Image>("PadArt").image != null && !pad.Q<Label>("PadLabel").isElided &&
+                        pad.worldBound.height >= 44 && bag.worldBound.Contains(pad.worldBound.center)) &&
+                        bag.Q<Button>("MemoryReplay") != null, game + ": missing memory pad, drawing or replay control");
+                }
+                else if (bag.name == "DangerBoard")
+                {
+                    var cards = bag.Query<Button>(className: "danger-card").ToList();
+                    Check(cards.Count >= 6 && cards.All(b => b.Q<Image>("ActionArt").image != null &&
+                        !string.IsNullOrWhiteSpace(b.Q<Label>("ActionName").text) && b.worldBound.height >= 44 &&
+                        bag.worldBound.Contains(b.worldBound.center)), game + ": missing or inaccessible hazard card");
+                }
+                else if (bag.name == "MatchBoard")
+                {
+                    var pairs = bag.Query<Button>(className: "match-pair").ToList();
+                    Check(pairs.Count >= 4 && pairs.All(row => row.Q<Image>("UseScene").image != null &&
+                        row.worldBound.height >= 44 && bag.worldBound.Contains(row.worldBound.center)), game + ": missing or inaccessible illustrated use");
+                }
+                else Check(bag.Q("BagArt").resolvedStyle.backgroundImage.texture != null, game + ": missing bag");
+                if (bag.name == "SortBoard") Check(bag.Q("DrawerArt").resolvedStyle.backgroundImage.texture != null &&
+                    !bag.Q("Çantaya koy").worldBound.Overlaps(bag.Q("Dışarıda bırak").worldBound), game + ": sorting destinations overlap or are missing");
+                foreach (var tile in bag.Query<Button>(className: "kit-tile").ToList())
+                    Check(tile.Q<Image>().image != null && !string.IsNullOrWhiteSpace(tile.Q<Label>("ItemName").text) &&
+                        tile.worldBound.width >= 44 && tile.worldBound.height >= 44 && bag.worldBound.Contains(tile.worldBound.center), game + ": inaccessible item " + tile.name);
+                return;
+            }
             var body = UI.Q<ScrollView>("Body");
             Check(!body.Query<Label>().ToList().Any(l => Visible(l) && !string.IsNullOrWhiteSpace(l.text) && (!l.ClassListContains("play-caption") || l.text.Length > 30)), game + ": long instruction in child gameplay");
-            Check(!body.Query<Button>().ToList().Any(b => Visible(b) && !string.IsNullOrWhiteSpace(b.text)), game + ": written button in child gameplay");
+            Check(!body.Query<Button>().ToList().Any(b => Visible(b) && !string.IsNullOrWhiteSpace(b.text) && b.name != "MiniBack" && b.name != "RestartRound"), game + ": text-only answer button in child gameplay");
             Check(body.Query<Image>().ToList().All(i => i.image != null), game + ": missing artwork");
             foreach (var button in body.Query<Button>().ToList().Where(Visible))
             {
@@ -101,35 +155,41 @@ namespace Deprem.Learning.Editor
         {
             LearningProgress.UseVerificationStore(Path.GetFullPath(".codex_tmp/learning-app/visual-" + Guid.NewGuid().ToString("N") + ".json"));
             LearningProgress.Current.Data.music = false; LearningProgress.Current.Data.effects = false;
-            SceneManager.LoadScene(LearningGameBridge.SceneName); Dimensions(1080,1920); yield return new EditorWaitForSeconds(.8f);
+            SceneManager.LoadScene(LearningGameBridge.SceneName); Dimensions(1080,1920); yield return null;
+            var opening = LearningAppRuntimeVerification.WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
             App.ShowTab("games"); yield return new EditorWaitForSeconds(.3f); Capture("games"); yield return new EditorWaitForSeconds(.2f);
             foreach (bool adult in new[] { false, true })
             {
                 App.ActiveProfile.adult = adult;
-                foreach (var definition in App.Catalog.Levels(adult).Where(l => l.type != "catch"))
+                foreach (var definition in App.Catalog.Levels(adult))
                 {
                     // Include every quiz scenario, including options previously missing images.
                     var source = JsonUtility.FromJson<LearningLevel>(JsonUtility.ToJson(definition));
                     if (source.type == "quiz") source.questionCount = source.questions.Length;
-                    App.StartMiniGame(source); yield return new EditorWaitForSeconds(.3f);
+                    App.StartMiniGame(source); if (UI.Q<Button>("BeginRound") != null) Press("BeginRound"); yield return new EditorWaitForSeconds(.3f);
                     var level = (LearningLevel)Field("miniLevel");
                     if (!adult) { CheckVisualStage(level.type); Capture(level.type); yield return new EditorWaitForSeconds(.15f); }
                     if (level.type == "bag")
                     {
                         Press("Tile_" + level.items.First(id => !level.correctItems.Contains(id)));
                         Check((int)Field("miniDone") == 0 && (int)Field("miniMistakes") == 1, "Incorrect bag item changed progress");
-                        if (!adult) { Check(UI.Q("MiniFeedback").Q("Symbol_replay") != null, "Wrong answer lacks shape feedback"); Press("MiniBack"); Press("ResumeMiniGame"); }
+                        if (!adult) { Check(UI.Q("MiniFeedback").ClassListContains("kit-retry") && UI.Q<Label>("BagMessage").text.Contains("dene"), "Wrong answer lacks retry feedback"); Press("MiniBack"); Press("ResumeMiniGame"); }
                         foreach (string id in level.correctItems) Press("Tile_" + id);
                     }
                     if (level.type == "sort") foreach (string id in level.items) { Press("Tile_" + id); Press(level.packItems.Contains(id) ? "Çantaya koy" : "Dışarıda bırak"); }
                     if (level.type == "match") foreach (var target in level.targets) { Press("Tile_" + target.accepts); Press(target.label); }
                     if (level.type == "danger") foreach (var target in level.actions.Where(a => a.dangerous)) Press("Tile_" + target.id);
-                    if (level.type == "sequence") foreach (var round in level.rounds) foreach (var step in round.steps) Press("Step_" + step.id);
+                    if (level.type == "sequence") foreach (var round in level.rounds) LearningAppRuntimeVerification.SolveOrder(round);
                     if (level.type == "quiz") foreach (var question in level.questions)
                     {
                         yield return new EditorWaitForSeconds(.1f);
                         if (!adult) CheckVisualStage("quiz: " + question.prompt);
                         Press("MiniChoice_" + Array.FindIndex(question.choices, c => c.correct));
+                    }
+                    if (level.type == "catch")
+                    {
+                        var catching = LearningAppRuntimeVerification.CatchRound(level);
+                        while (catching.MoveNext()) yield return catching.Current;
                     }
                     if (level.type == "memory")
                     {
@@ -155,30 +215,10 @@ namespace Deprem.Learning.Editor
                 Dimensions(size.x,size.y);
                 foreach (var level in App.Catalog.Levels(false))
                 {
-                    App.StartMiniGame(level); yield return new EditorWaitForSeconds(.3f); CheckVisualStage(level.type + " " + size);
+                    App.StartMiniGame(level); if (UI.Q<Button>("BeginRound") != null) Press("BeginRound"); yield return new EditorWaitForSeconds(.3f); CheckVisualStage(level.type + " " + size);
                     if (level.type == "sort") { Capture("sort-" + size.x); yield return new EditorWaitForSeconds(.15f); }
                 }
                 report.Add("PASS: all eight child games at " + size + ": short optional captions, artwork present, 44+ touch targets, no horizontal overflow.");
-            }
-            Dimensions(1080,1920);
-            foreach (bool adult in new[] { false, true })
-            {
-                App.ActiveProfile.adult = adult;
-                var level = App.Catalog.Levels(adult).First(l => l.type == "catch"); App.StartMiniGame(level); yield return new EditorWaitForSeconds(.4f);
-                if (!adult) { CheckVisualStage("catch"); Capture("catch"); yield return new EditorWaitForSeconds(.2f); }
-                double deadline = EditorApplication.timeSinceStartup + 55;
-                while ((bool)Field("miniActive") && EditorApplication.timeSinceStartup < deadline)
-                {
-                    var field = UI.Q("CatchField");
-                    var good = field.Query<Image>(className:"catch-item").ToList().FirstOrDefault(i => level.goodItems.Any(id => ((Texture2D)i.image).name == App.Catalog.Item(id).textureKey));
-                    float x = good != null ? good.worldBound.center.x : field.worldBound.xMin + 30;
-                    var e = new Event { type = EventType.MouseDown, button = 0, mousePosition = new Vector2(x,field.worldBound.yMax-40) };
-                    using (var down = PointerDownEvent.GetPooled(e)) { down.target = field; field.SendEvent(down); }
-                    e.type = EventType.MouseUp;
-                    using (var up = PointerUpEvent.GetPooled(e)) { up.target = field; field.SendEvent(up); }
-                    yield return null;
-                }
-                Check(!(bool)Field("miniActive"), "Catch did not finish"); report.Add("PASS: " + level.SaveId + " via pointer input.");
             }
             report.Add("COMPLETE: all 16 game modes; all child quiz scenarios; silent play; isolated save restored.");
         }

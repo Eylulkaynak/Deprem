@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="mem-slot" picking-mode="Ignore">
+    <ui:VisualElement class="mem-slot-well" picking-mode="Ignore">
+      <ui:Label name="SlotNumber" class="mem-slot-number" picking-mode="Ignore" />
+      <ui:Image name="SlotArt" class="mem-slot-art" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:Label name="SlotName" class="mem-slot-name" picking-mode="Ignore" />
+  </ui:VisualElement>
+</ui:UXML>

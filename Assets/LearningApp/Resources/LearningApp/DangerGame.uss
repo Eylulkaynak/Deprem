@@ -1,0 +1,61 @@
+.danger-board .kit-heading-row { min-height: 46px; padding: 0 4px; }
+.danger-board .kit-title { font-size: 26px; letter-spacing: -0.6px; }
+.danger-board .kit-count { font-size: 16px; }
+.danger-board .kit-drop { display: none; }
+.danger-board .kit-shelf {
+    min-height: 0; max-height: 765px; flex-grow: 1; margin: 0 -1px;
+    flex-direction: row; flex-wrap: wrap; align-content: flex-start;
+}
+.danger-board .kit-feedback {
+    height: 54px; min-height: 54px; margin: 0 3px 4px; padding: 0 8px;
+    border-left-width: 3px; border-left-color: var(--line); background-color: var(--tint);
+}
+.danger-board .kit-retry .kit-message { color: var(--muted); }
+.danger-cell { width: 50%; min-width: 0; min-height: 0; flex-shrink: 0; padding: 3px; }
+.danger-cell Button.danger-card {
+    flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; margin: 0; padding: 4px 6px 5px;
+    align-items: stretch; justify-content: center; background-image: none; background-color: var(--surface);
+    border-width: 1px; border-bottom-width: 3px; border-color: var(--line); border-radius: 13px;
+}
+.danger-cell Button.danger-card:hover, .danger-cell Button.danger-card:focus { background-color: var(--tint); border-color: var(--focus); }
+.danger-cell Button.danger-card:active { background-color: var(--selected); }
+.danger-art-well { min-height: 0; flex-grow: 1; flex-basis: 0; }
+.danger-art { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.danger-name, .danger-review-label {
+    -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf");
+    -unity-font-style: normal; -unity-text-align: middle-center; white-space: normal;
+    color: var(--ink); min-width: 0; margin: 0; padding: 0; flex-shrink: 0;
+}
+.danger-name { font-size: 17px; margin: 2px 1px 0; }
+.danger-mark {
+    display: none; position: absolute; top: 4px; right: 4px; border-radius: 7px; margin: 0; padding: 1px 6px;
+    color: var(--surface); font-size: 13px; -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.danger-cell Button.danger-card:disabled { opacity: 1; }
+.danger-cell Button.danger-found:disabled { background-color: #ecf1df; border-color: #819b74; }
+.danger-cell Button.danger-safe:disabled { background-color: var(--paper); border-color: var(--line); }
+.danger-found .danger-mark { display: flex; background-color: #47674a; }
+.danger-safe .danger-mark { display: flex; background-color: var(--soft-line); color: var(--muted); }
+.danger-safe .danger-art { opacity: 0.68; }
+.adult .danger-cell Button.danger-card { flex-direction: row; align-items: center; padding: 4px 7px 4px 4px; }
+.adult .danger-art-well { width: 43%; height: 100%; flex-basis: auto; flex-grow: 0; flex-shrink: 0; }
+.adult .danger-name {
+    min-width: 0; flex-grow: 1; flex-basis: 0; flex-shrink: 1; padding: 0 0 0 5px; margin: 0;
+    font-size: 16px; -unity-text-align: middle-left;
+}
+.adult .danger-found .danger-name, .adult .danger-safe .danger-name { padding-top: 14px; }
+.kit-reward .kit-drop.danger-result { min-height: 195px; max-height: 336px; margin: 8px 3px 4px; }
+.danger-review { min-height: 0; flex-grow: 1; }
+.danger-review-pair { min-height: 0; flex-direction: row; flex-grow: 1; flex-basis: 0; }
+.danger-review-panel {
+    flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; padding: 5px 8px 7px;
+    border-width: 1px; border-bottom-width: 2px; border-radius: 12px;
+}
+.danger-risk-panel { margin-right: 3px; border-color: #c9ac8d; background-color: #fbefdd; }
+.danger-safe-panel { margin-left: 3px; border-color: #a5b599; background-color: #edf1e2; }
+.danger-category { margin: 0; padding: 0; flex-shrink: 0; font-size: 15px; -unity-text-align: middle-center; -unity-font-style: bold; }
+.danger-risk-panel .danger-category { color: #865437; }
+.danger-safe-panel .danger-category { color: #42604a; }
+.danger-review-art { flex-grow: 1; flex-basis: 0; min-height: 0; }
+.danger-review-label { font-size: 17px; }
+.danger-review-note { flex-shrink: 0; margin: 6px 4px 0; padding: 0; font-size: 16px; color: var(--muted); white-space: normal; -unity-text-align: middle-center; }

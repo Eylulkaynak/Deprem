@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="guide-book">
+    <ui:Label text="Deprem rehberi" class="arcade-heading"/>
+    <ui:VisualElement class="guide-sheet">
+      <ui:Label name="Tag" class="guide-tag"/>
+      <ui:VisualElement name="Art" class="guide-illustration"/>
+      <ui:Label name="GuideTitle" class="guide-heading"/>
+      <ui:Label name="Summary" class="guide-summary"/>
+      <ui:VisualElement name="Points" class="guide-points"/>
+      <ui:Label name="Index" class="guide-index"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="Dots" class="reader-dots"/>
+    <ui:VisualElement name="Pages" class="book-actions"/>
+  </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="quiz-review">
+    <ui:VisualElement name="QuizReviewScene" class="story-window quiz-recap-scene" picking-mode="Ignore" />
+    <ui:VisualElement class="quiz-review-card">
+      <ui:Image name="ReviewScene" class="quiz-review-art" picking-mode="Ignore" />
+      <ui:VisualElement class="quiz-review-copy" picking-mode="Ignore">
+        <ui:Label name="ReviewSituation" class="quiz-review-situation" />
+        <ui:Label name="ReviewPrompt" class="quiz-review-prompt" />
+        <ui:Label name="ReviewAnswer" class="quiz-review-answer" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="quiz-review-nav">
+      <ui:Button name="ReviewPrevious" text="‹  Önceki" class="kit-link" />
+      <ui:Label name="ReviewCount" class="quiz-review-count" />
+      <ui:Button name="ReviewNext" text="Sonraki  ›" class="kit-link" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

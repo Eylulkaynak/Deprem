@@ -55,31 +55,32 @@ namespace Deprem.Learning
         private IEnumerable<string> ExerciseVoice(LearningExercise exercise)
         {
             if (exercise.kind == "info") return new[] { exercise.title, exercise.text };
-            return new[] { exercise.prompt, "Seçenekleri dinleyelim." }.Concat(exercise.choices.Select(c => c.label));
+            return new[] { exercise.situation, exercise.prompt }.Concat(exercise.choices.Select(c => c.label));
         }
 
-        private void Narrate(IEnumerable<string> lines, bool? automatic = null)
+        private void Narrate(IEnumerable<string> lines, bool? automatic = null, float startDelay = .18f)
         {
             StopNarration();
             narrationContext = lines.Where(s => !string.IsNullOrWhiteSpace(s)).ToArray();
             UpdateNarrationControls();
-            if ((automatic ?? !Profile.adult) && Profile.voiceEnabled && Profile.voiceAutoplay) PlayNarration();
+            if ((automatic ?? !Profile.adult) && Profile.voiceEnabled && Profile.voiceAutoplay) StartNarration(startDelay);
         }
 
-        private void PlayNarration()
+        private void PlayNarration() => StartNarration(.18f);
+
+        private void StartNarration(float startDelay)
         {
             StopNarration();
             if (narrator == null || !Profile.voiceEnabled || narrationContext.Length == 0 || narrationPaused || store.Data.volume * Profile.voiceVolume <= .001f) return;
             narrationActive = true;
             narrator.volume = store.Data.volume * Profile.voiceVolume;
             UpdateNarrationControls();
-            StartCoroutine(PlayNarrationSequence(narrationContext, narrationRevision));
+            StartCoroutine(PlayNarrationSequence(narrationContext, narrationRevision, startDelay));
         }
 
-        private IEnumerator PlayNarrationSequence(string[] lines, int revision)
+        private IEnumerator PlayNarrationSequence(string[] lines, int revision, float startDelay)
         {
-            // Avoid speaking over a tap or an immediately replaced page.
-            yield return new WaitForSecondsRealtime(.18f);
+            yield return new WaitForSecondsRealtime(startDelay);
             foreach (string line in lines)
             {
                 if (revision != narrationRevision) yield break;
@@ -140,10 +141,10 @@ namespace Deprem.Learning
             narrationReplay = narrationStop = null; narrationStatus = null;
         }
 
-        private void NarrationControls(VisualElement parent)
+        private void NarrationControls(VisualElement parent, string replayName = "NarrationReplay")
         {
             var controls = Box(parent, "narration-controls"); controls.name = "NarrationControls";
-            narrationReplay = Button(controls, "Dinle", PlayNarration, "secondary compact", "NarrationReplay", false);
+            narrationReplay = Button(controls, "Dinle", PlayNarration, "secondary compact", replayName, false);
             narrationReplay.tooltip = "Bu bölümü kadın anlatıcıdan dinle";
             narrationStop = Button(controls, "Durdur", StopNarration, "secondary compact", "NarrationStop", false);
             narrationStatus = Text(controls, "", "small narration-status");

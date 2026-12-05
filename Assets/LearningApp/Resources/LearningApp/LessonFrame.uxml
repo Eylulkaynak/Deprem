@@ -1,0 +1,34 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="lesson-frame">
+    <ui:VisualElement class="lesson-toolbar">
+      <ui:VisualElement class="lesson-controls">
+        <ui:Button name="LeaveLesson" text="‹" class="lesson-tool" tooltip="Haritaya dön" />
+        <ui:Button name="RestartLesson" text="↻" class="lesson-tool" tooltip="Yeniden başla" />
+      </ui:VisualElement>
+      <ui:Label name="Chapter" class="reader-kicker" />
+      <ui:VisualElement class="lesson-tools-end">
+        <ui:Button name="LessonSettings" class="reader-settings" tooltip="Ayarlar" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Label name="Heading" class="reader-heading" />
+    <ui:VisualElement name="Meter" class="reader-meter" />
+    <ui:VisualElement name="Stats" class="reader-stats">
+      <ui:Label name="Hearts" class="reader-hearts" />
+      <ui:Label name="Section" class="reader-section" />
+      <ui:Label name="LessonPoints" class="reader-points" />
+    </ui:VisualElement>
+    <ui:VisualElement name="Dots" class="reader-dots" />
+    <ui:VisualElement name="Card" class="lesson-paper">
+      <ui:VisualElement name="Illustration" class="lesson-illustration"/>
+      <ui:Label name="Title" class="lesson-name"/>
+      <ui:VisualElement name="Copy" class="lesson-copy"/>
+      <ui:VisualElement name="Choices" />
+      <ui:VisualElement name="Feedback" />
+      <ui:VisualElement name="Actions" class="lesson-actions" />
+    </ui:VisualElement>
+    <ui:VisualElement class="lesson-footer">
+      <ui:VisualElement name="ReaderActions" class="reader-actions"/>
+      <ui:VisualElement name="Listen"/>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

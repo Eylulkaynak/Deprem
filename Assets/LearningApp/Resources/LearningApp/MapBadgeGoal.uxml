@@ -1,0 +1,25 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="map-heading" picking-mode="Ignore">
+    <ui:VisualElement class="map-title-group" picking-mode="Ignore">
+      <ui:VisualElement class="journey-logo" picking-mode="Ignore" />
+      <ui:Button name="CloseLessonMap" text="Ders listesi  ›" class="map-index-link" />
+    </ui:VisualElement>
+    <ui:Button name="MapBadgeGoal" class="map-badge-goal" tooltip="Rozet albümünü aç">
+      <ui:VisualElement class="goal-link" picking-mode="Ignore">
+        <ui:Label name="GoalCaption" text="Sıradaki rozet" class="goal-caption" picking-mode="Ignore" />
+        <ui:Label text="›" class="goal-link-arrow" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:VisualElement class="goal-heading" picking-mode="Ignore">
+        <ui:Image name="GoalArt" class="goal-art" picking-mode="Ignore" />
+        <ui:Label name="GoalTitle" class="goal-title" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:Label name="GoalRemaining" class="goal-remaining" picking-mode="Ignore" />
+      <ui:VisualElement class="goal-progress" picking-mode="Ignore">
+        <ui:VisualElement class="goal-track" picking-mode="Ignore">
+          <ui:VisualElement name="GoalFill" class="goal-fill" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:Label name="GoalCount" class="goal-count" picking-mode="Ignore" />
+      </ui:VisualElement>
+    </ui:Button>
+  </ui:VisualElement>
+</ui:UXML>

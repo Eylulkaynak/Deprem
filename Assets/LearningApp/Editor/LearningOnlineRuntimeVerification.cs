@@ -85,9 +85,30 @@ namespace Deprem.Learning.Editor
             App.ActiveProfile.voiceAutoplay = false;
             var other = new GameObject("Online verification peer"); UnityEngine.Object.DontDestroyOnLoad(other);
             peer = other.AddComponent<LearningOnlineClient>(); peer.Initialize("peer","Yarış Arkadaşı",Path.Combine(runFolder,"peer.json"));
-            Check(peer.SetEndpoint("http://127.0.0.1:8766"),"Peer endpoint failed"); peer.Connect();
-            Check(Client.SetEndpoint("http://127.0.0.1:8766"),"App endpoint failed");
+            string url = Environment.GetEnvironmentVariable("DEPREM_FAMILY_TEST_URL") ?? "http://127.0.0.1:8787";
+            Check(Uri.TryCreate(url, UriKind.Absolute, out var address) && address.IsLoopback, "Use the local verification service.");
+            Check(peer.SetEndpoint(url) && Client.SetEndpoint(url), "Verification endpoint failed");
+            string email = Environment.GetEnvironmentVariable("DEPREM_TEST_PARENT");
+            string password = Environment.GetEnvironmentVariable("DEPREM_TEST_PASSWORD");
+            Check(!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(password), "Supply a verified synthetic guardian for the local test.");
+            LearningFamilyConfig.EditorEndpointOverride = url;
+            var guardian = other.AddComponent<LearningFamilyService>();
+            guardian.Initialize(new LearningProgress(Path.Combine(runFolder,"guardian.json")), App.Catalog);
+            LearningFamilyConfig.EditorEndpointOverride = null;
+            guardian.SignIn(email,password,_ => { });
+            yield return Await(() => !guardian.Busy, "Guardian login timed out");
+            Check(guardian.ParentVerified, "The local test guardian needs a verified account.");
+            foreach (var racer in new[] { peer, Client })
+            {
+                FamilyPairCode grant = null;
+                guardian.IssueApproval("race",(value,_) => grant = value);
+                yield return Await(() => !guardian.Busy, "Permission timed out");
+                Check(grant != null, "Could not obtain a race permission");
+                racer.AuthorizeRace(grant.code,racer.Connect);
+                yield return Await(() => racer.Connected && !racer.Busy, "Racer did not activate");
+            }
             Screen("friends"); yield return Await(() => Client.Connected && peer.Connected && !Client.Busy && !peer.Busy,"Clients did not connect");
+            UI.Q<Foldout>("AddOnlineFriend").value = true;
             UI.Q<TextField>("FriendCode").value = peer.State.me.code; Press("SendFriendRequest");
             yield return Await(() => peer.State.incoming.Length==1 && !peer.Busy,"Friend request not delivered");
             peer.Respond(Client.State.me.id,true);
@@ -129,7 +150,7 @@ namespace Deprem.Learning.Editor
                     if (round.type=="match") foreach (var target in round.targets) { Press("Tile_" + target.accepts); Press(target.label); }
                     if (round.type=="quiz") foreach (var q in round.questions) Press("MiniChoice_" + Array.FindIndex(q.choices,c => c.correct));
                     if (round.type=="danger") foreach (var target in round.actions.Where(a => a.dangerous)) Press("Tile_" + target.id);
-                    if (round.type=="sequence") foreach (var q in round.rounds) foreach (var step in q.steps) Press("Step_" + step.id);
+                    if (round.type=="sequence") foreach (var q in round.rounds) LearningAppRuntimeVerification.SolveOrder(q);
                     if (round.type=="memory")
                     {
                         yield return Await(() => !(bool)Field("memoryWatching"),"Memory demonstration did not finish",15);

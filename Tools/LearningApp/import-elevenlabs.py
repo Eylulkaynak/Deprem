@@ -36,8 +36,10 @@ def write(path, value):
 
 def make_plan():
     manifest, catalog = read(MANIFEST), read(RESOURCES / "catalog.json")
-    by_text = {entry["text"]: entry for entry in manifest["entries"]}
-    priority = []
+    by_text = {entry["text"]: entry for entry in manifest["entries"]
+               if not entry.get("sourceResource") and not entry.get("joinedResources")}
+    # Receipts and the web import refer to the original queue indices.
+    priority = [text for job in read(PLAN)["jobs"] for text in job["texts"]] if PLAN.exists() else []
     children = [c for c in catalog["courses"] if c["id"].startswith("child-")]
     # Long educational passages first; their exported files are independently resumable.
     for course in children:
@@ -67,12 +69,18 @@ def make_plan():
         spoken = by_text[text]["spoken"]
         if spoken in seen:
             continue
-        seen.add(spoken)
         prompt = "[gently] " + spoken
         digest = hashlib.sha256((VOICE + MODEL + "loudnorm-v1" + prompt).encode()).hexdigest()[:24]
+        resource = "LearningApp/Narration/Clips/" + digest
+        entry = by_text[text]
+        if (entry.get("provider") == "ElevenLabs" and entry.get("voice") == VOICE and entry.get("model") == MODEL
+                and entry["resource"] != resource and (RESOURCES.parent / (entry["resource"] + ".mp3")).is_file()):
+            # A previously authored local edit, such as the shorter sequence-game introduction.
+            continue
+        seen.add(spoken)
         jobs.append(dict(index=len(jobs), spoken=spoken, prompt=prompt,
-                         texts=[e["text"] for e in manifest["entries"] if e["spoken"] == spoken],
-                         resource="LearningApp/Narration/Clips/" + digest))
+                         texts=[e["text"] for e in by_text.values() if e["spoken"] == spoken],
+                         resource=resource))
     plan = dict(provider="ElevenLabs", voice=VOICE, model=MODEL, jobs=jobs)
     write(PLAN, plan)
     return plan

@@ -1,0 +1,63 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="ChildProfile.uss" />
+  <Style src="ChildIdentity.uss" />
+  <ui:VisualElement name="ChildProfile" class="field-profile">
+    <ui:VisualElement class="profile-hero">
+      <ui:VisualElement class="portrait-landscape">
+        <ui:VisualElement picking-mode="Ignore" class="portrait-trees" />
+        <ui:VisualElement picking-mode="Ignore" class="portrait-park" />
+        <ui:Image name="ChildPortrait" picking-mode="Ignore" class="profile-portrait" />
+        <ui:Button name="EditProfile" text="Düzenle" class="profile-edit" />
+      </ui:VisualElement>
+      <ui:VisualElement class="portrait-caption">
+        <ui:Label name="PlayerName" enable-rich-text="false" class="profile-name" />
+        <ui:Label name="CompletedLessons" class="profile-lessons" />
+        <ui:VisualElement class="profile-lesson-track">
+          <ui:VisualElement name="LessonFill" class="profile-lesson-fill" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="profile-stats">
+      <ui:VisualElement class="profile-stat">
+        <ui:VisualElement class="profile-stat-row"><ui:VisualElement class="stat-art stat-fire" /><ui:Label name="StatStreak" class="stat-figure" /></ui:VisualElement>
+        <ui:Label text="Günlük seri" class="stat-caption" />
+      </ui:VisualElement>
+      <ui:VisualElement class="profile-stat stat-divider">
+        <ui:VisualElement class="profile-stat-row"><ui:VisualElement class="stat-art stat-trophy" /><ui:Label name="StatXp" class="stat-figure" /></ui:VisualElement>
+        <ui:Label text="Toplam XP" class="stat-caption" />
+      </ui:VisualElement>
+      <ui:VisualElement class="profile-stat stat-divider">
+        <ui:VisualElement class="profile-stat-row"><ui:VisualElement class="stat-art stat-star" /><ui:Label name="StatStars" class="stat-figure" /></ui:VisualElement>
+        <ui:Label text="Oyun yıldızı" class="stat-caption" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="badge-heading">
+      <ui:Label text="Rozetlerim" class="profile-heading" />
+      <ui:Label name="BadgeCount" class="badge-count" />
+      <ui:Button name="Başarımlar" text="Tümü ›" tooltip="Rozet albümünü aç" class="profile-album" />
+    </ui:VisualElement>
+    <ui:VisualElement name="BadgeShelf" class="badge-shelf">
+      <ui:VisualElement class="profile-earned"><ui:Image class="earned-art" /><ui:Label class="earned-name" /></ui:VisualElement>
+      <ui:VisualElement class="profile-earned"><ui:Image class="earned-art" /><ui:Label class="earned-name" /></ui:VisualElement>
+      <ui:VisualElement class="profile-earned"><ui:Image class="earned-art" /><ui:Label class="earned-name" /></ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Button name="ProfileBadgeGoal" class="profile-goal">
+      <ui:VisualElement class="goal-medal" picking-mode="Ignore"><ui:Image name="GoalBadgeArt" picking-mode="Ignore" /></ui:VisualElement>
+      <ui:VisualElement class="goal-info" picking-mode="Ignore">
+        <ui:Label text="Sıradaki rozet" class="goal-kicker" picking-mode="Ignore" />
+        <ui:Label name="GoalBadgeName" class="goal-name" picking-mode="Ignore" />
+        <ui:Label name="GoalDescription" class="goal-description" picking-mode="Ignore" />
+        <ui:VisualElement class="goal-progress" picking-mode="Ignore">
+          <ui:VisualElement class="goal-track" picking-mode="Ignore"><ui:VisualElement name="GoalFill" class="goal-fill" picking-mode="Ignore" /></ui:VisualElement>
+          <ui:Label name="GoalCount" class="goal-count" picking-mode="Ignore" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:Button>
+    <ui:VisualElement class="profile-tools">
+      <ui:Button name="Deprem rehberi" class="profile-tool"><ui:VisualElement class="tool-art tool-guide" picking-mode="Ignore" /><ui:Label text="Deprem rehberi" picking-mode="Ignore" /></ui:Button>
+      <ui:Button name="Hazırlık planım" class="profile-tool profile-tool-last"><ui:VisualElement class="tool-art tool-plan" picking-mode="Ignore" /><ui:Label text="Hazırlık planım" picking-mode="Ignore" /></ui:Button>
+    </ui:VisualElement>
+    <ui:VisualElement name="ProfileDetails" />
+    <ui:Button name="Ses ve profil ayarları" text="Ayarlar" class="profile-settings" />
+  </ui:VisualElement>
+</ui:UXML>

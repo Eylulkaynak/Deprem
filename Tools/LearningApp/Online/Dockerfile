@@ -3,6 +3,7 @@ WORKDIR /app
 COPY Tools/LearningApp/Online/requirements-production.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt && useradd --uid 10001 --create-home deprem && mkdir /data && chown deprem:deprem /data
 COPY Tools/LearningApp/Online/server.py ./server.py
+COPY Services/Family/consents.py ./Services/Family/
 COPY Assets/LearningApp/Resources/LearningApp/catalog.json ./catalog.json
 ENV DEPREM_ONLINE_DB=/data/online.sqlite3 DEPREM_ONLINE_CATALOG=/app/catalog.json
 USER deprem

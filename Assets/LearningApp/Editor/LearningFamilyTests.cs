@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using Deprem.Learning;
 using NUnit.Framework;
@@ -20,7 +21,10 @@ namespace Deprem.Learning.Tests
             profile.CompleteGame("child:bag-packing", 3, 900, DateTime.Now); profile.CompleteGame("adult:bag-packing", 2, 850, DateTime.Now);
             profile.Plan("meetingPoint").value = "PRIVATE-ADDRESS";
             var exercise = catalog.Courses(false)[0].exercises.First(e => e.kind != "info");
-            profile.RecordMistake(exercise.prompt, "PRIVATE-ANSWER", "PRIVATE-CORRECT"); profile.resumeCourse = "adult-0";
+            profile.RecordMistake(exercise.prompt, "PRIVATE-ANSWER", "PRIVATE-CORRECT", exercise.id, false); profile.resumeCourse = "adult-0";
+            var adultPrompts = new HashSet<string>(catalog.Courses(true).SelectMany(c => c.exercises).Select(e => e.prompt));
+            var shared = catalog.Courses(false).SelectMany(c => c.exercises).First(e => e.kind != "info" && adultPrompts.Contains(e.prompt));
+            profile.RecordMistake(shared.prompt, "Yetişkin yanıtı", "Doğru yanıt");
             var snapshot = FamilySnapshot.FromProfile(profile, catalog);
             Assert.That(snapshot.completed, Is.EqualTo(new[] { "child-0" }));
             Assert.That(snapshot.results.Select(r => r.id), Is.EqualTo(new[] { "child:bag-packing" }));
@@ -29,6 +33,19 @@ namespace Deprem.Learning.Tests
             string json = JsonUtility.ToJson(snapshot);
             foreach (string secret in new[] { "PRIVATE-ADDRESS", "PRIVATE-ANSWER", "PRIVATE-CORRECT", "adult-0", "meetingPoint" }) Assert.That(json, Does.Not.Contain(secret));
         }
+        [Test] public void RepeatedPromptsCountOnlyAgainstTheLessonWhereTheChildAnswered()
+        {
+            var catalog = LearningCatalog.Load();
+            var lateCourse = catalog.Courses(false).Last();
+            var recall = lateCourse.exercises.Last();
+            var profile = new LearningProfile();
+            profile.RecordMistake(recall.prompt, "yanlış", recall.choices.Single(c => c.correct).label, recall.id);
+            var topic = FamilySnapshot.FromProfile(profile, catalog).reviewTopics.Single();
+            Assert.That(topic.courseId, Is.EqualTo(lateCourse.id));
+            Assert.That(topic.count, Is.EqualTo(1));
+            Assert.That(profile.ReviewQuestions(catalog, manual: true).Single().exercise, Is.SameAs(recall));
+        }
+
         [Test] public void DeviceCredentialsSurviveRestartAndRemainPerProfileAndService()
         {
             string path = Path.Combine(directory, "devices.json");

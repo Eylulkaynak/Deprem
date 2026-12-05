@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="catch-pocket" picking-mode="Ignore">
+    <ui:VisualElement class="catch-pocket-well" picking-mode="Ignore">
+      <ui:VisualElement class="catch-stitch" picking-mode="Ignore" />
+      <ui:Image name="PocketArt" class="catch-pocket-art" picking-mode="Ignore" />
+      <ui:Label class="catch-recorded-mark" text="✓" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:Label name="PocketName" class="catch-pocket-name" picking-mode="Ignore" />
+  </ui:VisualElement>
+</ui:UXML>

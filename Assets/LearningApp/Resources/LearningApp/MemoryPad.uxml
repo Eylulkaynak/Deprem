@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="mem-cell">
+    <ui:Button class="mem-pad">
+      <ui:VisualElement class="mem-art-well" picking-mode="Ignore">
+        <ui:Image name="PadArt" class="mem-art" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:Label name="PadLabel" class="mem-label" picking-mode="Ignore" />
+      <ui:Label name="LightNumber" class="mem-light-number" picking-mode="Ignore" />
+    </ui:Button>
+  </ui:VisualElement>
+</ui:UXML>

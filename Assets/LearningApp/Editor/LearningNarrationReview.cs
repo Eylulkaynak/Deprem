@@ -90,7 +90,8 @@ namespace Deprem.Learning.Editor
         private static IEnumerator Run()
         {
             LearningProgress.UseVerificationStore(Path.GetFullPath(Folder + "/verification-" + Guid.NewGuid().ToString("N") + ".json"));
-            SceneManager.LoadScene(LearningGameBridge.SceneName); yield return Wait(1);
+            SceneManager.LoadScene(LearningGameBridge.SceneName); yield return null;
+            var opening = LearningAppRuntimeVerification.WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
             App.StartCourse("child-0"); yield return Wait(1);
             var voice = (AudioSource)Field("narrator"); var music = (AudioSource)Field("music");
             Check(App.IsNarrating && voice.isPlaying && voice.clip != null, "Child lesson automatically plays real offline audio.");
@@ -106,15 +107,15 @@ namespace Deprem.Learning.Editor
             Press("NarrationReplay"); yield return Wait(.8f);
             Check(voice.isPlaying, "Replay restarts the current lesson.");
             Press("ContinueLesson"); yield return Wait(.8f);
-            Press("Answer_1"); yield return Wait(.8f);
+            Press("Answer_1"); Press("CheckAnswer"); yield return Wait(.8f);
             Check(App.ActiveProfile.resumeMistakes == 1 && App.IsNarrating, "Wrong answer records progress and plays supportive feedback.");
-            Press("Tekrar dene"); Press("Answer_0"); yield return Wait(.8f);
+            Press("Tekrar dene"); Press("Answer_0"); Press("CheckAnswer"); yield return Wait(.8f);
             Check(App.IsNarrating, "Correct answer plays its explanation.");
             App.ShowTab("profile"); yield return Wait(.5f);
             Check(!App.IsNarrating && !voice.isPlaying, "Page navigation cancels old speech.");
             App.StartCourse("child-0"); App.ShowTab("profile"); yield return Wait(.8f);
             Check(!App.IsNarrating && !voice.isPlaying, "Immediate navigation also cancels a queued voice start.");
-            Invoke("Narrate", new[] { "Doğru", "Yanlış" }, false); Invoke("PlayNarration");
+            Invoke("Narrate", new[] { "Doğru", "Yanlış" }, false, .18f); Invoke("PlayNarration");
             var heard = new HashSet<string>(); double deadline = EditorApplication.timeSinceStartup + 15;
             while (App.IsNarrating && EditorApplication.timeSinceStartup < deadline)
             {
@@ -126,6 +127,8 @@ namespace Deprem.Learning.Editor
             Check(music.volume > LearningProgress.Current.Data.volume * .3f, "Natural completion restores the music level.");
             float masterVolume = LearningProgress.Current.Data.volume;
             LearningProgress.Current.Data.volume = 0;
+            // This isolated audio fixture exercises narration in every unlocked game.
+            App.ActiveProfile.results.Add(new LearningResult { id = App.Catalog.Levels(false).Last().SaveId, stars = 1, score = 100 });
             App.StartMiniGame(App.Catalog.Levels(false).First(l => l.type == "memory")); yield return Wait(.4f);
             Check(!App.IsNarrating, "Muted audio does not delay the memory game with silent speech.");
             LearningProgress.Current.Data.volume = masterVolume;
@@ -146,7 +149,7 @@ namespace Deprem.Learning.Editor
             App.ActiveProfile.adult = false;
             foreach (var level in App.Catalog.Levels(false))
             {
-                App.StartMiniGame(level); yield return Wait(.8f);
+                App.StartMiniGame(level); if (UI.Q<Button>("BeginRound") != null) Press("BeginRound"); yield return Wait(.8f);
                 Check(App.IsNarrating && voice.isPlaying, "Mini-game speaks: " + level.id);
                 if (level.type == "quiz")
                 {

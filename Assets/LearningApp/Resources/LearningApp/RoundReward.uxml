@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="round-result">
+    <ui:VisualElement class="result-poster">
+      <ui:VisualElement name="Confetti" class="result-confetti" picking-mode="Ignore">
+        <ui:VisualElement class="ribbon ribbon-a" /><ui:VisualElement class="ribbon ribbon-b" />
+        <ui:VisualElement class="ribbon ribbon-c" /><ui:VisualElement class="ribbon ribbon-d" />
+        <ui:VisualElement class="ribbon ribbon-e" /><ui:VisualElement class="ribbon ribbon-f" />
+      </ui:VisualElement>
+      <ui:Label name="ResultTitle" class="source-result-heading" />
+      <ui:VisualElement class="result-stars">
+        <ui:VisualElement name="Star0" class="result-star" />
+        <ui:VisualElement name="Star1" class="result-star center-star" />
+        <ui:VisualElement name="Star2" class="result-star" />
+      </ui:VisualElement>
+      <ui:VisualElement name="ResultArt" class="result-illustration" />
+      <ui:Label name="ResultMessage" class="result-message" />
+      <ui:VisualElement class="score-plate">
+        <ui:Label text="Puan" class="score-caption" /><ui:Label name="ResultScore" class="result-number" />
+      </ui:VisualElement>
+      <ui:VisualElement class="time-plate">
+        <ui:Label text="Süre" class="score-caption" /><ui:Label name="ResultTime" class="result-number" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="ResultActions" class="result-actions"/>
+    <ui:VisualElement class="result-metrics">
+      <ui:VisualElement class="result-cell"><ui:Label name="ResultErrors" class="metric-value" /><ui:Label text="Hata" class="metric-label" /></ui:VisualElement>
+      <ui:VisualElement class="result-cell"><ui:Label name="SpeedBonus" class="metric-value" /><ui:Label text="Hız bonusu" class="metric-label" /></ui:VisualElement>
+      <ui:VisualElement class="result-cell"><ui:Label name="AccuracyBonus" class="metric-value" /><ui:Label text="İsabet bonusu" class="metric-label" /></ui:VisualElement>
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

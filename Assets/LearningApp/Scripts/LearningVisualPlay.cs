@@ -7,175 +7,65 @@ namespace Deprem.Learning
 {
     public sealed partial class LearningAppController
     {
-        private bool VisualPlay => miniLevel != null && !miniLevel.adult;
-        private VisualElement miniProgress, miniFeedback, miniGuide;
-        private Action replayMiniGuide;
-        private int feedbackRevision;
-
         private void ShowVisualGames()
         {
-            ResetPage("Oyun zamanı", "Bir resim seç, oyna.");
+            ResetPage("Oyunlar", "Bir resim seç, oyna.", toolbarReturn: () => ShowTab("games"));
+            SetScreenLook("levels-screen");
+            var levels = catalog.Levels(Profile.adult);
+            int unlocked = Profile.UnlockedGames(levels);
+            var scores = Profile.results.Where(r => levels.Any(l => l.SaveId == r.id)).ToArray();
+            Text(body, "Mini oyunlar", "arcade-heading");
+            var summary = Box(body, "level-summary");
+            Text(summary, scores.Length + "/" + levels.Length + " tamamlandı", "level-count");
+            Art(summary, "icon-star", "level-total-star");
+            Text(summary, scores.Sum(r => r.stars) + " yıldız", "level-total");
+            var grid = Box(body, "source-levels");
+            var template = Resources.Load<VisualTreeAsset>("LearningApp/LevelCard");
+            for (int i = 0; i < levels.Length; i++)
+            {
+                var level = levels[i]; var cell = template.Instantiate(); cell.AddToClassList("level-cell"); grid.Add(cell);
+                var card = cell.Q<Button>("Play"); card.name = "Play_" + level.title;
+                card.AddToClassList("level-" + i); card.SetEnabled(i < unlocked);
+                card.tooltip = i < unlocked ? level.title : levels[i-1].title + " tamamlanınca açılır.";
+                card.clicked += () => { PlayCue(clickTone); StartMiniGame(level); };
+                Art(card.Q("Artwork"), level.previewTextureKey, "level-art");
+                card.Q<Label>("Number").text = (i + 1).ToString();
+                card.Q<Label>("Title").text = level.title;
+                var result = Profile.results.Find(r => r.id == level.SaveId);
+                card.Q<Label>("Description").text = result != null ? result.score + " puan" : level.shortTitle;
+                var tray = card.Q("Stars");
+                for (int j = 0; j < tray.childCount; j++) tray[j].EnableInClassList("won", j < (result?.stars ?? 0));
+            }
+            var extra = Box(body, "extra-games");
+            Text(extra, "3D Maceralar", "section-title");
+            void Adventure(string title, string description, string icon, string route)
+            {
+                var card = Button(extra, "", () => OpenGame(route), "visual-adventure row", "Play_" + title);
+                Art(card, icon);
+                var copy = Box(card, "grow");
+                Text(copy, title, "path-name"); Text(copy, description, "small");
+                Symbol(card, "play");
+            }
+            Adventure("Sarsıntı Atölyesi", "Katları kur, destekleri tak ve maketini sarsıntı masasında dene.", "field-house", "quake-workshop");
+            Adventure("Yan Yana", "Ailenle hazırlan, birlikte güvenliğe ulaş.", "item-meet-family", "adventure");
+            Adventure("Eşik", "Deprem ve selde ailenle yolunu bul.", "item-map", "esik");
+            Adventure("Acil Rota", "İtfaiye aracıyla engelleri aş.", "fire-engine", "minigames");
+            Adventure("Yardım Masası", "Komşuna ihtiyacı olan malzemeyi teslim et.", "item-first-aid", "aid-desk");
             AddOnlineGameEntry();
-            var grid = Box(body, "grid visual-game-menu");
-            foreach (var level in catalog.Levels(false))
-            {
-                var selected = level;
-                var card = Button(grid, "", () => StartMiniGame(selected), "visual-game-card", "Play_" + level.title);
-                Art(card, level.previewTextureKey, "game-art"); Text(card, level.title, "small");
-                Symbol(card, "play").AddToClassList("menu-play-symbol");
-            }
-            Text(body, "Maceralar", "section-title");
-            void Adventure(string title, string icon, string route)
-            {
-                var card = Button(body, "", () => OpenGame(route), "visual-adventure row", "Play_" + title);
-                Art(card, icon); Text(card, title, "small grow"); Symbol(card, "play");
-            }
-            Adventure("Yan Yana", "item-meet-family", "adventure");
-            Adventure("Deprem Hikâyesi", "item-drop-cover-hold", "story");
-            Adventure("3D Pratik Alanı", "item-first-aid", "minigames");
         }
 
-        private Button SymbolButton(VisualElement parent, string symbol, string label, Action action, string name)
-        {
-            var button = Button(parent, "", action, "symbol-button secondary", name);
-            button.tooltip = label;
-            Symbol(button, symbol);
-            Text(button, name == "MiniHelp" ? "Göster" : symbol == "back" ? "Geri" : symbol == "replay" ? "Tekrar" : symbol == "play" ? "Devam" : "Tamam", "play-caption");
-            return button;
-        }
-
-        private void BuildVisualToolbar()
-        {
-            safeArea.AddToClassList("visual-play");
-            header.Q<Button>("ModeSwitch").style.display = DisplayStyle.None;
-            var toolbar = Box(body, "row spread play-toolbar");
-            SymbolButton(toolbar, "back", "Oyunlara dön", Back, "MiniBack");
-            var title = Box(toolbar, "play-title");
-            Art(title, miniLevel.previewTextureKey, "play-title-art"); Text(title, miniLevel.title, "play-caption");
-            SymbolButton(toolbar, "hand", "Nasıl oynanır? Göster", () => {
-                replayMiniGuide?.Invoke();
-                if (miniLevel.type != "memory") { Narrate(new[] { miniLevel.instruction }, false); PlayNarration(); }
-            }, "MiniHelp");
-            miniProgress = Box(body, "play-progress"); miniProgress.name = "MiniProgress";
-            miniFeedback = Box(body, "play-feedback"); miniFeedback.name = "MiniFeedback";
-            Symbol(miniFeedback, "hand");
-        }
-
-        private void UpdateVisualProgress()
-        {
-            if (!VisualPlay || miniProgress == null) return;
-            miniProgress.Clear();
-            for (int i = 0; i < miniGoal; i++)
-            {
-                var dot = Box(miniProgress, "play-dot" + (i < miniDone ? " filled" : ""));
-                if (i < miniDone) Symbol(dot, "check");
-            }
-        }
-
-        private void VisualFeedback(bool correct)
-        {
-            if (!VisualPlay || miniFeedback == null) return;
-            int revision = ++feedbackRevision;
-            miniFeedback.Clear();
-            miniFeedback.EnableInClassList("retry", !correct);
-            Symbol(miniFeedback, correct ? "check" : "replay");
-            Text(miniFeedback, correct ? "Harika!" : "Tekrar dene", "play-caption");
-            miniFeedback.schedule.Execute(() => {
-                if (revision != feedbackRevision || !miniActive) return;
-                miniFeedback.Clear(); miniFeedback.RemoveFromClassList("retry"); Symbol(miniFeedback, "hand");
-            }).StartingIn(1300);
-        }
+        private void ConfirmMiniRestart() => Confirm("Tura baştan başlansın mı?", miniLevel.title, "Baştan başla", () => {
+            var challenge = currentPractice;
+            StartMiniGame(miniQuizSource ?? miniLevel);
+            if (challenge != null && miniActive && !miniOnline) ShowPracticeTarget(challenge);
+        });
 
         private void ConfirmMiniExit()
         {
             if (miniOnline) { ConfirmOnlineExit(); return; }
-            if (!VisualPlay) { Confirm("Oyuna ara verilsin mi?", "Bu turun puanı oyun tamamlandığında kaydedilir.", "Oyunlara dön", () => ShowTab("games")); return; }
-            var panel = Modal("", ""); panel.AddToClassList("visual-exit");
-            Art(panel, miniLevel.previewTextureKey, "large-art");
-            var actions = Box(panel, "row spread");
-            SymbolButton(actions, "back", "Oyunlara dön", () => ShowTab("games"), "LeaveMiniGame");
-            SymbolButton(actions, "play", "Oyuna devam et", CloseModal, "ResumeMiniGame");
-        }
-
-        // The example is a separate, looping illustration: it never clicks a real answer or changes score.
-        private void ShowVisualGuide(string source, string destination, string goal = "check")
-        {
-            if (!VisualPlay) return;
-            miniGuide?.RemoveFromHierarchy();
-            miniGuide = Box(miniStage, "visual-guide"); miniGuide.name = "MiniGuide";
-            var from = VisualArt(miniGuide, source, "guide-art");
-            Symbol(miniGuide, "arrow");
-            var to = VisualArt(miniGuide, destination, "guide-art");
-            Symbol(miniGuide, goal);
-            var hand = Symbol(miniGuide, "hand"); hand.AddToClassList("guide-hand");
-            float began = Time.unscaledTime;
-            var guide = miniGuide;
-            guide.schedule.Execute(() => {
-                if (!miniActive || modalLayer.style.display == DisplayStyle.Flex) return;
-                float t = (Time.unscaledTime - began) % 3f;
-                float move = Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .5f) / 1.2f));
-                float x = Mathf.Lerp(from.layout.center.x, to.layout.center.x, move);
-                hand.style.left = x - 14;
-                hand.style.opacity = t > 2.6f ? .35f : 1;
-                from.EnableInClassList("guide-lit", t < .7f);
-                to.EnableInClassList("guide-lit", t > 1.6f && t < 2.6f);
-            }).Every(40);
-            replayMiniGuide = () => { began = Time.unscaledTime; body.scrollOffset = Vector2.zero; };
-        }
-
-        private VisualElement VisualArt(VisualElement parent, string key, string classes = "art")
-        {
-            if (key != null && key.StartsWith("symbol:")) { var symbol = Symbol(parent, key.Substring(7)); AddClasses(symbol, classes); return symbol; }
-            return Art(parent, key, classes);
-        }
-
-        private static string PurposeSymbol(string id)
-        {
-            switch (id)
-            {
-                case "water": return "drink";
-                case "map": return "route";
-                case "battery": return "energy";
-                case "whistle": return "call";
-                case "flashlight": return "light";
-                case "firstAid": return "bandage";
-                case "radio": return "news";
-                case "blanket": return "warm";
-                case "mask": return "mask";
-                default: throw new ArgumentException("No visual purpose for " + id);
-            }
-        }
-
-        private static string ChoiceVisual(LearningChoice choice)
-        {
-            if (!string.IsNullOrEmpty(choice.icon)) return choice.icon;
-            switch (choice.label)
-            {
-                case "Açık alana git": return "symbol:park";
-                case "Bina dibinde bekle": return "symbol:building";
-                case "Balkona çık": return "symbol:balcony";
-                case "Camdan sark": return "item-run-window";
-                case "Asansörü dene": return "item-use-elevator";
-                case "Bina ve direkler": return "symbol:park";
-                case "Vitrin kenarı": return "symbol:shop";
-                case "Balkon altı": return "symbol:under-balcony";
-                default: throw new ArgumentException("Missing choice artwork: " + choice.label);
-            }
-        }
-
-        private static string QuizContext(string prompt)
-        {
-            if (prompt.Contains("çant") || prompt.Contains("Çant")) return "item-emergency-bag-open";
-            if (prompt.Contains("Gaz")) return "symbol:gas";
-            if (prompt.Contains("Telefon")) return "symbol:phone";
-            if (prompt.Contains("Toplanma")) return "symbol:park";
-            if (prompt.Contains("Enkaz")) return "symbol:rubble";
-            if (prompt.Contains("Okul")) return "symbol:school";
-            if (prompt.Contains("kablo")) return "symbol:cable";
-            if (prompt.Contains("Asansör")) return "symbol:elevator";
-            if (prompt.Contains("Dışarı")) return "symbol:outdoors";
-            if (prompt.Contains("Yardım")) return "symbol:call";
-            return "symbol:quake";
+            var sheet = Modal("Turdan çıkılsın mı?", "Bu turun puanı oyunu tamamlayınca kaydedilir.");
+            Button(sheet, "Devam et", CloseModal, "kit-primary", "ResumeMiniGame");
+            Button(sheet, "Oyunlara dön", () => ShowTab("games"), "kit-link", "LeaveMiniGame");
         }
 
         // Font-independent pictograms also work offline and with sound disabled.

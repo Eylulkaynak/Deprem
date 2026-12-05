@@ -1,0 +1,57 @@
+.field-profile { width: 100%; align-self: center; flex-shrink: 0; }
+.field-profile .profile-hero { align-items: stretch; border-radius: 23px; overflow: hidden; background-color: #e2f0ef; }
+.field-profile .portrait-landscape { justify-content: flex-end; align-items: center; height: 169px; margin-top: 3px; }
+.field-profile .profile-portrait { width: 167px; height: 159px; max-width: 55%; }
+.field-profile .portrait-trees, .field-profile .portrait-park { position: absolute; bottom: 0; width: 22%; max-width: 108px; height: 74px; -unity-background-scale-mode: scale-to-fit; opacity: 0.42; }
+.field-profile .portrait-trees { left: -1%; background-image: url("JourneyArt/grove.png"); }
+.field-profile .portrait-park { right: -1%; background-image: url("JourneyArt/park.png"); }
+.field-profile Button.profile-edit { position: absolute; top: 3px; right: 7px; min-height: 44px; height: 44px; margin: 0; padding: 0 9px; background-color: transparent; border-width: 0; color: #245f60; font-size: 15px; }
+.field-profile .portrait-caption { justify-content: center; align-items: center; padding: 3px 14px 14px; }
+.field-profile .profile-name, .field-profile .stat-figure, .field-profile .profile-heading, .field-profile .goal-name, .field-profile .earned-name {
+    -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; color: var(--ink);
+}
+.field-profile .profile-name { align-self: stretch; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 30px; }
+.field-profile .profile-lessons { color: #3b6262; font-size: 15px; margin-top: 2px; }
+.field-profile .profile-lesson-track { width: 128px; height: 6px; margin-top: 7px; border-radius: 3px; background-color: #bbd5d3; overflow: hidden; }
+.field-profile .profile-lesson-fill { height: 100%; background-color: #32766d; }
+.field-profile .profile-stats { flex-direction: row; justify-content: center; margin: 12px 0 13px; padding: 9px 0 14px; border-bottom-width: 1px; border-bottom-color: var(--line); }
+.field-profile .profile-stat { flex-grow: 1; flex-basis: 0; min-width: 0; align-items: center; justify-content: center; }
+.field-profile .stat-divider { border-left-width: 1px; border-left-color: var(--line); }
+.field-profile .profile-stat-row { flex-direction: row; align-items: center; justify-content: center; max-width: 100%; }
+.field-profile .stat-art { width: 28px; height: 28px; margin-right: 5px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.field-profile .stat-fire { background-image: url("JourneyArt/ember.png"); }
+.field-profile .stat-trophy { background-image: url("SourceSkin/profile-cup.png"); }
+.field-profile .stat-star { background-image: url("Art/icon-star.png"); }
+.field-profile .stat-figure { font-size: 22px; flex-shrink: 1; white-space: nowrap; }
+.field-profile .stat-caption { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.field-profile .badge-heading { flex-direction: row; align-items: center; margin: 0 0 7px; }
+.field-profile .profile-heading { font-size: 25px; }
+.field-profile .badge-count { flex-grow: 1; padding-left: 9px; font-size: 14px; color: var(--muted); }
+.field-profile Button.profile-album { flex-shrink: 0; margin: 0; padding: 0 4px 0 8px; min-height: 44px; font-size: 16px; -unity-text-align: middle-right; color: var(--accent); background-color: transparent; border-width: 0; }
+.field-profile .badge-shelf { flex-direction: row; align-items: flex-start; margin: 0 0 13px; padding: 5px 0 12px; border-bottom-width: 1px; border-bottom-color: var(--soft-line); }
+.field-profile .profile-earned { width: 33.33%; align-items: center; padding: 0 3px; }
+.field-profile .earned-art { width: 59px; height: 59px; max-width: 100%; }
+.field-profile .earned-name { font-size: 14px; -unity-text-align: upper-center; margin-top: 6px; }
+.field-profile Button.profile-goal { flex-direction: row; align-items: center; width: 100%; margin: 0; padding: 13px 16px; border-width: 1px; border-bottom-width: 3px; border-color: #dfc28c; border-radius: 17px; background-color: #fff6e1; }
+.field-profile .goal-medal { flex-shrink: 0; align-items: center; justify-content: center; width: 78px; height: 78px; max-width: 26%; border-radius: 40px; background-color: #f6e4b7; margin-right: 17px; }
+.field-profile .goal-medal Image { width: 68%; height: 68%; }
+.field-profile .goal-info { flex-grow: 1; flex-basis: 0; min-width: 0; }
+.field-profile .goal-kicker, .field-profile .goal-description, .field-profile .goal-name, .field-profile .goal-count { -unity-text-align: middle-left; -unity-font-style: normal; }
+.field-profile .goal-kicker { color: #806034; font-size: 14px; }
+.field-profile .goal-name { font-size: 23px; margin: 1px 0; }
+.field-profile .goal-description { font-size: 15px; color: #554935; white-space: normal; }
+.field-profile .goal-progress { flex-direction: row; align-items: center; margin-top: 7px; }
+.field-profile .goal-track { flex-grow: 1; flex-basis: 0; height: 7px; background-color: #e8d5ae; border-radius: 4px; overflow: hidden; }
+.field-profile .goal-fill { height: 100%; background-color: #a87227; }
+.field-profile .goal-count { margin-left: 9px; font-size: 13px; color: #705331; }
+.field-profile Button.profile-goal:hover, .field-profile Button.profile-goal:focus { background-color: #fbefce; border-color: #ab7e36; }
+.field-profile .profile-tools { flex-direction: row; margin: 16px 0 9px; }
+.field-profile Button.profile-tool { flex-grow: 1; flex-basis: 0; min-width: 0; flex-direction: row; align-items: center; justify-content: center; min-height: 54px; margin: 0; padding: 5px 4px; border-width: 1px; border-radius: 12px; border-color: var(--line); background-color: var(--surface); }
+.field-profile Button.profile-tool-last { margin-left: 8px; }
+.field-profile .tool-art { width: 29px; height: 29px; flex-shrink: 0; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; }
+.field-profile .tool-guide { background-image: url("FieldItems/item-book.png"); }
+.field-profile .tool-plan { background-image: url("FieldItems/item-map.png"); }
+.field-profile .profile-tool Label { color: var(--ink); font-size: 15px; flex-shrink: 1; white-space: normal; -unity-text-align: middle-left; }
+.field-profile Button.profile-settings { align-self: center; min-height: 44px; margin: 0; padding: 0 14px; border-width: 0; background-color: transparent; color: var(--accent); font-size: 15px; }
+.field-profile Button.profile-tool:hover, .field-profile Button.profile-tool:focus, .field-profile Button.profile-album:hover, .field-profile Button.profile-settings:hover { background-color: var(--tint); }
+.field-profile Button.profile-edit:hover, .field-profile Button.profile-edit:focus { background-color: #cadfdd; }

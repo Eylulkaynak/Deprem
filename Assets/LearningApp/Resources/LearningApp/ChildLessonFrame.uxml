@@ -1,0 +1,35 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="ChildLesson.uss" />
+  <ui:VisualElement class="study-page">
+    <ui:VisualElement class="study-toolbar">
+      <ui:Button name="LeaveLesson" text="‹" tooltip="Derse ara ver" class="study-back" />
+      <ui:VisualElement name="Dots" class="study-progress" />
+      <ui:Label name="Hearts" class="study-hearts" />
+      <ui:Button name="LessonSettings" text="Ayarlar" tooltip="Ders ayarları" class="study-settings" />
+    </ui:VisualElement>
+    <ui:VisualElement name="Card" class="study-card">
+      <ui:VisualElement class="study-context">
+        <ui:Label name="Chapter" class="study-chapter" />
+        <ui:Label name="Heading" class="study-course" />
+      </ui:VisualElement>
+      <ui:Label name="Situation" class="study-situation" style="display: none;" />
+      <ui:Label name="Title" class="study-title" />
+      <ui:VisualElement class="study-story">
+        <ui:VisualElement name="StudyScene" class="story-window" picking-mode="Ignore" />
+        <ui:Label name="StudyCaption" class="study-story-caption" style="display: none;" />
+      </ui:VisualElement>
+      <ui:VisualElement name="Illustration" class="study-illustration" />
+      <ui:VisualElement name="Copy" class="study-copy" />
+      <ui:VisualElement name="Choices" class="study-choices" />
+    </ui:VisualElement>
+    <ui:VisualElement class="study-dock">
+      <ui:VisualElement name="Feedback" />
+      <ui:VisualElement name="Actions" class="study-actions" />
+      <ui:VisualElement class="study-utilities">
+        <ui:VisualElement name="Listen" class="study-listen" />
+        <ui:Button name="RestartLesson" text="Baştan başla" tooltip="Derse yeniden başla" class="study-restart" />
+      </ui:VisualElement>
+      <ui:Label name="LessonPoints" class="study-points" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

@@ -8,7 +8,6 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -18,7 +17,7 @@ namespace Deprem.Learning.Editor
     {
         public const string ScenePath = "Assets/LearningApp/Scenes/Deprem_App.unity";
         private const string PanelPath = "Assets/LearningApp/Resources/LearningApp/PanelSettings.asset";
-        private const string FontPath = "Assets/Fonts/StoryPlayful/Nunito-Regular.ttf";
+        private const string FontPath = "Assets/Fonts/StoryPlayful/Lexend-Regular.ttf";
 
         [MenuItem("Tools/Deprem App/Create or Update Native App Scene")]
         public static void BuildScene()
@@ -46,13 +45,14 @@ namespace Deprem.Learning.Editor
             try
             {
                 var cameraObject = new GameObject("App Camera"); var camera = cameraObject.AddComponent<Camera>();
-                camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = new Color(0.93f, 0.96f, 0.99f); camera.cullingMask = 0; cameraObject.tag = "MainCamera";
+                camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = LearningImoBrandSetup.BrandBlue; camera.cullingMask = 0; cameraObject.tag = "MainCamera";
                 cameraObject.AddComponent<AudioListener>();
                 var app = new GameObject("Deprem Native Learning App"); var document = app.AddComponent<UIDocument>();
                 document.panelSettings = panel; document.visualTreeAsset = Resources.Load<VisualTreeAsset>("LearningApp/App");
                 var controller = app.AddComponent<LearningAppController>();
                 var serialized = new SerializedObject(controller); serialized.FindProperty("bodyFont").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Font>(FontPath); serialized.ApplyModifiedPropertiesWithoutUndo();
-                var events = new GameObject("EventSystem"); events.AddComponent<EventSystem>(); events.AddComponent<InputSystemUIInputModule>();
+                var events = new GameObject("EventSystem"); events.AddComponent<EventSystem>(); events.AddComponent<StandaloneInputModule>();
+                LearningImoBrandSetup.Bake(scene, app);
                 EditorSceneManager.SaveScene(scene, ScenePath);
             }
             finally
@@ -61,7 +61,7 @@ namespace Deprem.Learning.Editor
                 if (prior.IsValid() && prior.isLoaded) SceneManager.SetActiveScene(prior);
             }
             ConfigureBuildScenes(); AssetDatabase.SaveAssets();
-            Debug.Log("[Deprem App] Native app scene created. 49 courses, 8 mini-games, 3D scene navigation.");
+            Debug.Log("[Deprem App] Native app scene created with the learning catalog and 3D scene navigation.");
         }
 
         [MenuItem("Tools/Deprem App/Open Native App")]
@@ -76,36 +76,42 @@ namespace Deprem.Learning.Editor
         public static void ConfigureMobile()
         {
             ConfigureBuildScenes();
+            ConfigureLearningReminders();
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/LearningApp/Branding/DepremAppIcon.png");
+            if (icon == null) throw new BuildFailedException("Missing Deprem Kahramanlari app icon.");
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Application);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.allowedAutorotateToPortrait = true; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = false; PlayerSettings.allowedAutorotateToLandscapeRight = false;
             AssetDatabase.SaveAssets(); Debug.Log("[Deprem App] App is build scene 0; mobile orientation is portrait.");
         }
+        public static void ConfigureLearningReminders()
+        {
+            Unity.Notifications.NotificationSettings.iOSSettings.RequestAuthorizationOnAppLaunch = false;
+            Unity.Notifications.NotificationSettings.AndroidSettings.RescheduleOnDeviceRestart = true;
+        }
 
+        [MenuItem("Tools/Deprem App/Configure Build Scenes")]
         public static void ConfigureBuildScenes()
         {
-            string[] required = { ScenePath, "Assets/YanYana/Scenes/YanYana_Adventure.unity", "Assets/Scenes/Story_Rebuild_MainMenu.unity", "Assets/Scenes/Minigame_Hub.unity" };
-            foreach (string scene in required) if (!File.Exists(scene)) throw new FileNotFoundException("Missing integrated scene", scene);
-            var existing = EditorBuildSettings.scenes.Where(s => s.path != ScenePath).ToList();
-            foreach (string scene in required.Skip(1))
-            {
-                var entry = existing.Find(s => s.path == scene);
-                if (entry == null) existing.Add(new EditorBuildSettingsScene(scene, true)); else entry.enabled = true;
-            }
-            existing.Insert(0, new EditorBuildSettingsScene(ScenePath, true)); EditorBuildSettings.scenes = existing.ToArray();
+            foreach (string scene in MinigameSceneCatalog.OrderedScenePaths)
+                if (!File.Exists(scene)) throw new FileNotFoundException("Missing integrated scene", scene);
+            MinigameSceneCatalog.PublishBuildSettings();
         }
 
         [MenuItem("Tools/Deprem App/Validate Native App")]
         public static void Validate()
         {
             var data = LearningCatalog.Load();
-            if (data.courses.Length != 49 || data.Levels(false).Length != 8 || data.Levels(true).Length != 8) throw new InvalidDataException("Learning catalog is incomplete.");
+            if (data.Courses(false).Length < 63 || data.Courses(true).Length < 28 || data.Levels(false).Length != 8 || data.Levels(true).Length != 8) throw new InvalidDataException("Learning catalog is incomplete.");
             foreach (var course in data.courses)
                 foreach (var exercise in course.exercises)
                     if (exercise.kind != "info" && (exercise.choices == null || exercise.choices.Count(c => c.correct) != 1)) throw new InvalidDataException("Invalid question: " + course.id);
             foreach (var art in data.art) if (Resources.Load<Texture2D>(art.resource) == null) throw new FileNotFoundException("Missing art: " + art.key);
             if (EditorBuildSettings.scenes.FirstOrDefault(s => s.enabled)?.path != ScenePath) throw new InvalidDataException("Deprem_App must be the first enabled scene.");
-            Debug.Log("[Deprem App] VALIDATED: 49 courses, 8 mini-games in both modes, all art, native startup scene.");
+            if (!EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).SequenceEqual(MinigameSceneCatalog.OrderedScenePaths))
+                throw new InvalidDataException("Build scenes must match MinigameSceneCatalog.OrderedScenePaths, with Deprem_App first.");
+            Debug.Log($"[Deprem App] VALIDATED: {data.courses.Length} courses, 8 mini-games in both modes, all art, native startup scene.");
         }
 
         [MenuItem("Tools/Deprem App/Build Android APK")]
@@ -248,16 +254,40 @@ namespace Deprem.Learning.Editor
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith("Assets/LearningApp/Resources/LearningApp/Art/", StringComparison.Ordinal)) return;
+            bool skin = assetPath.StartsWith("Assets/LearningApp/Resources/LearningApp/SourceSkin/", StringComparison.Ordinal);
+            if (!skin && !assetPath.StartsWith("Assets/LearningApp/Resources/LearningApp/Art/", StringComparison.Ordinal)) return;
             var importer = (TextureImporter)assetImporter;
             importer.textureType = TextureImporterType.Default; importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = false; importer.isReadable = false; importer.maxTextureSize = 512;
+            importer.isReadable = false; importer.maxTextureSize = 512;
             importer.textureCompression = TextureImporterCompression.Compressed;
+            bool wordmark = assetPath == "Assets/LearningApp/Resources/LearningApp/Art/ui-menu-logo.png";
+            // These illustrations appear both as large cards and as small map or toolbar icons.
+            bool scaledIllustration = wordmark || assetPath.Contains("/item-") || assetPath.Contains("/icon-");
+            importer.mipmapEnabled = scaledIllustration;
+            importer.filterMode = scaledIllustration ? FilterMode.Trilinear : FilterMode.Bilinear;
+            if (skin || wordmark)
+            {
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                if (!assetPath.Contains("/Items/"))
+                {
+                    importer.maxTextureSize = wordmark ? 1024 : 2048;
+                    importer.textureCompression = TextureImporterCompression.Uncompressed;
+                }
+            }
         }
         private void OnPreprocessAudio()
         {
             if (!assetPath.StartsWith("Assets/LearningApp/", StringComparison.Ordinal)) return;
             var importer = (AudioImporter)assetImporter; var settings = importer.defaultSampleSettings;
+            if (assetPath.StartsWith("Assets/LearningApp/Resources/LearningApp/Audio/lesson-", StringComparison.Ordinal))
+            {
+                settings.loadType = AudioClipLoadType.DecompressOnLoad;
+                settings.compressionFormat = AudioCompressionFormat.PCM;
+                settings.preloadAudioData = true;
+                importer.defaultSampleSettings = settings;
+                return;
+            }
             settings.loadType = AudioClipLoadType.Streaming; settings.compressionFormat = AudioCompressionFormat.Vorbis;
             settings.quality = 0.5f; importer.defaultSampleSettings = settings;
         }

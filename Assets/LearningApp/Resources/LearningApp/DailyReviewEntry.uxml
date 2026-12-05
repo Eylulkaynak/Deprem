@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Button name="StartDailyReview" class="personal-review-entry daily-review-entry" tooltip="Bugünün kişisel tekrar dersini aç">
+    <ui:VisualElement class="review-entry-copy" picking-mode="Ignore">
+      <ui:Label text="Günlük kişisel tekrar" class="path-name" picking-mode="Ignore" />
+      <ui:Label name="DailyReviewTopics" class="small" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:Label name="DailyReviewAction" class="review-start" picking-mode="Ignore" />
+  </ui:Button>
+</ui:UXML>

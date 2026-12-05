@@ -1,0 +1,906 @@
+[
+  {
+    "id": "evde-ilk-hareket",
+    "skill": "indoor-cover",
+    "situation": "Evde yer sallanmaya başladı.",
+    "prompt": "Sarsıntı başlayınca en güvenlisi ne?",
+    "answers": ["Çöker, kapanır, tutunurum", "Kapıya doğru koşarım", "Balkona çıkarım"],
+    "feedback": "Sakin kalıp Çök-Kapan-Tutun adımlarını uygulamak en doğru seçim.",
+    "reviewSituation": "Kalabalıkta yer sallanmaya başladı."
+  },
+  {
+    "id": "kalabalikta-sarsinti",
+    "skill": "indoor-cover",
+    "situation": "Kalabalıkta yer sallanmaya başladı.",
+    "prompt": "İlk ne yaparsın?",
+    "answers": ["Çök, kapan, tutun", "Merdivene koş", "Pencere önünde dur"],
+    "feedback": "Çök, kapan, tutun; cam, dolap ve ağır eşyalardan uzak dur.",
+    "reviewSituation": "Evde yer sallanmaya başladı."
+  },
+  {
+    "id": "aileyle-prova",
+    "skill": "indoor-cover",
+    "situation": "Ailenle küçük bir plan yapmaya ne dersin? Öğrendiklerimizi küçük provalarla hatırlayabiliriz.",
+    "prompt": "Tatbikat sireninde doğru hareket hangisi?",
+    "answers": ["Çök-Kapan-Tutun yaparım", "Pencereye koşarım", "Asansöre binerim"],
+    "feedback": "Tatbikatta gerçekmiş gibi Çök-Kapan-Tutun yapmak en doğrusu.",
+    "reviewSituation": "Öğrendiklerimizi küçük provalarla hatırlayabiliriz."
+  },
+  {
+    "id": "gece-uyaninca",
+    "skill": "indoor-cover",
+    "situation": "Gece yer sallanmaya başladı.",
+    "prompt": "Kendini nasıl korursun?",
+    "answers": ["Çök-Kapan-Tutun", "Pencereden bakarım", "Asansörle aşağı inerim"],
+    "feedback": "Başını ve boynunu kollarınla koruyup sarsıntının geçmesini beklersin.",
+    "reviewSituation": "Evde yer sallanmaya başladı."
+  },
+  {
+    "id": "ayri-yerlerde",
+    "retryFor": ["wait-on-road"],
+    "skill": "meeting",
+    "situation": "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+    "prompt": "Deprem sonrası ailenle nerede buluşursun?",
+    "answers": ["Önceden seçilen buluşma noktası", "Yüksek bir binanın önü", "Balkon altı"],
+    "feedback": "Önceden konuştuğunuz buluşma noktasına gidersin. Herkes orayı bildiği için kolayca bir araya gelirsiniz.",
+    "reviewSituation": "Deprem olduğunda farklı yerlerde olabilirsiniz. Deprem bitti, dışarı çıktın."
+  },
+  {
+    "id": "aile-provasi",
+    "retryFor": ["balcony"],
+    "skill": "meeting",
+    "situation": "Öğrendiklerimizi küçük provalarla hatırlayabiliriz. Buluşma yerinizi ve aile planınızı konuşun.",
+    "prompt": "Buluşma noktası nasıl bir yer olmalı?",
+    "answers": ["Binalardan uzak açık alan", "Vitrin kenarı", "Balkon altı"],
+    "feedback": "Binalardan uzak, açık ve güvenli bir alan olmalı. Açık alanda üstüne bir şey düşme tehlikesi azdır.",
+    "reviewSituation": "Ailenle küçük bir plan yapmaya ne dersin?"
+  },
+  {
+    "id": "okuldan-haber",
+    "retryFor": ["return-inside"],
+    "skill": "meeting",
+    "situation": "Sarsıntı bittiğinde anneni merak ediyorsun.",
+    "prompt": "Aileni nasıl bulursun?",
+    "answers": ["Buluşma noktasına giderim", "Binanın dibine sığın", "Eşya almak için içeri girerim"],
+    "feedback": "Önceden seçtiğimiz güvenli buluşma noktasında buluşuruz.",
+    "reviewSituation": "Deprem bitti, dışarı çıktın."
+  },
+  {
+    "id": "canta-ses-araci",
+    "retryFor": ["signal-radio"],
+    "skill": "signal",
+    "situation": "Bu çantayı bir büyüğümüzle birlikte, deprem olmadan önce hazırlarız.",
+    "prompt": "Yardım isterken ne kullanırsın?",
+    "answers": ["Düdük", "El feneri", "Radyo"],
+    "feedback": "Düdük, enkaz altında sesimizi duyurmak için çantaya konur.",
+    "reviewSituation": "Haydi, çantamızı birlikte hazırlayalım.",
+    "dailySituations": ["Haydi, acil durum çantamızı tanıyalım. Yanında radyo ve düdük var.", "Sınıfta yanında düdük ve radyo var.",
+      "Evde yanında radyo ve düdük var.", "Buluşma noktasında beklerken yanında düdük ve radyo var.", "Sıkışıp kaldığında yanında düdük ve radyo var."]
+  },
+  {
+    "id": "sesini-duyur",
+    "retryFor": ["constant-shouting"],
+    "skill": "signal",
+    "situation": "Sıkışıp kaldığında ortalık çok tozlu.",
+    "prompt": "Kurtarma ekibine sesini en iyi nasıl duyurursun?",
+    "answers": ["Boruya veya duvara vur", "Sürekli bağır", "Kollarımı sallarım"],
+    "feedback": "Boruya veya duvara vurmak ya da düdük çalmak, az enerjiyle çok ses çıkarır.",
+    "reviewSituation": "Enkaz altında kaldın.",
+    "dailySituations": ["Sıkışıp kaldığında korkmak normaldir.", "Sallanma durdu. Sıkışıp kaldığında ortalık çok tozlu.",
+      "Enkaz altında kaldın. Korkmak normaldir.", "Evde enkaz altında kaldın. Ortalık çok tozlu.", "Karanlıkta enkaz altında kaldın. Ortalık çok tozlu."]
+  },
+  {
+    "id": "enkazda-gece",
+    "skill": "signal",
+    "situation": "Gece enkaz altında kaldın.",
+    "prompt": "Enkaz altındaysan nasıl yardım istersin?",
+    "answers": ["Düdük çal", "Durmadan yüksek sesle bağır", "Toz kaldır"],
+    "feedback": "Düdük çalmak bağırmaktan daha az yorar ve daha uzağa duyulur.",
+    "reviewSituation": "Enkaz altında kaldın. Ortalık çok tozlu."
+  },
+  {
+    "id": "sinifta-ikinci-sarsinti",
+    "skill": "aftershock",
+    "situation": "Sınıfta ders sırasında yer yine sallanmaya başladı.",
+    "prompt": "Ne yaparsın?",
+    "answers": ["Çöker, kapanır, tutunurum", "Pencereye koşarım", "Kapıya doğru koşarım"],
+    "feedback": "Artçı geldiğinde tıpkı ilk depremdeki gibi davran: çök, kapan, tutun.",
+    "reviewSituation": "Sınıfta ders sırasında deprem başladı. Yer yine sallanmaya başladı."
+  },
+  {
+    "id": "bulusmada-artci",
+    "skill": "aftershock",
+    "situation": "Buluşma noktasında beklerken yer yine sallanmaya başladı.",
+    "prompt": "Kendini nasıl korursun?",
+    "answers": ["Başımı koruyup beklerim", "Binaya geri dön", "Tek başıma koşarım"],
+    "feedback": "Başını ve enseni iki kolunla kapatmak, düşen küçük eşyalardan korur.",
+    "reviewSituation": "Açık bir alanda yer yine sallanmaya başladı."
+  },
+  {
+    "id": "evde-artci",
+    "skill": "aftershock",
+    "situation": "Evde yer yine sallanmaya başladı.",
+    "prompt": "Artçı sarsıntıda ne yaparsın?",
+    "answers": ["Çök, kapan, tutun", "Dolaba yaslan", "Asansöre bin"],
+    "feedback": "Artçı geldiğinde tıpkı ilk depremdeki gibi davran: çök, kapan, tutun.",
+    "reviewSituation": "Gece yer yine sallanmaya başladı."
+  },
+  {
+    "id": "gece-gaz",
+    "dailySituations": [
+      "Sarsıntı bittiğinde gaz kokusu var.",
+      "Dışarı çıkarken gaz kokusu var."
+    ],
+    "skill": "gas-alert",
+    "situation": "Gece gaz kokusu var.",
+    "prompt": "Gaz kokusunu alınca ilk önce ne yapmalısın?",
+    "answers": ["Büyüğüme haber veririm", "Kibrit yakarım", "Düğmeye bas"],
+    "feedback": "En önemlisi bir büyüğüne haber verip birlikte dışarı çıkmak.",
+    "reviewSituation": "Evde gaz kokusu var."
+  },
+  {
+    "id": "cikista-gaz",
+    "dailySituations": [
+      "Sarsıntı bittiğinde gaz kokusu var."
+    ],
+    "skill": "gas-alert",
+    "situation": "Binadan çıkarken gaz kokusu var.",
+    "prompt": "Nasıl davranırsın?",
+    "answers": ["Büyüğüme haber veririm", "Çakmak yak", "Düğmeye bas"],
+    "feedback": "En önemlisi bir büyüğüne haber verip birlikte dışarı çıkmak.",
+    "reviewSituation": "Dışarı çıkarken gaz kokusu var."
+  },
+  {
+    "id": "karanlikta-dugme",
+    "skill": "gas-spark",
+    "situation": "Karanlıkta gaz kokusu var.",
+    "prompt": "Karanlıkta ne yaparsın?",
+    "answers": ["Dokunmadan uzaklaşırım", "Düğmeye bas", "Çakmak yak"],
+    "feedback": "Elektrik düğmesi küçük bir kıvılcım çıkarır; bu kıvılcım gazı patlatabilir.",
+    "reviewSituation": "Evde gaz kokusu var."
+  },
+  {
+    "id": "sarsinti-sonrasi-alev",
+    "skill": "gas-spark",
+    "situation": "Sallanma durdu. Evde gaz kokusu var.",
+    "prompt": "Nasıl davranırsın?",
+    "answers": ["Büyüğüme haber veririm", "Çakmak yak", "Düğmeye bas"],
+    "feedback": "Gaz varken kibrit veya çakmak alev çıkarır ve patlamaya yol açabilir.",
+    "reviewSituation": "Gece gaz kokusu var."
+  },
+  {
+    "id": "kapida-gaz",
+    "skill": "gas-spark",
+    "situation": "Dışarı çıkarken gaz kokusu var.",
+    "prompt": "Ne yaparsın?",
+    "answers": ["Dokunmadan uzaklaşırım", "Düğmeye bas", "Kibrit yakarım"],
+    "feedback": "Gaz kokusu varsa elektrik düğmesi, çakmak ve açık alev kullanma.",
+    "reviewSituation": "Sarsıntı geçti. Evde gaz kokusu var."
+  },
+  {
+    "id": "geciken-mesaj",
+    "skill": "contact",
+    "situation": "Depremden sonra mesajın ulaşması zaman alabilir.",
+    "prompt": "Telefon hatları yoğunsa ne yaparsın?",
+    "answers": ["Kısa mesaj at", "Görüntülü ara", "Sürekli ara"],
+    "feedback": "Aramak hattı meşgul eder. Küçük bir mesaj daha kolay ulaşır.",
+    "reviewSituation": "Deprem oldu, anneni merak ediyorsun. Mesajın ulaşması zaman alabilir."
+  },
+  {
+    "id": "toplanmada-aile",
+    "skill": "contact",
+    "situation": "Toplanma alanında anneni merak ediyorsun.",
+    "prompt": "Ne yapabilirsin?",
+    "answers": ["Kısa mesaj at", "Sürekli ara", "Görüntülü ara"],
+    "feedback": "SMS az yer kaplar, telefon hatları doluyken bile gidebilir. Arama ise hattı meşgul eder.",
+    "reviewSituation": "Deprem oldu, anneni merak ediyorsun."
+  },
+  {
+    "id": "kalabalikta-haber",
+    "skill": "contact",
+    "situation": "Kalabalıkta anneni merak ediyorsun.",
+    "prompt": "Telefon hatları yoğunsa ne yaparsın?",
+    "answers": ["Kısa mesaj at", "Görüntülü ara", "Sürekli ara"],
+    "feedback": "Bir büyüğünün yardımıyla kısa bir mesaj gönderebilirsin.",
+    "reviewSituation": "Depremden sonra telefon hatları yoğun olabilir."
+  },
+  {
+    "id": "ders-sirasinda-korku",
+    "dailySituations": [
+      "Sınıfta ders sırasında yer yine sallanmaya başladı."
+    ],
+    "skill": "school-cover",
+    "situation": "Sınıfta ders sırasında deprem başladı. Sarsıntıda korunma hareketlerini yaparken korktun.",
+    "prompt": "Kendini nasıl korursun?",
+    "answers": ["Sıranın yanına çök-kapan-tutun", "Pencereye koşarım", "Kapıya doğru koşarım"],
+    "feedback": "En güvenlisi sıranın yanına çöküp başını korumak.",
+    "reviewSituation": "Sınıfta ders sırasında deprem başladı."
+  },
+  {
+    "id": "sinifta-tatbikat",
+    "skill": "school-cover",
+    "situation": "Her provada biraz daha alışırsın.",
+    "prompt": "Sınıfta ders sırasında tatbikat sireninde doğru hareket hangisi?",
+    "answers": ["Sıranın yanına çök-kapan-tutun", "Merdivene koş", "Pencereden bakarım"],
+    "feedback": "Tatbikatta gerçekmiş gibi Çök-Kapan-Tutun yapmak en doğrusu.",
+    "reviewSituation": "Öğrendiklerimizi küçük provalarla hatırlayabiliriz."
+  },
+  {
+    "id": "sirada-sarsinti",
+    "skill": "school-cover",
+    "situation": "Sınıfta ders sırasında yer sallanmaya başladı.",
+    "prompt": "Okulda sarsıntı anında ne yaparsın?",
+    "answers": ["Sıranın yanında çök", "Kapıya doğru koşarım", "Pencere önünde dur"],
+    "feedback": "Sağlam sıranın yanına çök-kapan-tutun yaparsın.",
+    "reviewSituation": "Sınıfta ders sırasında deprem başladı."
+  },
+  {
+    "id": "sokakta-vitrin",
+    "skill": "open-space",
+    "situation": "Sokakta yürürken deprem oldu.",
+    "prompt": "Nerede durmak en güvenli?",
+    "answers": ["Açık bir alana geç", "Binanın dibine sığın", "Elektrik direğine tutun"],
+    "feedback": "Bina, balkon ve elektrik direklerinden uzak dur.",
+    "reviewSituation": "Kalabalıkta yer sallanmaya başladı."
+  },
+  {
+    "id": "toplanma-yeri-sec",
+    "retryFor": ["under-bridge"],
+    "skill": "open-space",
+    "situation": "Buluşma yerinizi ve aile planınızı konuşun.",
+    "prompt": "Buluşma noktası nasıl bir yer olmalı?",
+    "answers": ["Binalardan uzak açık alan", "Yüksek bir binanın önü", "Vitrin kenarı"],
+    "feedback": "Binalardan uzak, açık ve güvenli bir alan olmalı. Açık alanda üstüne bir şey düşme tehlikesi azdır.",
+    "reviewSituation": "Deprem olduğunda farklı yerlerde olabilirsiniz."
+  },
+  {
+    "id": "yolda-acik-alan",
+    "skill": "open-space",
+    "situation": "Toplanma alanında yer sallanmaya başladı.",
+    "prompt": "Dışarıda güvenli yer hangisi?",
+    "answers": ["Açık ve boş alan", "Balkon altı", "Vitrin kenarı"],
+    "feedback": "Üstüne bir şey düşmeyecek, açık bir alan en güvenlisidir.",
+    "reviewSituation": "Sokakta yürürken deprem oldu."
+  },
+  {
+    "id": "camlarin-yaninda-kablo",
+    "skill": "wire",
+    "situation": "Yerde kırık camlar ve moloz var. Yerde kopmuş bir elektrik teli gördün.",
+    "prompt": "Ne yapabilirsin?",
+    "answers": ["Dokunmadan uzaklaşırım", "Eğilip tele dokunurum", "Su dök"],
+    "feedback": "Kopmuş tel hâlâ elektrik taşıyor olabilir. Asla dokunma, uzak dur.",
+    "reviewSituation": "Yerde kopmuş bir elektrik teli gördün."
+  },
+  {
+    "id": "bulusma-yerinde-kablo",
+    "skill": "wire",
+    "situation": "Toplanma alanında yerde kopmuş bir elektrik teli gördün.",
+    "prompt": "Ne yaparsın?",
+    "answers": ["Uzak dur", "Dokun", "Su dök"],
+    "feedback": "Kopmuş kabloya dokunma ve su dökme.",
+    "reviewSituation": "Dışarı çıkarken yerde kopmuş bir elektrik teli gördün."
+  },
+  {
+    "id": "gece-kopuk-tel",
+    "skill": "wire",
+    "situation": "Gece yerde kopmuş bir elektrik teli gördün.",
+    "prompt": "Nasıl davranırsın?",
+    "answers": ["Dokunmadan uzaklaşırım", "Eğilip tele dokunurum", "Su dök"],
+    "feedback": "Kopmuş tel hâlâ elektrik taşıyor olabilir. Asla dokunma, uzak dur.",
+    "reviewSituation": "Sokakta yürürken yerde kopmuş bir elektrik teli gördün."
+  },
+  {
+    "id": "binmeden-once",
+    "dailySituations": [
+      "Gece sarsıntı geçti."
+    ],
+    "skill": "lift",
+    "situation": "Evde sarsıntı geçti.",
+    "prompt": "Binadan çıkarken neyi kullanırsın?",
+    "answers": ["Merdiveni kullanırım", "Asansörle aşağı inerim", "Camdan sark"],
+    "feedback": "Deprem sonrası asansör tehlikelidir, takılıp kalabilirsin. Merdiveni kullan.",
+    "reviewSituation": "Sınıfta ders sırasında deprem başladı. Sarsıntı geçti."
+  },
+  {
+    "id": "kabinde-yeniden-sallanma",
+    "dailySituations": [
+      "Gece asansördeyken deprem oldu."
+    ],
+    "skill": "lift",
+    "situation": "Asansördeyken deprem oldu. Yer yine sallanmaya başladı.",
+    "prompt": "Ne yaparsın?",
+    "answers": ["En yakın katta çık", "Asansörde kal", "Zıpla"],
+    "feedback": "Asansörde kalma; tüm düğmelere basıp en yakın katta in.",
+    "reviewSituation": "Asansördeyken deprem oldu."
+  },
+  {
+    "id": "duyuru-icin-canta",
+    "retryFor": ["bag-radio-toy"],
+    "skill": "bag-radio",
+    "situation": "Haydi, acil durum çantamızı tanıyalım. Duyduğumuz her haber doğru olmayabilir.",
+    "prompt": "Deprem haberlerini nereden öğrenmelisin?",
+    "answers": ["Radyo", "El feneri", "Vazo"],
+    "feedback": "Resmi kurum duyurularını takip et, doğrulanmamış bilgiyi yayma.",
+    "reviewSituation": "Haydi, çantamızı birlikte hazırlayalım. Resmî kurumların açıklamalarını birlikte takip edin."
+  },
+  {
+    "id": "hatlar-yogunken-duyuru",
+    "retryFor": ["bag-radio-perfume"],
+    "skill": "bag-radio",
+    "situation": "Depremden sonra telefon hatları yoğun olabilir.",
+    "prompt": "Deprem haberlerini nereden öğrenmelisin?",
+    "answers": ["Radyo", "Oyuncak", "Parfüm"],
+    "feedback": "AFAD ve radyo gibi resmi kaynaklar doğru bilgi verir. Söylentiler yanlış olabilir ve korkuyu artırır.",
+    "reviewSituation": "Duyduğumuz her haber doğru olmayabilir."
+  },
+  {
+    "id": "evde-haberleri-dinle",
+    "skill": "bag-radio",
+    "situation": "Evde duyduğumuz her haber doğru olmayabilir.",
+    "prompt": "Çantayı hazırlarken hangisini eklersin?",
+    "answers": ["Radyo", "Oyuncak", "Vazo"],
+    "feedback": "Resmi kurum duyurularını takip et, doğrulanmamış bilgiyi yayma.",
+    "reviewSituation": "Resmî kurumların açıklamalarını birlikte takip edin."
+  },
+  {
+    "id": "gece-cantayi-ac",
+    "retryFor": ["bag-light-whistle"],
+    "dailySituations": [
+      "Haydi, acil durum çantamızı tanıyalım.",
+      "Bu çantayı bir büyüğümüzle birlikte, deprem olmadan önce hazırlarız."
+    ],
+    "skill": "bag-light",
+    "situation": "Gece deprem bitti, dışarı çıktın.",
+    "prompt": "Karanlıkta ne kullanırsın?",
+    "answers": ["El feneri", "Radyo", "Oyuncak"],
+    "feedback": "Karanlıkta görmek için el feneri çok işe yarar.",
+    "reviewSituation": "Gece sallanma durdu."
+  },
+  {
+    "id": "canta-isik",
+    "retryFor": ["bag-light-toy"],
+    "dailySituations": [
+      "Bu çantayı bir büyüğümüzle birlikte, deprem olmadan önce hazırlarız."
+    ],
+    "skill": "bag-light",
+    "situation": "Haydi, çantamızı birlikte hazırlayalım.",
+    "prompt": "Karanlıkta ne kullanırsın?",
+    "answers": ["El feneri", "Düdük", "Parfüm"],
+    "feedback": "Karanlıkta görmek için el feneri çok işe yarar.",
+    "reviewSituation": "Haydi, acil durum çantamızı tanıyalım."
+  },
+  {
+    "id": "gece-cikis",
+    "skill": "bag-light",
+    "situation": "Gece sarsıntı geçti.",
+    "prompt": "Dışarı çıkarken ne kullanırsın?",
+    "answers": ["El feneri", "Oyuncak", "Vazo"],
+    "feedback": "Karanlıkta görmek için el feneri çok işe yarar.",
+    "reviewSituation": "Gece deprem bitti, dışarı çıktın."
+  },
+  {
+    "id": "toplanma-yerinde-bekleme",
+    "retryFor": ["water-torch"],
+    "dailySituations": [
+      "Buluşma noktasında beklerken yardıma ihtiyacı olan insanlar var."
+    ],
+    "skill": "water",
+    "situation": "Toplanma alanında yardıma ihtiyacı olan insanlar var.",
+    "prompt": "Yardım gelmeden önce en çok neye ihtiyacımız olur?",
+    "answers": ["Su", "Parfüm", "Oyuncak"],
+    "feedback": "İnsan susuz kalamaz. Çantada mutlaka su olmalı.",
+    "reviewSituation": "Deprem bitti, dışarı çıktın."
+  },
+  {
+    "id": "aile-cantasi",
+    "dailySituations": [
+      "Bu çantayı bir büyüğümüzle birlikte, deprem olmadan önce hazırlarız."
+    ],
+    "skill": "water",
+    "situation": "Ailenle küçük bir plan yapmaya ne dersin? Haydi, çantamızı birlikte hazırlayalım.",
+    "prompt": "Yardım gelmeden önce en çok neye ihtiyacımız olur?",
+    "answers": ["Su", "Vazo", "Oyuncak"],
+    "feedback": "Susuz kalmamak için içecek bir şey lazım.",
+    "reviewSituation": "Haydi, acil durum çantamızı tanıyalım."
+  },
+  {
+    "id": "disarida-yardim-bekleme",
+    "retryFor": ["water-toy"],
+    "dailySituations": [
+      "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var."
+    ],
+    "skill": "water",
+    "situation": "Deprem bitti, dışarı çıktın.",
+    "prompt": "Yardım gelmeden önce en çok neye ihtiyacımız olur?",
+    "answers": ["Su", "El feneri", "Parfüm"],
+    "feedback": "İnsan susuz kalamaz. Çantada mutlaka su olmalı.",
+    "reviewSituation": "Toplanma alanında yardıma ihtiyacı olan insanlar var."
+  },
+  {
+    "id": "aciklikta-korun",
+    "skill": "protect-head",
+    "situation": "Açık alana çöktün.",
+    "prompt": "Çöktükten sonra başını nasıl korursun?",
+    "answers": ["Başımı ve ensemi kapatırım", "Kollarımı sallarım", "Zıplarım"],
+    "feedback": "Başını ve enseni iki kolunla kapatmak, düşen küçük eşyalardan korur.",
+    "reviewSituation": "Sokakta yürürken deprem oldu. Açık alana çöktün."
+  },
+  {
+    "id": "sirada-enseni-koru",
+    "skill": "protect-head",
+    "situation": "Sınıfta ders sırasında deprem başladı.",
+    "prompt": "Çöktükten sonra başını nasıl korursun?",
+    "answers": ["Başımı ve ensemi kapatırım", "Pencereden bakarım", "Pencereye koşarım"],
+    "feedback": "Başını ve enseni iki kolunla kapatmak, düşen küçük eşyalardan korur.",
+    "reviewSituation": "Yer sallanmaya başladı."
+  },
+  {
+    "id": "dusme-tehlikesi",
+    "skill": "protect-head",
+    "situation": "Kalabalıkta yer yine sallanmaya başladı.",
+    "prompt": "Kendini nasıl korursun?",
+    "answers": ["Başını koru", "Zıpla", "Pencereye koş"],
+    "feedback": "Başın çok önemli. Onu kollarınla ya da bir yastıkla kapat.",
+    "reviewSituation": "Gece yer yine sallanmaya başladı."
+  },
+  {
+    "id": "evde-sagin-solun",
+    "skill": "shelter",
+    "situation": "Şimdi evimizdeki eşyalara bakalım.",
+    "prompt": "Sarsıntıda nereye sığınırsın?",
+    "answers": ["Sağlam masanın altına", "Pencere kenarına", "Ağır dolabın yanına"],
+    "feedback": "Sağlam bir masanın altı seni düşen eşyalardan korur.",
+    "reviewSituation": "Evde yer sallanmaya başladı."
+  },
+  {
+    "id": "kalabalikta-masa",
+    "skill": "shelter",
+    "situation": "Kalabalıkta yer sallanmaya başladı.",
+    "prompt": "Sarsıntıda nereye sığınırsın?",
+    "answers": ["Sağlam masanın altına", "Ağır dolabın yanına", "Pencere kenarına"],
+    "feedback": "Sağlam bir masanın altı seni düşen eşyalardan korur.",
+    "reviewSituation": "Sınıfta ders sırasında deprem başladı."
+  },
+  {
+    "id": "gece-cam-kenari",
+    "skill": "shelter",
+    "situation": "Gece yer sallanmaya başladı.",
+    "prompt": "Nerede durmak en güvenli?",
+    "answers": ["Sağlam masanın altına", "Ağır dolabın yanına", "Pencere kenarına"],
+    "feedback": "Sağlam bir masanın altı seni düşen eşyalardan korur.",
+    "reviewSituation": "Yer sallanmaya başladı."
+  },
+  {
+    "id": "oyuncak-iceride",
+    "skill": "damaged-building",
+    "situation": "Buluşma noktasında beklerken arkadaşın \"içeri girip oyuncağını alalım\" dedi.",
+    "prompt": "Ne yaparsın?",
+    "answers": ["Girmem, dışarıda beklerim", "Eşya almak için içeri girerim", "Binanın dibine sığın"],
+    "feedback": "Binaya geri dönmek tehlikelidir, artçı sarsıntılar olabilir. Buluşma noktasında büyüklerinle bekle.",
+    "reviewSituation": "Dışarı çıkarken çatlamış, hasarlı bir bina gördün."
+  },
+  {
+    "id": "sokakta-catlak",
+    "skill": "damaged-building",
+    "situation": "Sokakta yürürken çatlamış, hasarlı bir bina gördün.",
+    "prompt": "Nasıl davranırsın?",
+    "answers": ["Uzak durur, içine girmem", "İçine girip eşyalarıma bakarım", "Binanın dibine sığın"],
+    "feedback": "Hasarlı binalar tekrar yıkılabilir. İçine girmeden uzak durmak gerekir.",
+    "reviewSituation": "Çatlamış, hasarlı bir bina gördün."
+  },
+  {
+    "id": "artci-bittiginde",
+    "skill": "damaged-building",
+    "situation": "Artçı bitti. Çatlamış, hasarlı bir bina gördün.",
+    "prompt": "Ne yapabilirsin?",
+    "answers": ["Uzak dur", "Binaya geri dön", "Binanın dibine sığın"],
+    "feedback": "Artçılar hasarlı yerleri daha çok yıkabilir; uzak dur.",
+    "reviewSituation": "Deprem bitti, dışarı çıktın. Çatlamış, hasarlı bir bina gördün."
+  },
+  {
+    "id": "gozden-gecirilen-cikis",
+    "skill": "stairs",
+    "situation": "Sarsıntı geçti. Güvenli çıkış yolunu izleyin.",
+    "prompt": "Binadan çıkarken neyi kullanırsın?",
+    "answers": ["Merdiveni kullanırım", "Asansörle aşağı inerim", "Camdan sark"],
+    "feedback": "Deprem sonrası asansör tehlikelidir, takılıp kalabilirsin. Merdiveni kullan.",
+    "reviewSituation": "Sallanma durdu."
+  },
+  {
+    "id": "okuldan-cikis",
+    "skill": "stairs",
+    "situation": "Sınıfta ders sırasında deprem başladı. Sarsıntı geçti.",
+    "prompt": "Binadan çıkarken neyi kullanırsın?",
+    "answers": ["Merdiveni kullanırım", "Asansörle aşağı inerim", "Balkona çıkarım"],
+    "feedback": "Deprem sonrası asansör tehlikelidir, takılıp kalabilirsin. Merdiveni kullan.",
+    "reviewSituation": "Evde sarsıntı geçti."
+  },
+  {
+    "id": "gece-kattan-inis",
+    "skill": "stairs",
+    "situation": "Gece sallanma durdu.",
+    "prompt": "Binadan çıkarken neyi kullanırsın?",
+    "answers": ["Merdiveni kullanırım", "Asansörle aşağı inerim", "Camdan sark"],
+    "feedback": "Deprem sonrası asansör tehlikelidir, takılıp kalabilirsin. Merdiveni kullan.",
+    "reviewSituation": "Sallanma durdu. Güvenli çıkış yolunu izleyin."
+  },
+  {
+    "id": "cikista-kirik-cam",
+    "skill": "rubble",
+    "situation": "Binadan çıkarken yerde kırık camlar ve moloz var.",
+    "prompt": "Nasıl davranırsın?",
+    "answers": ["Dikkatlice uzaktan dolaşırım", "Zıpla", "Panikle dışarı koşarım"],
+    "feedback": "Kırık cam ve moloz keser ve yaralar. Dikkatle bak ve uzaktan dolaş.",
+    "reviewSituation": "Deprem bitti, dışarı çıktın. Yerde kırık camlar ve moloz var."
+  },
+  {
+    "id": "sokakta-moloz",
+    "skill": "rubble",
+    "situation": "Sokakta yürürken yerde kırık camlar ve moloz var.",
+    "prompt": "Ne yaparsın?",
+    "answers": ["Dikkatlice uzaktan dolaşırım", "Yola otur", "Zıpla"],
+    "feedback": "Kırık cam ve moloz keser ve yaralar. Dikkatle bak ve uzaktan dolaş.",
+    "reviewSituation": "Yerde kırık camlar ve moloz var."
+  },
+  {
+    "id": "toplanma-yolunda-cam",
+    "skill": "rubble",
+    "situation": "Toplanma alanında yerde kırık camlar ve moloz var.",
+    "prompt": "Ne yapabilirsin?",
+    "answers": ["Dikkatlice uzaktan dolaşırım", "Panikle dışarı koşarım", "Yola otur"],
+    "feedback": "Kırık cama basmak ayağını keser. Dikkatli ol.",
+    "reviewSituation": "Dışarı çıkarken yerde kırık camlar ve moloz var."
+  },
+  {
+    "id": "aracta-guvenli-durak",
+    "dailySituations": [
+      "Köprünün altında araçtayken deprem oldu.",
+      "Elektrik tellerinin altında araçtayken deprem oldu.",
+      "Araçtayken yer yine sallanmaya başladı."
+    ],
+    "skill": "vehicle-stop",
+    "situation": "Araçtayken deprem oldu.",
+    "prompt": "Nerede durmak en güvenli?",
+    "answers": ["Üst geçitten uzak açık yerde", "Yüksek bir binanın önü", "Balkon altı"],
+    "feedback": "Köprü, tünel, üst geçit ve enerji hatlarından uzak güvenli bir yerde dur.",
+    "reviewSituation": "Araçtayken sürücünün güvenli bir yerde durmasını bekle."
+  },
+  {
+    "id": "yolcu-olarak-yer-sec",
+    "dailySituations": [
+      "Gece araçtayken deprem oldu.",
+      "Araçtayken yer yine sallanmaya başladı.",
+      "Köprünün altında araçtayken deprem oldu."
+    ],
+    "skill": "vehicle-stop",
+    "situation": "Araçtayken sürücünün güvenli bir yerde durmasını bekle.",
+    "prompt": "Sarsıntı sürerken nerede durmak en güvenli?",
+    "answers": ["Üst geçitten uzak açık yerde", "Vitrin kenarı", "Balkon altı"],
+    "feedback": "Köprü ve üst geçitlerin altından uzak, açık bir yerde durursun.",
+    "reviewSituation": "Araçtayken deprem oldu."
+  },
+  {
+    "id": "aracta-sarsinti",
+    "dailySituations": [
+      "Gece araçta güvenli yerde durdun.",
+      "Sarsıntı sürerken araçta güvenli yerde durdun.",
+      "Araçta güvenli yerde durdun. Yer yine sallanmaya başladı."
+    ],
+    "skill": "vehicle-wait",
+    "situation": "Araçta güvenli yerde durdun.",
+    "prompt": "Sarsıntı sürerken ne yapmalısın?",
+    "answers": ["Arabada beklerim", "Hemen dışarı fırlarım", "Zıplarım"],
+    "feedback": "Sarsıntı bitene kadar araç içinde kal ve emniyet kemerini çözme.",
+    "reviewSituation": "Araçtayken deprem oldu. Araçta güvenli yerde durdun."
+  },
+  {
+    "id": "aracta-artci",
+    "dailySituations": [
+      "Araçta güvenli yerde durdun. Yer sallanmaya başladı.",
+      "Gece araçta güvenli yerde durdun.",
+      "Sarsıntı sürerken araçta güvenli yerde durdun."
+    ],
+    "skill": "vehicle-wait",
+    "situation": "Araçta güvenli yerde durdun. Yer yine sallanmaya başladı.",
+    "prompt": "Ne yaparsın?",
+    "answers": ["Arabada beklerim", "Hemen dışarı fırlarım", "Zıplarım"],
+    "feedback": "Sarsıntı geçene kadar emniyet kemerli, arabada beklersin.",
+    "reviewSituation": "Araçtayken deprem oldu. Araçta güvenli yerde durdun."
+  },
+  {
+    "id": "enkazda-toz",
+    "skill": "dust",
+    "situation": "Enkaz altında kaldın. Ortalık çok tozlu.",
+    "prompt": "Kendini nasıl korursun?",
+    "answers": ["Ağzımı bezle kapatırım", "Kollarımı sallarım", "Sürekli bağır"],
+    "feedback": "Toz ciğerlerine kaçabilir. Ağzını ve burnunu bir bezle kapatmak seni korur.",
+    "reviewSituation": "Ortalık çok tozlu."
+  },
+  {
+    "id": "sokakta-toz",
+    "dailySituations": [
+      "Toplanma alanında ortalık çok tozlu."
+    ],
+    "skill": "dust",
+    "situation": "Sokakta yürürken ortalık çok tozlu.",
+    "prompt": "Kendini nasıl korursun?",
+    "answers": ["Ağzımı bezle kapatırım", "Kollarımı sallarım", "Sürekli bağır"],
+    "feedback": "Toz ciğerlerine kaçabilir. Ağzını ve burnunu bir bezle kapatmak seni korur.",
+    "reviewSituation": "Dışarı çıkarken ortalık çok tozlu."
+  },
+  {
+    "id": "cikarken-toz",
+    "dailySituations": [
+      "Sıkışıp kaldığında ortalık çok tozlu."
+    ],
+    "skill": "dust",
+    "situation": "Binadan çıkarken ortalık çok tozlu.",
+    "prompt": "Nasıl davranırsın?",
+    "answers": ["Ağzımı bezle kapatırım", "Toz kaldır", "Panikle dışarı koşarım"],
+    "feedback": "Tozu havalandırmak nefes almanı zorlaştırır. Ağzını kapatmayı düşün.",
+    "reviewSituation": "Ortalık çok tozlu."
+  },
+  {
+    "id": "sokakta-yardim",
+    "skill": "call-help",
+    "situation": "Sokakta yürürken yardıma ihtiyacı olan insanlar var.",
+    "prompt": "İlk ne yaparsın?",
+    "answers": ["Bir büyük çağırırım", "Tek başıma koşarım", "Yola otur"],
+    "feedback": "En önemli adım sakin kalıp bir yetişkine haber vermektir. Büyükler doğru yardımı düzenler.",
+    "reviewSituation": "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var."
+  },
+  {
+    "id": "komsunun-kapisi",
+    "skill": "call-help",
+    "situation": "Yaşlı komşun kapısını açamıyor.",
+    "prompt": "Ne yapabilirsin?",
+    "answers": ["Büyüğüme haber veririm", "Kapıya doğru koşarım", "Sürekli bağır"],
+    "feedback": "Tek başına ağır kapıyı zorlama. Bir büyük çağırmak daha güvenli.",
+    "reviewSituation": "Sallanma durdu. Yaşlı komşun kapısını açamıyor."
+  },
+  {
+    "id": "yarali-yaninda",
+    "skill": "call-help",
+    "situation": "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+    "prompt": "Ne yaparsın?",
+    "answers": ["Büyüğe ve 112'ye haber veririm", "Su dök", "Panikle dışarı koşarım"],
+    "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+    "reviewSituation": "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor."
+  },
+  {
+    "id": "kalabalikta-yarali",
+    "skill": "call-help",
+    "situation": "Kalabalıkta yanında ağır yaralı biri var ve kımıldayamıyor.",
+    "prompt": "Yaralanan birini gördüğünde ilk ne yaparsın?",
+    "answers": ["Bir büyük çağırırım", "Kollarımı sallarım", "Panikle dışarı koşarım"],
+    "feedback": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+    "reviewSituation": "Sarsıntı bittiğinde bir büyüğünle birlikte kendini ve çevreni kontrol et."
+  },
+  {
+    "id": "arkadastan-gelen-soz",
+    "dailySituations": [
+      "Buluşma noktasında beklerken bir arkadaşın \"yeni büyük deprem olacak\" diye korkutucu bir şey söyledi."
+    ],
+    "skill": "verify-info",
+    "situation": "Bir arkadaşın \"yeni büyük deprem olacak\" diye korkutucu bir şey söyledi.",
+    "prompt": "Nasıl davranırsın?",
+    "answers": ["Resmi açıklamayı beklerim", "Hemen herkese iletmek", "Sürekli ara"],
+    "feedback": "Kimse depremin ne zaman olacağını kesin bilemez. Böyle söylentilere inanma, sakin ol ve resmi açıklamaları bekle.",
+    "reviewSituation": "Duyduğumuz her haber doğru olmayabilir."
+  },
+  {
+    "id": "dogrulanmamis-cagri",
+    "dailySituations": [
+      "Depremden sonra telefon hatları yoğun olabilir. Duyduğumuz her haber doğru olmayabilir."
+    ],
+    "skill": "verify-info",
+    "situation": "Toplanma alanında duyduğumuz her haber doğru olmayabilir.",
+    "prompt": "Nasıl davranırsın?",
+    "answers": ["Resmi kaynak veya güvenilir kanal ile doğrulamak", "Hemen herkese iletmek", "Herkesi peş peşe aramak"],
+    "feedback": "Herkesin söylediği doğru olmayabilir. Resmi kaynağa güven.",
+    "reviewSituation": "Duyduğumuz her haber doğru olmayabilir."
+  },
+  {
+    "id": "ders-sirasinda-soylenti",
+    "dailySituations": [
+      "Evde duyduğumuz her haber doğru olmayabilir."
+    ],
+    "skill": "verify-info",
+    "situation": "Sınıfta ders sırasında bir arkadaşın \"yeni büyük deprem olacak\" diye korkutucu bir şey söyledi.",
+    "prompt": "Ne yapabilirsin?",
+    "answers": ["Resmi açıklamayı beklerim", "Hemen herkese iletmek", "Panikle dışarı koşarım"],
+    "feedback": "Kimse depremin ne zaman olacağını kesin bilemez. Böyle söylentilere inanma, sakin ol ve resmi açıklamaları bekle.",
+    "reviewSituation": "Bir arkadaşın \"yeni büyük deprem olacak\" diye korkutucu bir şey söyledi."
+  },
+  {
+    "id": "dolabin-sabitligi",
+    "dailySituations": [
+      "Yatağı ağır dolap veya raf altına kurmamalıyız; depremde üstümüze düşebilir."
+    ],
+    "skill": "anchor",
+    "situation": "Şimdi evimizdeki eşyalara bakalım.",
+    "prompt": "Devrilmesin diye dolaba ne yaparız?",
+    "answers": ["Duvara sabitleriz", "Dolaba yaslan", "Üstüne ağır eşya koyarız"],
+    "feedback": "Dolabın bir yetişkin tarafından uygun biçimde sabitlenmesi devrilme riskini azaltır.",
+    "reviewSituation": "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin. Şimdi evimizdeki eşyalara bakalım."
+  },
+  {
+    "id": "rafi-incelerken",
+    "dailySituations": [
+      "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin. Yüksekten düşen ağır bir şey canımızı yakar."
+    ],
+    "skill": "anchor",
+    "situation": "Ağır raflar ve sarkan eşyalar sarsıntıda üstüne düşebilir.",
+    "prompt": "Aşağıdakilerden hangisi deprem öncesi risk azaltmanın en doğru örneğidir?",
+    "answers": ["Ağır dolapları duvara sabitlemek", "Dolaba yaslan", "Üstüne ağır eşya koyarız"],
+    "feedback": "Dolabın bir yetişkin tarafından uygun biçimde sabitlenmesi devrilme riskini azaltır.",
+    "reviewSituation": "Şimdi evimizdeki eşyalara bakalım."
+  },
+  {
+    "id": "aile-ile-ev-turu",
+    "dailySituations": [
+      "Şimdi evimizdeki eşyalara bakalım. Yüksekten düşen ağır bir şey canımızı yakar."
+    ],
+    "skill": "anchor",
+    "situation": "Ailenle küçük bir plan yapmaya ne dersin? Şimdi evimizdeki eşyalara bakalım.",
+    "prompt": "Devrilmesin diye dolaba ne yaparız?",
+    "answers": ["Duvara sabitleriz", "Dolaba yaslan", "Üstüne ağır eşya koyarız"],
+    "feedback": "Dolabın bir yetişkin tarafından uygun biçimde sabitlenmesi devrilme riskini azaltır.",
+    "reviewSituation": "Ağır raflar ve sarkan eşyalar sarsıntıda üstüne düşebilir."
+  },
+  {
+    "id": "uc-aracla-aydinlatma", "childOnly": true, "skill": "bag-light", "retryFor": ["bag-light-vase"],
+    "situation": "Gece sarsıntı geçti.",
+    "reviewSituation": "Gece sallanma durdu.",
+    "dailySituations": ["Haydi, çantamızı birlikte hazırlayalım.", "Bu çantayı bir büyüğümüzle birlikte, deprem olmadan önce hazırlarız.", "İhtiyacımız olan eşyaları bul."],
+    "prompt": "Karanlıkta ne kullanırsın?",
+    "answers": ["El feneri", "Düdük", "Radyo"],
+    "feedback": "El feneri karanlıkta yolumuzu aydınlatır."
+  },
+  {
+    "id": "cantada-isik-arama", "childOnly": true, "skill": "bag-light", "retryFor": ["bag-light-perfume"],
+    "situation": "Ailenle küçük bir plan yapmaya ne dersin? Haydi, çantamızı birlikte hazırlayalım.",
+    "reviewSituation": "Haydi, acil durum çantamızı tanıyalım.",
+    "prompt": "Karanlıkta ne kullanırsın?",
+    "answers": ["El feneri", "Radyo", "Oyuncak"],
+    "feedback": "Karanlıkta görmek için el feneri çok işe yarar."
+  },
+  {
+    "id": "ses-mi-isik-mi", "childOnly": true, "skill": "bag-light", "retryFor": ["bag-light-radio"],
+    "situation": "Gece sallanma durdu.",
+    "reviewSituation": "Gece deprem bitti, dışarı çıktın.",
+    "dailySituations": ["Haydi, acil durum çantamızı tanıyalım.", "Buluşma yerinizi ve aile planınızı konuşun. Haydi, çantamızı birlikte hazırlayalım.", "Açık bir alanda radyo ve el feneri var."],
+    "prompt": "Karanlıkta ne kullanırsın?",
+    "answers": ["El feneri", "Radyo", "Parfüm"],
+    "feedback": "El feneri karanlıkta yolumuzu aydınlatır."
+  },
+  {
+    "id": "duyuru-icin-arac", "childOnly": true, "skill": "bag-radio", "retryFor": ["bag-radio-vase"],
+    "situation": "Resmî kurumların açıklamalarını birlikte takip edin.",
+    "reviewSituation": "Deprem bitti, dışarı çıktın.",
+    "prompt": "Deprem haberlerini nereden öğrenmelisin?",
+    "answers": ["Radyo", "El feneri", "Oyuncak"],
+    "feedback": "AFAD ve radyo gibi resmi kaynaklar doğru bilgi verir."
+  },
+  {
+    "id": "dogrulanmis-haberi-dinle", "childOnly": true, "skill": "bag-radio", "retryFor": ["bag-radio-torch"],
+    "situation": "Duyduğumuz her haber doğru olmayabilir.",
+    "reviewSituation": "Toplanma alanında duyduğumuz her haber doğru olmayabilir.",
+    "prompt": "Deprem haberlerini nereden öğrenmelisin?",
+    "answers": ["Radyo", "El feneri", "Parfüm"],
+    "feedback": "AFAD ve radyo gibi resmi kaynaklar doğru bilgi verir."
+  },
+  {
+    "id": "yardimi-beklerken-su", "childOnly": true, "skill": "water", "retryFor": ["water-vase"],
+    "situation": "Sallanma durdu.",
+    "reviewSituation": "Deprem bitti, dışarı çıktın.",
+    "prompt": "Yardım gelmeden önce en çok neye ihtiyacımız olur?",
+    "answers": ["Su", "El feneri", "Oyuncak"],
+    "feedback": "Susuz kalmamak için içecek bir şey lazım."
+  },
+  {
+    "id": "cantada-icme-suyu", "childOnly": true, "skill": "water", "retryFor": ["water-perfume"],
+    "situation": "Haydi, çantamızı birlikte hazırlayalım.",
+    "reviewSituation": "İhtiyacımız olan eşyaları bul.",
+    "prompt": "Yardım gelmeden önce en çok neye ihtiyacımız olur?",
+    "answers": ["Su", "Vazo", "El feneri"],
+    "feedback": "Susuz kalmamak için içecek bir şey lazım."
+  },
+  {
+    "id": "ses-icin-arac", "childOnly": true, "skill": "signal", "retryFor": ["signal-torch"],
+    "situation": "Enkaz altında kaldın.",
+    "reviewSituation": "Gece enkaz altında kaldın.",
+    "dailySituations": ["Haydi, acil durum çantamızı tanıyalım.", "Haydi, çantamızı birlikte hazırlayalım.", "İhtiyacımız olan eşyaları bul."],
+    "prompt": "Kurtarma ekibine sesini en iyi nasıl duyurursun?",
+    "answers": ["Düdük", "El feneri", "Radyo"],
+    "feedback": "Düdük, enkaz altında sesimizi duyurmak için çantaya konur."
+  },
+  {
+    "id": "aramak-yerine-haber-ver", "childOnly": true, "skill": "contact", "retryFor": ["repeated-calls"],
+    "situation": "Deprem oldu, anneni merak ediyorsun. Depremden sonra telefon hatları yoğun olabilir.",
+    "reviewSituation": "Evde depremden sonra telefon hatları yoğun olabilir.",
+    "prompt": "Ne yapabilirsin?",
+    "answers": ["Kısa ve net mesaj göndermek", "Görüntülü ara", "Tek başıma koşarım"],
+    "feedback": "Aramak hattı meşgul eder. Küçük bir mesaj daha kolay ulaşır."
+  },
+  {
+    "id": "beklerken-kisa-mesaj", "childOnly": true, "skill": "contact", "retryFor": ["video-call"],
+    "situation": "Buluşma noktasında beklerken depremden sonra telefon hatları yoğun olabilir.",
+    "reviewSituation": "Gece depremden sonra telefon hatları yoğun olabilir.",
+    "dailySituations": ["Buluşma noktasında beklerken depremden sonra telefon hatları yoğun olabilir.", "Toplanma alanında depremden sonra telefon hatları yoğun olabilir."],
+    "prompt": "Telefon hatları yoğunsa ne yaparsın?",
+    "answers": ["Kısa mesaj (SMS) atarım", "Durmadan telefonla ararım", "Tek başıma koşarım"],
+    "feedback": "Aramak hattı meşgul eder. Küçük bir mesaj daha kolay ulaşır."
+  },
+  {
+    "id": "ayriysak-nerede-bulusuruz", "childOnly": true, "skill": "family-plan", "retryFor": ["balcony"],
+    "previousRetryFor": ["no-plan", "run-alone"],
+    "situation": "Deprem bitti, dışarı çıktın. Anneni merak ediyorsun. Bir arkadaşın “Balkon altı” dedi.",
+    "reviewSituation": "Deprem olduğunda farklı yerlerde olabilirsiniz. Mesajın ulaşması zaman alabilir.",
+    "dailySituations": ["Deprem bitti, dışarı çıktın. Mesajın ulaşması zaman alabilir.", "Sokakta yürürken anneni merak ediyorsun. Bir arkadaşın “Tek başıma koşarım” dedi.", "Buluşma noktasında beklerken bir mesaj gördün. Bir arkadaşın “Balkon altı” dedi."],
+    "dailyPrompt": "Deprem sonrası ailenle nerede buluşursun?",
+    "dailyAnswers": ["Önceden seçilen buluşma noktası", "Balkon altı"],
+    "prompt": "Aileni nasıl bulursun?",
+    "answers": ["Önceden seçilen buluşma noktası", "Tek başıma koşarım", "Herkesi peş peşe aramak"],
+    "feedback": "Önceden konuştuğunuz buluşma noktasına gidersin. Herkes orayı bildiği için kolayca bir araya gelirsiniz."
+  },
+  {
+    "id": "hepimizin-bildigi-bulusma-yeri", "childOnly": true, "skill": "family-plan", "retryFor": ["glass-front"],
+    "previousRetryFor": ["one-parent"],
+    "situation": "Buluşma yerinizi ve aile planınızı konuşun. Bir arkadaşın “Vitrin kenarı” dedi.",
+    "reviewSituation": "Öğrendiklerimizi küçük provalarla hatırlayabiliriz. Buluşma yerinizi ve aile planınızı konuşun.",
+    "dailySituations": ["Buluşma yerinizi ve aile planınızı konuşun. Deprem olduğunda farklı yerlerde olabilirsiniz.", "Evde ailenle küçük bir plan yapmaya ne dersin? Bir arkadaşın “Vitrin kenarı” dedi.", "Deprem olduğunda farklı yerlerde olabilirsiniz. Önceden konuştuğunuz güvenli yeri hatırla."],
+    "dailyAnswers": ["Önceden seçilen buluşma noktası", "Vitrin kenarı"],
+    "prompt": "Deprem sonrası ailenle nerede buluşursun?",
+    "answers": ["Önceden seçilen buluşma noktası", "Balkon altı", "Vitrin kenarı"],
+    "feedback": "Önceden konuştuğunuz buluşma noktasına gidersin. Herkes orayı bildiği için kolayca bir araya gelirsiniz."
+  },
+  {
+    "id": "planda-haber-verilecek-kisi", "childOnly": true, "skill": "family-plan", "retryFor": ["one-contact"],
+    "situation": "Bazen uzaktaki birine ulaşmak daha kolay olur.",
+    "reviewSituation": "Depremden sonra telefon hatları yoğun olabilir. Deprem olduğunda farklı yerlerde olabilirsiniz.",
+    "dailySituations": ["Toplanma alanında anneni merak ediyorsun. Bir arkadaşın “Sürekli ara” dedi.", "Buluşma noktasında beklerken mesajın ulaşması zaman alabilir. Bazen uzaktaki birine ulaşmak daha kolay olur."],
+    "dailyAnswers": ["Aile planında belirlenen şehir dışı kişiye durum bildirimi yap.", "Herkesi peş peşe aramak"],
+    "prompt": "Ne yapabilirsin?",
+    "answers": ["Aile planında belirlenen şehir dışı kişiye durum bildirimi yap.", "Görüntülü arama yaparım", "Herkesi peş peşe aramak"],
+    "feedback": "Yakın yerler meşgul olabilir; uzaktaki bir kişiye herkes haber verebilir."
+  },
+  {
+    "id": "ailenin-irtibat-kisisi", "childOnly": true, "skill": "family-plan", "retryFor": ["one-contact"],
+    "situation": "Buluşma noktasında beklerken depremden sonra telefon hatları yoğun olabilir.",
+    "reviewSituation": "Kalabalıkta depremden sonra telefon hatları yoğun olabilir.",
+    "dailySituations": ["Sarsıntı geçti. Anneni merak ediyorsun. Bir arkadaşın “Durmadan telefonla ararım” dedi.", "Açık bir alanda bir mesaj gördün. Depremden sonra telefon hatları yoğun olabilir."],
+    "dailyAnswers": ["Kısa mesaj at", "Herkesi peş peşe aramak"],
+    "prompt": "Ne yapabilirsin?",
+    "answers": ["Kısa mesaj at", "Herkesi peş peşe aramak", "Tek başıma koşarım"],
+    "feedback": "Yakın yerler meşgul olabilir; uzaktaki bir kişiye herkes haber verebilir."
+  },
+  {
+    "id": "mahallede-bulusma-secimi", "childOnly": true, "skill": "meeting", "retryFor": ["beside-building"],
+    "situation": "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+    "reviewSituation": "Ailenle küçük bir plan yapmaya ne dersin?",
+    "prompt": "Buluşma noktası nasıl bir yer olmalı?",
+    "answers": ["Binalardan uzak açık alan", "Vitrin kenarı", "Balkon altı"],
+    "feedback": "Binalardan uzak, açık ve güvenli bir alan olmalı. Açık alanda üstüne bir şey düşme tehlikesi azdır."
+  },
+  {
+    "id": "aileye-durum-mesaji", "childOnly": true, "skill": "family-plan", "retryFor": ["video-call"],
+    "situation": "Deprem oldu, anneni merak ediyorsun. Mesajın ulaşması zaman alabilir.",
+    "reviewSituation": "Sarsıntı geçti. Mesajın ulaşması zaman alabilir.",
+    "dailySituations": ["Buluşma noktasında beklerken bir arkadaşın “Görüntülü arama yaparım” dedi.", "Deprem bitti, dışarı çıktın. Anneni merak ediyorsun. Mesajın ulaşması zaman alabilir."],
+    "dailyAnswers": ["Kısa mesaj at", "Görüntülü arama yaparım"],
+    "prompt": "Ne yapabilirsin?",
+    "answers": ["Nerede olduğunu ve durumunu kısaca anlat.", "Görüntülü arama yaparım", "Tek başıma koşarım"],
+    "feedback": "Aramak hattı meşgul eder. Küçük bir mesaj daha kolay ulaşır."
+  },
+  {
+    "id": "ailece-guvenli-bulusma-yeri", "childOnly": true, "skill": "family-plan", "retryFor": ["glass-front"],
+    "situation": "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin. Bir arkadaşın “Vitrin kenarı” dedi.",
+    "reviewSituation": "Buluşma yerinizi ve aile planınızı konuşun. Her provada biraz daha alışırsın.",
+    "dailySituations": ["Güvenli yerleri önceden bir büyüğünle tanıyabilirsin.", "Sokakta yürürken yerde kırık camlar ve moloz var. Buluşma yerinizi ve aile planınızı konuşun.", "Ailenle küçük bir plan yapmaya ne dersin? Bir arkadaşın “Vitrin kenarı” dedi."],
+    "dailyAnswers": ["Binalardan uzak açık alan", "Vitrin kenarı"],
+    "prompt": "Buluşma noktası nasıl bir yer olmalı?",
+    "answers": ["Binalardan uzak açık alan", "Vitrin kenarı", "Balkon altı"],
+    "feedback": "Binalardan uzak, açık ve güvenli bir alan olmalı. Açık alanda üstüne bir şey düşme tehlikesi azdır."
+  }
+]

@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="map-step">
+    <ui:VisualElement name="Trail" class="journey-road" picking-mode="Ignore">
+      <ui:VisualElement class="trail-ink" picking-mode="Ignore" />
+      <ui:VisualElement class="trail-light trail-light-first" picking-mode="Ignore" />
+      <ui:VisualElement class="trail-light trail-light-middle" picking-mode="Ignore" />
+      <ui:VisualElement class="trail-light trail-light-last" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement class="map-landmark" picking-mode="Ignore" />
+    <ui:Button name="Stop" class="map-stop">
+      <ui:VisualElement name="Disc" class="journey-node" picking-mode="Ignore">
+        <ui:Label name="Number" class="node-number" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:VisualElement class="stop-caption" picking-mode="Ignore">
+        <ui:Label name="Unit" class="map-unit" picking-mode="Ignore" />
+        <ui:Label name="Status" class="map-status" picking-mode="Ignore" />
+      </ui:VisualElement>
+    </ui:Button>
+  </ui:VisualElement>
+</ui:UXML>

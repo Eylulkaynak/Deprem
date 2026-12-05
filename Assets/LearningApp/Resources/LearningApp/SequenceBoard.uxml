@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="order-page">
+    <ui:Label name="OrderPrompt" class="order-prompt" />
+    <ui:Label name="OrderMessage" class="order-message" />
+    <ui:VisualElement name="OrderList" class="order-list" />
+    <ui:Button name="CheckOrder" text="Sıramı kontrol et" class="order-check" />
+  </ui:VisualElement>
+</ui:UXML>

@@ -97,15 +97,15 @@ namespace Deprem.Learning.Editor
             {
                 Check(button.worldBound.height >= 44, context + ": navigation touch target too small");
                 Check(button.worldBound.xMin >= safe.xMin && button.worldBound.xMax <= safe.xMax + 1, context + ": horizontal navigation overflow");
-                var icon = button.Q(className: "nav-icon");
+                var icon = button.Q(className: "source-nav-icon");
                 Check(icon != null && icon.worldBound.width >= 20 && icon.worldBound.height >= 20, context + ": navigation icon missing or collapsed");
             }
             Check(UI.Q("Header").Q<Image>(className: "institution-logo") == null, context + ": institution logo must not be in the fixed header");
-            var logo = UI.Q<Image>(className: "institution-logo");
-            if (App.CurrentTab == "education")
-                Check(logo != null && logo.image != null && UI.Q<ScrollView>("Body").Q<Image>(className: "institution-logo") == logo, context + ": institution logo missing from the scrolling home page");
-            else
-                Check(logo == null, context + ": institution logo should only appear on the home page");
+            if (UI.Q<Button>("Map_child-0") != null)
+            {
+                var logo = UI.Q<ScrollView>("Body").Q(className: "journey-logo");
+                Check(logo != null && logo.resolvedStyle.backgroundImage.texture != null, context + ": game logo missing from the scrolling map");
+            }
             Check(UI.Q("Header").worldBound.yMax <= UI.Q<ScrollView>("Body").worldBound.yMin + 1, context + ": header overlap");
             foreach (var element in UI.Q<ScrollView>("Body").Query<VisualElement>().ToList())
             {
@@ -125,25 +125,25 @@ namespace Deprem.Learning.Editor
                 yield return new EditorWaitForSeconds(0.7f);
                 Check(Screen.width == size.x && Screen.height == size.y, "Game View did not switch to " + size);
                 CheckLayout(size.x + "x" + size.y);
-                Check(UI.Q<Button>("ContinueJourney").worldBound.yMax < UI.Q("BottomNav").worldBound.yMin, "Primary lesson action is below the initial viewport");
+                Check(UI.Q<Button>("Map_child-0").worldBound.yMax < UI.Q("BottomNav").worldBound.yMin, "First lesson is below the initial viewport");
                 Capture("education-" + size.x + "x" + size.y);
                 yield return new EditorWaitForSeconds(0.2f);
             }
             Dimensions(1080, 1920); App.ShowTab("education");
             yield return new EditorWaitForSeconds(0.6f);
-            Check(UI.Q<Button>("Course_child-0").enabledInHierarchy, "Current lesson row is disabled");
-            Check(!UI.Q<Button>("Course_child-1").enabledInHierarchy, "Next lesson was unlocked early");
-            Press("Course_child-0"); yield return new EditorWaitForSeconds(0.2f);
+            Check(UI.Q<Button>("Map_child-0").enabledInHierarchy, "First map stop is disabled");
+            Check(!UI.Q<Button>("Map_child-1").enabledInHierarchy, "Next lesson was unlocked early");
+            Press("Map_child-0"); yield return new EditorWaitForSeconds(0.2f);
             Check(UI.Q("ModalLayer").resolvedStyle.display == DisplayStyle.Flex, "Lesson row did not open preview");
             Press("Yola dön");
-            Press("ContinueJourney"); yield return new EditorWaitForSeconds(0.3f);
+            Press("Map_child-0"); yield return new EditorWaitForSeconds(0.3f);
             Check(UI.Q("ModalLayer").resolvedStyle.display == DisplayStyle.Flex, "Primary action did not open lesson preview");
             Capture("lesson-preview"); yield return new EditorWaitForSeconds(0.2f);
             Press("Derse başla"); yield return new EditorWaitForSeconds(0.3f);
             Check(App.CurrentCourseId == "child-0", "Primary action opened the wrong lesson");
             Capture("lesson-info"); yield return new EditorWaitForSeconds(0.2f);
             Press("ContinueLesson"); yield return new EditorWaitForSeconds(0.3f);
-            Press("Answer_0"); yield return new EditorWaitForSeconds(0.4f);
+            Press("Answer_0"); Press("CheckAnswer"); yield return new EditorWaitForSeconds(0.4f);
             Check(UI.Query<Button>(className: "correct").ToList().Count == 1, "Correct answer lost visual feedback");
             Capture("lesson-feedback"); yield return new EditorWaitForSeconds(0.2f);
             Press("NextExercise");
@@ -153,7 +153,7 @@ namespace Deprem.Learning.Editor
                 int index = (int)typeof(LearningAppController).GetField("exerciseIndex", Private).GetValue(App);
                 var exercise = course.exercises[index];
                 if (exercise.kind == "info") Press("ContinueLesson");
-                else { Press("Answer_" + Array.FindIndex(exercise.choices, c => c.correct)); Press("NextExercise"); }
+                else { Press("Answer_" + Array.FindIndex(exercise.choices, c => c.correct)); Press("CheckAnswer"); Press("NextExercise"); }
                 yield return new EditorWaitForSeconds(0.2f);
             }
             yield return new EditorWaitForSeconds(0.4f);
@@ -167,12 +167,14 @@ namespace Deprem.Learning.Editor
                 Press("Nav_" + tab); yield return new EditorWaitForSeconds(0.4f);
                 CheckLayout(tab); Capture(tab); yield return new EditorWaitForSeconds(0.2f);
             }
-            Press("ModeSwitch"); yield return new EditorWaitForSeconds(0.4f);
+            Press("OpenHeaderMenu"); Press("ModeSwitch"); yield return new EditorWaitForSeconds(0.4f);
             Check(App.ActiveProfile.adult, "Adult mode did not change");
             Capture("adult"); yield return new EditorWaitForSeconds(0.2f);
-            foreach (var completed in App.Catalog.Courses(true))
+            Press("OpenHeaderMenu"); Press("ModeSwitch");
+            foreach (var completed in App.Catalog.Courses(false))
                 if (!App.ActiveProfile.completed.Contains(completed.id)) App.ActiveProfile.completed.Add(completed.id);
             App.ShowTab("education"); yield return new EditorWaitForSeconds(0.3f);
+            Press("CloseLessonMap");
             Check(UI.Q<Label>(className: "hero-badge-text").text == "TEKRAR", "Completed journey advertises a new XP reward");
             report.Add("PASS: completed journey shows a review badge without promising repeat XP.");
             report.Add("COMPLETE: real Unity Game View captures; isolated verification progress.");

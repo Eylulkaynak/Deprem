@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="kit-intro">
+    <ui:Label name="IntroTitle" class="kit-title" />
+    <ui:VisualElement class="sort-examples" picking-mode="Ignore">
+      <ui:VisualElement class="sort-example">
+        <ui:VisualElement class="sort-sample-tray" style="background-image: url('SourceSkin/bag-interior.png');">
+          <ui:VisualElement class="sort-sample-item" style="background-image: url('FieldItems/item-water.png');" />
+        </ui:VisualElement>
+        <ui:Label text="Çantaya koy" class="sort-caption" />
+      </ui:VisualElement>
+      <ui:VisualElement class="sort-example sort-home">
+        <ui:VisualElement class="sort-sample-tray" style="background-image: url('SourceSkin/home-drawer.png');">
+          <ui:VisualElement class="sort-sample-item" style="background-image: url('FieldItems/item-book.png');" />
+        </ui:VisualElement>
+        <ui:Label text="Evde bırak" class="sort-caption" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:Label text="Eşyayı yerine sürükle ya da önce eşyaya, sonra yerine dokun." class="kit-intro-instruction" />
+    <ui:Button name="BeginRound" text="Başla" class="kit-primary" />
+  </ui:VisualElement>
+</ui:UXML>

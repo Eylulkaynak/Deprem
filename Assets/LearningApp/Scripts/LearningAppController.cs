@@ -5,6 +5,9 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.InputSystem;
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+using Unity.Notifications;
+#endif
 
 namespace Deprem.Learning
 {
@@ -15,15 +18,22 @@ namespace Deprem.Learning
         private LearningCatalog catalog;
         private LearningProgress store;
         private LearningProfile Profile => store.Data.Active;
-        private VisualElement root, safeArea, header, nav, modalLayer;
+        private VisualElement root, safeArea, header, nav, modalLayer, lessonViewport;
+        private VisualElement menuBackdrop;
+        private IVisualElementScheduledItem backdropMotion;
         private ScrollView body;
         private AudioSource music, effects;
-        private AudioClip positiveTone, negativeTone;
+        private AudioClip clickTone, positiveTone, negativeTone, completeTone, badgeTone;
+        private AudioClip lessonCorrectTone, lessonRetryTone;
         private readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
         private string tab = "education";
         private Action backAction;
         private LearningCourse course;
         private int exerciseIndex, lessonMistakes;
+        private (LearningMistake mistake, LearningExercise exercise)[] reviewRound;
+        private LearningDailyReview dailyLesson;
+        private Action refreshDailyEntry;
+        private int reviewCorrect;
         private Rect lastSafeArea;
         private Vector2Int lastSize;
         public LearningCatalog Catalog => catalog;
@@ -34,44 +44,85 @@ namespace Deprem.Learning
         private void OnEnable()
         {
             store = LearningProgress.Current;
-            catalog = LearningCatalog.Load();
             root = GetComponent<UIDocument>().rootVisualElement;
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/LearningStyles"));
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/VisualPlay"));
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/Online"));
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/FamilyStyles"));
+            root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/SourceLook"));
             if (bodyFont != null) root.style.unityFont = bodyFont;
             safeArea = root.Q("SafeArea"); header = root.Q("Header");
+            menuBackdrop = root.Q("MenuBackdrop");
+            backdropMotion = safeArea.schedule.Execute(() => safeArea.ToggleInClassList("backdrop-drift")).Every(5400);
             root.RegisterCallback<GeometryChangedEvent>(_ => ApplySafeArea());
-            body = root.Q<ScrollView>("Body"); nav = root.Q("BottomNav"); modalLayer = root.Q("ModalLayer");
+            body = root.Q<ScrollView>("Body"); lessonViewport = root.Q("LessonViewport");
+            nav = root.Q("BottomNav"); modalLayer = root.Q("ModalLayer");
+            badgeNotice = root.Q("BadgeNotice");
+            StartCoroutine(LoadLearningContent());
+        }
+        private bool ready;
+        private IEnumerator LoadLearningContent()
+        {
+            var startup = root.Q("Startup");
+            startup.style.display = DisplayStyle.Flex;
+            var bar = startup.Q<ProgressBar>("StartupProgress");
+            var content = Resources.LoadAsync<TextAsset>("LearningApp/catalog");
+            var soundtrack = Resources.LoadAsync<AudioClip>("LearningApp/Audio/music");
+            while (!content.isDone || !soundtrack.isDone)
+            {
+                bar.value = (content.progress + soundtrack.progress) * 50f;
+                yield return null;
+            }
+            catalog = JsonUtility.FromJson<LearningCatalog>(((TextAsset)content.asset).text);
+            store.RecoverMistakeModes(catalog);
             if (music == null) music = gameObject.AddComponent<AudioSource>();
-            music.loop = true; music.playOnAwake = false; music.clip = Resources.Load<AudioClip>("LearningApp/Audio/music");
+            music.loop = true; music.playOnAwake = false; music.clip = (AudioClip)soundtrack.asset;
             if (effects == null) effects = gameObject.AddComponent<AudioSource>(); effects.playOnAwake = false;
-            if (positiveTone == null) positiveTone = Tone(660);
-            if (negativeTone == null) negativeTone = Tone(220);
+            clickTone = Resources.Load<AudioClip>("LearningApp/Audio/click");
+            positiveTone = Resources.Load<AudioClip>("LearningApp/Audio/correct");
+            negativeTone = Resources.Load<AudioClip>("LearningApp/Audio/wrong");
+            lessonCorrectTone = Resources.Load<AudioClip>("LearningApp/Audio/lesson-correct");
+            lessonRetryTone = Resources.Load<AudioClip>("LearningApp/Audio/lesson-retry");
+            completeTone = Resources.Load<AudioClip>("LearningApp/Audio/levelComplete");
+            badgeTone = Resources.Load<AudioClip>("LearningApp/Audio/achievement");
             InitializeNarration();
             InitializeOnline();
             InitializeFamily();
             ApplyAudio();
+            ApplyLearningReminder();
             LearningGameBridge.Ensure(GetComponent<UIDocument>().panelSettings, bodyFont);
-            ShowTab(LearningGameBridge.ReturnedFromGame ? "games" : "education");
+            ready = true; startup.style.display = DisplayStyle.None;
+            // The splash Timeline can briefly disable and re-enable this document after its first reveal.
+            ShowTab(LearningGameBridge.ReturnedFromGame ? "games" : tab);
             LearningGameBridge.ReturnedFromGame = false;
             ApplySafeArea();
         }
-        private void OnDisable() { ShutdownFamily(); ShutdownOnline(); StopNarration(); StopAllCoroutines(); music?.Stop(); effects?.Stop(); store?.Save(); }
-        private void OnDestroy()
+        private void OnDisable() { ready = false; ClearBadgeNotices(); backdropMotion?.Pause(); ShutdownFamily(); ShutdownOnline(); StopNarration(); StopAllCoroutines(); music?.Stop(); effects?.Stop(); store?.Save(); }
+        private bool appPaused;
+        private void OnApplicationPause(bool pause)
         {
-            if (positiveTone != null) Destroy(positiveTone);
-            if (negativeTone != null) Destroy(negativeTone);
+            appPaused = pause; miniClockSample = Time.realtimeSinceStartupAsDouble;
+            PauseNarration(pause); if (pause) store?.Save();
+            if (!pause && ready)
+            {
+                if (dailyLesson != null && !dailyLesson.IsDay(DateTime.Today)) StartDailyReview(backAction);
+                else refreshDailyEntry?.Invoke();
+            }
         }
-        private void OnApplicationPause(bool pause) { PauseNarration(pause); if (pause) store?.Save(); }
         private void OnApplicationQuit() => store?.Save();
         private void Update()
         {
+            if (!ready) return;
             UpdateNarrationMix();
             UpdateOnlineRace();
+            UpdateMiniClock();
+            CheckReminderPermission();
             if (lastSafeArea != Screen.safeArea || lastSize != new Vector2Int(Screen.width, Screen.height)) ApplySafeArea();
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (Input.GetKeyDown(KeyCode.Escape)) Back();
+#elif ENABLE_INPUT_SYSTEM
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Back();
+#endif
         }
         private void ApplySafeArea()
         {
@@ -79,6 +130,7 @@ namespace Deprem.Learning
             if (safeArea == null || Screen.width == 0 || Screen.height == 0) return;
             float ratio = root.resolvedStyle.width / Screen.width;
             if (float.IsNaN(ratio) || ratio <= 0) return;
+            safeArea.EnableInClassList("review-short-screen", lastSafeArea.height * ratio < 820f);
             safeArea.style.paddingTop = (Screen.height - lastSafeArea.yMax) * ratio;
             safeArea.style.paddingBottom = lastSafeArea.yMin * ratio;
             safeArea.style.paddingLeft = lastSafeArea.xMin * ratio;
@@ -90,15 +142,15 @@ namespace Deprem.Learning
             music.volume = store.Data.volume * 0.38f;
             if (store.Data.music && !music.isPlaying) music.Play();
             else if (!store.Data.music) music.Pause();
-            effects.volume = store.Data.volume * 0.25f;
+            effects.volume = store.Data.volume;
         }
-        private AudioClip Tone(float frequency)
+        private float PlayCue(AudioClip clip)
         {
-            const int count = 6615; var samples = new float[count];
-            for (int i = 0; i < count; i++) samples[i] = Mathf.Sin(2 * Mathf.PI * frequency * i / 44100f) * Mathf.Sin(Mathf.PI * i / count) * 0.3f;
-            var clip = AudioClip.Create("Learning feedback", count, 1, 44100, false); clip.SetData(samples, 0); return clip;
+            if (!store.Data.effects || effects.volume <= 0 || clip == null) return 0;
+            effects.PlayOneShot(clip);
+            return clip.length;
         }
-        private void Sound(bool positive) { if (store.Data.effects) effects.PlayOneShot(positive ? positiveTone : negativeTone); }
+        private void Sound(bool positive) => PlayCue(positive ? positiveTone : negativeTone);
         private bool Save()
         {
             if (store.Save()) { familyService?.MarkDirty(Profile.id); return true; }
@@ -118,145 +170,425 @@ namespace Deprem.Learning
         }
         private Button Button(VisualElement parent, string title, Action action, string classes = null, string name = null, bool clickSound = true)
         {
-            var button = new Button(() => { if (clickSound) Sound(true); action(); }) { text = title, name = name ?? title, enableRichText = false };
+            var button = new Button(() => { if (clickSound) PlayCue(clickTone); action(); }) { text = title, name = name ?? title, enableRichText = false };
             AddClasses(button, classes); parent.Add(button); return button;
         }
         private Image Art(VisualElement parent, string key, string classes = "art")
         {
-            var image = new Image { scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-            if (!string.IsNullOrEmpty(key))
-            {
-                if (!textures.TryGetValue(key, out Texture2D texture))
-                {
-                    var entry = catalog.art.FirstOrDefault(a => a.key == key);
-                    texture = entry == null ? null : Resources.Load<Texture2D>(entry.resource);
-                    textures[key] = texture;
-                }
-                image.image = texture;
-            }
+            var image = new Image { image = ArtTexture(key), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
             AddClasses(image, classes); parent.Add(image); return image;
+        }
+        private Texture2D ArtTexture(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            if (!textures.TryGetValue(key, out var texture))
+            {
+                var entry = catalog.art.FirstOrDefault(a => a.key == key);
+                texture = entry == null ? null : Resources.Load<Texture2D>(entry.resource);
+                textures[key] = texture;
+            }
+            return texture;
+        }
+        private void SetStoryArt(VisualElement window, LearningExercise exercise)
+        {
+            var texture = ArtTexture(exercise?.SceneArt);
+            window.style.backgroundImage = texture == null ? StyleKeyword.None : new StyleBackground(texture);
+            window.EnableInClassList("has-story-art", texture != null);
         }
         private void Progress(VisualElement parent, float value)
         {
             var track = Box(parent, "progress-track"); var fill = Box(track, "progress-fill");
             fill.style.width = Length.Percent(Mathf.Clamp01(value) * 100);
         }
-        private void ResetPage(string title, string subtitle, bool showNav = true)
+        private void ResetPage(string title, string subtitle, bool showNav = true, Action toolbarReturn = null)
         {
             LeaveFamilyPage();
             ResetNarrationPage();
             onlineScreen = null; onlineContent = null; onlineStatus = null; onlineHud = null;
-            StopAllCoroutines(); miniActive = false; course = null;
-            memoryWatching = false; replayMiniGuide = null; miniGuide = null; feedbackRevision++;
-            safeArea.RemoveFromClassList("visual-play");
-            header.Clear(); body.Clear(); nav.Clear(); modalLayer.Clear(); modalLayer.style.display = DisplayStyle.None;
+            StopAllCoroutines(); miniActive = false; course = null; reviewRound = null; currentPractice = null;
+            dailyLesson = null; refreshDailyEntry = null;
+            memoryWatching = false;
+            safeArea.RemoveFromClassList("intro-open");
+            if (screenLook != null) safeArea.RemoveFromClassList(screenLook);
+            screenLook = null;
+            header.RemoveFromClassList("source-hud");
+            modalLayer.RemoveFromClassList("toolbar-menu-open");
+            header.Clear(); body.Clear(); lessonViewport.Clear(); nav.Clear(); modalLayer.Clear(); modalLayer.style.display = DisplayStyle.None;
+            root.Q("App").SetEnabled(true);
             body.scrollOffset = Vector2.zero; backAction = () => ShowTab("education");
             safeArea.EnableInClassList("adult", Profile.adult);
-            BuildHeader(title, subtitle);
-            Button(header, Profile.adult ? "Yetişkin" : "Çocuk", () => {
-                Profile.adult = !Profile.adult; Save(); ShowTab("education");
-            }, "secondary compact", "ModeSwitch");
+            BuildHeader(title, subtitle, toolbarReturn);
             nav.style.display = showNav ? DisplayStyle.Flex : DisplayStyle.None;
+            menuBackdrop.style.display = DisplayStyle.Flex;
+            if (showNav) backdropMotion.Resume(); else backdropMotion.Pause();
             if (showNav) BuildNavigation();
+            RefreshProgressIndicators();
         }
         public void ShowTab(string value)
         {
+            if (noticeOwner != null && (noticeOwner != Profile || Profile.badges.Count == 0)) ClearBadgeNotices();
+            if (online != null) EnsureOnlineProfile();
+            if (familyService?.ParentSignedIn == true) familyService.LockParent();
+            if (!Profile.badgesInitialized)
+            {
+                SyncBadges(true);
+                Profile.badgesInitialized = true;
+                store.Save();
+            }
             if (online?.Room != null && !online.Room.Terminal && online.Self?.status == "joined")
             { ShowOnlineScreen("room"); return; }
             tab = value;
             switch (value)
             {
-                case "games": if (Profile.adult) ShowGames(); else ShowVisualGames(); break;
+                case "games": ShowVisualGames(); break;
                 case "family": ShowOnlineScreen("friends"); break;
                 case "profile": ShowProfile(); break;
-                default: tab = "education"; ShowEducation(); break;
+                default:
+                    tab = "education";
+                    if (Profile.adult) OpenAdultReader();
+                    else if (!Profile.hasLessonViewChoice || Profile.useLessonMap) ShowLessonMap();
+                    else ShowEducation();
+                    break;
             }
         }
         private void Stat(VisualElement parent, string value, string label)
         { var stat = Box(parent, "stat"); Text(stat, value, "stat-value"); Text(stat, label, "small"); }
         private void PreviewCourse(LearningCourse item)
         {
-            var panel = Modal(item.title, item.subtitle); Art(panel, item.icon, "large-art");
-            Text(panel, item.exercises.Length + " kısa adım · +30 XP", "subtitle");
-            Button(panel, "Derse başla", () => StartCourse(item.id), "green");
-            Button(panel, "Yola dön", CloseModal, "secondary");
+            var panel = Modal("", ""); panel.Clear(); panel.AddToClassList("course-preview");
+            var well = Box(panel, "preview-well story-window");
+            if (!item.adult) SetStoryArt(well, item.exercises[0]);
+            else Art(well, item.icon, "preview-icon");
+            Text(panel, item.title, "preview-name"); Text(panel, item.subtitle, "preview-description");
+            var best = Profile.courseScores.Find(s => s.id == item.id);
+            if (best?.best > 0) Text(panel, "En iyi ders puanın " + best.best, "small");
+            var start = Button(panel, "Başla", () => StartCourse(item.id), "arcade-button green-skin", "Derse başla");
+            Text(start, "▷", "start-glyph").pickingMode = PickingMode.Ignore;
+            Button(panel, "×", CloseModal, "preview-close", "Yola dön").tooltip = "Yola dön";
+        }
+        private void OpenAdultReader()
+        {
+            var courses = catalog.Courses(true);
+            var resume = Array.FindIndex(courses, c => c.id == Profile.resumeCourse);
+            StartCourse(courses[resume >= 0 ? resume : Mathf.Clamp(Profile.adultReaderPage, 0, courses.Length - 1)].id);
         }
         public void StartCourse(string id, bool resume = false)
         {
             var found = catalog.courses.First(c => c.id == id);
             int savedIndex = resume && Profile.resumeCourse == id ? Profile.resumeExercise : 0;
             int savedMistakes = resume && Profile.resumeCourse == id ? Profile.resumeMistakes : 0;
-            ResetPage("Öğrenme zamanı", found.title, false); course = found;
+            if (savedMistakes >= 3) { savedIndex = 0; savedMistakes = 0; }
+            ResetPage(found.adult ? "Yetişkin eğitimi" : "Öğrenme zamanı", found.title, found.adult,
+                found.adult ? () => ShowTab("education") : null); course = found;
             exerciseIndex = Mathf.Clamp(savedIndex, 0, course.exercises.Length - 1); lessonMistakes = Mathf.Clamp(savedMistakes, 0, 2);
-            Profile.resumeCourse = id; Profile.resumeExercise = exerciseIndex; Profile.resumeMistakes = lessonMistakes; Save();
-            backAction = () => Confirm("Derse ara verilsin mi?", "Kaldığın adım kaydedildi. Eğitim yolundan devam edebilirsin.", "Eğitim yoluna dön", () => ShowTab("education"));
-            header.Q<Button>("ModeSwitch").SetEnabled(false);
+            if (found.adult)
+            {
+                Profile.adultReaderPage = Array.IndexOf(catalog.Courses(true), found);
+                if (Profile.resumeCourse?.StartsWith("adult-", StringComparison.Ordinal) == true) Profile.resumeCourse = "";
+            }
+            else { Profile.resumeCourse = id; Profile.resumeExercise = exerciseIndex; Profile.resumeMistakes = lessonMistakes; }
+            Save();
+            backAction = found.adult ? () => ShowTab("profile") : () => Confirm("Derse ara verilsin mi?", "Kaldığın adım kaydedildi. Eğitim yolundan devam edebilirsin.", "Eğitim yoluna dön", () => ShowTab("education"));
+            if (!found.adult) header.Q<Button>("ModeSwitch").SetEnabled(false);
             RenderExercise();
         }
         private void RenderExercise()
         {
             ResetNarrationPage();
-            body.Clear(); var exercise = course.exercises[exerciseIndex];
-            Button(body, "‹ Eğitim yoluna dön", Back, "secondary compact");
-            var stats = Box(body, "row spread"); stats.style.marginTop = 20;
-            Text(stats, "ADIM " + (exerciseIndex + 1) + " / " + course.exercises.Length, "eyebrow"); Text(stats, "Can: " + Math.Max(0, 3 - lessonMistakes) + " / 3", "small");
-            Progress(body, (float)exerciseIndex / course.exercises.Length);
-            NarrationControls(body);
+            lessonViewport.Clear(); var exercise = course.exercises[exerciseIndex];
+            int points = course.exercises.Take(exerciseIndex).Count(e => e.kind != "info") * 20;
+            bool reviewing = reviewRound != null || dailyLesson != null;
+            bool childReview = reviewing && !course.adult;
+            bool adultCourse = course.adult && !reviewing;
+            bool article = adultCourse && exercise.kind == "info";
+            SetScreenLook(article ? "adult-reader" : "child-lesson");
+            lessonViewport.EnableInClassList("child-review-viewport", childReview);
+            lessonViewport.EnableInClassList("child-story-viewport", !course.adult && !reviewing);
+            nav.style.display = article ? DisplayStyle.Flex : DisplayStyle.None;
+            var frameName = article ? "LessonFrame" : childReview ? "ReviewLessonFrame" : "ChildLessonFrame";
+            var frame = Resources.Load<VisualTreeAsset>("LearningApp/" + frameName).Instantiate();
+            if (reviewing) frame.AddToClassList("personal-review-lesson");
+            lessonViewport.Add(frame);
+            EnterPageMotion(frame);
+            var courses = catalog.Courses(course.adult); int index = Array.IndexOf(courses, course);
+            frame.Q<Label>("Chapter").text = dailyLesson != null ? "Günlük kişisel tekrar" : reviewing ? "Kişisel tekrar" : article ? "Yetişkin Afet Eğitimi" : adultCourse ? "Mini test" : "Bölüm " + (index + 1);
+            frame.Q<Label>("Heading").text = reviewing ? exercise.skill : article ? "Konu anlatımı ve kısa kontroller" : course.title;
+            var pointLabel = frame.Q<Label>("LessonPoints");
+            pointLabel.text = adultCourse ? "Test " + Profile.adultQuizCorrect.Count + "/" + Profile.adultQuizAnswered.Count : points + " puan";
+            if (reviewing) pointLabel.style.display = DisplayStyle.None;
+            if (article)
+            {
+                Progress(frame.Q("Meter"), (index + 1f) / courses.Length);
+                frame.Q<Label>("Hearts").text = (index + 1) + "/" + courses.Length;
+                frame.Q<Label>("Section").text = course.subtitle;
+                Button(frame.Q("ReaderActions"), index == 0 ? "Menü" : "Önceki", () => {
+                    if (index == 0) ShowTab("profile"); else StartCourse(courses[index - 1].id);
+                }, "secondary", "PreviousCourse");
+            }
+            else
+            {
+                var leave = frame.Q<Button>("LeaveLesson");
+                if (adultCourse) leave.tooltip = "Yetişkin menüsüne dön";
+                if (reviewing) leave.tooltip = "Tekrardan çık";
+                leave.clicked += () => { PlayCue(clickTone); Back(); };
+                var secondaryAction = frame.Q<Button>("RestartLesson");
+                if (reviewing) secondaryAction.style.display = DisplayStyle.None;
+                else if (adultCourse)
+                {
+                    frame.AddToClassList("study-adult-quiz");
+                    secondaryAction.name = "PreviousCourse";
+                    secondaryAction.text = index == 0 ? "Menü" : "Önceki";
+                    secondaryAction.tooltip = index == 0 ? "Menüye dön" : "Önceki konu";
+                    secondaryAction.clicked += () => {
+                        PlayCue(clickTone);
+                        if (index == 0) ShowTab("profile"); else StartCourse(courses[index - 1].id);
+                    };
+                }
+                else secondaryAction.clicked += () => {
+                    PlayCue(clickTone); Confirm("Derse baştan başlansın mı?", course.title, "Baştan başla", () => StartCourse(course.id));
+                };
+                frame.Q<Button>("LessonSettings").clicked += () => {
+                    PlayCue(clickTone);
+                    var sheet = Modal("", ""); sheet.Clear(); sheet.AddToClassList("preferences-sheet");
+                    AddPreferences(sheet);
+                    Button(sheet, "Tamam", CloseModal, "arcade-button blue-skin", "CloseLessonSettings");
+                };
+                if (adultCourse)
+                {
+                    frame.Q<Label>("Hearts").text = (index + 1) + "/" + courses.Length;
+                    Progress(frame.Q("Dots"), (index + 1f) / courses.Length);
+                }
+                else
+                {
+                    frame.Q<Label>("Hearts").text = reviewing ? $"{exerciseIndex + 1} / {course.exercises.Length}" :
+                        new string('♥', Math.Max(0, 3 - lessonMistakes)) + new string('♡', Math.Min(3, lessonMistakes));
+                    for (int i = 0; i < course.exercises.Length; i++) Box(frame.Q("Dots"), i <= exerciseIndex ? "reader-dot filled" : "reader-dot");
+                }
+            }
+            NarrationControls(frame.Q("Listen"));
             Narrate(ExerciseVoice(exercise));
+            if (childReview)
+                frame.Q("ReviewScene").AddToClassList(catalog.ReviewSceneFor(exercise));
+            else if (course.adult)
+                Art(frame.Q("Illustration"), string.IsNullOrEmpty(exercise.icon) ? course.icon : exercise.icon, "lesson-item");
+            else
+            {
+                frame.AddToClassList("illustrated-lesson");
+                SetStoryArt(frame.Q("StudyScene"), exercise);
+            }
+            frame.Q<Label>("Title").text = exercise.kind == "info" ? exercise.title : exercise.prompt;
             if (exercise.kind == "info")
             {
-                Art(body, string.IsNullOrEmpty(exercise.icon) ? course.icon : exercise.icon, "large-art");
-                Text(body, exercise.title, "lesson-title"); Text(body, exercise.text, "paragraph");
-                Button(body, "Anladım, devam et →", NextExercise, "green", "ContinueLesson"); return;
+                string copy = string.IsNullOrEmpty(exercise.displayText) ? exercise.text : exercise.displayText;
+                var reading = frame.Q("Copy");
+                if (!course.adult)
+                {
+                    reading.AddToClassList("study-reading-card");
+                    Art(reading, string.IsNullOrEmpty(exercise.icon) ? course.icon : exercise.icon, "study-reading-cue");
+                    reading = Box(reading, "study-reading-text");
+                }
+                var paragraphs = copy.Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+                for (int i = 0; i < paragraphs.Length; i++)
+                {
+                    string paragraph = paragraphs[i];
+                    bool task = (article && paragraphs.Length > 1 && i == paragraphs.Length - 1) || paragraph.StartsWith("Bugün:");
+                    Text(reading, paragraph, task ? "lesson-task" : paragraph.StartsWith("• ") ? "lesson-paragraph reader-bullet" : "lesson-paragraph");
+                }
+                Button(frame.Q(course.adult ? "ReaderActions" : "Actions"), course.adult ? (index + 1 == courses.Length ? "Bitir" : "Sonraki") : "Devam et",
+                    NextExercise, course.adult ? "reader-next" : "arcade-button green-skin", "ContinueLesson"); return;
             }
-            Text(body, exercise.prompt, "lesson-title");
-            var choices = Box(body);
-            var feedback = Box(body); bool answered = false;
+            frame.AddToClassList("lesson-question");
+            var choices = frame.Q("Choices");
+            var feedback = frame.Q("Feedback");
+            var actions = frame.Q("Actions");
+            var copyArea = frame.Q("Copy");
+            if (!adultCourse && !string.IsNullOrEmpty(exercise.situation))
+            {
+                var situation = frame.Q<Label>(reviewing ? "Situation" : "StudyCaption");
+                situation.text = exercise.situation;
+                situation.style.display = DisplayStyle.Flex;
+                if (!reviewing) situation.parent.AddToClassList("study-captioned");
+            }
+            else if (!string.IsNullOrEmpty(exercise.situation)) Text(copyArea, exercise.situation, "study-situation");
+            Button selectedButton = null;
+            LearningChoice selectedChoice = null;
+            bool answered = false;
+            if (!adultCourse && !string.IsNullOrEmpty(exercise.hint))
+            {
+                bool expanded = false;
+                var hintLabel = new Label(exercise.hint) { name = "LessonHint", enableRichText = false };
+                hintLabel.AddToClassList("lesson-hint-text");
+                hintLabel.style.display = DisplayStyle.None;
+                Button toggle = null;
+                toggle = Button(copyArea, "İpucu", () => {
+                    expanded = !expanded;
+                    hintLabel.style.display = expanded ? DisplayStyle.Flex : DisplayStyle.None;
+                    frame.EnableInClassList(childReview ? "review-hint-open" : "study-hint-open", expanded);
+                    toggle.text = expanded ? "İpucunu gizle" : "İpucu";
+                }, "lesson-hint-toggle", "LessonHintToggle");
+                copyArea.Add(hintLabel);
+            }
+            void CheckAnswer()
+            {
+                if (answered || selectedChoice == null || frame.panel == null) return;
+                if (dailyLesson != null)
+                {
+                    var now = DateTime.Now;
+                    if (!dailyLesson.IsDay(now)) { StartDailyReview(backAction); return; }
+                    if (!dailyLesson.Answer(Profile, now, exerciseIndex, selectedChoice.correct, selectedChoice.practiceId)) return;
+                    if (dailyLesson.completed) SyncBadges();
+                    Save();
+                }
+                answered = true;
+                var choice = selectedChoice;
+                selectedButton.RemoveFromClassList("choice-selected");
+                selectedButton.AddToClassList(choice.correct ? "correct" : "wrong");
+                frame.AddToClassList("lesson-answered");
+                choices.SetEnabled(false);
+                float cueDuration = PlayCue(choice.correct ? lessonCorrectTone : lessonRetryTone);
+                copyArea.Clear();
+                actions.Clear();
+                if (reviewRound != null)
+                {
+                    Profile.AnswerReview(reviewRound[exerciseIndex].mistake, choice.correct);
+                    if (!Profile.adult && !choice.correct && !string.IsNullOrEmpty(choice.practiceId))
+                        Profile.RecordMistake(exercise, choice, false);
+                    if (choice.correct) reviewCorrect++;
+                    Save();
+                }
+                else if (adultCourse)
+                {
+                    if (!Profile.adultQuizAnswered.Contains(course.id)) Profile.adultQuizAnswered.Add(course.id);
+                    if (choice.correct && !Profile.adultQuizCorrect.Contains(course.id)) Profile.adultQuizCorrect.Add(course.id);
+                    pointLabel.text = "Test " + Profile.adultQuizCorrect.Count + "/" + Profile.adultQuizAnswered.Count;
+                    if (choice.correct) Save();
+                }
+                else if (!reviewing && choice.correct) pointLabel.text = (points + 20) + " puan";
+                if (!reviewing && !choice.correct)
+                {
+                    lessonMistakes++;
+                    if (!course.adult)
+                    {
+                        Profile.resumeMistakes = lessonMistakes;
+                        frame.Q<Label>("Hearts").text = new string('♥', Math.Max(0, 3 - lessonMistakes)) + new string('♡', Math.Min(3, lessonMistakes));
+                    }
+                    Profile.RecordMistake(exercise, choice, course.adult); Save();
+                }
+                var message = Box(feedback, choice.correct ? "feedback" : "feedback wrong");
+                Reveal(message, "feedback-enter");
+                var correctChoice = exercise.choices.First(c => c.correct);
+                Text(message, choice.correct ? "✓  Doğru!" : reviewing ? "Doğru yanıt · " + correctChoice.label : "×  Yanlış cevap", "path-name");
+                string explanation = !string.IsNullOrEmpty(choice.feedback) ? choice.feedback : choice.correct ? exercise.success : exercise.tip;
+                if (string.IsNullOrEmpty(explanation)) explanation = exercise.text;
+                Text(message, explanation, "paragraph");
+                Narrate(new[] { choice.correct ? null : RetryVoice, reviewing && !choice.correct ? correctChoice.label : null, explanation }, startDelay: Mathf.Max(.18f, cueDuration + .04f));
+                string buttonStyle = choice.correct ? "arcade-button green-skin" : "arcade-button orange-skin";
+                if (reviewing || choice.correct) Button(actions, reviewing && exerciseIndex + 1 == course.exercises.Length ? "Tekrarı bitir" : "Devam et", NextExercise, buttonStyle, "NextExercise");
+                else if (lessonMistakes >= 3) Button(actions, "Bir kez daha deneyelim", () => StartCourse(course.id), buttonStyle);
+                else Button(actions, "Tekrar dene", RenderExercise, buttonStyle);
+            }
+            var check = Button(actions, "Kontrol et", CheckAnswer, "arcade-button green-skin", "CheckAnswer", false);
+            check.SetEnabled(false);
+            bool pictures = exercise.choices.All(c => !string.IsNullOrEmpty(c.icon));
+            choices.EnableInClassList("study-picture-choices", pictures);
+            if (!course.adult && !reviewing && pictures && exercise.choices.Length > 3) frame.AddToClassList("study-two-rows");
+            if (childReview && exercise.choices.Length >= 4) frame.AddToClassList("review-many-answers");
+            int columns = exercise.choices.Length <= 3 ? exercise.choices.Length : 2;
+            var answerRow = choices;
             for (int i = 0; i < exercise.choices.Length; i++)
             {
                 var choice = exercise.choices[i];
-                Button answerButton = null;
-                var button = answerButton = Button(choices, "", () => {
-                    if (answered) return; answered = true;
-                    answerButton.AddToClassList(choice.correct ? "correct" : "wrong");
-                    choices.SetEnabled(false); Sound(choice.correct);
-                    if (!choice.correct)
-                    {
-                        lessonMistakes++; Profile.resumeMistakes = lessonMistakes;
-                        Profile.RecordMistake(exercise.prompt, choice.label, exercise.choices.First(c => c.correct).label); Save();
-                    }
-                    var message = Box(feedback, choice.correct ? "feedback" : "feedback wrong");
-                    Text(message, choice.correct ? "Çok iyi!" : "Birlikte öğrenelim.", "path-name");
-                    string explanation = !string.IsNullOrEmpty(choice.feedback) ? choice.feedback : choice.correct ? exercise.success : exercise.tip;
-                    Text(message, string.IsNullOrEmpty(explanation) ? exercise.text : explanation, "paragraph");
-                    Narrate(new[] { choice.correct ? null : RetryVoice, string.IsNullOrEmpty(explanation) ? exercise.text : explanation });
-                    if (choice.correct) Button(message, "Devam et →", NextExercise, "green", "NextExercise");
-                    else if (lessonMistakes >= 3) Button(message, "Bir kez daha deneyelim", () => StartCourse(course.id), "orange");
-                    else Button(message, "Tekrar dene", RenderExercise, "orange");
-                    body.schedule.Execute(() => {
-                        // A quick tap on Continue can replace this page before layout finishes.
-                        if (message.panel != null && body.contentContainer.Contains(message)) body.ScrollTo(message);
-                    });
+                Button button = null;
+                if (pictures && i % columns == 0)
+                    answerRow = Box(choices, "study-picture-row");
+                button = Button(answerRow, "", () => {
+                    if (answered) return;
+                    selectedButton?.RemoveFromClassList("choice-selected");
+                    selectedChoice = choice; selectedButton = button;
+                    button.AddToClassList("choice-selected");
+                    check.SetEnabled(true);
                 }, "choice", "Answer_" + i);
-                if (!string.IsNullOrEmpty(choice.icon)) Art(button, choice.icon);
+                if (!string.IsNullOrEmpty(choice.icon) && (!childReview || pictures)) Art(button, choice.icon);
                 Text(button, choice.label, "");
+                if (childReview) Box(button, "review-choice-mark").pickingMode = PickingMode.Ignore;
             }
         }
         private void NextExercise()
         {
+            if (course == null) return;
+            if (dailyLesson != null)
+            {
+                if (!dailyLesson.IsDay(DateTime.Today)) { StartDailyReview(backAction); return; }
+                if (exerciseIndex >= dailyLesson.Answered) return;
+            }
             exerciseIndex++;
+            if (reviewRound != null || dailyLesson != null)
+            {
+                if (exerciseIndex < course.exercises.Length) { RenderExercise(); return; }
+                if (dailyLesson != null)
+                {
+                    ShowDailySummary(dailyLesson, backAction);
+                    return;
+                }
+                string result = $"{course.exercises.Length} sorudan {reviewCorrect} tanesini doğru yanıtladın.";
+                if (reviewRound.Any(r => r.mistake.reviewWins < 2)) result += " Birkaç ders sonra yeniden pratik yapabilirsin.";
+                Profile.RecordActivity(DateTime.Now); SyncBadges(); Save();
+                backAction();
+                var sheet = Modal("Tekrar tamamlandı", result);
+                Button(sheet, "Devam et", CloseStudyNotice, "green", "FinishReview");
+                return;
+            }
             if (exerciseIndex < course.exercises.Length)
             { Profile.resumeExercise = exerciseIndex; Save(); RenderExercise(); return; }
-            var finished = course; bool first = Profile.CompleteCourse(finished.id, DateTime.Now); Save();
+            var finished = course;
+            int points = finished.exercises.Count(e => e.kind != "info") * 20;
+            bool first = Profile.CompleteCourse(finished.id, DateTime.Now, points);
+            var newBadges = SyncBadges();
+            var courses = catalog.Courses(finished.adult);
+            int next = Array.IndexOf(courses, finished) + 1;
+            if (finished.adult && next < courses.Length)
+            {
+                Save(); ContinueToCourse(courses[next]); return;
+            }
             ResetPage("Harika iş çıkardın!", finished.title, false);
-            RewardEmblem(body);
-            Text(body, first ? "+30 XP" : "Bilgin güçlendi", "reward-value");
-            Text(body, "Bir adım daha hazırsın.", "title");
-            Text(body, first ? "+30 XP kazandın. Yeni adım açıldı!" : "Tekrar etmek bilgini güçlendirir.", "paragraph");
-            var stats = Box(body, "row stats"); Stat(stats, Math.Max(0, 3 - lessonMistakes) + " / 3", "KALAN CAN"); Stat(stats, Profile.DisplayStreak(DateTime.Now) + " gün", "SERİ");
-            Button(body, "Eğitim yoluna dön", () => ShowTab("education"), "green", "FinishLesson");
-            Button(body, "Şimdi bir oyunda dene", () => ShowTab("games"), "secondary");
-            NarrationControls(body); Narrate(new[] { LessonCompleteVoice });
+            SetScreenLook("unit-complete");
+            var reward = Resources.Load<VisualTreeAsset>("LearningApp/UnitReward").Instantiate(); lessonViewport.Add(reward);
+            EnterPageMotion(reward);
+            Reveal(reward.Q("Medal"), "star-enter", 100);
+            if (finished.adult) Art(reward.Q("Medal"), finished.icon, "completion-art");
+            else
+            {
+                reward.AddToClassList("illustrated-completion");
+                SetStoryArt(reward.Q("Medal"), finished.exercises[0]);
+            }
+            reward.Q<Label>("Score").text = finished.title;
+            reward.Q<Label>("Unlock").text = next == courses.Length ? "Tüm eğitim tamamlandı!" : first ? "Sıradaki bölüm açıldı." : "Bölümü tekrar tamamladın.";
+            var finish = reward.Q<Button>("FinishLesson");
+            finish.text = finished.adult ? "Menüye dön" : Profile.hasLessonViewChoice && !Profile.useLessonMap ? "Derslere dön" : "Haritaya dön";
+            finish.clicked += () => { PlayCue(clickTone); ShowTab(finished.adult ? "profile" : "education"); };
+            var nextButton = reward.Q<Button>("NextCourse");
+            if (next < courses.Length)
+                nextButton.clicked += () => { PlayCue(clickTone); ContinueToCourse(courses[next]); };
+            else
+            {
+                nextButton.style.display = DisplayStyle.None;
+                reward.Q("MainAction").Add(finish);
+                finish.AddToClassList("completion-primary");
+            }
+            reward.Q<Label>("Xp").style.display = first ? DisplayStyle.Flex : DisplayStyle.None;
+            var stats = reward.Q("Stats");
+            Stat(stats, points.ToString(), "DERS PUANI");
+            if (finished.adult) Stat(stats, Profile.adultQuizCorrect.Count + " / " + Profile.adultQuizAnswered.Count, "DOĞRU YANIT");
+            else Stat(stats, Math.Max(0, 3 - lessonMistakes) + " / 3", "KALAN CAN");
+            Stat(stats, Profile.DisplayStreak(DateTime.Now) + " gün", "SERİ");
+            reward.Q<Button>("ReplayLesson").clicked += () => { PlayCue(clickTone); StartCourse(finished.id); };
+            reward.Q<Button>("Oyunlar").clicked += () => { PlayCue(clickTone); ShowTab("games"); };
+            if (!finished.adult)
+                AddDailyReviewEntry(reward.Q("DailyReviewSlot"), () => ShowTab("education"), showEmpty: false);
+            NarrationControls(reward.Q("Listen")); Narrate(new[] { LessonCompleteVoice });
+            ShowEarnedBadgeSummary(newBadges, reward.Q("BadgeSlot"));
+            if (newBadges.Length == 0) PlayCue(completeTone);
+            Save();
         }
         private void OpenGame(string route)
         {
@@ -264,25 +596,125 @@ namespace Deprem.Learning
             StopNarration();
             LearningGameBridge.Instance.Launch(route, error => Notice("Oyun açılamadı", error));
         }
+        private Foldout Disclosure(VisualElement parent, string title, string name)
+        {
+            var group = new Foldout { name = name, text = title, value = false };
+            group.AddToClassList("page-disclosure"); parent.Add(group);
+            return group;
+        }
+
         private void ShowProfile()
         {
-            ResetPage("Profilim", "Hazırlık alışkanlığını birlikte büyütelim.");
-            var card = Box(body, "card profile-card");
-            LineIcon(Box(card, "profile-avatar"), "profile"); Text(card, Profile.name, "title");
-            var stats = Box(card, "row stats"); Stat(stats, Profile.xp.ToString(), "XP"); Stat(stats, Profile.completed.Count.ToString(), "DERS"); Stat(stats, Profile.TotalStars.ToString(), "YILDIZ");
-            Text(card, Profile.lastActivity == DateTime.Now.ToString("yyyy-MM-dd") ? "Bugün " + Profile.todayActivities + " etkinlik tamamladın." : "Bugünün ilk adımı seni bekliyor.", "subtitle");
-            ProfileAction("Hazırlık planım", ShowPlan);
-            ProfileAction("Deprem rehberi", ShowGuide);
-            ProfileAction("Başarımlar", ShowAchievements);
-            ProfileAction("Hatalarımdan öğren", ShowMistakes);
-            ProfileAction("Veli bağlantısı", () => { if (Profile.adult) ShowParentEntry(); else ShowChildConnection(); });
-            ProfileAction("Arkadaşlar ve çevrimiçi yarış", () => ShowTab("family"));
-            ProfileAction("Ses ve profil ayarları", ShowSettings);
+            ResetPage("Profilim", "", toolbarReturn: () => ShowTab("profile"));
+            SetScreenLook("profile-screen");
+            if (!Profile.adult)
+            {
+                ShowChildProfile();
+                return;
+            }
+            var card = Box(body, "source-player");
+            var line = Box(card, "row");
+            string initial = string.IsNullOrEmpty(Profile.name) ? "O" : System.Globalization.StringInfo.GetNextTextElement(Profile.name).ToUpperInvariant();
+            Text(line, initial, "player-initial");
+            var copy = Box(line, "grow"); Text(copy, Profile.name, "source-player-name");
+            Text(copy, Profile.completed.Count + " ders · " + Profile.xp + " XP", "player-role");
+            Button(line, "Düzenle", ShowSettings, "secondary compact", "EditProfile");
+            var stats = Box(card, "player-counts");
+            void Count(string icon, string value)
+            {
+                var group = Box(stats, "row player-stat");
+                Box(group, "player-symbol symbol-" + icon); Text(group, value, "player-value");
+            }
+            Count("fire", Profile.DisplayStreak(DateTime.Now) + " gün");
+            Count("cup", Profile.badges.Count + " rozet");
+            Count("star", Profile.TotalStars + " yıldız");
+            var menu = Box(body, "profile-links");
+            AddReviewEntry(menu, ShowProfile);
+            var achievements = ProfileMenuAction(menu, "Rozetlerim", "Başarımlar", "star", ShowAchievements);
+            int unseen = Profile.badges.Count(b => !b.seen);
+            if (unseen > 0) Text(achievements, unseen.ToString(), "profile-unread");
+            ProfileMenuAction(menu, "Deprem rehberi", "Deprem rehberi", "guide", ShowGuide);
+            ProfileMenuAction(menu, "Hazırlık planım", "Hazırlık planım", "plan", ShowPlan);
+            ProfileMenuAction(menu, "Ayarlar", "Ses ve profil ayarları", "settings", ShowSettings);
+            AddProfileHistoryAndFamily(body);
         }
-        private void ProfileAction(string title, Action action)
+
+        private Button ProfileMenuAction(VisualElement parent, string label, string name, string symbol, Action action)
         {
-            var button = Button(body, "", action, "secondary profile-action", title);
-            Text(button, title, "grow"); LineIcon(button, "arrow");
+            var button = Button(parent, label, action, "profile-menu", name);
+            Box(button, "profile-menu-icon symbol-" + symbol).pickingMode = PickingMode.Ignore;
+            return button;
+        }
+
+        private void ShowChildProfile()
+        {
+            var page = Resources.Load<VisualTreeAsset>("LearningApp/ChildProfile").Instantiate();
+            body.Add(page);
+            var courses = catalog.Courses(false);
+            var games = catalog.Levels(false);
+            int lessons = courses.Count(c => Profile.completed.Contains(c.id));
+            var nameLabel = page.Q<Label>("PlayerName");
+            nameLabel.text = Profile.name;
+            nameLabel.tooltip = Profile.name;
+            BindChildPortrait(page.Q<Image>("ChildPortrait"), Profile.avatar);
+            page.Q<Label>("CompletedLessons").text = $"{lessons} / {courses.Length} ders";
+            page.Q("LessonFill").style.width = Length.Percent(courses.Length == 0 ? 0 : 100f * lessons / courses.Length);
+            page.Q<Label>("StatStreak").text = Profile.DisplayStreak(DateTime.Today) + " gün";
+            page.Q<Label>("StatXp").text = Profile.xp.ToString();
+            page.Q<Label>("StatStars").text = Profile.results.Where(r => games.Any(g => g.SaveId == r.id)).Sum(r => r.stars).ToString();
+            var earned = (from record in Profile.badges
+                          join badge in catalog.badges on record.id equals badge.id
+                          orderby record.earnedAt descending
+                          select badge).Distinct().ToArray();
+            page.Q<Label>("BadgeCount").text = $"{earned.Length} / {catalog.badges.Length}";
+            var shelf = page.Q("BadgeShelf");
+            shelf.style.display = earned.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
+            int slot = 0;
+            foreach (var medal in shelf.Children())
+            {
+                if (slot >= earned.Length) { medal.style.display = DisplayStyle.None; continue; }
+                var badge = earned[slot++];
+                medal.Q<Image>().image = BadgeTexture(badge);
+                medal.Q<Label>().text = badge.title;
+                medal.tooltip = badge.description;
+            }
+            var goal = NextChildBadgeGoal();
+            if (goal.badge == null) page.Q("ProfileBadgeGoal").style.display = DisplayStyle.None;
+            else
+            {
+                page.Q<Image>("GoalBadgeArt").image = BadgeTexture(goal.badge);
+                page.Q<Label>("GoalBadgeName").text = goal.badge.title;
+                page.Q<Label>("GoalDescription").text = goal.badge.description;
+                page.Q<Label>("GoalCount").text = $"{goal.current} / {goal.target}";
+                page.Q("GoalFill").style.width = Length.Percent(100f * goal.current / goal.target);
+            }
+            void Link(string name, Action action) => page.Q<Button>(name).clicked += () => { PlayCue(clickTone); action(); };
+            Link("EditProfile", EditChildIdentity);
+            Link("Başarımlar", ShowAchievements);
+            Link("ProfileBadgeGoal", ShowAchievements);
+            Link("Deprem rehberi", ShowGuide);
+            Link("Hazırlık planım", ShowPlan);
+            Link("Ses ve profil ayarları", ShowSettings);
+            AddProfileHistoryAndFamily(page.Q("ProfileDetails"));
+        }
+
+        private void AddProfileHistoryAndFamily(VisualElement parent)
+        {
+            var progress = Disclosure(parent, "Öğrenme geçmişi", "LearningHistory");
+            ProfileMenuAction(progress, "Cihaz sıralaması", "Cihaz sıralaması", "cup", ShowLocalBoard);
+            Button(progress, "Hatalarımdan öğren", ShowMistakes, "secondary");
+            if (Profile.adult)
+                Button(progress, "Oyunlar ve 3D maceralar", () => ShowTab("games"), "secondary");
+            else
+                Button(progress, "Ders listesi", () => { tab = "education"; OpenLessonList(); }, "secondary");
+            var family = Disclosure(parent, "Aile ve arkadaşlar", "ProfileFamily");
+            if (Profile.adult) ProfileMenuAction(family, "Çocukların öğrenme durumu", "Çocukların öğrenme durumu", "family", ShowLocalChildReport);
+            Button(family, "Veli bağlantısı", () => { if (Profile.adult) ShowParentEntry(); else ShowChildConnection(); }, "secondary");
+            Button(family, "Arkadaşlar ve çevrimiçi yarış", () => ShowTab("family"), "secondary");
+            var partners = Box(family, "partner-panel"); Text(partners, "İŞ BİRLİĞİ", "partner-caption");
+            var logos = Box(partners, "partner-row");
+            foreach (string key in new[] { "afmer", "imo", "lootbag" })
+                Button(logos, "", ShowAbout, "partner partner-" + key, "Partner_" + key).tooltip = key == "imo" ? "İnşaat Mühendisleri Odası" : key == "afmer" ? "AFMER" : "Lootbag Studios";
         }
         private void ShowFamily()
         {
@@ -311,34 +743,213 @@ namespace Deprem.Learning
             }, "green", "AddProfile");
             Text(body, "Aile sıralaması bu cihazdaki gerçek ilerlemeyi gösterir.", "small");
         }
+        private void AddPreferences(VisualElement sheet)
+        {
+            Text(sheet, "Ayarlar", "friends-heading");
+            void Switch(string label, bool current, Action<bool> change)
+            {
+                var toggle = new Toggle { value = current, text = label + (current ? " Açık" : " Kapalı") };
+                toggle.AddToClassList("preferences-toggle"); sheet.Add(toggle);
+                toggle.RegisterValueChangedCallback(e => {
+                    toggle.text = label + (e.newValue ? " Açık" : " Kapalı"); change(e.newValue); Save();
+                });
+            }
+            Switch("Müzik", store.Data.music, value => { store.Data.music = value; ApplyAudio(); });
+            Switch("Efekt", store.Data.effects, value => store.Data.effects = value);
+            AddReminderSettings(sheet);
+            var volume = new Slider("Ses", 0, 1) { value = store.Data.volume }; sheet.Add(volume);
+            volume.label = "Ses " + Mathf.RoundToInt(volume.value * 100) + "%";
+            volume.RegisterValueChangedCallback(e => { store.Data.volume = e.newValue; volume.label = "Ses " + Mathf.RoundToInt(e.newValue * 100) + "%"; ApplyAudio(); });
+            volume.RegisterCallback<PointerCaptureOutEvent>(_ => Save());
+        }
         private void ShowSettings()
         {
-            ResetPage("Ayarlar", "Kendi hızında, kendi sesinde."); backAction = ShowProfile;
+            ResetPage("Ayarlar", "Ses, hatırlatma ve profil tercihleri", false); backAction = ShowProfile;
+            SetScreenLook("settings-screen");
+            var sheet = Box(body, "preferences-sheet");
+            AddPreferences(sheet);
+            Button(sheet, "İlerlemeyi Sıfırla", ConfirmLearningReset, "arcade-button red-skin", "ResetLearning");
+            var buttons = Box(sheet, "row settings-actions");
+            Button(buttons, "Hakkında", ShowAbout, "arcade-button green-skin", "AboutApp");
+            Button(buttons, "Tamam", () => backAction(), "arcade-button blue-skin", "Geri dön");
+            Text(body, "Profil ve seslendirme", "section-title");
             var name = new TextField("Görünen ad") { value = Profile.name, maxLength = 24 }; body.Add(name);
             Button(body, "Adımı kaydet", () => {
                 if (string.IsNullOrWhiteSpace(name.value)) return;
                 Profile.name = name.value.Trim(); Save(); Notice("Kaydedildi", "Profil adın güncellendi.");
             }, "secondary");
-            var musicToggle = new Toggle("Müzik") { value = store.Data.music }; body.Add(musicToggle);
-            musicToggle.RegisterValueChangedCallback(e => { store.Data.music = e.newValue; ApplyAudio(); Save(); });
-            var effectsToggle = new Toggle("Efektler") { value = store.Data.effects }; body.Add(effectsToggle);
-            effectsToggle.RegisterValueChangedCallback(e => { store.Data.effects = e.newValue; Save(); });
-            var volume = new Slider("Ses düzeyi", 0, 1) { value = store.Data.volume }; body.Add(volume);
-            volume.RegisterValueChangedCallback(e => { store.Data.volume = e.newValue; ApplyAudio(); });
-            volume.RegisterCallback<PointerCaptureOutEvent>(_ => Save());
             AddNarrationSettings();
+            EnsureOnlineProfile();
+            AddRaceAccountControls(body);
+            Button(body, "Gizlilik politikası", () => ShowLegal("gizlilik", "Gizlilik politikası", ShowSettings), "secondary", "PrivacyPolicy");
+            if (store.Data.profiles.Count > 1)
+                Button(body, "Cihazdaki tüm öğrenme verilerini sıfırla", () => Confirm("Tüm profillerin ilerlemesi silinsin mi?",
+                    "Bu cihazdaki tüm profillerin dersleri, oyunları, rozetleri, planları ve cihaz içi hedefleri silinecek. Profil adları, bağlantılar ve ayarlar korunur.",
+                    "Tüm öğrenme verilerini sıfırla", () => {
+                        foreach (var profile in store.Data.profiles) { profile.ResetLearning(); familyService?.MarkDirty(profile.id); }
+                        Save(); ShowTab("education");
+                    }), "secondary", "ResetDeviceLearning");
+        }
+        private void ConfirmLearningReset() => Confirm("Öğrenme verileri silinsin mi?",
+            Profile.name + " için dersler, oyun sonuçları, rozetler, hazırlık planı ve cihaz içi hedefler silinecek.",
+            "Bu profili sıfırla", () => { Profile.ResetLearning(); Save(); ShowTab("education"); });
+        private void AddReminderSettings(VisualElement sheet)
+        {
+            var toggle = new Toggle { name = "DailyReminder", value = store.Data.remindersEnabled };
+            toggle.text = "Hatırlatma " + (toggle.value ? "Açık" : "Kapalı"); toggle.AddToClassList("preferences-toggle");
+            var hours = Enumerable.Range(7, 16).Select(h => h.ToString("00") + ":00").ToList();
+            var hour = new DropdownField("Saat", hours, store.Data.reminderHour - 7) { name = "ReminderHour" };
+            sheet.Add(toggle); sheet.Add(hour); hour.SetEnabled(toggle.value);
+            var status = Text(sheet, "", "small"); status.name = "ReminderStatus";
+            void Refresh()
+            {
+                hour.SetEnabled(toggle.value);
+                toggle.text = "Hatırlatma " + (toggle.value ? "Açık" : "Kapalı");
+                status.text = toggle.value ? "Her gün yerel saatle " + hour.value : "Kapalı";
+                ApplyLearningReminder(); Save();
+            }
+            status.text = toggle.value ? "Her gün yerel saatle " + hour.value : "Kapalı";
+            toggle.RegisterValueChangedCallback(e => { store.Data.remindersEnabled = e.newValue; Refresh(); });
+            hour.RegisterValueChangedCallback(_ => { store.Data.reminderHour = hour.index + 7; Refresh(); });
+        }
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+        private const int ReminderId = 4201;
+        private NotificationsPermissionRequest permissionRequest;
+#endif
+        private void ApplyLearningReminder()
+        {
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            var args = NotificationCenterArgs.Default;
+            args.AndroidChannelId = "learning-daily";
+            args.AndroidChannelName = "Günlük öğrenme";
+            args.AndroidChannelDescription = "Seçtiğin saatte öğrenme hatırlatması";
+            NotificationCenter.Initialize(args);
+            if (!store.Data.remindersEnabled)
+            {
+                NotificationCenter.CancelScheduledNotification(ReminderId);
+                NotificationCenter.CancelDeliveredNotification(ReminderId);
+                return;
+            }
+            permissionRequest ??= NotificationCenter.RequestPermission();
+#endif
+        }
+        private void CheckReminderPermission()
+        {
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            if (permissionRequest == null || permissionRequest.Status == NotificationsPermissionStatus.RequestPending) return;
+            bool granted = permissionRequest.Status == NotificationsPermissionStatus.Granted;
+            permissionRequest = null;
+            if (!store.Data.remindersEnabled) return;
+            if (granted)
+            {
+                var notice = new Notification { Identifier = ReminderId, Title = "Deprem Kahramanları", Text = "Bugünün görevini yap, serini koru!" };
+                var schedule = new NotificationDateTimeSchedule(DateTime.Today.AddHours(store.Data.reminderHour), NotificationRepeatInterval.Daily);
+                NotificationCenter.CancelScheduledNotification(ReminderId);
+                NotificationCenter.ScheduleNotification(notice, schedule);
+            }
+            else
+            {
+                NotificationCenter.CancelScheduledNotification(ReminderId);
+                store.Data.remindersEnabled = false; store.Save();
+                root.Q<Toggle>("DailyReminder")?.SetValueWithoutNotify(false);
+                root.Q("ReminderHour")?.SetEnabled(false);
+                var label = root.Q<Label>("ReminderStatus");
+                if (label != null) label.text = "Bildirim izni kapalı. Telefon ayarlarından açabilirsin.";
+            }
+#endif
+        }
+        private void ShowAbout()
+        {
+            var panel = Modal("Deprem Kahramanları", "Dersler ve oyunlarla deprem hazırlığı · Sürüm " + Application.version);
+            panel.AddToClassList("about-sheet");
+            var links = new ScrollView(ScrollViewMode.Vertical) { name = "AboutLinks" };
+            panel.Add(links);
+            AddInstitutionLogo(links);
+            Text(links, "Rozet çizimleri · Twemoji, Twitter ve katkıda bulunanlar · CC BY 4.0", "small");
+            Button(links, "Gizlilik politikası", () => ShowLegal("gizlilik", "Gizlilik politikası", ShowSettings), "secondary");
+            Button(links, "Kullanım koşulları ve EULA", () => ShowLegal("eula", "Kullanım koşulları", ShowSettings), "secondary");
+            Button(links, "Hesap ve veri silme", () => ShowLegal("hesap-silme", "Hesap ve veri silme", ShowSettings), "secondary");
+            Button(links, "Destek", () => ShowLegal("destek", "Destek", ShowSettings), "secondary");
+            Button(links, "İçerik ve lisans bildirimleri", () => ShowLegal("atiflar", "İçerik ve lisanslar", ShowSettings), "secondary");
+            if (familyService?.ParentVerified == true)
+            {
+                Button(links, "Rozet kaynağı ve lisansı", () => Application.OpenURL("https://github.com/twitter/twemoji#license"), "secondary");
+                Button(links, "AFMER", () => Application.OpenURL("https://www.afmer.com.tr/"), "secondary");
+                Button(links, "İnşaat Mühendisleri Odası", () => Application.OpenURL("https://www.ktimo.com.tr/"), "secondary");
+                Button(links, "Lootbag Studios", () => Application.OpenURL("https://www.lootbagstudios.com.tr/"), "secondary");
+            }
+            Button(panel, "Kapat", CloseModal, "green");
+        }
+        private void ShowLegal(string file, string title, Action back)
+        {
+            CloseModal(); ResetPage(title, "Deprem Kahramanları · LootBAG Studios");
+            backAction = back;
+            var document = Resources.Load<TextAsset>("LearningApp/Legal/" + file);
+            if (document != null)
+                foreach (var paragraph in document.text.Replace("\r", "").Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries))
+                    Text(body, paragraph, "paragraph");
+            else Text(body, "Bu belgeye erişmek için contact@lootbagstudios.net adresine yazabilirsiniz.", "paragraph");
+            if (familyService?.ParentVerified == true && familyService.ServiceUrl.StartsWith("https://", StringComparison.Ordinal))
+                Button(body, "Web sayfasını aç", () => Application.OpenURL(familyService.ServiceUrl + "/belgeler/" + file + (file == "atiflar" ? ".txt" : ".html")), "secondary");
+            Button(body, "Geri dön", back, "secondary");
+        }
+        private void ShowLocalBoard()
+        {
+            ResetPage("Cihaz sıralaması", Profile.adult ? "Yetişkin oyunları" : "Çocuk oyunları"); backAction = ShowProfile;
+            var prefix = Profile.adult ? "adult:" : "child:";
+            var rows = store.Data.profiles.Select(p => {
+                var games = p.results.Where(r => r.id.StartsWith(prefix, StringComparison.Ordinal)).ToList();
+                return new { p.id, p.name, score = games.Sum(r => r.score), stars = games.Sum(r => r.stars), count = games.Count };
+            }).OrderByDescending(s => s.score).ThenByDescending(s => s.stars).ThenByDescending(s => s.count)
+                .ThenBy(s => s.name, StringComparer.Create(new System.Globalization.CultureInfo("tr-TR"), false)).ToList();
+            int ownIndex = rows.FindIndex(row => row.id == Profile.id);
+            Text(body, "Sıran " + (ownIndex + 1) + " / " + rows.Count + " · " + rows[ownIndex].score + " puan", "section-title");
+            int rank = 0;
+            foreach (var row in rows)
+            {
+                var card = Box(body, "card"); Text(card, ++rank + ".  " + row.name, "path-name");
+                Text(card, row.score + " puan · " + row.stars + " yıldız · " + row.count + " oyun", "small");
+                if (rows[0].score > 0) Progress(card, (float)row.score / rows[0].score);
+            }
+            Button(body, "Profile dön", ShowProfile, "secondary");
+        }
+        private void ShowLocalChildReport()
+        {
+            ResetPage("Çocukların öğrenme durumu", "Bu cihazdaki çocuk modu kayıtları"); backAction = ShowProfile;
+            var questions = catalog.Questions(false);
+            foreach (var p in store.Data.profiles)
+            {
+                var games = p.results.Where(r => r.id.StartsWith("child:", StringComparison.Ordinal)).ToList();
+                var mistakes = p.mistakes.Where(m => m.mode == "child").OrderByDescending(m => m.count).ThenByDescending(m => m.lastAt).ToList();
+                var card = Box(body, "card"); Text(card, p.name, "section-title");
+                Text(card, p.completed.Count(id => id.StartsWith("child-", StringComparison.Ordinal)) + " ders · " +
+                    games.Count + " oyun · " + games.Sum(r => r.stars) + " yıldız · " + games.Sum(r => r.score) +
+                    " puan · " + mistakes.Sum(m => m.count) + " yanlış deneme", "small");
+                foreach (var mistake in mistakes.Take(5))
+                {
+                    var source = LearningCatalog.FindSavedQuestion(questions, mistake);
+                    if (!string.IsNullOrEmpty(source?.situation)) Text(card, source.situation, "small");
+                    Text(card, mistake.question, "path-name");
+                    Text(card, mistake.count + " kez · " + mistake.answer + " → " + mistake.correct, "small");
+                }
+                if (mistakes.Count > 5) Text(card, (mistakes.Count - 5) + " soruda daha yanlış deneme var.", "small");
+            }
             Button(body, "Profile dön", ShowProfile, "secondary");
         }
         private void ShowPlan()
         {
             ResetPage("Hazırlık planım", "Ailenin ihtiyaçlarına göre düzenle."); backAction = ShowProfile;
             Text(body, "Planın burada, elinin altında.", "title");
+            var completion = Text(body, "", "small");
+            void UpdateCompletion() => completion.text = catalog.planFields.Count(f => !string.IsNullOrWhiteSpace(Profile.Plan(f.key).value)) + " / " + catalog.planFields.Length +
+                " alan dolu   ·   " + catalog.checklist.Count(f => Profile.Plan(f.key + ":check").done) + " / " + catalog.checklist.Length + " hazırlık tamam";
+            UpdateCompletion();
             foreach (var field in catalog.planFields)
             {
                 var value = Profile.Plan(field.key); Text(body, field.label, "path-name");
                 var input = new TextField { value = value.value, maxLength = 600, multiline = true, name = "Plan_" + field.key }; body.Add(input);
                 Text(body, field.placeholder, "small");
-                input.RegisterValueChangedCallback(e => { value.value = e.newValue; });
+                input.RegisterValueChangedCallback(e => { value.value = e.newValue; UpdateCompletion(); });
                 input.RegisterCallback<FocusOutEvent>(_ => Save());
             }
             Text(body, "Hazırlık kontrol listesi", "title");
@@ -346,83 +957,321 @@ namespace Deprem.Learning
             {
                 var value = Profile.Plan(item.key + ":check");
                 var toggle = new Toggle(item.label) { value = value.done, name = "Check_" + item.key }; body.Add(toggle);
-                toggle.RegisterValueChangedCallback(e => { value.done = e.newValue; Save(); });
+                toggle.RegisterValueChangedCallback(e => { value.done = e.newValue; UpdateCompletion(); Save(); });
             }
             Button(body, "Planımı kaydet", () => { if (Save()) Notice("Planın kaydedildi", "Bilgilerin bu cihazda, seçili profilinde saklanıyor."); }, "green");
             Button(body, "Profile dön", () => { Save(); ShowProfile(); }, "secondary");
         }
-        private void ShowGuide()
+        private void ShowGuide() => ShowGuideCard(0);
+        private void ShowGuideCard(int index)
         {
-            ResetPage("Deprem rehberi", "Önce, sırasında ve sonrasında."); backAction = ShowProfile;
-            foreach (var guide in catalog.guides.Where(g => g.adult == Profile.adult))
+            ResetPage("Deprem rehberi", "Önce, sırasında ve sonrasında.", false); backAction = () => ShowTab(tab);
+            SetScreenLook("guide-screen");
+            var guides = catalog.guides.Where(g => g.adult == Profile.adult).ToArray();
+            var guide = guides[index];
+            var frame = Resources.Load<VisualTreeAsset>("LearningApp/GuideFrame").Instantiate(); body.Add(frame);
+            frame.Q<Label>("Tag").text = guide.tag;
+            if (!string.IsNullOrEmpty(guide.iconKey)) Art(frame.Q("Art"), guide.iconKey, "guide-item");
+            frame.Q<Label>("GuideTitle").text = guide.title;
+            var summary = frame.Q<Label>("Summary"); summary.text = guide.summary;
+            if (string.IsNullOrEmpty(guide.summary)) summary.style.display = DisplayStyle.None;
+            foreach (string point in guide.points)
             {
-                var card = Box(body, "card"); Text(card, guide.tag, "eyebrow");
-                if (!string.IsNullOrEmpty(guide.iconKey)) Art(card, guide.iconKey);
-                Text(card, guide.title, "title"); if (!string.IsNullOrEmpty(guide.summary)) Text(card, guide.summary, "subtitle");
-                foreach (string point in guide.points) Text(card, "• " + point, "paragraph");
-                var selected = guide;
-                Button(card, "Dinle", () => { Narrate(new[] { selected.title, selected.summary }.Concat(selected.points), false); PlayNarration(); }, "secondary compact", "ReadGuide_" + guide.title, false);
+                var row = Box(frame.Q("Points"), "row guide-point");
+                Text(row, "✓", "guide-check"); Text(row, point, "guide-point-text grow");
             }
-            NarrationControls(body);
-            Button(body, "Profile dön", ShowProfile, "secondary");
+            frame.Q<Label>("Index").text = (index + 1) + " / " + guides.Length;
+            if (!Profile.adult) for (int i = 0; i < guides.Length; i++) Box(frame.Q("Dots"), i == index ? "reader-dot filled" : "reader-dot");
+            var pages = frame.Q("Pages");
+            Button(pages, "Menü", backAction, "arcade-button blue-skin");
+            Button(pages, "Geri", () => ShowGuideCard(index - 1), "arcade-button orange-skin", "GuidePrevious").SetEnabled(index > 0);
+            Button(pages, "İleri", () => ShowGuideCard(index + 1), "arcade-button green-skin", "GuideNext").SetEnabled(index + 1 < guides.Length);
+            Narrate(new[] { guide.title, guide.summary }.Concat(guide.points), false);
+            NarrationControls(body, "ReadGuide_" + guide.title);
+        }
+        private void AddDailyReviewEntry(VisualElement parent, Action returnTo, bool showEmpty = true)
+        {
+            if (Profile.adult) return;
+            var entry = Resources.Load<VisualTreeAsset>("LearningApp/DailyReviewEntry").Instantiate();
+            entry.AddToClassList("daily-review-slot"); parent.Add(entry);
+            var button = entry.Q<Button>("StartDailyReview");
+            var status = entry.Q<Label>("DailyReviewTopics");
+            var action = entry.Q<Label>("DailyReviewAction");
+            var bank = catalog.ChildDailyQuestions;
+            DateTime displayed = DateTime.MinValue;
+            IVisualElementScheduledItem midnight = null;
+            void Refresh()
+            {
+                var now = DateTime.Now;
+                if (displayed == now.Date) return;
+                displayed = now.Date;
+                var daily = Profile.dailyReview;
+                if (daily.Prepare(Profile, bank, now)) Save();
+                bool available = daily.cards.Count > 0;
+                entry.style.display = available || showEmpty ? DisplayStyle.Flex : DisplayStyle.None;
+                button.SetEnabled(available);
+                button.tooltip = daily.completed ? "Bugünkü tekrarının özetini aç" : "Bugünün kişisel tekrar dersini aç";
+                action.text = !available ? "" : daily.completed ? "Özeti gör  ›" : daily.Answered > 0 ? "Devam et  ›" : "Başla  ›";
+                if (!available)
+                {
+                    int days = daily.DaysUntilNext(now);
+                    status.text = days == 0 ? "Derslerde ve quizde zorlandığın konuları burada çalışabilirsin." :
+                        days == 1 ? "Sıradaki tekrarın yarın." : $"Sıradaki tekrarın {days} gün sonra.";
+                }
+                else if (daily.completed) status.text = $"Bugün {daily.cards.Count} soruyu tamamladın.";
+                else
+                {
+                    var topics = daily.cards.Select(c => Array.Find(bank, q => q.id == c.questionId).skill).Distinct();
+                    status.text = $"{daily.cards.Count - daily.Answered} soru · " + string.Join(" · ", topics);
+                }
+                midnight?.Pause();
+                var tomorrow = new DateTimeOffset(now.Date.AddDays(1));
+                midnight = entry.schedule.Execute(Refresh).StartingIn(Math.Max(1L, (long)(tomorrow - DateTimeOffset.Now).TotalMilliseconds + 100));
+            }
+            refreshDailyEntry = Refresh;
+            button.clicked += () => { PlayCue(clickTone); StartDailyReview(returnTo); };
+            Refresh();
+        }
+
+        private void StartDailyReview(Action returnTo)
+        {
+            var bank = catalog.ChildDailyQuestions;
+            var daily = Profile.dailyReview;
+            bool changed = daily.Prepare(Profile, bank, DateTime.Today);
+            bool canStart = !Profile.adult && !daily.completed && daily.cards.Count > 0;
+            if (canStart && daily.preview) { daily.preview = false; changed = true; }
+            if (changed) Save();
+            if (!Profile.adult && daily.completed && daily.IsDay(DateTime.Today)) { ShowDailySummary(daily, returnTo); return; }
+            if (!canStart) { returnTo(); return; }
+            ResetPage("Günlük kişisel tekrar", "", false);
+            dailyLesson = daily; exerciseIndex = daily.Answered; lessonMistakes = 0;
+            course = new LearningCourse { id = "daily-review", title = "Günlük kişisel tekrar",
+                icon = "item-emergency-bag", exercises = daily.Exercises(bank) };
+            backAction = returnTo; header.Q<Button>("ModeSwitch").SetEnabled(false);
+            RenderExercise();
+        }
+
+        private void ShowDailySummary(LearningDailyReview daily, Action returnTo)
+        {
+            ResetPage("Günlük kişisel tekrar", "", false);
+            SetScreenLook("unit-complete");
+            backAction = returnTo;
+            var sheet = Resources.Load<VisualTreeAsset>("LearningApp/DailySummary").Instantiate();
+            lessonViewport.Add(sheet);
+            BindChildPortrait(sheet.Q<Image>("ChildPortrait"), Profile.avatar);
+            sheet.Q<Label>("SummaryScore").text = $"{daily.Answered} soruda {daily.Correct} doğru";
+            var rows = Resources.Load<VisualTreeAsset>("LearningApp/DailySummaryTopic");
+            var results = daily.TopicResults(catalog.ChildDailyQuestions);
+            var reading = new List<string> { "Bu bölümü tamamladın." };
+            void ShowGroup(string name, bool recalled)
+            {
+                var group = sheet.Q(name);
+                var topics = results.Where(result => result.recalled == recalled).ToArray();
+                if (topics.Length == 0) { group.style.display = DisplayStyle.None; return; }
+                reading.Add(group.Q<Label>("Heading").text);
+                var container = group.Q("Topics");
+                foreach (var topic in topics)
+                {
+                    string line = Array.Find(catalog.dailySummaryLines, item => item.skill == topic.skill).text;
+                    var row = rows.Instantiate();
+                    row.Q<Label>("Skill").text = topic.skill;
+                    var reminder = row.Q<Label>("Reminder"); reminder.text = line;
+                    if (line == topic.skill) reminder.style.display = DisplayStyle.None;
+                    container.Add(row);
+                    reading.Add(line);
+                }
+            }
+            ShowGroup("Recalled", true);
+            ShowGroup("Tomorrow", false);
+            sheet.Q<Button>("FinishReview").clicked += () => { PlayCue(clickTone); returnTo(); };
+            NarrationControls(sheet.Q("Listen"));
+            Narrate(reading);
+        }
+
+        private void AddReviewEntry(VisualElement parent, Action returnTo, bool manual = false)
+        {
+            var round = Profile.ReviewQuestions(catalog, manual);
+            if (round.Length == 0) return;
+            var entry = Resources.Load<VisualTreeAsset>("LearningApp/ReviewEntry").Instantiate();
+            parent.Add(entry);
+            entry.Q<Label>("ReviewTopics").text = $"{round.Length} soru · " + string.Join(" · ", round.Select(r => r.exercise.skill));
+            entry.Q<Button>("StartPersonalReview").clicked += () => {
+                PlayCue(clickTone); StartPersonalReview(round, returnTo);
+            };
+        }
+        private void ContinueToCourse(LearningCourse next)
+        {
+            StartCourse(next.id);
+            if (!Profile.CanOfferReview) return;
+            var round = Profile.ReviewQuestions(catalog);
+            if (round.Length == 0) return;
+            Profile.MarkReviewOffered(); Save();
+            var sheet = Modal("Kısa bir tekrar yapalım mı?", $"Önceki yanlışlarından {round.Length} soru hazır. Sonra {next.title} dersine devam edeceksin.");
+            Button(sheet, "Tekrarı başlat", () => StartPersonalReview(round, () => StartCourse(next.id, true)), "green", "AcceptReview");
+            Button(sheet, "Derse devam et", CloseStudyNotice, "secondary", "SkipReview");
+        }
+        private void CloseStudyNotice()
+        {
+            CloseModal();
+            if (course != null) Narrate(ExerciseVoice(course.exercises[exerciseIndex]));
+        }
+        private void StartPersonalReview((LearningMistake mistake, LearningExercise exercise)[] round, Action returnTo)
+        {
+            ResetPage("Sana özel tekrar", "", false);
+            reviewRound = round; reviewCorrect = 0; exerciseIndex = 0; lessonMistakes = 0;
+            course = new LearningCourse {
+                adult = Profile.adult, title = "Hatalarımdan öğren", icon = "item-emergency-bag",
+                exercises = round.Select(r => r.exercise.ForReview(r.mistake.reviewWins > 0 && r.mistake.questionId == r.exercise.id)).ToArray()
+            };
+            backAction = returnTo;
+            header.Q<Button>("ModeSwitch").SetEnabled(false);
+            RenderExercise();
         }
         private void ShowMistakes()
         {
-            ResetPage("Bir kez daha bakalım", "Hatalar, öğrenmenin bir parçası."); backAction = ShowProfile;
-            if (Profile.mistakes.Count == 0) Text(body, "Henüz yanlış yanıtın yok. Öğrenme yolunda devam et!", "paragraph");
-            foreach (var mistake in Profile.mistakes.OrderByDescending(m => m.count))
+            ResetPage("Hatalarımdan öğren", "Öğrenme geçmişi"); backAction = ShowProfile;
+            AddReviewEntry(body, ShowMistakes, manual: true);
+            var history = Profile.mistakes.Where(m => m.mode == (Profile.adult ? "adult" : "child"))
+                .OrderByDescending(m => m.lastAt).ToArray();
+            var bank = catalog.Questions(Profile.adult);
+            if (history.Length == 0) Text(body, "Bu modda henüz yanlış yanıtın yok.", "paragraph");
+            void AddCard(VisualElement parent, LearningMistake mistake)
             {
-                var card = Box(body, "card"); Text(card, mistake.question, "path-name");
+                var card = Box(parent, "card");
+                var source = string.IsNullOrEmpty(mistake.mode) ? null : LearningCatalog.FindSavedQuestion(bank, mistake);
+                if (!string.IsNullOrEmpty(source?.situation)) Text(card, source.situation, "small");
+                Text(card, mistake.question, "path-name");
                 Text(card, "Seçtiğin: " + mistake.answer, "small"); Text(card, "Doğru yanıt: " + mistake.correct, "paragraph");
+                if (mistake.reviewWins > 0)
+                    Text(card, mistake.reviewWins >= 2 ? "Pekişti" : "İlk tekrar tamamlandı", "small");
+            }
+            foreach (var mistake in history) AddCard(body, mistake);
+            var legacy = Profile.mistakes.Where(m => string.IsNullOrEmpty(m.mode)).OrderByDescending(m => m.lastAt).ToArray();
+            if (legacy.Length > 0)
+            {
+                var archive = Disclosure(body, "Modu kaydedilmemiş eski yanıtlar", "LegacyMistakes");
+                foreach (var mistake in legacy) AddCard(archive, mistake);
             }
             Button(body, "Eğitim yoluna dön", () => ShowTab("education"), "green");
         }
         private void ShowAchievements()
         {
-            ResetPage("Başarımlar", "Her küçük adım bir başarı."); backAction = ShowProfile;
+            var fresh = Profile.badges.Where(e => !e.seen).Select(e => e.id).ToHashSet();
+            var ordered = catalog.badges.OrderByDescending(b => fresh.Contains(b.id)).ThenByDescending(b => Profile.badges.Exists(e => e.id == b.id)).ToArray();
+            ResetPage("Başarımlar", "Rozet albümün", false); backAction = ShowProfile; SetScreenLook("album-screen");
+            void Page(int index)
+            {
+                body.Clear(); body.scrollOffset = Vector2.zero; EnterPageMotion();
+                Text(body, "Rozet albümü", "arcade-heading");
+                var meter = Box(body, "album-meter");
+                Progress(meter, (float)Profile.badges.Count / ordered.Length);
+                Text(meter, Profile.badges.Count + " / " + ordered.Length + " rozet", "album-counter");
+                foreach (var badge in ordered.Skip(index * 6).Take(6))
+                {
+                    var record = Profile.badges.Find(e => e.id == badge.id);
+                    var card = Box(body, "badge-card album-row");
+                    var well = Box(card, "album-medal");
+                    BadgeArt(well, badge);
+                    card.EnableInClassList("badge-locked", record == null);
+                    var copy = Box(card, "grow"); Text(copy, badge.title, "album-name"); Text(copy, badge.description, "small");
+                    if (record != null && record.earnedAt > 0) Text(copy, DateTimeOffset.FromUnixTimeSeconds(record.earnedAt).ToLocalTime().ToString("dd.MM.yyyy"), "album-date");
+                    if (fresh.Contains(badge.id)) Text(card, "Yeni", "count-chip");
+                    else LineIcon(card, record == null ? "lock" : "check");
+                }
+                var pages = Box(body, "book-actions album-pages");
+                Button(pages, "Geri", () => Page(index - 1), "arcade-button blue-skin", "PreviousBadges").SetEnabled(index > 0);
+                Text(pages, (index + 1) + " / " + ((ordered.Length + 5) / 6), "small");
+                Button(pages, "İleri", () => Page(index + 1), "arcade-button blue-skin", "NextBadges").SetEnabled((index+1)*6 < ordered.Length);
+                var footer = Box(body, "book-actions album-footer");
+                Button(footer, "Menü", () => backAction(), "arcade-button green-skin", "Geri dön");
+                Button(footer, "Sıfırla", ConfirmLearningReset, "arcade-button red-skin");
+            }
+            Page(0);
+            if (Profile.badges.Any(e => !e.seen))
+            { Profile.badges.ForEach(e => e.seen = true); nav.Q("UnseenBadgeDot")?.RemoveFromHierarchy(); Save(); }
+        }
+        private LearningBadge[] SyncBadges(bool existingSave = false)
+        {
+            var earned = PendingBadgeProgress().Where(goal => goal.current == goal.target).Select(goal => goal.badge).ToArray();
+            long stamp = existingSave ? 0 : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            foreach (var b in earned) Profile.badges.Add(new EarnedBadge { id = b.id, earnedAt = stamp, seen = existingSave });
+            if (!existingSave)
+            {
+                if (earned.Length > 0) QueueBadgeNotices(earned);
+                RefreshProgressIndicators();
+                if (screenLook == "journey-screen") RefreshMapBadgeGoal();
+            }
+            return earned;
+        }
+        private IEnumerable<(LearningBadge badge, int current, int target, string unit)> PendingBadgeProgress(bool forMap = false)
+        {
+            var best = Profile.results.GroupBy(r => r.id.Split(':').Last()).ToDictionary(g => g.Key, g => g.Max(r => r.stars));
+            int perfect = best.Values.Count(value => value == 3), stars = best.Values.Sum(), score = Profile.results.Sum(r => r.score);
+            var childCourses = catalog.Courses(false);
+            int lessons = childCourses.Count(c => Profile.completed.Contains(c.id));
+            int childGames = Profile.results.Count(r => r.id.StartsWith("child:", StringComparison.Ordinal));
+            int streak = forMap ? Profile.DisplayStreak(DateTime.Today) : Profile.longestStreak;
+            HashSet<string> available = null;
+            if (forMap)
+            {
+                var levels = catalog.Levels(false);
+                available = levels.Take(Profile.UnlockedGames(levels)).Select(level => level.id).ToHashSet();
+            }
+            (int, int, string) Game(string id) =>
+                (best.ContainsKey(id) ? 1 : 0, available == null || available.Contains(id) ? 1 : 0, "oyun");
+
             foreach (var badge in catalog.badges)
             {
-                bool unlocked = BadgeUnlocked(badge.id); var card = Box(body, "card");
-                Text(card, (unlocked ? "★  " : "○  ") + badge.title, "path-name"); Text(card, badge.description, "small");
-                Text(card, unlocked ? "KAZANILDI" : "SIRADAKİ HEDEFİN", "eyebrow");
-                if (!unlocked) card.style.opacity = 0.65f;
+                if (Profile.badges.Exists(record => record.id == badge.id)) continue;
+                var (current, target, unit) = badge.id switch
+                {
+                    "first-step" => (best.Count, 1, "oyun"),
+                    "bag-ready" => Game("bag-packing"), "quiz-whiz" => Game("safe-choice"),
+                    "mech-sort" => Game("category-sorting"), "mech-match" => Game("match-pairs"),
+                    "mech-danger" => Game("danger-hunt"), "mech-catch" => Game("catch-bag"),
+                    "mech-sequence" => Game("safe-order"), "mech-memory" => Game("memory-bag"),
+                    "first-perfect" => (perfect, 1, "üç yıldızlı oyun"), "perfect-3" => (perfect, 3, "üç yıldızlı oyun"),
+                    "perfect-5" => (perfect, 5, "üç yıldızlı oyun"), "three-star-master" => (perfect, 8, "üç yıldızlı oyun"),
+                    "star-collector" => (stars, 10, "yıldız"), "star-20" => (stars, 20, "yıldız"),
+                    "all-levels" or "all-mechanics" => (best.Count, 8, "oyun"),
+                    "score-2000" => (score, 2000, "puan"), "score-5000" => (score, 5000, "puan"),
+                    "streak-3" => (streak, 3, "gün"), "streak-7" => (streak, 7, "gün"),
+                    "graduate" => (childGames, 8, "oyun"),
+                    "edu-first" => (lessons, 1, "ders"), "edu-5" => (lessons, 5, "ders"),
+                    "edu-10" => (lessons, 10, "ders"), "edu-all" => (lessons, childCourses.Length, "ders"),
+                    _ => (0, 0, "")
+                };
+                if (target > 0) yield return (badge, Mathf.Clamp(current, 0, target), target, unit);
             }
         }
-        private bool BadgeUnlocked(string id)
+        private void OpenModalLayer()
         {
-            var best = Profile.results.GroupBy(r => r.id.Split(':').Last()).Select(g => new LearningResult { id = g.Key, stars = g.Max(r => r.stars), score = g.Max(r => r.score) }).ToArray();
-            bool Has(string game) => best.Any(r => r.id == game);
-            int perfect = best.Count(r => r.stars == 3), stars = best.Sum(r => r.stars), score = Profile.results.Sum(r => r.score);
-            int lessons = Profile.completed.Count(c => c.StartsWith("child-", StringComparison.Ordinal));
-            switch (id)
-            {
-                case "first-step": return best.Length >= 1;
-                case "bag-ready": return Has("bag-packing"); case "quiz-whiz": return Has("safe-choice");
-                case "mech-sort": return Has("category-sorting"); case "mech-match": return Has("match-pairs");
-                case "mech-danger": return Has("danger-hunt"); case "mech-catch": return Has("catch-bag");
-                case "mech-sequence": return Has("safe-order"); case "mech-memory": return Has("memory-bag");
-                case "first-perfect": return perfect >= 1; case "perfect-3": return perfect >= 3; case "perfect-5": return perfect >= 5;
-                case "star-collector": return stars >= 10; case "star-20": return stars >= 20;
-                case "all-levels": case "all-mechanics": return best.Length >= 8;
-                case "three-star-master": return perfect >= 8;
-                case "score-2000": return score >= 2000; case "score-5000": return score >= 5000;
-                case "streak-3": return Profile.longestStreak >= 3; case "streak-7": return Profile.longestStreak >= 7;
-                case "graduate": return Profile.results.Count(r => r.id.StartsWith("child:", StringComparison.Ordinal)) >= 8;
-                case "edu-first": return lessons >= 1; case "edu-5": return lessons >= 5; case "edu-10": return lessons >= 10; case "edu-all": return lessons >= 21;
-                default: return false;
-            }
+            modalLayer.RemoveFromClassList("toolbar-menu-open");
+            modalLayer.Clear(); modalLayer.style.display = DisplayStyle.Flex;
+            root.Q("App").SetEnabled(false);
         }
         private VisualElement Modal(string title, string detail)
         {
             StopNarration();
-            modalLayer.Clear(); modalLayer.style.display = DisplayStyle.Flex;
-            var panel = Box(modalLayer, "modal"); Text(panel, title, "title"); Text(panel, detail, "paragraph"); return panel;
+            OpenModalLayer();
+            var panel = Box(modalLayer, "modal"); Text(panel, title, "title"); Text(panel, detail, "paragraph");
+            Reveal(panel, "sheet-enter");
+            return panel;
         }
-        private void CloseModal() { modalLayer.style.display = DisplayStyle.None; modalLayer.Clear(); }
+        private void CloseModal()
+        {
+            bool returnToMenuButton = modalLayer.ClassListContains("toolbar-menu-open");
+            modalLayer.style.display = DisplayStyle.None;
+            modalLayer.Clear();
+            modalLayer.RemoveFromClassList("toolbar-menu-open");
+            safeArea.RemoveFromClassList("intro-open");
+            root.Q("App").SetEnabled(true);
+            if (returnToMenuButton) header.Q<Button>("OpenHeaderMenu")?.Focus();
+        }
         private void Notice(string title, string message) { var panel = Modal(title, message); Button(panel, "Tamam", CloseModal); }
         private void Confirm(string title, string message, string confirm, Action action)
         {
-            var panel = Modal(title, message); Button(panel, confirm, () => { CloseModal(); action(); }); Button(panel, "Devam et", CloseModal, "secondary");
+            var panel = Modal(title, message); Button(panel, confirm, () => { CloseModal(); action(); }); Button(panel, "Vazgeç", CloseModal, "secondary");
         }
         private void Back() { if (modalLayer.style.display == DisplayStyle.Flex) CloseModal(); else backAction?.Invoke(); }
     }

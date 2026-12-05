@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="kit-intro">
+    <ui:VisualElement class="kit-example" picking-mode="Ignore">
+      <ui:VisualElement class="kit-example-water" style="background-image: url('FieldItems/item-water.png');" />
+      <ui:Label class="kit-example-arrow" text="→" />
+      <ui:VisualElement class="kit-example-bag" style="background-image: url('SourceSkin/bag-interior.png');" />
+    </ui:VisualElement>
+    <ui:Label name="IntroTitle" class="kit-title" />
+    <ui:Label name="IntroGoal" class="kit-intro-goal" />
+    <ui:Label text="Eşyaya dokun ya da çantaya sürükle." class="kit-intro-instruction" />
+    <ui:Button name="BeginRound" text="Başla" class="kit-primary" />
+  </ui:VisualElement>
+</ui:UXML>

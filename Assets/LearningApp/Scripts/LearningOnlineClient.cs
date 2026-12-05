@@ -69,6 +69,7 @@ namespace Deprem.Learning
     [Serializable] public sealed class OnlineIdentity
     {
         public string profileId, endpoint, credential, recordedRoom;
+        public bool authorized, pendingDeletion;
     }
     [Serializable] public sealed class OnlineSettings
     {
@@ -106,7 +107,7 @@ namespace Deprem.Learning
             Data.identities.Add(identity);
             return identity;
         }
-        public bool Save()
+        public bool Save(bool redactBackup = false)
         {
             try
             {
@@ -114,6 +115,7 @@ namespace Deprem.Learning
                 File.WriteAllText(Path + ".tmp", JsonUtility.ToJson(Data, true));
                 if (File.Exists(Path)) File.Replace(Path + ".tmp", Path, Path + ".bak");
                 else File.Move(Path + ".tmp", Path);
+                if (redactBackup && File.Exists(Path + ".bak")) File.Copy(Path, Path + ".bak", true);
                 return true;
             }
             catch (Exception) { return false; }
@@ -123,7 +125,6 @@ namespace Deprem.Learning
     // Owns requests independently of page/game coroutines, which ResetPage stops.
     public sealed class LearningOnlineClient : MonoBehaviour
     {
-        [Serializable] private sealed class SessionRequest { public string name; }
         [Serializable] private sealed class FriendRequest { public string code, playerId; public bool accept; }
         [Serializable] private sealed class RoomRequest { public string gameId, friendId, requestId, code; public bool adult; }
         [Serializable] private sealed class ActionRequest { public OnlineAction[] events; }
@@ -131,7 +132,7 @@ namespace Deprem.Learning
 
         private OnlineIdentityStore vault;
         private OnlineIdentity identity;
-        private string profileId, playerName;
+        private string profileId;
         private UnityWebRequest currentRequest;
         private readonly List<OnlineAction> pending = new List<OnlineAction>();
         private int generation, eventSequence;
@@ -151,20 +152,30 @@ namespace Deprem.Learning
         public double ServerTime => serverBaseTime + Time.realtimeSinceStartupAsDouble - receivedAt;
         public string RecordedRoom => identity?.recordedRoom;
         public bool HasPendingActions => pending.Count > 0;
+        public bool HasSavedAccount => identity != null;
+        public bool DeletionPending => identity?.pendingDeletion == true;
+        public bool MayConnect => identity?.authorized == true && !DeletionPending;
 
         public void Initialize(string localProfile, string name, string savePath)
         {
             if (vault == null)
             {
                 vault = new OnlineIdentityStore(savePath);
-                if (string.IsNullOrEmpty(vault.Data.endpoint))
+                if (!Application.isEditor && !Debug.isDebugBuild || string.IsNullOrEmpty(vault.Data.endpoint))
                 {
                     var config = Resources.Load<TextAsset>("LearningApp/OnlineConfig");
                     vault.Data.endpoint = config != null ? JsonUtility.FromJson<OnlineConfig>(config.text).baseUrl ?? "" : "";
+                    if (Application.isEditor && string.IsNullOrEmpty(vault.Data.endpoint))
+                        vault.Data.endpoint = "http://127.0.0.1:8787";
                 }
             }
-            if (profileId == localProfile) { playerName = name; return; }
-            Disconnect(); profileId = localProfile; playerName = name;
+            if (profileId == localProfile) return;
+            Disconnect(); profileId = localProfile;
+            SelectSavedIdentity();
+        }
+        private void SelectSavedIdentity()
+        {
+            identity = vault.Data.identities.FirstOrDefault(i => i.profileId == profileId && i.endpoint == Endpoint);
         }
         public static bool ValidateEndpoint(string input, bool allowLocalHttp, out string endpoint)
         {
@@ -176,21 +187,53 @@ namespace Deprem.Learning
         public bool SetEndpoint(string input)
         {
             bool development = Application.isEditor || Debug.isDebugBuild;
+            if (!development) return false;
             if (!ValidateEndpoint(input, development, out string endpoint))
             { LastError = development ? "Geçerli bir http:// veya https:// sunucu adresi yaz." : "Geçerli bir https:// sunucu adresi yaz."; Changed?.Invoke(); return false; }
-            Disconnect(); vault.Data.endpoint = endpoint;
+            Disconnect(); vault.Data.endpoint = endpoint; SelectSavedIdentity();
             if (!vault.Save()) { LastError = "Bağlantı ayarı cihaza kaydedilemedi."; Changed?.Invoke(); return false; }
             return true;
         }
         public void Connect()
         {
             if (Busy) return;
+            if (!MayConnect) { LastError = DeletionPending ? "Silme isteği bekliyor." : "Önce çevrimiçi oyun izni gerekli."; Changed?.Invoke(); return; }
             if (!ValidateEndpoint(Endpoint, Application.isEditor || Debug.isDebugBuild, out var endpoint))
-            { LastError = "Çevrimiçi sunucu adresini bağlantı ayarından gir."; Changed?.Invoke(); return; }
+            { LastError = "Yarış hizmeti henüz kullanıma açılmadı."; Changed?.Invoke(); return; }
+            StartCoroutine(Request<OnlineSnapshot>("POST", "/v1/session", null, snapshot => { Connected = true; Apply(snapshot); }));
+        }
+        public void AuthorizeRace(string code, Action completed)
+        {
+            if (Busy || DeletionPending) return;
+            if (!ValidateEndpoint(Endpoint, Application.isEditor || Debug.isDebugBuild, out var endpoint))
+            { LastError = "Yarış hizmeti henüz kullanıma açılmadı."; Changed?.Invoke(); return; }
             identity = vault.Identity(profileId, endpoint);
-            // Persist before registering so retrying an unknown outcome uses the same account.
-            if (!vault.Save()) { LastError = "Çevrimiçi hesap cihaza kaydedilemedi. Cihazdaki boş alanı kontrol et."; Changed?.Invoke(); return; }
-            StartCoroutine(Request<OnlineSnapshot>("POST", "/v1/session", new SessionRequest { name = playerName }, snapshot => { Connected = true; Apply(snapshot); }));
+            if (!vault.Save()) { LastError = "Oyuncu anahtarı kaydedilemedi."; Changed?.Invoke(); return; }
+            StartCoroutine(Request<FamilyOk>("POST", "/v1/account/authorize", new FamilyCodeRequest { code = code }, reply => {
+                if (!reply.ok) { LastError = "Yarış izni doğrulanamadı."; return; }
+                identity.authorized = true;
+                if (!vault.Save()) { identity.authorized = false; LastError = "İzin cihaza kaydedilemedi. Aynı kodla yeniden deneyin."; return; }
+                completed?.Invoke();
+            }));
+        }
+        public void DeleteAccount(Action completed)
+        {
+            if (identity == null) return;
+            Disconnect();
+            identity.pendingDeletion = true; identity.authorized = false;
+            if (!vault.Save(redactBackup: true)) { LastError = "Silme isteği cihaza kaydedilemedi. Tekrar deneyin."; Changed?.Invoke(); return; }
+            StartCoroutine(Request<FamilyOk>("DELETE", "/v1/account", null, reply => {
+                if (!reply.ok) { LastError = "Sunucu silme işlemini doğrulamadı. Tekrar deneyin."; return; }
+                var removed = identity;
+                vault.Data.identities.Remove(removed);
+                if (!vault.Save(redactBackup: true))
+                {
+                    vault.Data.identities.Add(removed);
+                    LastError = "Hesap sunucudan silindi. Cihazdaki anahtarı temizlemek için tekrar deneyin.";
+                    return;
+                }
+                identity = null; completed?.Invoke();
+            }));
         }
         public void Disconnect()
         {
@@ -275,7 +318,7 @@ namespace Deprem.Learning
             string error = null;
             try
             {
-                request = new UnityWebRequest(Endpoint + path, method) { downloadHandler = new DownloadHandlerBuffer(), timeout = 10 };
+                request = new UnityWebRequest(Endpoint + path, method) { downloadHandler = new DownloadHandlerBuffer(), timeout = 10, redirectLimit = 0 };
                 if (method == "POST")
                 {
                     request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(payload == null ? "{}" : JsonUtility.ToJson(payload)));
@@ -292,7 +335,11 @@ namespace Deprem.Learning
             {
                 error = "Sunucuya ulaşılamıyor. Bağlantı yeniden deneniyor…";
                 try { error = JsonUtility.FromJson<ErrorResponse>(request.downloadHandler.text)?.error ?? error; } catch (Exception) { }
-                if (request.responseCode == 401) Connected = false;
+                if (request.responseCode == 401 || request.responseCode == 428)
+                {
+                    Connected = false; State = null; Board = null;
+                    if (identity != null && method != "DELETE") { identity.authorized = false; vault.Save(); }
+                }
             }
             T response = null;
             if (error == null)

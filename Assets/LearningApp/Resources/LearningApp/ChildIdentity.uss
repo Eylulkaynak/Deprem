@@ -1,0 +1,22 @@
+.identity-ada, .identity-efe, .identity-duo { -unity-background-scale-mode: scale-to-fit; }
+.identity-ada { background-image: url("../../../YanYana/UI/Portraits/Ada.png"); }
+.identity-efe { background-image: url("../../../YanYana/UI/Portraits/Efe.png"); }
+.identity-duo { background-image: url("Profile/ChildPortrait.png"); }
+.modal.identity-panel { padding: 21px; border-radius: 21px; }
+.identity-title { color: var(--ink); font-size: 27px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }
+.identity-label { color: var(--ink); font-size: 17px; margin: 15px 0 6px; }
+.identity-input { margin: 0; padding: 0; min-height: 46px; }
+.identity-input .unity-text-field__input { background-color: var(--surface); color: var(--ink); font-size: 18px; padding: 5px 10px; border-color: #94b4b2; border-width: 1px; border-radius: 9px; }
+.identity-choices, .identity-actions { flex-direction: row; align-items: stretch; }
+.identity-editor Button.identity-choice { flex: 1 1 0; min-width: 0; min-height: 95px; align-items: center; justify-content: center; margin: 0; padding: 4px 2px; border-width: 2px; border-color: #d4e0de; border-radius: 12px; background-color: #f5f9f8; }
+.identity-editor Button.identity-spaced { margin-left: 6px; }
+.identity-editor Button.identity-selected { background-color: #e2f2ec; border-color: #317969; }
+.identity-choice .identity-preview { width: 69px; max-width: 90%; height: 57px; }
+.identity-choice Label { color: #264a46; font-size: 14px; -unity-text-align: middle-center; }
+.identity-choice .identity-check { display: none; position: absolute; right: 3px; top: 3px; width: 19px; height: 19px; border-radius: 10px; background-color: #317969; color: white; font-size: 13px; }
+.identity-selected .identity-check { display: flex; }
+.identity-actions { margin-top: 20px; }
+.identity-actions Button { flex: 1 1 0; min-width: 0; min-height: 48px; margin: 0; border-radius: 12px; font-size: 17px; }
+.identity-actions Button.identity-cancel { color: #385e5b; border-color: #bfd3cf; border-width: 1px; background-color: #f1f6f5; }
+.identity-actions Button.identity-save { margin-left: 8px; background-color: #326e66; color: white; border-width: 0; }
+.identity-actions Button.identity-save:disabled { background-color: #a0b8b2; }

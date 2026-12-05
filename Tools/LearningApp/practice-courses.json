@@ -1,0 +1,1249 @@
+[
+  {
+    "chapter": "Çantamı kullanıyorum",
+    "lessons": [
+      {
+        "id": "child-21",
+        "title": "Çantam nerede?",
+        "objective": "Herkesin çantaya ulaşacağı yeri seç.",
+        "artFrom": "child-0",
+        "heading": "Acil Çanta Nedir?",
+        "reading": "Acil çantanı görünür bir yerde tut.",
+        "decision": {
+          "skill": "bag-access",
+          "scene": "Haydi, çantamızı birlikte hazırlayalım.",
+          "prompt": "Afet çantası için en doğru yaklaşım hangisidir?",
+          "answers": [
+            "Çanta görünür ve erişilebilir yerde olmalıdır",
+            "Çantayı sadece deprem olduktan sonra hazırlamak",
+            "Belgeler çantada gereksiz yer kaplar"
+          ],
+          "feedback": "Çanta önceden hazır ve erişilebilir olmalıdır.",
+          "hint": "Aceleyle çıkarken çantayı kimler bulabilmeli?"
+        },
+        "judgment": {
+          "skill": "bag-access",
+          "scene": "Haydi, acil durum çantamızı tanıyalım.",
+          "statement": "Çantayı sadece deprem olduktan sonra hazırlamak",
+          "correct": false,
+          "feedback": "Çanta önceden hazır ve erişilebilir olmalıdır."
+        },
+        "recall": "child-0/q1"
+      },
+      {
+        "id": "child-22",
+        "title": "Karanlıkta çantam",
+        "objective": "Işık veren eşyayı ve işe yarayacağı anı eşleştir.",
+        "artFrom": "child-0",
+        "heading": "Acil Çanta Nedir?",
+        "reading": "Gece kolay bulunacak şekilde ayakkabı, fener ve düdük hazır tut.",
+        "decision": {
+          "skill": "bag-light",
+          "scene": "Haydi, acil durum çantamızı tanıyalım.",
+          "prompt": "Çantayı hazırlarken hangisini eklersin?",
+          "answers": [
+            "El feneri",
+            "Vazo",
+            "Parfüm"
+          ],
+          "feedback": "Karanlıkta görmek için el feneri çok işe yarar.",
+          "hint": "Geceleri önünü görmek için hangi eşyayı açarsın?"
+        },
+        "judgment": {
+          "skill": "bag-access",
+          "scene": "Haydi, çantamızı birlikte hazırlayalım.",
+          "statement": "Çanta görünür ve erişilebilir yerde olmalıdır",
+          "correct": true,
+          "feedback": "Doğru. Çanta, hızlı tahliyede kolay alınabilecek yerde durmalıdır."
+        },
+        "recall": "child-0/q3"
+      },
+      {
+        "id": "child-23",
+        "title": "Radyoyu bul",
+        "objective": "Çantadan haber dinleyebileceğin eşyayı seç.",
+        "artFrom": "child-14",
+        "heading": "Bilgi ve Haberleşme",
+        "reading": "Resmî kurumların açıklamalarını birlikte takip edin.",
+        "decision": {
+          "skill": "bag-radio",
+          "scene": "Resmî kurumların açıklamalarını birlikte takip edin.",
+          "prompt": "Çantayı hazırlarken hangisini eklersin?",
+          "answers": [
+            "Radyo",
+            "El feneri",
+            "Oyuncak"
+          ],
+          "feedback": "AFAD ve radyo gibi resmi kaynaklar doğru bilgi verir. Söylentiler yanlış olabilir ve korkuyu artırır.",
+          "hint": "Sesli duyuru almak için hangisini açabilirsin?"
+        },
+        "judgment": {
+          "skill": "verify-info",
+          "scene": "Duyduğumuz her haber doğru olmayabilir.",
+          "statement": "Doğru mu yanlış mı? Doğruluğunu bilmediğin korkutucu bir haberi hemen herkese yaymalısın.",
+          "correct": false,
+          "feedback": "Herkesin söylediği doğru olmayabilir. Resmi kaynağa güven."
+        },
+        "recall": "child-12/q2"
+      }
+    ]
+  },
+  {
+    "chapter": "Odama bir daha bakıyorum",
+    "lessons": [
+      {
+        "id": "child-24",
+        "title": "Kitaplığın iki riski",
+        "objective": "Kitaplığın devrilmesini ve kitapların düşmesini önle.",
+        "artFrom": "child-2",
+        "heading": "Evimizi Güvenli Yapalım",
+        "reading": "Ağır eşyalar alt raflara konur; üstte olursa depremde başımıza düşebilir.",
+        "decision": {
+          "skill": "anchor",
+          "scene": "Şimdi evimizdeki eşyalara bakalım.",
+          "prompt": "Aşağıdakilerden hangisi deprem öncesi risk azaltmanın en doğru örneğidir?",
+          "answers": [
+            "Ağır dolapları duvara sabitlemek",
+            "Merdivene koşmak",
+            "Pencere yanında beklemek"
+          ],
+          "feedback": "Doğru. Devrilecek eşyaları sabitlemek yaralanma riskini azaltır.",
+          "hint": "Kitaplık sallanırsa üstündeki kitaplara ne olur?"
+        },
+        "judgment": {
+          "skill": "heavy-shelf",
+          "scene": "Yüksekten düşen ağır bir şey canımızı yakar.",
+          "statement": "Ağır kitapları en üst rafa koymak deprem için güvenlidir.",
+          "correct": false,
+          "feedback": "Ağır eşyalar alt raflara konur; üstte olursa depremde başımıza düşebilir."
+        },
+        "recall": "child-4/q3"
+      },
+      {
+        "id": "child-25",
+        "title": "Yatağımın çevresi",
+        "objective": "Uyuduğun yerin üstündeki eşyaları kontrol et.",
+        "artFrom": "child-2",
+        "heading": "Ev İçi Güvenlik",
+        "reading": "Yatak çevresinde düşebilecek tablo, raf ve ağır eşyaları kaldır.",
+        "decision": {
+          "skill": "overhead",
+          "scene": "Şimdi evimizdeki eşyalara bakalım.",
+          "prompt": "Yatağını nereye kurmak daha güvenlidir?",
+          "answers": [
+            "Üstünde ağır eşya olmayan yere",
+            "Büyük aynanın altına",
+            "Ağır raf altına"
+          ],
+          "feedback": "Başının üstünde ağır bir şey olmayan yeri seç.",
+          "hint": "Yukarı baktığında üzerine düşebilecek ne görüyorsun?"
+        },
+        "judgment": {
+          "skill": "anchor",
+          "scene": "Ağır raflar ve sarkan eşyalar sarsıntıda üstüne düşebilir.",
+          "statement": "Dolap ve rafları duvara sabitle.",
+          "correct": true,
+          "feedback": "Ağır dolapları duvara sabitlersek depremde üstümüze devrilmez."
+        },
+        "recall": "child-4/q2"
+      },
+      {
+        "id": "child-26",
+        "title": "Kapıya giden yol",
+        "objective": "Ailece çıkış yolunu açık tut.",
+        "artFrom": "child-10",
+        "heading": "Sakin çıkış",
+        "reading": "Kapı önü, koridor ve çıkış yollarını eşya ile kapatma.",
+        "decision": {
+          "skill": "orderly-exit",
+          "scene": "Şimdi evimizdeki eşyalara bakalım.",
+            "reviewScene": "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin. Şimdi evimizdeki eşyalara bakalım.",
+          "prompt": "Ne yapabilirsin?",
+          "answers": [
+            "Kapı önü, koridor ve çıkış yollarını eşya ile kapatma.",
+            "Dolaba yaslan",
+            "Binaya geri dön"
+          ],
+          "feedback": "Sakin yürümek herkesin güvenle çıkmasını sağlar.",
+          "hint": "Herkes kapıya yürürken neye takılabilir?"
+        },
+        "judgment": {
+          "skill": "stairs",
+          "scene": "Sarsıntı geçti.",
+          "statement": "Deprem sonrası asansör kullanmak güvenli değildir.",
+          "correct": true,
+          "feedback": "Asansör elektrik kesilince içinde mahsur bırakabilir."
+        },
+        "recall": "child-10/q3"
+      }
+    ]
+  },
+  {
+    "chapter": "Ailem ayrı yerlerdeyken",
+    "lessons": [
+      {
+        "id": "child-27",
+        "title": "Ayrı yerlerdeyiz",
+        "objective": "Aile bireyleri farklı çıkışları kullanırsa buluşmayı planla.",
+        "artFrom": "child-1",
+        "heading": "Aile Planı Yapalım",
+        "reading": "Buluşma yerinizi ve aile planınızı konuşun.",
+        "decision": {
+          "skill": "meeting",
+          "scene": "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+          "prompt": "Aileni nasıl bulursun?",
+          "answers": [
+            "Buluşma noktasına giderim",
+            "Hemen içeri girerim",
+            "Tek başıma koşarım"
+          ],
+          "feedback": "Önceden konuştuğunuz buluşma noktasına gidersin. Herkes orayı bildiği için kolayca bir araya gelirsiniz.",
+          "hint": "Ailenin diğer üyeleri nereye gideceğini nasıl bilecek?"
+        },
+        "judgment": {
+          "skill": "family-plan",
+          "scene": "Ailenle küçük bir plan yapmaya ne dersin?",
+          "statement": "Plan ancak herkes bilirse işe yarar. Küçük büyük herkes öğrenmeli.",
+          "correct": true,
+          "feedback": "Sadece bir kişi bilirse, diğerleri ne yapacağını bilemez."
+        },
+        "recall": "child-1/q2"
+      },
+      {
+        "id": "child-28",
+        "title": "Kim haber alacak?",
+        "objective": "Ailedeki iletişim kişisinin görevini tanı.",
+        "artFrom": "child-12",
+        "heading": "Aile ve İletişim Planı",
+        "reading": "Aile planında belirlenen şehir dışı kişiye durum bildirimi yap.",
+        "decision": {
+          "skill": "family-plan",
+          "scene": "Deprem oldu, anneni merak ediyorsun.",
+          "prompt": "Ne yapabilirsin?",
+          "answers": [
+            "Aile planında belirlenen şehir dışı kişiye durum bildirimi yap.",
+            "Herkesi peş peşe aramak",
+            "Hemen herkese iletmek"
+          ],
+          "feedback": "Yakın yerler meşgul olabilir; uzaktaki bir kişiye herkes haber verebilir.",
+          "hint": "Haberleri aynı kişide toplamak ne işe yarar?"
+        },
+        "judgment": {
+          "skill": "contact",
+          "scene": "Depremden sonra telefon hatları yoğun olabilir.",
+          "statement": "Doğru mu yanlış mı? Deprem sonrası en doğrusu herkesi arka arkaya aramaktır.",
+          "correct": false,
+          "feedback": "Sürekli arama hatları meşgul eder ve iletişimi zorlaştırabilir."
+        },
+        "recall": "child-1/q3"
+      },
+      {
+        "id": "child-29",
+        "title": "Herkesin çantası",
+        "objective": "Ailedekilerin farklı ihtiyaçlarına yer aç.",
+        "artFrom": "child-0",
+        "heading": "Özel İhtiyaçlar",
+        "reading": "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+        "decision": {
+          "skill": "access-needs",
+          "scene": "Ailenle küçük bir plan yapmaya ne dersin?",
+          "prompt": "Özel ihtiyaç planı hazırlanırken hangisi mutlaka düşünülmelidir?",
+          "answers": [
+            "İlaç, medikal cihaz ve bakım ihtiyaçları",
+            "Sadece yetişkinlerin ihtiyaçları",
+            "Herkesin aynı malzemeye ihtiyaç duyacağı"
+          ],
+          "feedback": "Bebek, yaşlı, engelli ve evcil hayvan ihtiyaçları da plana dahil edilmelidir.",
+          "hint": "Gözlük veya ilaç kullanan biri neleri yanında ister?"
+        },
+        "judgment": {
+          "skill": "access-needs",
+          "scene": "Haydi, çantamızı birlikte hazırlayalım.",
+          "statement": "Herkes için aynı çanta yeterlidir",
+          "correct": false,
+          "feedback": "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir."
+        },
+        "recall": "child-0/q2"
+      }
+    ]
+  },
+  {
+    "chapter": "Önce korunuyorum",
+    "lessons": [
+      {
+        "id": "child-30",
+        "title": "İlk birkaç saniye",
+        "objective": "Yer hareket ettiğinde önce dengeni koru.",
+        "artFrom": "child-3",
+        "heading": "Çök-Kapan-Tutun",
+        "reading": "Önce yere çökmek seni düşmekten korur ve hemen saklanmana yardım eder.",
+        "decision": {
+          "skill": "drop",
+          "scene": "Yer sallanmaya başladı.",
+          "prompt": "İlk ne yaparsın?",
+          "answers": [
+            "Yere çökerim",
+            "Olduğum yerde dikilirim",
+            "Pencereye koşarım"
+          ],
+          "feedback": "Önce yere çökmek seni düşmekten korur ve hemen saklanmana yardım eder.",
+          "hint": "Ayaktayken dengeni kaybedersen nereye düşersin?"
+        },
+        "judgment": {
+          "skill": "indoor-cover",
+          "scene": "Sınıfta ders sırasında deprem başladı.",
+          "statement": "Deprem anında herkes çıkışlara koşmalı ve panik yapmalıdır.",
+          "correct": false,
+          "feedback": "Koşmak düşmene yol açar. Sallanma durana kadar güvenli yerinde kal."
+        },
+        "recall": "child-3/q2"
+      },
+      {
+        "id": "child-31",
+        "title": "Masa hareket ederse",
+        "objective": "Masa kayarken korunma yerini sürdür.",
+        "artFrom": "child-3",
+        "heading": "Sağlam masa en iyi dost",
+        "reading": "Sağlam bir masaya tutunursun; masa kayarsa elini bırakmadan onunla birlikte gidersin.",
+        "decision": {
+          "skill": "hold",
+          "scene": "Sınıfta ders sırasında deprem başladı.",
+          "prompt": "Sarsıntı sürerken ne yapmalısın?",
+          "answers": [
+            "Başını koruyup sağlam bir eşyanın yanında kal.",
+            "Kapıya doğru koşarım",
+            "Pencereden bakarım"
+          ],
+          "feedback": "Sağlam bir masanın altı seni düşen eşyalardan korur.",
+          "hint": "Sarsıntı sırasında neden masanın altında kalırsın?"
+        },
+        "judgment": {
+          "skill": "hold",
+          "scene": "Yer yine sallanmaya başladı.",
+          "statement": "Doğru mu, yanlış mı? Tutunduğun şey hareket ederse onunla birlikte hareket edersin.",
+          "correct": true,
+          "feedback": "Tutunmak masanın altında kalmanı sağlar. Masa kaysa bile bırakma."
+        },
+        "recall": "child-5/q2"
+      },
+      {
+        "id": "child-32",
+        "title": "Sarsıntı sürüyor",
+        "objective": "Güvenli yerinden ne zaman çıkacağını düşün.",
+        "artFrom": "child-5",
+        "heading": "Sarsıntıda asla yapma",
+        "reading": "Koşmak düşmene yol açar. Sallanma durana kadar güvenli yerinde kal.",
+        "decision": {
+          "skill": "stay-covered",
+          "scene": "Yer sallanmaya başladı.",
+          "prompt": "Sarsıntı sürerken ne yapmalısın?",
+          "answers": [
+            "Güvenli yerimde beklerim",
+            "Merdivene koş",
+            "Balkona çık"
+          ],
+          "feedback": "Koşmak düşmene yol açar. Sallanma durana kadar güvenli yerinde kal.",
+          "hint": "Zemin hâlâ oynarken kapıya kadar yürümek kolay mı?"
+        },
+        "judgment": {
+          "skill": "balcony",
+          "scene": "Yer yine sallanmaya başladı.",
+          "statement": "Doğru mu, yanlış mı? Sarsıntı sırasında balkona çıkmak güvenlidir.",
+          "correct": false,
+          "feedback": "Balkonlar sarsıntıda zarar görebilir. İçeride sağlam bir yerde kalmak daha güvenlidir."
+        },
+        "recall": "child-18/q1"
+      }
+    ]
+  },
+  {
+    "chapter": "Sınıfımla birlikte",
+    "lessons": [
+      {
+        "id": "child-33",
+        "title": "Dersin ortasında",
+        "objective": "Sarsıntıya sıranda yakalandığında korun.",
+        "artFrom": "child-7",
+        "heading": "Sınıfta Doğru Hareket",
+        "reading": "Başını koruyup sağlam bir eşyanın yanında kal.",
+        "decision": {
+          "skill": "school-cover",
+          "scene": "Sınıfta ders sırasında deprem başladı.",
+          "prompt": "İlk ne yaparsın?",
+          "answers": [
+            "Sıranın yanına çök-kapan-tutun",
+            "Kapıya doğru koşarım",
+            "Pencereye koşarım"
+          ],
+          "feedback": "Doğru! Panik yok; önce başını korur, sonra öğretmeni dinlersin.",
+          "hint": "Hemen yanında seni koruyacak ne var?"
+        },
+        "judgment": {
+          "skill": "protect-head",
+          "scene": "Yer sallanmaya başladı.",
+          "statement": "Başını koru",
+          "correct": true,
+          "feedback": "Başını ve enseni iki kolunla kapatmak, düşen küçük eşyalardan korur."
+        },
+        "recall": "child-3/q3"
+      },
+      {
+        "id": "child-34",
+        "title": "Kapıdaki kalabalık",
+        "objective": "Çıkışı kullanırken arkadaşlarına da yer bırak.",
+        "artFrom": "child-7",
+        "heading": "Sakin çıkış",
+        "reading": "Sakin yürümek herkesin güvenle çıkmasını sağlar.",
+        "decision": {
+          "skill": "orderly-exit",
+          "scene": "Sarsıntı geçti.",
+          "prompt": "Nasıl davranırsın?",
+          "answers": [
+            "İtişmeden, koşmadan ilerleyin.",
+            "Tek başıma koşarım",
+            "Panikle koşarak kaçarım"
+          ],
+          "feedback": "Sakin yürümek herkesin güvenle çıkmasını sağlar.",
+          "hint": "Sırayla ilerlemek kime yol açar?"
+        },
+        "judgment": {
+          "skill": "orderly-exit",
+          "scene": "Sallanma durdu.",
+          "statement": "Çıkarken itişip koşmak gerekir.",
+          "correct": false,
+          "feedback": "Panikle koşmak düşmene ve başkalarına çarpmana sebep olur. Sakin ve düzenli çık."
+        },
+        "recall": "child-10/q2"
+      },
+      {
+        "id": "child-35",
+        "title": "Sınıfça buluşma",
+        "objective": "Sınıfından ayrılmadan toplanma yerine git.",
+        "artFrom": "child-7",
+        "heading": "Sınıfta Doğru Hareket",
+        "reading": "Öğretmenin sana güvenli çıkış yolunu sırayla gösterir.",
+        "decision": {
+          "skill": "school-exit",
+          "scene": "Sarsıntı geçti.",
+          "prompt": "Sınıfta şimdi kimi dinlersin?",
+          "answers": [
+            "Öğretmenimi dinlerim",
+            "Tek başıma koşarım",
+            "Hemen içeri girerim"
+          ],
+          "feedback": "Tek başına karar verme; öğretmenini dinlemelisin.",
+          "hint": "Sınıfın güvenli çıkış yolunu kim tarif eder?"
+        },
+        "judgment": {
+          "skill": "meeting",
+          "scene": "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+          "statement": "Toplanma yeri önceden belirlenmiş olmalıdır.",
+          "correct": true,
+          "feedback": "Önceden konuştuğunuz buluşma noktasına gidersin. Herkes orayı bildiği için kolayca bir araya gelirsiniz."
+        },
+        "recall": "child-13/q2"
+      }
+    ]
+  },
+  {
+    "chapter": "Mahallede güvenli yol",
+    "lessons": [
+      {
+        "id": "child-36",
+        "title": "Vitrinin önünde",
+        "objective": "Sokakta cam ve bina cephesine karşı yer seç.",
+        "artFrom": "child-6",
+        "heading": "Açık Alanda Güvende Kal",
+        "reading": "Cam kırıkları ve dış cephe parçaları ciddi risk oluşturur.",
+        "decision": {
+          "skill": "falling-debris",
+          "scene": "Sokakta yürürken deprem oldu.",
+          "prompt": "Sarsıntı sırasında dışarıdaysan hangi noktadan uzak durmalısın?",
+          "answers": [
+            "Bina cepheleri ve enerji hatları",
+            "Açık ve boş alan",
+            "Toplanma alanı"
+          ],
+          "feedback": "Bina, balkon ve elektrik direklerinden uzak dur.",
+          "hint": "Yukarıdan düşebilecek parçalar hangi tarafta?"
+        },
+        "judgment": {
+          "skill": "falling-debris",
+          "scene": "Yer sallanmaya başladı.",
+          "statement": "Cam kırıkları ve dış cephe parçaları ciddi risk oluşturur.",
+          "correct": true,
+          "feedback": "Bina ve direklerin dibi tehlikelidir; üstüne parça düşebilir."
+        },
+        "recall": "child-6/q3"
+      },
+      {
+        "id": "child-37",
+        "title": "Kaldırımdaki tel",
+        "objective": "Kopmuş teli görünce güvenli mesafeyi koru.",
+        "artFrom": "child-19",
+        "heading": "Tehlikelere Yaklaşma",
+        "reading": "Kopmuş kabloya dokunma ve su dökme.",
+        "decision": {
+          "skill": "wire",
+          "scene": "Yerde kopmuş bir elektrik teli gördün.",
+          "prompt": "Ne yaparsın?",
+          "answers": [
+            "Dokunmadan uzaklaşırım",
+            "Eğilip tele dokunurum",
+            "Su dök"
+          ],
+          "feedback": "Kopmuş tel hâlâ elektrik taşıyor olabilir. Asla dokunma, uzak dur.",
+          "hint": "Tel hareketsiz görünse bile ne taşıyor olabilir?"
+        },
+        "judgment": {
+          "skill": "wire",
+          "scene": "Sokakta yürürken deprem oldu.",
+          "statement": "Deprem sırasında elektrik tellerine ve direklere yaklaşmak güvenlidir.",
+          "correct": false,
+          "feedback": "Direkler ve teller devrilebilir, bu yüzden onlardan uzak dur."
+        },
+        "recall": "child-19/q3"
+      },
+      {
+        "id": "child-38",
+        "title": "Parkta beklerken",
+        "objective": "Açık alanda sarsıntı boyunca başını koru.",
+        "artFrom": "child-6",
+        "heading": "Açık Alanda Güvende Kal",
+        "reading": "Başını ve boynunu kollarınla koruyup sarsıntının geçmesini beklersin.",
+        "decision": {
+          "skill": "outdoor-cover",
+          "scene": "Açık alana çöktün.",
+          "prompt": "Sarsıntı sürerken ne yapmalısın?",
+          "answers": [
+            "Başımı koruyup beklerim",
+            "Duvara yaslanırım",
+            "Koşarak uzaklaşırım"
+          ],
+          "feedback": "Başını ve boynunu kollarınla koruyup sarsıntının geçmesini beklersin.",
+          "hint": "Çöktükten sonra hangi bölgen hâlâ açıkta?"
+        },
+        "judgment": {
+          "skill": "open-space",
+          "scene": "Sokakta yürürken deprem oldu.",
+          "statement": "Bina, balkon ve elektrik direklerinden uzak dur.",
+          "correct": true,
+          "feedback": "Bina ve direklerin dibi tehlikelidir; üstüne parça düşebilir."
+        },
+        "recall": "child-6/q1"
+      }
+    ]
+  },
+  {
+    "chapter": "Araçta yolcuyum",
+    "lessons": [
+      {
+        "id": "child-39",
+        "title": "Yolculukta sarsıntı",
+        "objective": "Köprü ve üst geçitlerden uzaktaki durağı tanı.",
+        "artFrom": "child-8",
+        "heading": "Araç ve Asansör",
+        "reading": "Köprü ve üst geçitlerin altından uzak, açık bir yerde durursun.",
+        "decision": {
+          "skill": "vehicle-stop",
+          "scene": "Araçtayken deprem oldu.",
+          "prompt": "Nerede durmak en güvenli?",
+          "answers": [
+            "Üst geçitten uzak açık yerde",
+            "Köprünün altında",
+            "Elektrik tellerinin altında"
+          ],
+          "feedback": "Köprü ve üst geçit altı tehlikeli; açık yerde durmalısın.",
+          "hint": "Sürücünün duracağı yerin üstünde ne var?"
+        },
+        "judgment": {
+          "skill": "vehicle-stop",
+          "scene": "Araçtayken deprem oldu.",
+          "statement": "Köprü, tünel, üst geçit ve enerji hatlarından uzak güvenli bir yerde dur.",
+          "correct": true,
+          "feedback": "Köprü ve üst geçitlerin altından uzak, açık bir yerde durursun."
+        },
+        "recall": "child-6/q2"
+      },
+      {
+        "id": "child-40",
+        "title": "Araç durduğunda",
+        "objective": "Güvenli yerde duran araçta ne yapacağını seç.",
+        "artFrom": "child-8",
+        "heading": "Araçtayken",
+        "reading": "Sarsıntı bitene kadar araç içinde kal ve emniyet kemerini çözme.",
+        "decision": {
+          "skill": "vehicle-wait",
+          "scene": "Araçta güvenli yerde durdun.",
+          "prompt": "Ne yaparsın?",
+          "answers": [
+            "Arabada beklerim",
+            "Hemen dışarı fırlarım",
+            "Pencereden bakarım"
+          ],
+          "feedback": "Sarsıntı geçene kadar emniyet kemerli, arabada beklersin.",
+          "hint": "Kemerin ne zaman korumaya devam eder?"
+        },
+        "judgment": {
+          "skill": "vehicle-wait",
+          "scene": "Araçta güvenli yerde durdun.",
+          "statement": "Sarsıntı bitene kadar araç içinde kal ve emniyet kemerini çözme.",
+          "correct": true,
+          "feedback": "Sarsıntı geçene kadar emniyet kemerli, arabada beklersin."
+        },
+        "recall": "child-1/q2"
+      },
+      {
+        "id": "child-41",
+        "title": "Kabinde sarsıntı",
+        "objective": "Kabinde kalınca kapıyı zorlamadan çıkış yolunu düşün.",
+        "artFrom": "child-8",
+        "heading": "Araç ve Asansör",
+        "reading": "Asansör elektrik kesilince içinde mahsur bırakabilir.",
+        "decision": {
+          "skill": "lift",
+          "scene": "Asansördeyken deprem oldu.",
+          "prompt": "Ne yaparsın?",
+          "answers": [
+            "Tüm düğmelere basıp inerim",
+            "Tek başıma kapıyı tekmelerim",
+            "Zıplarım"
+          ],
+          "feedback": "Tüm düğmelere basıp açılan ilk katta inersin.",
+          "hint": "Kapı bir katta açılırsa nasıl çıkabilirsin?"
+        },
+        "judgment": {
+          "skill": "stairs",
+          "scene": "Sarsıntı geçti.",
+          "statement": "Deprem sonrası asansör kullanmak güvenli değildir.",
+          "correct": true,
+          "feedback": "Deprem sonrası asansör tehlikelidir, takılıp kalabilirsin. Merdiveni kullan."
+        },
+        "recall": "child-8/q2"
+      }
+    ]
+  },
+  {
+    "chapter": "Sarsıntıdan sonra çıkış",
+    "lessons": [
+      {
+        "id": "child-42",
+        "title": "Ayaklarımı korurum",
+        "objective": "Kapıdan çıkmadan önce zemine bak.",
+        "artFrom": "child-10",
+        "heading": "Dışarı Çıkınca",
+        "reading": "Yerde kırık cam ve moloz olabilir; ayakkabı ayağını korur.",
+        "decision": {
+          "skill": "rubble",
+          "scene": "Yerde kırık camlar ve moloz var.",
+          "prompt": "Dışarı çıkmadan önce ayağına ne giyersin?",
+          "answers": [
+            "Dışarı çıkarken ayakkabını giy.",
+            "Çıplak ayak çıkarım",
+              "Üstüne basarak geçerim"
+          ],
+          "feedback": "Yerde kırık cam ve moloz olabilir; ayakkabı ayağını korur.",
+          "hint": "Cam kırığına basarsan ayağını ne korur?"
+        },
+        "judgment": {
+          "skill": "rubble",
+          "scene": "Deprem bitti, dışarı çıktın.",
+          "statement": "Çıplak ayak yürümek camla yaralanmana yol açabilir.",
+          "correct": true,
+          "feedback": "Kırık cama basmak ayağını keser. Dikkatli ol."
+        },
+        "recall": "child-19/q1"
+      },
+      {
+        "id": "child-43",
+        "title": "Hangi çıkış yolu?",
+        "objective": "Sarsıntı bittikten sonra geçilebilir yolu kullan.",
+        "artFrom": "child-10",
+        "heading": "Tahliye ve Kontrol",
+        "reading": "Sarsıntı bitince hızlı değil, kontrollü hareket edilir.",
+        "decision": {
+          "skill": "stairs",
+          "scene": "Sarsıntı geçti.",
+          "prompt": "Binadan çıkarken neyi kullanırsın?",
+          "answers": [
+            "Merdiveni kullanırım",
+            "Asansörle aşağı inerim",
+            "Balkona çıkarım"
+          ],
+          "feedback": "Deprem sonrası asansör tehlikelidir, takılıp kalabilirsin. Merdiveni kullan.",
+          "hint": "Elektrik kesilirse iki kat arasında ne durabilir?"
+        },
+        "judgment": {
+          "skill": "orderly-exit",
+          "scene": "Sallanma durdu.",
+          "statement": "Çıkarken itişip koşmak gerekir.",
+          "correct": false,
+          "feedback": "Sakin yürümek herkesin güvenle çıkmasını sağlar."
+        },
+        "recall": "child-13/q1"
+      },
+      {
+        "id": "child-44",
+        "title": "Oyuncağım içeride",
+        "objective": "Unuttuğun eşya için güvenli alandan ayrılma.",
+        "artFrom": "child-13",
+        "heading": "Önceden Belirle",
+        "reading": "Binaya geri dönmek tehlikelidir, artçı sarsıntılar olabilir. Buluşma noktasında büyüklerinle bekle.",
+        "decision": {
+          "skill": "damaged-building",
+          "scene": "Buluşma noktasında beklerken arkadaşın \"içeri girip oyuncağını alalım\" dedi.",
+          "prompt": "Ne yaparsın?",
+          "answers": [
+            "Girmem, dışarıda beklerim",
+            "Eşya almak için içeri girerim",
+            "Binaya geri girerim"
+          ],
+          "feedback": "Binaya geri dönmek tehlikelidir, artçı sarsıntılar olabilir. Buluşma noktasında büyüklerinle bekle.",
+          "hint": "Eşya bekleyebilir. Sen nerede güvendesin?"
+        },
+        "judgment": {
+          "skill": "damaged-building",
+          "scene": "Çatlamış, hasarlı bir bina gördün.",
+          "statement": "Hasarlı binaya dönüş yetkili değerlendirmesi olmadan yapılmamalıdır.",
+          "correct": true,
+          "feedback": "Hasarlı binaya geri girmek artçı sarsıntı ve çökme riski nedeniyle tehlikelidir."
+        },
+        "recall": "child-9/q1"
+      }
+    ]
+  },
+  {
+    "chapter": "Yol değişince",
+    "lessons": [
+      {
+        "id": "child-45",
+        "title": "Yeniden sallanıyor",
+        "objective": "Artçıda korunma hareketini yeniden uygula.",
+        "artFrom": "child-9",
+        "heading": "Artçı sarsıntılar",
+        "reading": "Artçı geldiğinde tıpkı ilk depremdeki gibi davran: çök, kapan, tutun.",
+        "decision": {
+          "skill": "aftershock",
+          "scene": "Yer yine sallanmaya başladı.",
+          "prompt": "İlk ne yaparsın?",
+          "answers": [
+            "Çöker, kapanır, tutunurum",
+            "Dışarı koşarım",
+            "Pencereden bakarım"
+          ],
+          "feedback": "Artçı geldiğinde tıpkı ilk depremdeki gibi davran: çök, kapan, tutun.",
+          "hint": "İkinci sarsıntıda da başını nasıl korursun?"
+        },
+        "judgment": {
+          "skill": "aftershock",
+          "scene": "Depremden sonra yeniden sarsıntı olabilir.",
+          "statement": "Artçılar hasarlı yerleri daha çok yıkabilir; uzak dur.",
+          "correct": true,
+          "feedback": "Hasarlı binalar tekrar yıkılabilir. İçine girmeden uzak durmak gerekir."
+        },
+        "recall": "child-3/q2"
+      },
+      {
+        "id": "child-46",
+        "title": "Çatlak duvar",
+        "objective": "Dışarıdan hasar gördüğünde kararı yetişkinlere bırak.",
+        "artFrom": "child-9",
+        "heading": "Tehlikelere Yaklaşma",
+        "reading": "Hasarlı binalar tekrar yıkılabilir. İçine girmeden uzak durmak gerekir.",
+        "decision": {
+          "skill": "damaged-building",
+          "scene": "Çatlamış, hasarlı bir bina gördün.",
+          "prompt": "Nasıl davranırsın?",
+          "answers": [
+            "Uzak durur, içine girmem",
+            "İçine girip eşyalarıma bakarım",
+            "Hemen içeri girerim"
+          ],
+          "feedback": "Hasarlı binaya geri girmek artçı sarsıntı ve çökme riski nedeniyle tehlikelidir.",
+          "hint": "Dışarıdan bakarak içerinin güvenli olduğunu anlayabilir misin?"
+        },
+        "judgment": {
+          "skill": "damaged-building",
+          "scene": "Artçı bitti.",
+          "statement": "Hasarlı binaya geri dönme; artçı sarsıntı ihtimalini hesaba kat.",
+          "correct": true,
+          "feedback": "Hasarlı binaya dönüş yetkili değerlendirmesi olmadan yapılmamalıdır."
+        },
+        "recall": "child-13/q3"
+      },
+      {
+        "id": "child-47",
+        "title": "Kırık camlı yol",
+        "objective": "En kısa yolun üzerinde moloz varsa geçişini değiştir.",
+        "artFrom": "child-19",
+        "heading": "Tehlikelere Yaklaşma",
+        "reading": "Kırık cam ve moloz keser ve yaralar. Dikkatle bak ve uzaktan dolaş.",
+        "decision": {
+          "skill": "rubble",
+          "scene": "Yerde kırık camlar ve moloz var.",
+          "prompt": "Nasıl davranırsın?",
+          "answers": [
+            "Dikkatlice uzaktan dolaşırım",
+            "Üstüne basarak geçerim",
+            "Çıplak ayak çıkarım"
+          ],
+          "feedback": "Kırık cama basmak ayağını keser. Dikkatli ol.",
+          "hint": "Ayaklarını ve ellerini camdan nasıl uzakta tutarsın?"
+        },
+        "judgment": {
+          "skill": "wire",
+          "scene": "Yerde kopmuş bir elektrik teli gördün.",
+          "statement": "Kopmuş kabloya dokunma ve su dökme.",
+          "correct": true,
+          "feedback": "Kopmuş tel hâlâ elektrik taşıyor olabilir. Asla dokunma, uzak dur."
+        },
+        "recall": "child-10/q3"
+      }
+    ]
+  },
+  {
+    "chapter": "Bir mesajın yolculuğu",
+    "lessons": [
+      {
+        "id": "child-48",
+        "title": "Hat meşgul",
+        "objective": "Yakınlarına haber verirken hattı boş bırak.",
+        "artFrom": "child-12",
+        "heading": "Hattı Meşgul Etme",
+        "reading": "SMS az yer kaplar, telefon hatları doluyken bile gidebilir. Arama ise hattı meşgul eder.",
+        "decision": {
+          "skill": "contact",
+          "scene": "Depremden sonra telefon hatları yoğun olabilir.",
+          "prompt": "Ne yaparsın?",
+          "answers": [
+            "Kısa mesaj (SMS) atarım",
+            "Görüntülü arama yaparım",
+            "Durmadan telefonla ararım"
+          ],
+          "feedback": "Aramak hattı meşgul eder. Küçük bir mesaj daha kolay ulaşır.",
+          "hint": "Sözlü arama mı yoksa yazılı bir mesaj mı daha kısa sürer?"
+        },
+        "judgment": {
+          "skill": "contact",
+          "scene": "Deprem oldu, anneni merak ediyorsun.",
+          "statement": "Sürekli arama hatları meşgul eder ve iletişimi zorlaştırabilir.",
+          "correct": true,
+          "feedback": "Hatları gereksiz meşgul etmek acil iletişimi zorlaştırır."
+        },
+        "recall": "child-13/q1"
+      },
+      {
+        "id": "child-49",
+        "title": "Neredeyim, nasılım?",
+        "objective": "Mesajdaki iki önemli bilgiyi fark et.",
+        "artFrom": "child-12",
+        "heading": "Bilgi ve Haberleşme",
+        "reading": "Evet. Kısa ve açık bir mesajla nerede olduğunu ve durumunu anlatabilirsin.",
+        "decision": {
+          "skill": "message-content",
+          "scene": "Deprem oldu, anneni merak ediyorsun.",
+          "prompt": "Mesajın nasıl olmalı?",
+          "answers": [
+            "Nerede olduğunu ve durumunu kısaca anlat.",
+            "Çok uzun, her şeyi anlatan",
+            "Görüntülü ara"
+          ],
+          "feedback": "Evet. Kısa ve açık bir mesajla nerede olduğunu ve durumunu anlatabilirsin.",
+          "hint": "Seni merak eden kişi hangi iki bilgiyi duymak ister?"
+        },
+        "judgment": {
+          "skill": "contact",
+          "scene": "Depremden sonra telefon hatları yoğun olabilir.",
+          "statement": "Doğru mu yanlış mı? Deprem sonrası en doğrusu herkesi arka arkaya aramaktır.",
+          "correct": false,
+          "feedback": "Hatları gereksiz meşgul etmek acil iletişimi zorlaştırır."
+        },
+        "recall": "child-1/q3"
+      },
+      {
+        "id": "child-50",
+        "title": "Mesaj gecikirse",
+        "objective": "Bir yanıt gecikince aile planına dön.",
+        "artFrom": "child-1",
+        "heading": "Aile ve İletişim Planı",
+        "reading": "Bazen uzaktaki birine ulaşmak daha kolay olur.",
+        "decision": {
+          "skill": "family-plan",
+          "scene": "Mesajın ulaşması zaman alabilir.",
+          "prompt": "Ne yapabilirsin?",
+          "answers": [
+            "Aile planında belirlenen şehir dışı kişiye durum bildirimi yap.",
+            "Herkesi peş peşe aramak",
+            "Görüntülü arama yaparım"
+          ],
+          "feedback": "Yakın yerler meşgul olabilir; uzaktaki bir kişiye herkes haber verebilir.",
+          "hint": "Önceden belirlediğiniz irtibat kişisini hatırla."
+        },
+        "judgment": {
+          "skill": "contact",
+          "scene": "Depremden sonra telefon hatları yoğun olabilir.",
+          "statement": "Hatları gereksiz meşgul etmek acil iletişimi zorlaştırır.",
+          "correct": true,
+          "feedback": "Sürekli arama hatları meşgul eder ve iletişimi zorlaştırabilir."
+        },
+        "recall": "child-12/q2"
+      }
+    ]
+  },
+  {
+    "chapter": "Haberi araştırıyorum",
+    "lessons": [
+      {
+        "id": "child-51",
+        "title": "Arkadaşım bir şey duymuş",
+        "objective": "Korkutucu bir tahmini duyunca paylaşmadan düşün.",
+        "artFrom": "child-14",
+        "heading": "Söylentiye İnanma",
+        "reading": "Kimse depremin ne zaman olacağını kesin bilemez. Böyle söylentilere inanma, sakin ol ve resmi açıklamaları bekle.",
+        "decision": {
+          "skill": "verify-info",
+          "scene": "Bir arkadaşın \"yeni büyük deprem olacak\" diye korkutucu bir şey söyledi.",
+          "prompt": "Ne yaparsın?",
+          "answers": [
+            "Resmi açıklamayı beklerim",
+            "Korkup herkese hemen söylerim",
+            "Hemen herkese iletmek"
+          ],
+          "feedback": "Depremin zamanı önceden bilinemez. Söylentiye kapılma.",
+          "hint": "Bunu söyleyen kişi bilgiye nereden ulaşmış?"
+        },
+        "judgment": {
+          "skill": "verify-info",
+          "scene": "Duyduğumuz her haber doğru olmayabilir.",
+          "statement": "Doğru mu yanlış mı? Doğruluğunu bilmediğin korkutucu bir haberi hemen herkese yaymalısın.",
+          "correct": false,
+          "feedback": "Yanlış haber korkuyu artırır. Önce doğru mu diye kontrol et."
+        },
+        "recall": "child-18/q3"
+      },
+      {
+        "id": "child-52",
+        "title": "Haberi kim söylemiş?",
+        "objective": "Bir duyurunun kaynağını bul.",
+        "artFrom": "child-14",
+        "heading": "İletişim ve Bilgi",
+        "reading": "Doğru bilgi, panik ve yanlış yönlendirmeyi azaltır.",
+        "decision": {
+          "skill": "verify-info",
+          "scene": "Duyduğumuz her haber doğru olmayabilir.",
+          "prompt": "Deprem haberlerini nereden öğrenmelisin?",
+          "answers": [
+            "AFAD ve radyodan",
+            "Kulaktan duyma söylentilerden",
+            "Hiç kimse"
+          ],
+          "feedback": "Herkesin söylediği doğru olmayabilir. Resmi kaynağa güven.",
+          "hint": "Bir duyuruyla söylentiyi ayıran şey nedir?"
+        },
+        "judgment": {
+          "skill": "verify-info",
+          "scene": "Bir arkadaşın \"yeni büyük deprem olacak\" diye korkutucu bir şey söyledi.",
+          "statement": "Resmi kurum duyurularını takip et, doğrulanmamış bilgiyi yayma.",
+          "correct": true,
+          "feedback": "Doğru bilgi, panik ve yanlış yönlendirmeyi azaltır."
+        },
+        "recall": "child-12/q1"
+      },
+      {
+        "id": "child-53",
+        "title": "Yardım iletisi",
+        "objective": "Bir yardım haberini iletmeden kaynağını kontrol et.",
+        "artFrom": "child-14",
+        "heading": "Bilgi ve Haberleşme",
+        "reading": "Teyitsiz bilgi paniği ve kaynak israfını artırabilir.",
+        "decision": {
+          "skill": "verify-info",
+          "scene": "Duyduğumuz her haber doğru olmayabilir.",
+          "prompt": "Afet sonrası teyitsiz bir yardım çağrısı gördüğünde ne yapmalısın?",
+          "answers": [
+            "Resmi kaynak veya güvenilir kanal ile doğrulamak",
+            "Hemen herkese iletmek",
+            "Herkesi peş peşe aramak"
+          ],
+          "feedback": "Doğru. Paylaşmadan önce bilginin kaynağı doğrulanmalıdır.",
+          "hint": "Yanlış bir konum yardım ekibini nereye götürebilir?"
+        },
+        "judgment": {
+          "skill": "contact",
+          "scene": "Mesajın ulaşması zaman alabilir.",
+          "statement": "Sürekli arama hatları meşgul eder ve iletişimi zorlaştırabilir.",
+          "correct": true,
+          "feedback": "Hatları gereksiz meşgul etmek acil iletişimi zorlaştırır."
+        },
+        "recall": "child-17/q1"
+      }
+    ]
+  },
+  {
+    "chapter": "Birine yardım ederken",
+    "lessons": [
+      {
+        "id": "child-54",
+        "title": "Komşumun kapısı",
+        "objective": "Yardım gereken yeri bir yetişkine bildir.",
+        "artFrom": "child-17",
+        "heading": "Önce Haber Ver",
+        "reading": "Kendi güvenliğin önce gelir. Gücünün yetmediği işi büyüklere bırak.",
+        "decision": {
+          "skill": "safe-help",
+          "scene": "Yaşlı komşun kapısını açamıyor.",
+          "prompt": "Ne yapabilirsin?",
+          "answers": [
+            "Bir büyük çağırırım",
+            "Tek başıma kapıyı tekmelerim",
+            "Onu kaldırmaya çalışırım"
+          ],
+          "feedback": "Tek başına ağır kapıyı zorlama. Bir büyük çağırmak daha güvenli.",
+          "hint": "Ağır kapıya dokunmadan kimden yardım isteyebilirsin?"
+        },
+        "judgment": {
+          "skill": "safe-help",
+          "scene": "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
+          "statement": "Doğru mu, yanlış mı? Sen küçük olsan bile her ağır yükü tek başına kaldırıp herkesi kurtarmalısın.",
+          "correct": false,
+          "feedback": "Sen gücünün yettiğince yardım edersin. Ağır ve tehlikeli işleri büyükler ve kurtarma ekipleri yapar."
+        },
+        "recall": "child-16/q1"
+      },
+      {
+        "id": "child-55",
+        "title": "Yardım gelene kadar",
+        "objective": "Yaralı birinin yanında güvenli biçimde yardım iste.",
+        "artFrom": "child-16",
+        "heading": "Yardım İsterken",
+        "reading": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+        "decision": {
+          "skill": "avoid-moving",
+          "scene": "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "prompt": "İlk ne yaparsın?",
+          "answers": [
+            "Büyüğe ve 112'ye haber veririm",
+            "Onu kaldırmaya çalışırım",
+            "Yaranın üzerine su dökerim"
+          ],
+          "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "hint": "Yaralıya yardım ederken onu kımıldatmak gerekir mi?"
+        },
+        "judgment": {
+          "skill": "avoid-moving",
+          "scene": "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
+          "statement": "Doğru mu, yanlış mı? Ağır yaralı birini hemen sarsıp uyandırmaya çalışmak gerekir.",
+          "correct": false,
+          "feedback": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir."
+        },
+        "recall": "child-16/q2"
+      },
+      {
+        "id": "child-56",
+        "title": "Sesimi duyuruyorum",
+        "objective": "Seni göremeyen ekibe gücünü koruyarak ses ver.",
+        "artFrom": "child-15",
+        "heading": "Enerjini Koru",
+        "reading": "Boruya veya duvara vurmak ya da düdük çalmak, az enerjiyle çok ses çıkarır.",
+        "decision": {
+          "skill": "signal",
+          "scene": "Enkaz altında kaldın.",
+          "prompt": "Yardım isterken ne kullanırsın?",
+          "answers": [
+            "Düdük çal",
+            "Sürekli bağır",
+            "Zıpla"
+          ],
+          "feedback": "Düdük çalmak bağırmaktan daha az yorar ve daha uzağa duyulur.",
+          "hint": "Hangi ses seni daha az yorar?"
+        },
+        "judgment": {
+          "skill": "signal",
+          "scene": "Ortalık çok tozlu.",
+          "statement": "Doğru mu, yanlış mı? Enkaz altında durmadan bağırmak en iyi yoldur.",
+          "correct": false,
+          "feedback": "Sürekli bağırmak enerjini bitirir ve toz yutturur. Vurmayı veya düdüğü dene."
+        },
+        "recall": "child-0/q1"
+      }
+    ]
+  },
+  {
+    "chapter": "Kendimi koruyorum",
+    "lessons": [
+      {
+        "id": "child-57",
+        "title": "Ortalık tozlu",
+        "objective": "Havadaki tozdan korunurken gücünü sakla.",
+        "artFrom": "child-15",
+        "heading": "Enerjini Koru",
+        "reading": "Toz ciğerlerine kaçabilir. Ağzını ve burnunu bir bezle kapatmak seni korur.",
+        "decision": {
+          "skill": "dust",
+          "scene": "Ortalık çok tozlu.",
+          "prompt": "Kendini nasıl korursun?",
+          "answers": [
+            "Ağzımı bezle kapatırım",
+            "Toz kaldır",
+            "Sürekli bağır"
+          ],
+          "feedback": "Toz ciğerlerine kaçabilir. Ağzını ve burnunu bir bezle kapatmak seni korur.",
+          "hint": "Havayı solurken hangi bölgeni örtebilirsin?"
+        },
+        "judgment": {
+          "skill": "signal",
+          "scene": "Enkaz altında kaldın.",
+          "statement": "Sürekli bağırmak yerine ses çıkarıp bekle.",
+          "correct": true,
+          "feedback": "Boruya veya duvara vurmak ya da düdük çalmak, az enerjiyle çok ses çıkarır."
+        },
+        "recall": "child-15/q1"
+      },
+      {
+        "id": "child-58",
+        "title": "Karanlıkta gaz kokusu",
+        "objective": "Işığa dokunmadan bir büyüğe haber ver.",
+        "artFrom": "child-11",
+        "heading": "Gaz, Elektrik ve Su",
+        "reading": "Gaz kokusu varsa çakmak yakma, düğmeye basma.",
+        "decision": {
+          "skill": "gas-alert",
+          "scene": "Evde gaz kokusu var.",
+          "prompt": "Karanlıkta ne yaparsın?",
+          "answers": [
+            "Büyüğüme haber veririm",
+            "Kibrit yakarım",
+            "Ocağı yakıp bakarım"
+          ],
+          "feedback": "En önemlisi bir büyüğüne haber verip birlikte dışarı çıkmak.",
+          "hint": "Karanlıkta bir düğmeye dokunmadan kime seslenebilirsin?"
+        },
+        "judgment": {
+          "skill": "gas-spark",
+          "scene": "Evde gaz kokusu var.",
+          "statement": "Gaz kokusu varken elektrik düğmesine basmak güvenlidir.",
+          "correct": false,
+          "feedback": "Elektrik düğmesi küçük bir kıvılcım çıkarır; bu kıvılcım gazı patlatabilir."
+        },
+        "recall": "child-11/q3"
+      },
+      {
+        "id": "child-59",
+        "title": "Korktuğumda",
+        "objective": "Korkunca korunmayı sürdür ve nefesine dikkat et.",
+        "artFrom": "child-18",
+        "heading": "Korksan da Yapabilirsin",
+        "reading": "Korkmak normaldir. Korunmaya devam ederken yavaşça nefes almaya çalışabilirsin.",
+        "decision": {
+          "skill": "calm",
+          "scene": "Sarsıntıda korunma hareketlerini yaparken korktun.",
+          "prompt": "Ne yapabilirsin?",
+          "answers": [
+            "Korunmaya devam edip yavaşça nefes alırım",
+            "Çığlık atıp koşarım",
+            "Panikle dışarı koşarım"
+          ],
+          "feedback": "Evet. Korksan da korunmaya devam edebilirsin.",
+          "hint": "Korkarken de yapabileceğin küçük bir adım düşün."
+        },
+        "judgment": {
+          "skill": "calm",
+          "scene": "Sınıfta ders sırasında deprem başladı.",
+          "statement": "Doğru mu Yanlış mı? Panik yapmak depremde sana yardım eder.",
+          "correct": false,
+          "feedback": "Panik düşünmeyi zorlaştırır. Sakin kalmak doğru adımları atmanı sağlar."
+        },
+        "recall": "child-3/q2"
+      }
+    ]
+  },
+  {
+    "chapter": "Ailece son prova",
+    "lessons": [
+      {
+        "id": "child-60",
+        "title": "Provanın sırası",
+        "objective": "Prova işaretini duyunca korunma adımlarını uygula.",
+        "artFrom": "child-20",
+        "heading": "Tekrar Et, Alışkanlık Olsun",
+        "reading": "Tatbikat prova etmektir ve gerçekten işe yarar.",
+        "decision": {
+          "skill": "rehearse",
+          "scene": "Öğrendiklerimizi küçük provalarla hatırlayabiliriz.",
+          "prompt": "Tatbikat sireninde doğru hareket hangisi?",
+          "answers": [
+            "Çök-Kapan-Tutun yaparım",
+            "Önemsemeden oturup beklerim",
+            "Hemen dışarı fırlarım"
+          ],
+          "feedback": "Tatbikatı ciddiye al ve doğru adımları uygula.",
+          "hint": "Tatbikatta bir sonraki sefer hatırlamak için neyi denersin?"
+        },
+        "judgment": {
+          "skill": "rehearse",
+          "scene": "Ailenle küçük bir plan yapmaya ne dersin?",
+          "statement": "Doğru mu Yanlış mı? Tatbikat yapmak deprem anında doğru davranmamıza yardım eder.",
+          "correct": true,
+          "feedback": "Tatbikatı tekrar tekrar yapmak adımları alışkanlık hâline getirir."
+        },
+        "recall": "child-7/q3"
+      },
+      {
+        "id": "child-61",
+        "title": "Buluşma denemesi",
+        "objective": "Provada buluşma yerini ve haberleşmeyi birlikte dene.",
+        "artFrom": "child-13",
+        "heading": "Önceden Belirle",
+        "reading": "Buluşma yerinizi ve aile planınızı konuşun.",
+        "decision": {
+          "skill": "meeting",
+          "scene": "Ailenle küçük bir plan yapmaya ne dersin?",
+          "prompt": "Buluşma noktası nasıl bir yer olmalı?",
+          "answers": [
+            "Binalardan uzak açık alan",
+            "Balkon altı",
+            "Yüksek bir binanın önü"
+          ],
+          "feedback": "Binalardan uzak, açık ve güvenli bir alan olmalı. Açık alanda üstüne bir şey düşme tehlikesi azdır.",
+          "hint": "Üzerine bir şey düşmeden ailenle nerede bekleyebilirsin?"
+        },
+        "judgment": {
+          "skill": "family-plan",
+          "scene": "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+          "statement": "Plan ancak herkes bilirse işe yarar. Küçük büyük herkes öğrenmeli.",
+          "correct": true,
+          "feedback": "Sadece bir kişi bilirse, diğerleri ne yapacağını bilemez."
+        },
+        "recall": "child-12/q2"
+      },
+      {
+        "id": "child-62",
+        "title": "Planı yenileyelim",
+        "objective": "Provadan bir düzeltme seç ve sonraki denemeyi planla.",
+        "artFrom": "child-20",
+        "heading": "Tatbikat ve Alışkanlık",
+        "reading": "Tatbikat sonrası aksayan noktaları not alıp güncelle.",
+        "decision": {
+          "skill": "improve-plan",
+          "scene": "Öğrendiklerimizi küçük provalarla hatırlayabiliriz.",
+          "prompt": "Tatbikat sonrası yapılması gereken en faydalı adım hangisidir?",
+          "answers": [
+            "Aksayan noktaları not edip planı güncellemek",
+            "Planı hiç değiştirmeden bırakmak",
+            "Bir kez okuyup bırakmak"
+          ],
+          "feedback": "Aksayan noktalar güncellenmezse aynı sorun tekrar eder.",
+          "hint": "Bir adım işlemediyse bir sonraki provada neyi değiştirirsin?"
+        },
+        "judgment": {
+          "skill": "rehearse",
+          "scene": "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+          "statement": "Bilgi zamanla unutulur; düzenli tekrar ve prova gerekir.",
+          "correct": true,
+          "feedback": "Tatbikatı tekrar tekrar yapmak adımları alışkanlık hâline getirir."
+        },
+        "recall": "child-1/q1"
+      }
+    ]
+  }
+]

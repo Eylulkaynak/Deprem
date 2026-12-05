@@ -1,0 +1,32 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement name="BagBoard" class="kit-board">
+    <ui:VisualElement class="kit-toolbar">
+      <ui:Button name="MiniBack" text="‹  Oyunlar" class="kit-link" />
+      <ui:Label name="RoundClock" text="00:00" class="kit-clock" />
+      <ui:Button name="RestartRound" text="Baştan" class="kit-link" />
+    </ui:VisualElement>
+    <ui:VisualElement name="BagRaceHud" />
+    <ui:VisualElement class="kit-workspace">
+      <ui:VisualElement class="kit-heading-row">
+        <ui:Label name="BagTitle" class="kit-title" />
+        <ui:Label name="BagCount" class="kit-count" />
+      </ui:VisualElement>
+      <ui:VisualElement name="Drop" class="kit-drop" />
+      <ui:VisualElement name="MiniFeedback" class="kit-feedback">
+        <ui:Label name="BagMessage" text="Eşyaya dokun ya da çantaya sürükle." class="kit-message" />
+        <ui:Button name="BagReason" text="Neden?" class="kit-link kit-reason" />
+      </ui:VisualElement>
+      <ui:VisualElement name="Shelf" class="kit-shelf">
+        <ui:VisualElement class="kit-shelf-row kit-first-row" />
+        <ui:VisualElement class="kit-shelf-row" />
+        <ui:VisualElement class="kit-shelf-row" />
+        <ui:VisualElement class="kit-shelf-row kit-fourth-row" />
+      </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement class="kit-footer">
+      <ui:Button name="MiniHelp" text="İpucu" class="kit-link kit-hint" />
+      <ui:VisualElement name="BagListen" />
+    </ui:VisualElement>
+    <ui:Image name="BagDragImage" picking-mode="Ignore" class="kit-drag-image" />
+  </ui:VisualElement>
+</ui:UXML>

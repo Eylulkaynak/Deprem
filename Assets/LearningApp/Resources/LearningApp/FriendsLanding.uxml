@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="friends-list">
+    <ui:VisualElement class="friends-list-head">
+      <ui:VisualElement class="friends-list-title">
+        <ui:Label text="Bu cihazdaki arkadaşlar" class="friends-heading" />
+        <ui:Label name="PracticeCode" class="small" />
+      </ui:VisualElement>
+      <ui:Button name="LocalChallenges" text="Arkadaş ekle" class="compact"/>
+    </ui:VisualElement>
+    <ui:Label name="FriendsEmpty" text="Bir arkadaş ekleyip aynı cihazda puan hedeflerine karşı oynayın." class="friend-empty"/>
+    <ui:VisualElement name="PracticeList" />
+  </ui:VisualElement>
+</ui:UXML>

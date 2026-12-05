@@ -10,6 +10,8 @@ import urllib.request
 from wsgiref.simple_server import make_server
 
 from server import ApiError, CATALOG, OnlineService, QuietHandler, ThreadedServer, WsgiApplication
+from Services.Family import consents
+from Services.Family.server import FamilyApplication
 
 
 class OnlineTests(unittest.TestCase):
@@ -17,7 +19,11 @@ class OnlineTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.now = 1791198000.0
         self.path = Path(self.directory.name) / "online.sqlite3"
+        FamilyApplication(self.path)
         self.service = OnlineService(self.path, clock=lambda: self.now)
+        with self.service.db:
+            self.service.db.execute("INSERT INTO parents VALUES('test','adult@example.test','Adult',x'00',x'00')")
+            self.service.db.execute("INSERT INTO verified_guardians VALUES('test',?)", (int(self.now),))
         self.credentials = {}
         self.a = self.register("Ada")
         self.b = self.register("Bora")
@@ -29,6 +35,9 @@ class OnlineTests(unittest.TestCase):
 
     def register(self, name):
         credential = secrets.token_hex(32)
+        with self.service.db:
+            code = consents.issue(self.service.db, "test", "race", int(self.now))
+        self.service.dispatch("POST", "/v1/account/authorize", {"code":code}, credential)
         snapshot = self.service.dispatch("POST", "/v1/session", {"name":name}, credential)
         self.credentials[snapshot["me"]["id"]] = credential
         return snapshot["me"]
@@ -90,10 +99,50 @@ class OnlineTests(unittest.TestCase):
         self.assertNotIn("credential",json.dumps(snapshot))
         self.service.db.close()
         self.service = OnlineService(self.path,clock=lambda:self.now)
-        self.assertEqual(self.state(self.a)["me"]["name"],"Ada Yeni")
+        self.assertEqual(self.state(self.a)["me"]["name"], self.a["name"])
+        self.assertNotIn("Ada", self.a["name"])
         with self.assertRaises(ApiError) as error:
             self.service.dispatch("GET","/v1/state")
         self.assertEqual(error.exception.status,401)
+
+    def test_current_account_erasure_survives_retry_and_preserves_opponent_score(self):
+        self.friend()
+        room = self.room()
+        moves = self.actions(room)
+        self.send(self.a,room,moves); self.now += 1; self.send(self.b,room,moves)
+        # Upgrade a populated legacy database whose results still depended on both racers' room.
+        self.service.db.executescript("""
+            ALTER TABLE results RENAME TO saved_results;
+            CREATE TABLE results (room TEXT NOT NULL REFERENCES rooms(id), player TEXT NOT NULL REFERENCES players(id),
+                game TEXT NOT NULL, adult INTEGER NOT NULL, score INTEGER NOT NULL, elapsed REAL NOT NULL,
+                outcome TEXT NOT NULL, finished REAL NOT NULL, PRIMARY KEY(room,player));
+            INSERT INTO results SELECT * FROM saved_results;
+            DROP TABLE saved_results;
+            CREATE INDEX result_board ON results(adult,game,finished);
+        """)
+        self.service.db.close()
+        self.service = OnlineService(self.path,clock=lambda:self.now)
+        for _ in range(2):
+            self.assertTrue(self.call(self.a,"/v1/account",method="DELETE")["ok"])
+        self.assertEqual(self.state(self.b)["friends"], [])
+        self.assertIsNone(self.state(self.b)["room"])
+        self.assertEqual([e["id"] for e in self.board(self.b)["entries"]], [self.b["id"]])
+        self.assertNotIn("code", self.board(self.b)["entries"][0])
+        with self.assertRaises(ApiError) as denied:
+            self.call(self.a,"/v1/session")
+        self.assertEqual(denied.exception.status, 428)
+        self.assertEqual(self.service.db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_guest_from_previous_version_can_delete_without_new_consent(self):
+        credential = secrets.token_hex(32)
+        with self.service.db:
+            self.service.db.execute("INSERT INTO players VALUES(?,?,?,?,?)",
+                ("old-player",consents.hashed(credential),"Old local name","OLDTEST8",self.now))
+        with self.assertRaises(ApiError) as denied:
+            self.service.dispatch("POST","/v1/session",{},credential)
+        self.assertEqual(denied.exception.status, 428)
+        self.assertTrue(self.service.dispatch("DELETE","/v1/account",credential=credential)["ok"])
+        self.assertIsNone(self.service.db.execute("SELECT 1 FROM players WHERE id='old-player'").fetchone())
 
     def test_friend_request_consent_reverse_request_remove_and_reject(self):
         self.call(self.a,"/v1/friends/request",{"code":self.b["code"]})

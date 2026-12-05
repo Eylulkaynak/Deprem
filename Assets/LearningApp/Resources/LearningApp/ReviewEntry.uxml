@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Button name="StartPersonalReview" class="personal-review-entry" tooltip="Daha önce zorlandığın soruları tekrar çöz">
+    <ui:VisualElement class="review-entry-copy" picking-mode="Ignore">
+      <ui:Label text="Sana özel tekrar" class="path-name" picking-mode="Ignore" />
+      <ui:Label name="ReviewTopics" class="small" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:Label text="Başla  ›" class="review-start" picking-mode="Ignore" />
+  </ui:Button>
+</ui:UXML>

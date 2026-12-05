@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Button class="kit-tile">
+    <ui:VisualElement name="ItemArt" class="kit-item-art" picking-mode="Ignore" />
+    <ui:Label name="ItemName" class="kit-item-name" picking-mode="Ignore" />
+    <ui:Label text="✓" class="kit-mark" picking-mode="Ignore" />
+  </ui:Button>
+</ui:UXML>

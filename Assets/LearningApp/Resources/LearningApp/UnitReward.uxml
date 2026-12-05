@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <Style src="LessonCompletion.uss" />
+  <ui:VisualElement class="completion-page">
+    <ui:VisualElement class="completion-body">
+      <ui:VisualElement class="completion-emblem">
+        <ui:VisualElement name="Medal" class="completion-illustration story-window" />
+        <ui:Label text="✓" class="completion-check" />
+      </ui:VisualElement>
+      <ui:Label name="Score" class="completion-course" />
+      <ui:Label text="Ders tamamlandı!" class="completion-title" />
+      <ui:Label name="Unlock" class="completion-unlock" />
+      <ui:Label name="Xp" text="+30 XP" class="completion-xp" />
+      <ui:VisualElement name="Stats" class="completion-stats" />
+      <ui:VisualElement name="BadgeSlot" class="unit-badge-slot" />
+    </ui:VisualElement>
+    <ui:VisualElement class="completion-footer">
+      <ui:VisualElement name="DailyReviewSlot" />
+      <ui:VisualElement name="MainAction">
+        <ui:Button name="NextCourse" text="Sıradaki derse geç" class="completion-primary" />
+      </ui:VisualElement>
+      <ui:VisualElement name="More" class="completion-links">
+        <ui:Button name="FinishLesson" text="Haritaya dön" />
+        <ui:Button name="ReplayLesson" text="Tekrar çöz" />
+        <ui:Button name="Oyunlar" text="Oyunlar" />
+      </ui:VisualElement>
+      <ui:VisualElement name="Listen" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

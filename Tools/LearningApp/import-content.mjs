@@ -1,7 +1,14 @@
 // Export existing authored content and art into native Unity assets. No web runtime.
-import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import vm from 'node:vm';
+import { importFeedback } from './import-feedback.mjs';
+import { applyQuizIllustrations } from './quiz-illustrations.mjs';
+import { applyDangerIllustrations } from './danger-illustrations.mjs';
+import { applySequenceIllustrations } from './sequence-illustrations.mjs';
+import { applyAppIllustrations } from './app-illustrations.mjs';
+import { applyChildLessons } from './child-lessons.mjs';
+import { applyStudyContent } from './study-content.mjs';
 import { fileURLToPath } from 'node:url';
 const source = process.argv[2] || 'C:/Users/ataor/Desktop/Deprem/portrait-puzzle-demo';
 const project = fileURLToPath(new URL('../../', import.meta.url));
@@ -25,6 +32,7 @@ const adult = (await evaluate('scenes/AdultEducationScene.js', ['COURSE_ITEMS'],
 const guides = await evaluate('scenes/GuideScene.js', ['GUIDE_CARDS', 'ADULT_GUIDE_CARDS'], true);
 const plans = await evaluate('scenes/PersonalPlanScene.js', ['PLAN_FIELDS', 'CHECKLIST_ITEMS'], true);
 const levels = await evaluate('data/levels.js', ['LEVELS', 'ITEM_LIBRARY', 'getLevel']);
+const bagHelp = await evaluate('scenes/GameScene.js', ['BAG_IDLE_HINTS', 'BAG_ITEM_REASONS'], true);
 context.LEVELS = levels.LEVELS;
 const badges = (await evaluate('systems/achievements.js', ['ACHIEVEMENT_DEFS'])).ACHIEVEMENT_DEFS.map(({ id, title, description }) => ({ id, title, description }));
 const normalizeExercise = e => ({
@@ -40,11 +48,26 @@ adult.forEach((item, i) => courses.push({
     : { kind: 'question', prompt: item.question, text: '', choices: item.options.map(c => ({ label: c.label, correct: c.correct, feedback: c.feedback })) }],
 }));
 const art = [];
+const fieldItems = new Set((await readdir(path.join(output, 'FieldItems')))
+  .filter(file => file.endsWith('.png')).map(file => path.basename(file, '.png')));
+const fieldChoices = new Set((await readdir(path.join(output, 'FieldChoices')))
+  .filter(file => file.endsWith('.png')).map(file => path.basename(file, '.png')));
+// The 3D production artwork and the illustrated mobile book share item IDs.
+const bookIllustrations = new Set(['item-emergency-bag','item-emergency-bag-open','item-water','item-radio','item-flashlight','item-whistle','item-first-aid','item-blanket','item-battery','item-canfood']);
 for (const asset of assets.ASSET_MANIFEST) {
   const extension = path.extname(asset.url);
   if (extension === '.svg') continue;
-  await copyFile(path.join(source, 'public', asset.url), path.join(output, 'Art', asset.key + extension));
-  art.push({ key: asset.key, resource: 'LearningApp/Art/' + asset.key });
+  if (fieldItems.has(asset.key)) {
+    art.push({ key: asset.key, resource: 'LearningApp/FieldItems/' + asset.key });
+    continue;
+  }
+  const folder = bookIllustrations.has(asset.key) ? 'SourceSkin/Items' : 'Art';
+  await mkdir(path.join(output, folder), { recursive: true });
+  // The map title is original artwork maintained in the Unity project.
+  if (asset.key !== 'ui-menu-logo') {
+    await copyFile(path.join(source, 'public', asset.url), path.join(output, folder, asset.key + extension));
+  }
+  art.push({ key: asset.key, resource: 'LearningApp/' + folder + '/' + asset.key });
 }
 const nativeLevels = [];
 for (const adultMode of [false, true]) {
@@ -58,12 +81,15 @@ const data = {
   version: 1, courses, art, badges,
   guides: [...guides.GUIDE_CARDS.map(g => ({ ...g, adult: false })), ...guides.ADULT_GUIDE_CARDS.map(g => ({ ...g, adult: true }))],
   planFields: plans.PLAN_FIELDS, checklist: plans.CHECKLIST_ITEMS,
-  items: Object.entries(levels.ITEM_LIBRARY).map(([id, item]) => ({ id, ...item })), levels: nativeLevels,
+  bagHints: bagHelp.BAG_IDLE_HINTS,
+  items: Object.entries(levels.ITEM_LIBRARY).map(([id, item]) => ({ id, ...item, reason: bagHelp.BAG_ITEM_REASONS[id] })), levels: nativeLevels,
 };
 // Keep the reviewed child narration text when reimporting the original web content.
 const narrationCopy = JSON.parse(await readFile(new URL('./narration-copy.json', import.meta.url), 'utf8'));
 for (const [id, text] of Object.entries(narrationCopy.courseInfo)) {
-  data.courses.find(course => course.id === id).exercises[0].text = text;
+  const exercise = data.courses.find(course => course.id === id).exercises[0];
+  exercise.displayText = exercise.text;
+  exercise.text = text;
 }
 for (const patch of narrationCopy.exercisePatches) {
   const exercise = data.courses.find(course => course.id === patch.course).exercises[patch.index];
@@ -75,7 +101,20 @@ for (const patch of narrationCopy.exercisePatches) {
 for (const level of data.levels) {
   if (!level.adult) level.instruction = narrationCopy.gameInstructions[level.id];
 }
+applyQuizIllustrations(data);
+applyDangerIllustrations(data);
+data.art.push({ key: 'catch-open-bag', resource: 'LearningApp/SourceSkin/catch-bag' });
+for (const level of data.levels.filter(l => l.type === 'catch')) {
+  level.title = 'Çantayla Yakala';
+  level.previewTextureKey = 'catch-open-bag';
+}
+data.badges.find(b => b.id === 'mech-catch').description = 'Çantayla Yakala bölümünü bitir.';
+applySequenceIllustrations(data);
+applyAppIllustrations(data, fieldItems, fieldChoices);
+applyChildLessons(data);
+applyStudyContent(data);
 await writeFile(path.join(output, 'catalog.json'), JSON.stringify(data, null, 2));
 await mkdir(path.join(output, 'Audio'), { recursive: true });
+await importFeedback(source, path.join(output, 'Audio'));
 await copyFile(path.join(source, 'public/assets/sounds/gamemusic.wav'), path.join(output, 'Audio/music.wav'));
 console.log(JSON.stringify({ courses: courses.length, child: child.length, adult: adult.length, levels: nativeLevels.length, art: art.length, guides: data.guides.length }));

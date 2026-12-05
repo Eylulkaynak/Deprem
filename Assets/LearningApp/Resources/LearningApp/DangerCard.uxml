@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:VisualElement class="danger-cell" picking-mode="Ignore">
+    <ui:Button class="danger-card">
+      <ui:VisualElement class="danger-art-well" picking-mode="Ignore">
+        <ui:Image name="ActionArt" class="danger-art" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:Label name="ActionName" class="danger-name" picking-mode="Ignore" />
+      <ui:Label name="FindingMark" class="danger-mark" picking-mode="Ignore" />
+    </ui:Button>
+  </ui:VisualElement>
+</ui:UXML>

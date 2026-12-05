@@ -1,0 +1,362 @@
+[
+  {
+    "skill": "indoor-cover", "questions": ["child-5/q1"], "quizScenes": true
+  },
+  {
+    "skill": "meeting", "questions": ["child-1/q1"], "quizScenes": true
+  },
+  {
+    "skill": "signal", "questions": ["child-0/q3"], "quizScenes": true
+  },
+  {
+    "skill": "aftershock", "questions": ["child-45/q1"], "quizScenes": true
+  },
+  {
+    "skill": "gas-alert", "questions": ["child-11/q3"], "quizScenes": true
+  },
+  {
+    "skill": "contact", "questions": ["child-1/q2"], "quizScenes": true
+  },
+  {
+    "skill": "school-cover", "questions": ["child-33/q1"], "quizScenes": true,
+    "prompts": {"child-33/q1": "Sınıfta ders sırasında nasıl davranırsın?"}
+  },
+  {
+    "skill": "open-space", "questions": ["child-38/q2"], "quizScenes": true
+  },
+  {
+    "skill": "wire", "questions": ["child-37/q1"], "quizScenes": true
+  },
+  {
+    "skill": "bag-radio", "questions": ["child-23/q1"], "quizScenes": true
+  },
+  {
+    "skill": "gas-spark", "questions": ["child-58/q2"], "quizScenes": true
+  },
+  {
+    "skill": "bag-light", "questions": ["child-0/q1"], "quizScenes": true
+  },
+  {
+    "skill": "water", "questions": ["child-0/q2"], "quizScenes": true
+  },
+  {
+    "skill": "protect-head", "questions": ["child-3/q2"], "quizScenes": true
+  },
+  {
+    "skill": "shelter", "questions": ["child-4/q1"], "quizScenes": true
+  },
+  {
+    "skill": "damaged-building", "questions": ["child-44/q1"], "quizScenes": true
+  },
+  {
+    "skill": "stairs", "questions": ["child-10/q2"], "quizScenes": true
+  },
+  {
+    "skill": "rubble", "questions": ["child-47/q1"], "quizScenes": true
+  },
+  {
+    "skill": "vehicle-stop", "questions": ["child-39/q1"], "quizScenes": true
+  },
+  {
+    "skill": "vehicle-wait", "questions": ["child-40/q1"], "quizScenes": true
+  },
+  {
+    "skill": "dust", "questions": ["child-57/q1"], "quizScenes": true
+  },
+  {
+    "skill": "call-help", "questions": ["child-17/q1"], "quizScenes": true,
+    "prompts": {"child-17/q1": "İlk ne yaparsın?"}
+  },
+  {
+    "skill": "verify-info", "questions": ["child-23/q2"], "quizScenes": true
+  },
+  {
+    "skill": "anchor", "questions": ["child-2/q1"], "quizScenes": true
+  },
+  {
+    "skill": "lift", "questions": ["child-8/q1", "child-41/q1"],
+    "prompts": {"child-8/q1": "Asansördeyken deprem olursa ne yaparsın?", "child-41/q1": "Asansördeyken deprem olursa ne yaparsın?"},
+    "scenarios": [
+      "Asansördeyken deprem oldu.",
+      "Gece asansördeyken deprem oldu.",
+      "Asansördeyken deprem oldu. Yer yine sallanmaya başladı.",
+      "Asansördeyken deprem oldu. Asansör elektrik kesilince içinde mahsur bırakabilir.",
+      "Gece yer yine sallanmaya başladı.",
+      "Kalabalıkta yer sallanmaya başladı.",
+      "Yer yine sallanmaya başladı."
+    ]
+  },
+  {
+    "skill": "family-plan",
+    "questions": ["child-1/q3", "child-27/q2"],
+    "scenarios": [
+      "Ailenle küçük bir plan yapmaya ne dersin?",
+      "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+      "Deprem oldu, anneni merak ediyorsun.",
+      "Toplanma alanında anneni merak ediyorsun.",
+      "Buluşma yerinizi ve aile planınızı konuşun.",
+      "Sınıfta ders sırasında anneni merak ediyorsun.",
+      "Öğrendiklerimizi küçük provalarla hatırlayabiliriz. Buluşma yerinizi ve aile planınızı konuşun."
+    ]
+  },
+  {
+    "skill": "overhead",
+    "questions": ["child-2/q2", "child-4/q3", "child-25/q1"],
+    "scenarios": [
+      "Şimdi evimizdeki eşyalara bakalım.",
+      "Ağır raflar ve sarkan eşyalar sarsıntıda üstüne düşebilir.",
+      "Yüksekten düşen ağır bir şey canımızı yakar.",
+      "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin.",
+      "Ailenle küçük bir plan yapmaya ne dersin? Şimdi evimizdeki eşyalara bakalım.",
+      "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin. Yüksekten düşen ağır bir şey canımızı yakar.",
+      "Şimdi evimizdeki eşyalara bakalım. Ağır raflar ve sarkan eşyalar sarsıntıda üstüne düşebilir."
+    ]
+  },
+  {
+    "skill": "heavy-shelf",
+    "questions": ["child-2/q3", "child-24/q2"],
+    "prompts": {"child-24/q2": "Doğru mu, yanlış mı? Ağır eşyalar alt raflara konur; üstte olursa depremde başımıza düşebilir."},
+    "answers": {"child-24/q2": ["Doğru", "Yanlış"]},
+    "scenarios": [
+      "Şimdi evimizdeki eşyalara bakalım.",
+      "Yüksekten düşen ağır bir şey canımızı yakar.",
+      "Ağır raflar ve sarkan eşyalar sarsıntıda üstüne düşebilir.",
+      "Sınıfta ders sırasında yer sallanmaya başladı.",
+      "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin.",
+      "Ailenle küçük bir plan yapmaya ne dersin? Şimdi evimizdeki eşyalara bakalım.",
+      "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin. Yüksekten düşen ağır bir şey canımızı yakar."
+    ]
+  },
+  {
+    "skill": "drop",
+    "questions": ["child-3/q1", "child-30/q1"],
+    "prompts": {"child-3/q1": "Sarsıntı başlayınca en güvenlisi ne?"},
+    "scenarios": [
+      "Evde yer sallanmaya başladı.",
+      "Sınıfta ders sırasında deprem başladı.",
+      "Kalabalıkta yer sallanmaya başladı.",
+      "Gece yer sallanmaya başladı.",
+      "Yer yine sallanmaya başladı.",
+      "Sınıfta ders sırasında yer yine sallanmaya başladı.",
+      "Şimdi evimizdeki eşyalara bakalım. Yer sallanmaya başladı."
+    ]
+  },
+  {
+    "skill": "hold",
+    "questions": ["child-3/q3", "child-31/q1", "child-31/q2"],
+    "scenarios": [
+      "Yer yine sallanmaya başladı.",
+      "Evde yer sallanmaya başladı.",
+      "Sınıfta ders sırasında deprem başladı.",
+      "Gece yer yine sallanmaya başladı.",
+      "Kalabalıkta yer sallanmaya başladı.",
+      "Sarsıntıda korunma hareketlerini yaparken korktun.",
+      "Sınıfta ders sırasında yer yine sallanmaya başladı."
+    ]
+  },
+  {
+    "skill": "glass",
+    "questions": ["child-4/q2", "child-25/q3"],
+    "prompts": {"child-25/q3": "Nasıl davranırsın?"},
+    "answers": {"child-25/q3": ["Pencere, dolap ve ağır eşyalardan uzaklaş.", "Pencere önünde dur", "Balkona çık"]},
+    "scenarios": [
+      "Şimdi evimizdeki eşyalara bakalım.",
+      "Evde yer sallanmaya başladı.",
+      "Sınıfta ders sırasında deprem başladı.",
+      "Kalabalıkta yer yine sallanmaya başladı.",
+      "Gece yer sallanmaya başladı.",
+      "Sınıfta ders sırasında yer yine sallanmaya başladı.",
+      "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin."
+    ]
+  },
+  {
+    "skill": "stay-covered",
+    "questions": ["child-5/q2", "child-32/q1"],
+    "prompts": {"child-32/q1": "Kendini nasıl korursun?"},
+    "scenarios": [
+      "Yer sallanmaya başladı.",
+      "Sınıfta ders sırasında deprem başladı.",
+      "Evde yer yine sallanmaya başladı.",
+      "Kalabalıkta yer sallanmaya başladı.",
+      "Gece yer yine sallanmaya başladı.",
+      "Sarsıntıda korunma hareketlerini yaparken korktun.",
+      "Şimdi evimizdeki eşyalara bakalım. Yer sallanmaya başladı."
+    ]
+  },
+  {
+    "skill": "balcony",
+    "questions": ["child-5/q3", "child-32/q2"],
+    "prompts": {"child-32/q2": "Sarsıntı sürerken ne yapmalısın?"},
+    "answers": {"child-32/q2": ["Güvenli yerimde beklerim", "Balkona çıkarım", "Pencereye koşarım"]},
+    "scenarios": [
+      "Evde yer sallanmaya başladı.",
+      "Gece yer yine sallanmaya başladı.",
+      "Yer sallanmaya başladı.",
+      "Şimdi evimizdeki eşyalara bakalım. Yer sallanmaya başladı.",
+      "Kalabalıkta yer yine sallanmaya başladı.",
+      "Sarsıntıda korunma hareketlerini yaparken korktun.",
+      "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin."
+    ]
+  },
+  {
+    "skill": "falling-debris",
+    "questions": ["child-6/q2", "child-36/q1", "child-36/q2"],
+    "scenarios": [
+      "Sokakta yürürken deprem oldu.",
+      "Toplanma alanında yer sallanmaya başladı.",
+      "Buluşma noktasında beklerken yer yine sallanmaya başladı.",
+      "Yerde kırık camlar ve moloz var.",
+      "Dışarı çıkarken yer yine sallanmaya başladı.",
+      "Sokakta yürürken yerde kopmuş bir elektrik teli gördün.",
+      "Deprem bitti, dışarı çıktın."
+    ]
+  },
+  {
+    "skill": "outdoor-cover",
+    "questions": ["child-6/q3", "child-38/q1"],
+    "prompts": {"child-6/q3": "Kendini nasıl korursun?"},
+    "scenarios": [
+      "Açık alana çöktün.",
+      "Sokakta yürürken deprem oldu. Açık alana çöktün.",
+      "Toplanma alanında yer sallanmaya başladı.",
+      "Buluşma noktasında beklerken yer yine sallanmaya başladı.",
+      "Açık bir alanda yer yine sallanmaya başladı.",
+      "Sokakta yürürken yer yine sallanmaya başladı.",
+      "Açık bir alanda yer sallanmaya başladı."
+    ]
+  },
+  {
+    "skill": "orderly-exit",
+    "questions": ["child-34/q1", "child-34/q2", "child-7/q2"],
+    "scenarios": [
+      "Sarsıntı geçti.",
+      "Sınıfta ders sırasında deprem başladı. Sarsıntı geçti.",
+      "Gece sarsıntı geçti.",
+      "Sallanma durdu. Güvenli çıkış yolunu izleyin.",
+      "Artçı bitti.",
+      "Kalabalıkta sallanma durdu.",
+      "Öğretmenin sana güvenli çıkış yolunu sırayla gösterir."
+    ]
+  },
+  {
+    "skill": "school-exit",
+    "questions": ["child-7/q3", "child-35/q1"],
+    "prompts": {"child-7/q3": "Sınıfta şimdi kimi dinlersin?", "child-35/q1": "Sınıfta ders sırasında nasıl davranırsın?"},
+    "scenarios": [
+      "Sınıfta ders sırasında deprem başladı. Sarsıntı geçti.",
+      "Sallanma durdu.",
+      "Artçı bitti.",
+      "Sarsıntı geçti. Güvenli çıkış yolunu izleyin.",
+      "Kalabalıkta sallanma durdu.",
+      "Sınıfta ders sırasında artçı bitti.",
+      "Sınıfta ders sırasında sallanma durdu."
+    ]
+  },
+  {
+    "skill": "message-content",
+    "questions": ["child-12/q2", "child-49/q1"],
+    "prompts": {"child-49/q1": "Ne yapabilirsin?"},
+    "scenarios": [
+      "Deprem oldu, anneni merak ediyorsun.",
+      "Mesajın ulaşması zaman alabilir.",
+      "Toplanma alanında anneni merak ediyorsun.",
+      "Depremden sonra telefon hatları yoğun olabilir.",
+      "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+      "Kalabalıkta anneni merak ediyorsun.",
+      "Sarsıntı bittiğinde anneni merak ediyorsun."
+    ]
+  },
+  {
+    "skill": "avoid-moving",
+    "questions": ["child-16/q3", "child-55/q1", "child-55/q2"],
+    "scenarios": [
+      "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+      "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+      "Kalabalıkta yanında ağır yaralı biri var ve kımıldayamıyor.",
+      "Gece yanında ağır yaralı biri var ve kımıldayamıyor.",
+      "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor.",
+      "Binadan çıkarken yanında ağır yaralı biri var ve kımıldayamıyor.",
+      "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor."
+    ]
+  },
+  {
+    "skill": "safe-help",
+    "questions": ["child-17/q3", "child-54/q1"],
+    "scenarios": [
+      "Yaşlı komşun kapısını açamıyor.",
+      "Sallanma durdu. Yaşlı komşun kapısını açamıyor.",
+      "Gece yaşlı komşun kapısını açamıyor.",
+      "Binadan çıkarken yaşlı komşun kapısını açamıyor.",
+      "Toplanma alanında yardıma ihtiyacı olan insanlar var.",
+      "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
+      "Buluşma noktasında beklerken yardıma ihtiyacı olan insanlar var."
+    ]
+  },
+  {
+    "skill": "calm",
+    "questions": ["child-18/q3", "child-59/q1"],
+    "scenarios": [
+      "Sarsıntıda korunma hareketlerini yaparken korktun.",
+      "Sınıfta ders sırasında deprem başladı. Sarsıntıda korunma hareketlerini yaparken korktun.",
+      "Kalabalıkta yer yine sallanmaya başladı.",
+      "Evde yer sallanmaya başladı.",
+      "Gece sarsıntıda korunma hareketlerini yaparken korktun.",
+      "Evde sarsıntıda korunma hareketlerini yaparken korktun.",
+      "Kalabalıkta sarsıntıda korunma hareketlerini yaparken korktun."
+    ]
+  },
+  {
+    "skill": "rehearse",
+    "questions": ["child-20/q1", "child-60/q1", "child-60/q2"],
+    "scenarios": [
+      "Öğrendiklerimizi küçük provalarla hatırlayabiliriz.",
+      "Ailenle küçük bir plan yapmaya ne dersin?",
+      "Her provada biraz daha alışırsın.",
+      "Kalabalık yapılarda güvenlik, herkesin aynı planı bilmesine bağlıdır.",
+      "Sınıfta ders sırasında öğrendiklerimizi küçük provalarla hatırlayabiliriz.",
+      "Buluşma yerinizi ve aile planınızı konuşun.",
+      "Deprem olduğunda farklı yerlerde olabilirsiniz."
+    ]
+  },
+  {
+    "skill": "improve-plan",
+    "questions": ["child-20/q3", "child-62/q1"],
+    "prompts": {"child-62/q1": "Doğru mu, yanlış mı? Aksayan noktalar güncellenmezse aynı sorun tekrar eder."},
+    "answers": {"child-62/q1": ["Doğru", "Yanlış"]},
+    "scenarios": [
+      "Ailenle küçük bir plan yapmaya ne dersin?",
+      "Öğrendiklerimizi küçük provalarla hatırlayabiliriz.",
+      "Her provada biraz daha alışırsın.",
+      "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+      "Sınıfta ders sırasında öğrendiklerimizi küçük provalarla hatırlayabiliriz.",
+      "Buluşma yerinizi ve aile planınızı konuşun.",
+      "Öğrendiklerimizi küçük provalarla hatırlayabiliriz. Buluşma yerinizi ve aile planınızı konuşun."
+    ]
+  },
+  {
+    "skill": "bag-access",
+    "questions": ["child-21/q1", "child-22/q2"],
+    "scenarios": [
+      "Haydi, çantamızı birlikte hazırlayalım.",
+      "Bu çantayı bir büyüğümüzle birlikte, deprem olmadan önce hazırlarız.",
+      "Ailenle küçük bir plan yapmaya ne dersin? Haydi, çantamızı birlikte hazırlayalım.",
+      "Şimdi evimizdeki eşyalara bakalım. Haydi, çantamızı birlikte hazırlayalım.",
+      "Haydi, acil durum çantamızı tanıyalım.",
+      "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+      "Güvenli yerleri önceden bir büyüğünle tanıyabilirsin."
+    ]
+  },
+  {
+    "skill": "access-needs",
+    "questions": ["child-29/q1", "child-29/q2"],
+    "scenarios": [
+      "Ailenle küçük bir plan yapmaya ne dersin?",
+      "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+      "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+      "Haydi, çantamızı birlikte hazırlayalım.",
+      "Bu çantayı bir büyüğümüzle birlikte, deprem olmadan önce hazırlarız.",
+      "Şimdi evimizdeki eşyalara bakalım. Haydi, çantamızı birlikte hazırlayalım.",
+      "Deprem olduğunda farklı yerlerde olabilirsiniz. İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir."
+    ]
+  }
+]

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using UnityEngine;
@@ -71,6 +72,10 @@ namespace Deprem.Learning
             var card = Box(body, "card family-connection-card"); card.name = "FamilyConnectionCard";
             Text(card, "BİRLİKTE TAKİP", "eyebrow"); Text(card, "Küçük adımlarını birlikte görün.", "title");
             Text(card, "Veli, çocuğunun uygulamasını kodla bağlar; tamamlanan dersleri ve oyunlardaki ilerlemeyi kendi telefonundan görür.", "paragraph");
+            FamilyEntryButtons(card);
+        }
+        private void FamilyEntryButtons(VisualElement card)
+        {
             Button(card, "Veli panelini aç", ShowParentEntry, "green", "OpenParentPanel");
             if (!Profile.adult) Button(card, "Velime bağlan", () => ShowChildConnection(), "secondary", "OpenChildConnection");
         }
@@ -87,36 +92,31 @@ namespace Deprem.Learning
             if (!FamilyAvailable()) return;
             if (familyService.ParentSignedIn) ShowParentDashboard(); else ShowParentLogin();
         }
-        private void ShowParentLogin(bool register = false)
+        private void ShowParentLogin()
         {
             if (!FamilyAvailable()) return;
             int revision = BeginFamilyPage("Veli hesabı", "Çocuğunun öğrenme yolculuğuna eşlik et.", "login");
             var card = Box(body, "card family-connection-card");
-            Text(card, register ? "Birlikte başlayalım." : "Yolculuğunu birlikte takip edin.", "title");
+            Text(card, "Yolculuğunu birlikte takip edin.", "title");
             Text(card, "Kendi telefonunuzdan dersleri, yıldızları ve tekrar önerilerini görün.", "paragraph");
-            var name = new TextField("Adınız") { maxLength = 48, name = "ParentName" };
-            if (register) body.Add(name);
             var email = new TextField("E-posta adresiniz") { maxLength = 254, name = "ParentEmail" }; body.Add(email);
             var password = new TextField("Parolanız") { maxLength = 128, isPasswordField = true, name = "ParentPassword" }; body.Add(password);
             Text(body, "Parola en az 10 karakter olmalı.", "small");
-            var repeated = new TextField("Parolanızı tekrar yazın") { maxLength = 128, isPasswordField = true, name = "ParentPasswordRepeat" };
-            if (register) body.Add(repeated);
             var error = Text(body, "", "family-error"); error.name = "ParentAuthError";
             var activity = Text(body, "", "small"); activity.name = "FamilyBusy";
-            FamilyButton(body, register ? "Veli hesabı oluştur" : "Giriş yap", () => {
+            FamilyButton(body, "Giriş yap", () => {
                 error.text = "";
-                if (string.IsNullOrWhiteSpace(email.value) || password.value.Length < 10 || (register && string.IsNullOrWhiteSpace(name.value)))
+                if (string.IsNullOrWhiteSpace(email.value) || password.value.Length < 10)
                 { error.text = "E-posta adresini ve en az 10 karakterlik parolanı yaz."; return; }
-                if (register && password.value != repeated.value) { error.text = "Parolalar aynı olmalı."; return; }
-                string enteredPassword = password.value; password.value = ""; repeated.value = "";
-                familyService.Authenticate(email.value, enteredPassword, name.value, register, message => {
+                string enteredPassword = password.value; password.value = "";
+                familyService.SignIn(email.value, enteredPassword, message => {
                     if (familyRevision != revision) return;
                     if (message != null) error.text = message;
                     else ShowParentDashboard(false);
                 });
             }, "ParentSubmit", "green");
-            FamilyButton(body, register ? "Hesabım var, giriş yap" : "Yeni veli hesabı oluştur", () => ShowParentLogin(!register), "ParentToggleRegister", "secondary");
-            Text(body, "Çocuk uygulamasındaki bağlantı kodunu giriş yaptıktan sonra ekleyebilirsiniz.", "small");
+            FamilyButton(body, "Yeni veli hesabı oluştur", () => ShowVerificationEmail(email.value), "ParentToggleRegister", "secondary");
+            Text(body, "Veli panelinde yetişkin doğrulamasını bir kez tamamlayıp çocuğunuzun kullanacağı özellikleri seçebilirsiniz.", "small");
             Button(body, "Geri dön", () => ShowTab("family"), "secondary", "FamilyBack");
         }
         private void ShowParentDashboard(bool refresh = true)
@@ -125,13 +125,38 @@ namespace Deprem.Learning
             BeginFamilyPage("Veli paneli", "Çocuklarının küçük adımlarını takip et.", "parent");
             familyService.PollParent = true;
             Text(body, "Merhaba, " + familyService.ParentName, "title"); Text(body, familyService.ParentEmail, "small");
-            FamilyButton(body, "Çocuk bağla", OpenParentPairModal, "ParentLinkChild", "green");
+            Button(body, "Gizlilik politikası", () => ShowLegal("gizlilik", "Gizlilik politikası", ShowParentEntry), "secondary");
+            if (!familyService.ParentVerified)
+            {
+                Text(body, "Çocuğunuz için izin vermeden önce e-posta adresinize gelecek bağlantıyla veli hesabınızı doğrulayın.", "paragraph");
+                FamilyButton(body, "Veli hesabımı doğrula", () => ShowVerificationEmail(familyService.ParentEmail), "ParentVerifyAdult", "green");
+            }
+            else
+            {
+                FamilyButton(body, "İlerleme paylaşımına izin ver", () => OpenApproval("progress"), "ApproveProgress", "green");
+                FamilyButton(body, "Arkadaş yarışlarına izin ver", () => OpenApproval("race"), "ApproveRace", "green");
+                FamilyButton(body, "İkinci veli olarak bağlan", OpenParentPairModal, "ParentLinkChild", "secondary");
+                foreach (var permission in familyService.Permissions)
+                {
+                    var p = permission;
+                    string scope = p.scope == "race" ? "Arkadaş yarışları" : "İlerleme paylaşımı";
+                    var card = Box(body, "card");
+                    string subject = string.IsNullOrWhiteSpace(p.label) ? "İzin " + p.id : p.label;
+                    Text(card, subject + " · " + scope, "path-name");
+                    Text(card, LocalTime(p.approvedAt), "small");
+                    FamilyButton(card, "İzni geri al", () => Confirm(subject + " için izin geri alınsın mı?",
+                        p.scope == "race" ? "Bu izne bağlı yarış hesabı, arkadaşlar ve sonuçlar silinir." : "Paylaşılan ilerleme ve bu çocuğun tüm veli bağlantıları silinir.",
+                        "İzni geri al", () => familyService.WithdrawPermission(p.id, error => {
+                            if (error != null) Notice("İzin kaldırılamadı", error);
+                        })), "Withdraw_" + p.id, "secondary");
+                }
+            }
             if (!string.IsNullOrEmpty(familyService.ParentRefreshError)) Text(body, "Şu an yenilenemedi. Son alınan ilerleme gösteriliyor. " + familyService.ParentRefreshError, "family-error");
             else if (familyService.ParentFetchedAt != null) Text(body, "Panel yenilendi: " + LocalTime(familyService.ParentFetchedAt), "small");
             if (familyService.Children.Length == 0)
             {
                 var empty = Box(body, "card family-empty"); Text(empty, "İlk çocuğunu bağla.", "title");
-                Text(empty, "1. Çocuğun telefonunda Profilim → Veli bağlantısı ekranını aç.\n2. Bağlantı kodu oluştur.\n3. Burada Çocuk bağla düğmesine basıp kodu gir.", "paragraph");
+                Text(empty, "İlerleme paylaşımına izin verdiğinizde bu cihazdaki profili seçebilir veya izin kodunu çocuğunuzun cihazına girebilirsiniz.", "paragraph");
             }
             foreach (var child in familyService.Children)
             {
@@ -150,10 +175,67 @@ namespace Deprem.Learning
             FamilyButton(body, "İlerlemeyi yenile", () => familyService.RefreshChildren(), "ParentRefresh", "secondary");
             var logout = Button(body, "Hesabımdan çık", () => { LeaveFamilyPage(); familyService.Logout(); ShowParentLogin(); }, "secondary", "ParentLogout");
             logout.AddToClassList("family-request");
-            FamilyButton(body, "Veli hesabını sil", () => Confirm("Veli hesabı silinsin mi?", "Veli hesabınız ve çocuk bağlantılarınız kaldırılır. Çocuğun cihazındaki ders ve oyun ilerlemesi korunur.", "Hesabımı sil", () =>
+            FamilyButton(body, "Veli hesabını sil", () => Confirm("Veli hesabı silinsin mi?", "Hesabınız, bağlantılarınız, verdiğiniz izinlere bağlı paylaşılan ilerleme ve yarış hesapları silinir. Çocuğun cihazındaki dersler ve yıldızlar kalır.", "Hesabımı sil", () =>
                 familyService.DeleteParentAccount(message => { if (message != null) Notice("Hesap silinemedi", message); else ShowParentLogin(); })), "ParentDeleteAccount", "secondary compact");
             RefreshFamilyControls();
             if (refresh && !familyService.Busy) familyService.RefreshChildren();
+        }
+        private void ShowVerificationEmail(string address)
+        {
+            int revision = BeginFamilyPage("Veli hesabı oluştur", "Kendi e-posta adresinizi kullanın.", "verification");
+            Text(body, "Epic Kids Web Services (KWS) e-posta adresinizi ve çocuğun yaşadığı ülkeyi kullanarak yetişkin doğrulamasını yapar. Bağlantıyı kendi posta kutunuzdan açıp veli parolanızı belirleyin.", "paragraph");
+            var email = new TextField("Veli e-posta adresi") { name = "VerificationEmail", maxLength = 254, value = address ?? "" };
+            body.Add(email); email.SetEnabled(!familyService.ParentSignedIn);
+            var countries = new List<string> { "Ülke seçin", "Türkiye", "Kıbrıs", "Başka ülke" };
+            var country = new DropdownField("Çocuğun yaşadığı ülke", countries, 0) { name = "VerificationCountry" };
+            body.Add(country);
+            var other = new TextField("İki harfli ülke kodu (ör. DE)") { name = "VerificationOtherCountry", maxLength = 2 };
+            body.Add(other); other.style.display = DisplayStyle.None;
+            country.RegisterValueChangedCallback(e => other.style.display = e.newValue == countries[3] ? DisplayStyle.Flex : DisplayStyle.None);
+            Button(body, "Gizlilik politikası", () => ShowLegal("gizlilik", "Gizlilik politikası", () => ShowVerificationEmail(email.value)), "secondary");
+            var error = Text(body, "", "family-error"); error.name = "VerificationError";
+            FamilyButton(body, "Doğrulama e-postası iste", () => {
+                string recipient = email.value.Trim();
+                string code = country.index == 1 ? "TR" : country.index == 2 ? "CY" : country.index == 3 ? other.value.Trim().ToUpperInvariant() : "";
+                if (!recipient.Contains("@")) { error.text = "Kendi e-posta adresinizi yazın."; return; }
+                if (code.Length != 2 || code.Any(c => c < 'A' || c > 'Z')) { error.text = "Çocuğun yaşadığı ülkeyi seçin."; return; }
+                error.text = "";
+                familyService.RequestVerificationEmail(recipient, code, message => {
+                    if (familyRevision != revision) return;
+                    if (message != null) { error.text = message; return; }
+                    BeginFamilyPage("Posta kutunuzu kontrol edin", recipient, "verification-sent");
+                    Text(body, "Yeni hesap için Epic Kids Web Services’ten gelen e-postayı açın. Yetişkin doğrulamasından sonra LootBAG ekranında parolanızı belirleyin. Etkin bir veli hesabınız varsa doğrudan giriş yapabilirsiniz.", "paragraph");
+                    Button(body, "Veli hesabıma giriş yap", () => { familyService.LockParent(); ShowParentLogin(); }, "green", "VerificationSignIn");
+                    Button(body, "E-posta gelmedi", () => ShowVerificationEmail(recipient), "secondary");
+                });
+            }, "SendVerificationEmail", "green");
+            Button(body, "Geri dön", ShowParentEntry, "secondary");
+        }
+        private void OpenApproval(string scope)
+        {
+            bool race = scope == "race";
+            string title = race ? "Arkadaş yarışları" : "İlerleme paylaşımı";
+            string details = race
+                ? "Çocuğunuz arkadaş koduyla istek ve davet alıp gönderebilir. Diğer oyuncular oyunun verdiği takma adı ve sıralama puanını görebilir. LootBAG yarış hareketlerini ve sonuçlarını kaydeder."
+                : "LootBAG çocuğunuzun profil adını, tamamladığı dersleri, yıldızları ve tekrar önerilerini sunucuda saklar. Siz ve sonradan bağlanan doğrulanmış veliler bu özeti görebilir.";
+            string decision = race ? " Kendiniz veya yasal temsilcisi olduğunuz çocuk için yarışları açmayı onaylıyor musunuz?"
+                                   : " Bu çocuğun velisi veya yasal temsilcisi olarak izin veriyor musunuz?";
+            Confirm(title, details + decision + " İzninizi bu panelden geri alabilirsiniz.",
+                "İzin ver", () => familyService.IssueApproval(scope, (grant, error) => {
+                    if (familyPage != "parent") return;
+                    if (error != null) { Notice("İzin oluşturulamadı", error); return; }
+                    var panel = Modal(title, "Başka bir cihaz için bu kodu çocuğunuzun " + (race ? "Arkadaşlar" : "Veli bağlantısı") + " ekranında girin. Kod 10 dakika geçerlidir.");
+                    Text(panel, grant.code, "family-pair-code").name = "ParentApprovalCode";
+                    if (race || !Profile.adult)
+                        Button(panel, "Bu cihazda " + Profile.name + " için aç", () => {
+                            CloseModal(); familyService.Logout();
+                            if (race) { ShowOnlineScreen("friends"); online.AuthorizeRace(grant.code, () => ShowOnlineScreen("friends")); }
+                            else { ShowChildConnection(false); familyService.AuthorizeProgress(Profile.id, grant.code, message => {
+                                ShowChildConnection(false); if (message != null) Notice("İlerleme paylaşımı", message);
+                            }); }
+                        }, "green", "ApplyApprovalHere");
+                    Button(panel, "Kapat", CloseModal, "secondary");
+                }));
         }
         private void OpenParentPairModal()
         {
@@ -236,20 +318,23 @@ namespace Deprem.Learning
             var device = familyService.Device(profileId);
             if (guardiansProfileId != profileId) { guardiansProfileId = profileId; visibleGuardians = Array.Empty<FamilyGuardian>(); guardiansLoaded = false; guardiansError = null; }
             var card = Box(body, "card family-connection-card"); Text(card, Profile.name + " · Veli bağlantısı", "title");
-            Text(card, "Velin, kendi telefonunda bu kodu ekleyerek tamamladığın dersleri ve kazandığın yıldızları görür.", "paragraph");
+            Text(card, "Velin kendi panelinden ilerleme paylaşımına izin verdiğinde derslerini ve yıldızlarını görebilir.", "paragraph");
             Text(card, "Yalnızca adın ve eğitim ilerlemen paylaşılır. Hazırlık planındaki kişisel bilgiler cihazında kalır.", "small");
             var sync = Text(body, ChildSyncCaption(device), "small"); sync.name = "ChildSyncStatus";
-            bool sharing = device?.enabled == true;
+            bool sharing = device?.enabled == true && device.consentVersion == 1;
             if (device?.pendingStop == true) Text(body, "Paylaşım bu cihazda kapalı. Velilerin erişimi internet bağlantısı geldiğinde kaldırılacak.", "family-error");
-            Toggle consent = null;
-            if (!sharing)
-            {
-                consent = new Toggle("Adımın ve eğitim ilerlememin velimle paylaşılmasını istiyorum.") { name = "ChildShareConsent" };
-                consent.AddToClassList("family-consent"); body.Add(consent); consent.RegisterValueChangedCallback(_ => RefreshFamilyControls());
-            }
             var error = Text(body, "", "family-error"); error.name = "ChildConnectionError";
             var busy = Text(body, "", "small"); busy.name = "FamilyBusy";
-            FamilyButton(body, sharing ? "Yeni bağlantı kodu oluştur" : "İlerlememi paylaş ve kod oluştur", () =>
+            if (!sharing && device?.pendingStop != true)
+            {
+                var input = new TextField("Velinin verdiği ilerleme izin kodu") { name = "ProgressApprovalCode", maxLength = 16 }; body.Add(input);
+                FamilyButton(body, "İzni kullan", () => familyService.AuthorizeProgress(profileId, input.value, message => {
+                    if (familyRevision != revision) return;
+                    if (message != null) error.text = message; else ShowChildConnection(false);
+                }), "AuthorizeProgress", "green");
+                Button(body, "Veli panelini aç", ShowParentEntry, "secondary");
+            }
+            if (sharing) FamilyButton(body, "İkinci veli için bağlantı kodu oluştur", () =>
                 familyService.CreateCode(profileId, (code, message) => {
                     if (familyRevision != revision) return;
                     if (message != null)
@@ -258,8 +343,8 @@ namespace Deprem.Learning
                         root.Q<Label>("ChildConnectionError").text = message;
                     }
                     else { visiblePairCode = code; codeProfileId = profileId; ShowChildConnection(false); }
-                }), "ChildCreateCode", "green", () => familyService.Device(profileId)?.pendingStop != true && (sharing || consent?.value == true));
-            if (visiblePairCode != null && codeProfileId == profileId) ShowPairCodeCard(visiblePairCode);
+                }), "ChildCreateCode", "secondary");
+            if (sharing && visiblePairCode != null && codeProfileId == profileId) ShowPairCodeCard(visiblePairCode);
             if (sharing)
             {
                 Text(body, "İlerlemeni görebilen veliler", "title");
@@ -269,6 +354,9 @@ namespace Deprem.Learning
                 guardians.schedule.Execute(() => {
                     if (familyRevision == revision && !familyService.Busy) RefreshGuardians(profileId, revision);
                 }).Every(15000);
+                if (load && !familyService.Busy) RefreshGuardians(profileId, revision);
+            }
+            if (device?.enabled == true || device?.pendingStop == true)
                 FamilyButton(body, "İlerleme paylaşımını kapat", () => Confirm("Paylaşım kapatılsın mı?", "Tüm veli bağlantıları kaldırılır. Derslerin, yıldızların ve oyun ilerlemen cihazında korunur.", "Paylaşımı kapat", () => {
                     visiblePairCode = null;
                     familyService.StopSharing(profileId, message => {
@@ -277,8 +365,6 @@ namespace Deprem.Learning
                         if (message != null) Notice("Paylaşım durduruldu", message);
                     });
                 }), "ChildStopSharing", "secondary");
-                if (load && !familyService.Busy) RefreshGuardians(profileId, revision);
-            }
             Button(body, "Geri dön", () => ShowTab("family"), "secondary", "FamilyBack");
         }
         private void ShowPairCodeCard(FamilyPairCode code)
@@ -327,7 +413,7 @@ namespace Deprem.Learning
         private static string ChildSyncCaption(FamilyDeviceCredential device)
         {
             if (device?.pendingStop == true) return "Paylaşım kapalı · bağlantıların kaldırılması bekleniyor.";
-            if (device?.enabled != true) return "İlerleme paylaşımı kapalı.";
+            if (device?.enabled != true || device.consentVersion != 1) return "İlerleme paylaşımı kapalı.";
             if (!string.IsNullOrEmpty(device.syncError)) return "İnternet bekleniyor. İlerlemen cihazında kaydediliyor.";
             return string.IsNullOrEmpty(device.lastSyncUtc) ? "İlerleme paylaşımı hazırlanıyor." : "Paylaşım açık · son eşitleme: " + LocalTime(device.lastSyncUtc);
         }

@@ -1,0 +1,26 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Template name="Guide" src="CatchGuide.uxml" />
+  <ui:VisualElement class="catch-layout">
+    <ui:VisualElement name="CatchField" class="catch-field" focusable="true" tabindex="0">
+      <ui:VisualElement name="CatchSky" class="catch-sky" picking-mode="Ignore" />
+      <ui:VisualElement name="CatchBasket" class="catch-basket" picking-mode="Ignore">
+        <ui:VisualElement name="CatchBagArt" class="catch-bag-art" picking-mode="Ignore" style="background-image: url('SourceSkin/catch-bag.png');" />
+        <ui:VisualElement name="CatchMouth" class="catch-mouth" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:Instance template="Guide" name="CatchReady" class="catch-ready" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:Slider name="CatchSteer" class="catch-steer" low-value="0" high-value="1" value="0.5" page-size="0" tooltip="Çantayı sağa sola kaydır" />
+    <ui:VisualElement name="CatchGrip" class="catch-grip" picking-mode="Ignore">
+      <ui:VisualElement class="catch-grip-line" picking-mode="Ignore" />
+      <ui:VisualElement class="catch-grip-line" picking-mode="Ignore" />
+      <ui:VisualElement class="catch-grip-line" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:VisualElement name="CatchHaul" class="catch-haul" picking-mode="Ignore">
+      <ui:VisualElement class="catch-receipt-heading" picking-mode="Ignore">
+        <ui:VisualElement class="catch-receipt-bag" picking-mode="Ignore" style="background-image: url('SourceSkin/catch-bag.png');" />
+        <ui:Label text="Yakaladıkların" class="catch-receipt-title" picking-mode="Ignore" />
+      </ui:VisualElement>
+      <ui:VisualElement name="CatchPockets" class="catch-pockets" picking-mode="Ignore" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>
