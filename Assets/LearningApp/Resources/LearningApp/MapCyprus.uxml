@@ -6,8 +6,8 @@
       <ui:VisualElement class="city-rail-line" picking-mode="Ignore" />
       <ui:VisualElement name="CityLinks" class="city-links" picking-mode="Ignore" />
     </ui:VisualElement>
-    <ui:Instance template="MapTools" picking-mode="Ignore" />
   </ui:VisualElement>
+  <ui:Instance name="MapTools" template="MapTools" picking-mode="Ignore" />
   <ui:VisualElement name="MapCatchUp" picking-mode="Ignore" />
   <ui:Instance template="City" name="Girne" class="map-city city-girne" view-data-key="child-0">
     <ui:AttributeOverrides element-name="CityName" text="Girne" />

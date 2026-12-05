@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <ui:VisualElement name="CityBanner" class="city-banner" picking-mode="Ignore">
-    <ui:VisualElement class="city-panorama" picking-mode="Ignore" />
-    <ui:VisualElement class="city-band" picking-mode="Ignore">
+  <ui:VisualElement name="CityBanner" class="city-sign-area" picking-mode="Ignore">
+    <ui:VisualElement class="city-banner" picking-mode="Ignore">
+      <ui:VisualElement class="city-compass" picking-mode="Ignore" />
       <ui:VisualElement class="city-heading" picking-mode="Ignore">
         <ui:Label name="CityName" class="city-name" />
         <ui:Label name="CityPlace" class="city-place" />

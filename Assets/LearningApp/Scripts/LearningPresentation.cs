@@ -428,10 +428,12 @@ namespace Deprem.Learning
             Resources.Load<VisualTreeAsset>("LearningApp/MapCyprus").CloneTree(map);
             var controls = map.Q("CityControls");
             root.Q("MapNavigation").Add(controls);
-            controls.Q<Button>("CloseLessonMap").clicked += () => { PlayCue(clickTone); OpenLessonList(); };
-            controls.Q<Button>("MapBadgeGoal").clicked += () => OpenBadgeAlbum(() => ShowTab("education"));
+            var shortcuts = map.Q("MapTools");
+            root.Q("MapShortcuts").Add(shortcuts);
+            shortcuts.Q<Button>("CloseLessonMap").clicked += () => { PlayCue(clickTone); OpenLessonList(); };
+            shortcuts.Q<Button>("MapBadgeGoal").clicked += () => OpenBadgeAlbum(() => ShowTab("education"));
             RefreshMapBadgeGoal();
-            AddDailyReviewEntry(controls.Q("MapDaily"), () => ShowTab("education"));
+            AddDailyReviewEntry(shortcuts.Q("MapDaily"), () => ShowTab("education"));
             AddReviewEntry(map.Q("MapCatchUp"), () => ShowTab("education"));
             var cities = map.Query<TemplateContainer>(className: "map-city").ToList();
             var links = controls.Q("CityLinks");
@@ -466,7 +468,7 @@ namespace Deprem.Learning
                     stops.Add(step);
                     step.name = "Stop_" + courseOnMap.id;
                     step.EnableInClassList("map-right", (end - first) % 2 == 1);
-                    step.AddToClassList("scenery-" + (end - first) % 3);
+                    step.AddToClassList("scenery-" + (end - first) % 6);
                     step.EnableInClassList("map-current", open && !done);
                     step.EnableInClassList("map-complete", done);
                     if (end + 1 == courses.Length || courses[end + 1].id == nextStart)
@@ -475,7 +477,7 @@ namespace Deprem.Learning
                     node.SetEnabled(open); node.tooltip = courseOnMap.title;
                     step.Q<Label>("Number").text = (end + 1).ToString();
                     step.Q<Label>("Unit").text = courseOnMap.title;
-                    step.Q<Label>("Status").text = done ? "Tamamlandı" : open ? "Derse başla" : "Kilitli";
+                    step.Q<Label>("Status").text = done ? "Tamamlandı" : open ? "Dersi aç" : "Kilitli";
                     node.clicked += () => {
                         PlayCue(clickTone);
                         if (Profile.resumeCourse == courseOnMap.id) StartCourse(courseOnMap.id, true);
@@ -519,6 +521,7 @@ namespace Deprem.Learning
             map.RegisterCallback<DetachFromPanelEvent>(_ => {
                 body.verticalScroller.valueChanged -= MarkCity;
                 controls.RemoveFromHierarchy();
+                shortcuts.RemoveFromHierarchy();
             });
             map.RegisterCallbackOnce<GeometryChangedEvent>(_ => map.schedule.Execute(() => {
                 if (resumeTarget == null) resumeTarget = cities.Last().Q("CityBanner");

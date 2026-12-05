@@ -103,8 +103,9 @@ namespace Deprem.Learning.Editor
             Check(UI.Q("Header").Q<Image>(className: "institution-logo") == null, context + ": institution logo must not be in the fixed header");
             if (UI.Q<Button>("Map_child-0") != null)
             {
-                var panorama = UI.Q<ScrollView>("Body").Q(className: "city-panorama");
-                Check(panorama != null && panorama.resolvedStyle.backgroundImage.texture != null, context + ": first city panorama missing from the scrolling route");
+                var landmark = UI.Q("Stop_child-0").Q(className: "map-landmark");
+                Check(landmark.resolvedStyle.backgroundImage.texture != null && landmark.pickingMode == PickingMode.Ignore,
+                    context + ": first lesson landmark missing or intercepting input");
             }
             Check(UI.Q("Header").worldBound.yMax <= UI.Q<ScrollView>("Body").worldBound.yMin + 1, context + ": header overlap");
             foreach (var element in UI.Q<ScrollView>("Body").Query<VisualElement>().ToList())

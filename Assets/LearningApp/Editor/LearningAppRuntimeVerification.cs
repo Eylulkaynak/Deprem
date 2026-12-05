@@ -1580,18 +1580,24 @@ namespace Deprem.Learning.Editor
                 var streak = UI.Q<Label>("StreakDays");
                 var title = header.Q<Label>("ToolbarTitle");
                 Check(title.text == "Kıbrıs ders yolu" && !title.isElided && header.worldBound.height <= 52 &&
-                    streak.worldBound.xMax < title.worldBound.xMin && title.worldBound.xMax < UI.Q("OpenHeaderMenu").worldBound.xMin,
+                    title.worldBound.xMax < streak.worldBound.xMin,
                     "The route title does not fit in the toolbar at " + size);
-                Check(!streak.isElided && streak.worldBound.center.x < header.worldBound.center.x &&
+                Check(!streak.isElided &&
                     streak.worldBound.xMax < UI.Q("OpenHeaderMenu").worldBound.xMin, "Map controls overlap or are clipped at " + size);
                 var goal = UI.Q("MapBadgeGoal");
                 Check(goal.worldBound.height <= 69 && !goal.Q<Label>("GoalTitle").isElided && goal.Q<Label>("GoalTitle").worldBound.height < 30,
                     "Badge text wraps or clips the map shortcuts at " + size);
-                var panorama = UI.Q("Girne").Q(className: "city-panorama");
+                var viewport = UI.Q<ScrollView>("Body").contentViewport.worldBound;
+                var cityHeading = UI.Q("Girne").Q("CityBanner");
                 var stop = UI.Q<Button>("Map_child-0");
                 var landmark = UI.Q("Stop_child-0").Q(className: "map-landmark");
-                Check(panorama.resolvedStyle.backgroundImage.texture != null && goal.worldBound.yMax <= panorama.worldBound.yMin + 1 &&
-                    panorama.worldBound.yMax < stop.worldBound.yMin, "Missing or overlapping harbour panorama");
+                Check(cityHeading.worldBound.height <= 74 && cityHeading.worldBound.yMax <= stop.worldBound.yMin &&
+                    stop.worldBound.center.y < area.yMin + area.height * .35f && stop.worldBound.height >= 64 &&
+                    stop.Q<Label>("Status").text == "Dersi aç" &&
+                    viewport.Contains(UI.Q("Stop_child-2").Q("Unit").worldBound.center),
+                    "The playable lesson and the following stops must be visible on entry at " + size);
+                Check(viewport.yMax <= goal.worldBound.yMin + 1 && goal.worldBound.yMax <= UI.Q("BottomNav").worldBound.yMin + 1,
+                    "Map shortcuts cover the route or bottom navigation at " + size);
                 Check(landmark.resolvedStyle.backgroundImage.texture != null && !landmark.worldBound.Overlaps(stop.worldBound) &&
                     landmark.pickingMode == PickingMode.Ignore, "The castle is missing or overlaps the first lesson");
                 Check(UI.Query<Button>(className: "map-stop").ToList().Count == App.Catalog.Courses(false).Length && !UI.Q<Button>("Map_child-1").enabledInHierarchy, "Map stops or locks changed");
@@ -1666,9 +1672,10 @@ namespace Deprem.Learning.Editor
                     "Incorrect lesson boundary or unlock in " + name);
                 Check(UI.Q("Visit_" + name).ClassListContains("city-selected") && UI.Q<ScrollView>("Body").contentViewport.worldBound.Contains(pins[0].worldBound.center),
                     "The saved profile did not return to its next city " + name);
-                Check(city.Q<Label>("CityName").text == labels[i] && city.Q(className: "city-panorama").resolvedStyle.backgroundImage.texture != null &&
-                    city.Query(className: "map-landmark").ToList().All(e => e.resolvedStyle.backgroundImage.texture != null),
-                    "Missing city label, scenery or panorama in " + name);
+                var trailArt = city.Query(className: "map-landmark").ToList().Select(e => e.resolvedStyle.backgroundImage.texture).ToArray();
+                Check(city.Q<Label>("CityName").text == labels[i] && city.Q("CityBanner").worldBound.height <= 74 &&
+                    trailArt.All(texture => texture != null) && trailArt.Take(6).Distinct().Count() == 6,
+                    "Missing city heading, missing art or a repeated landmark in the first six stops of " + name);
                 ScreenCapture.CaptureScreenshot(Path.Combine(Folder, $"kibris-{i + 1}-{name}.png")); yield return new EditorWaitForSeconds(.3f);
                 Press("Visit_" + cityNames[(i + 1) % 5]); yield return new EditorWaitForSeconds(.18f);
                 Check(UI.Q("Visit_" + cityNames[(i + 1) % 5]).ClassListContains("city-selected") &&
@@ -1683,7 +1690,27 @@ namespace Deprem.Learning.Editor
             App.ShowTab("education"); yield return new EditorWaitForSeconds(.4f);
             Check(first == lessons.Length && UI.Query(className: "city-done").ToList().Count == 5 &&
                 UI.Query(className: "map-complete").ToList().Count == lessons.Length, "Completed trip lost a lesson or a city");
-            results.Add("PASS: all 63 lessons, five city panoramas and touch links, artwork, saved progression and completion across every city boundary.");
+            results.Add("PASS: all 63 lessons, five compact city headings and touch links, illustrated landmarks, saved progression and completion across every city boundary.");
+            LearningProgress.Current.AddProfile("Ders kartı kontrolü");
+            var longCourse = lessons.Single(lesson => lesson.id == "child-51");
+            foreach (var lesson in lessons.TakeWhile(lesson => lesson != longCourse))
+                App.ActiveProfile.CompleteCourse(lesson.id, DateTime.Today);
+            App.ActiveProfile.badgesInitialized = false;
+            App.ShowTab("education"); yield return new EditorWaitForSeconds(.4f);
+            var longStop = UI.Q<Button>("Map_" + longCourse.id);
+            var longTitle = longStop.Q<Label>("Unit");
+            var action = longStop.Q<Label>("Status");
+            Check(longTitle.text == longCourse.title && !longTitle.isElided && longTitle.worldBound.yMax <= action.worldBound.yMin + 1 &&
+                longStop.worldBound.Contains(longTitle.worldBound.center) && longStop.worldBound.Contains(action.worldBound.center) &&
+                !longStop.worldBound.Overlaps(UI.Q("Stop_" + longCourse.id).Q(className: "map-landmark").worldBound),
+                "The long lesson title overlaps its action or the illustration on the right-hand stop");
+            Press(longStop.name); Press("Derse başla"); Press("ContinueLesson"); App.ShowTab("education");
+            yield return new EditorWaitForSeconds(.4f);
+            Check(UI.Q<Button>(longStop.name).Q<Label>("Status").text == "Devam et", "Saved lesson lost its resume action");
+            Press(longStop.name);
+            Check(App.CurrentCourseId == longCourse.id && UI.Q<Label>("Title").text == longCourse.exercises[1].prompt,
+                "The main card did not resume its saved exercise");
+            results.Add("PASS: long lesson title, right-hand touch target and resume from the same exercise.");
         }
 
         private static IEnumerator VerifyLessonAnswerAudio()

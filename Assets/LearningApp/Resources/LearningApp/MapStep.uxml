@@ -13,7 +13,14 @@
       </ui:VisualElement>
       <ui:VisualElement class="stop-caption" picking-mode="Ignore">
         <ui:Label name="Unit" class="map-unit" picking-mode="Ignore" />
-        <ui:Label name="Status" class="map-status" picking-mode="Ignore" />
+        <ui:VisualElement class="stop-action" picking-mode="Ignore">
+          <ui:VisualElement class="stop-lock" picking-mode="Ignore">
+            <ui:VisualElement class="lock-arch" picking-mode="Ignore" />
+            <ui:VisualElement class="lock-base" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:Label name="Status" class="map-status" picking-mode="Ignore" />
+          <ui:VisualElement class="stop-arrow" picking-mode="Ignore" />
+        </ui:VisualElement>
       </ui:VisualElement>
     </ui:Button>
   </ui:VisualElement>
