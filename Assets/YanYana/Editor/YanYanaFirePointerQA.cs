@@ -52,7 +52,7 @@ namespace YanYana.Editor
                 ExecuteEvents.Execute(spraySurface,sprayPointer,ExecuteEvents.pointerUpHandler);EditorApplication.update-=PointerSprayTick;File.AppendAllText("ClientExports/YanYana/Reports/physical-pointer-spray.txt","FAIL stage="+sprayStage+" timeout target="+sprayTarget+diagnostic+"\n");return;
             }
             var target=Find("Alev odağı "+sprayStage+" "+sprayTarget).GetComponent<Collider>();
-            if(!target.enabled&&sprayTarget<2){sprayTarget++;targetStarted=EditorApplication.timeSinceStartup;}
+            if(!target.enabled&&sprayTarget+1<Find("Gerçek müdahale alanı "+sprayStage).GetComponent<Deprem.Minigames.FirefighterExtinguishManager>().FireCount){sprayTarget++;targetStarted=EditorApplication.timeSinceStartup;}
             AimSprayPointer(false);EditorApplication.QueuePlayerLoopUpdate();
         }
     }

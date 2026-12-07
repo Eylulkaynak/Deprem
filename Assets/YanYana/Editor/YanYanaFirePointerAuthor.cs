@@ -39,8 +39,9 @@ namespace YanYana.Editor
         {
             var g=new YanYanaGraphAuthor(surface,"Dokunmayı yakala; sürükleyerek suyun yönünü değiştir");g.Initial("Holding",false);g.Initial("Finger",-999);g.Initial("Aim",Vector3.zero);g.Initial("Target",-1);g.Initial("Pressure",0f);
             var firstCollider=(Collider)new SerializedObject(manager).FindProperty("fires").GetArrayElementAtIndex(0).FindPropertyRelative("hitCollider").objectReferenceValue;
+            var firstContact=firstCollider.transform.Find("Yangın sunumu/"+YanYanaFirePresentation.FireContactName);
             var enabled=g.Add(new Unity.VisualScripting.OnEnable());
-            g.Set(enabled.trigger,typeof(FirefighterExtinguishManager),"currentAimPoint",manager,g.Call(typeof(Transform),"TransformPoint",firstCollider.transform,new[]{typeof(Vector3)},firstCollider is BoxCollider box?box.center:Vector3.up*.35f).result);
+            g.Set(enabled.trigger,typeof(FirefighterExtinguishManager),"currentAimPoint",manager,firstContact?g.Get(typeof(Transform),"position",firstContact):g.Call(typeof(Transform),"TransformPoint",firstCollider.transform,new[]{typeof(Vector3)},firstCollider is BoxCollider box?box.center:Vector3.up*.35f).result);
             var down=g.Add(new OnPointerDown());g.Bind(down.target,surface);var can=g.Branch(down.trigger,And(g,AtWork(g,"fire"+stage),Is(g,g.Var("Holding"),false)));var p=g.SetVar(can.ifTrue,"Holding",true);p=g.SetVar(p,"Finger",g.Get(typeof(PointerEventData),"pointerId",down.data));AimFromPointer(g,p,down.data,manager);
             var drag=g.Add(new OnDrag());g.Bind(drag.target,surface);can=g.Branch(drag.trigger,And(g,AtWork(g,"fire"+stage),Is(g,g.Var("Finger"),g.Get(typeof(PointerEventData),"pointerId",drag.data))));AimFromPointer(g,can.ifTrue,drag.data,manager);
             var up=g.Add(new OnPointerUp());g.Bind(up.target,surface);var same=g.Branch(up.trigger,Is(g,g.Var("Finger"),g.Get(typeof(PointerEventData),"pointerId",up.data)));p=g.SetVar(same.ifTrue,"Holding",false);g.Do(p,typeof(FirefighterExtinguishManager),"SetSpraying",manager,OneBool,false);
@@ -51,7 +52,8 @@ namespace YanYana.Editor
             p=g.SetVar(p,"IdleSeconds",0f,flow);p=g.SetVar(p,"HintLevel",0,flow);p=g.Active(p,hintPanel,false);p=g.Set(p,typeof(FirefighterExtinguishManager),"currentAimPoint",manager,g.Var("Aim"));p=g.Do(p,typeof(FirefighterExtinguishManager),"SetSpraying",manager,OneBool,true);
             var audio=(AudioSource)new SerializedObject(manager).FindProperty("sprayAudio").objectReferenceValue;
             if(audio){p=g.Set(p,typeof(AudioSource),"volume",audio,g.Call(typeof(Mathf),"Lerp",null,new[]{typeof(float),typeof(float),typeof(float)},.13f,.30f,g.Var("Pressure")).result);p=g.Set(p,typeof(AudioSource),"pitch",audio,g.Call(typeof(Mathf),"Lerp",null,new[]{typeof(float),typeof(float),typeof(float)},1.04f,.97f,g.Var("Pressure")).result);}
-            p=g.Do(p,typeof(FirefighterExtinguishManager),"ApplyWater",manager,new[]{typeof(Vector3),typeof(int),typeof(float)},g.Var("Aim"),g.Var("Target"),g.Call(typeof(Mathf),"Min",null,new[]{typeof(float),typeof(float)},g.Get(typeof(Time),"deltaTime"),.1f).result);
+            var onFire=g.Branch(p,g.Binary<Greater>(g.Var("Target"),-1));
+            g.Do(onFire.ifTrue,typeof(FirefighterExtinguishManager),"ApplyWater",manager,new[]{typeof(Vector3),typeof(int),typeof(float)},g.Var("Aim"),g.Var("Target"),g.Call(typeof(Mathf),"Min",null,new[]{typeof(float),typeof(float)},g.Get(typeof(Time),"deltaTime"),.1f).result);
             p=g.SetVar(active.ifFalse,"Pressure",g.Call(typeof(Mathf),"MoveTowards",null,new[]{typeof(float),typeof(float),typeof(float)},g.Var("Pressure"),0f,g.Binary<ScalarMultiply>(g.Get(typeof(Time),"deltaTime"),14f)).result);g.Do(p,typeof(FirefighterExtinguishManager),"SetSpraying",manager,OneBool,false);
             var late=g.Add(new Unity.VisualScripting.LateUpdate());var aiming=g.Branch(late.trigger,AtWork(g,"fire"+stage));p=PresentFireBody(g,aiming.ifTrue,manager);p=PresentHoseGrip(g,p,manager);p=PresentFireFeet(g,p,manager);PresentWaterJet(g,p,manager,g.Get(typeof(FirefighterExtinguishManager),"currentAimPoint",manager));g.Dirty();
         }
@@ -86,7 +88,8 @@ namespace YanYana.Editor
             var knee=g.Call(typeof(Transform),"TransformPoint",actor,new[]{typeof(Vector3)},new Vector3(.54f,.10f,.20f)).result;
             var floor=g.Call(typeof(Transform),"TransformPoint",actor,new[]{typeof(Vector3)},new Vector3(.80f,.035f,.12f)).result;
             var groundBend=g.Call(typeof(Transform),"TransformPoint",actor,new[]{typeof(Vector3)},new Vector3(1.28f,.035f,-.04f)).result;
-            var end=g.Call(typeof(Transform),"TransformPoint",actor,new[]{typeof(Vector3)},new Vector3(2.2f,.035f,-1.15f)).result;
+            var supply=UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,FindObjectsSortMode.None).FirstOrDefault(t=>t.name=="Pompanın besleme çıkışı");
+            var end=supply?g.Get(typeof(Transform),"position",supply):g.Call(typeof(Transform),"TransformPoint",actor,new[]{typeof(Vector3)},new Vector3(2.2f,.035f,-1.15f)).result;
             p=g.Set(p,typeof(LineRenderer),"positionCount",hose,25);
             for(int i=0;i<25;i++)
             {
@@ -171,7 +174,26 @@ namespace YanYana.Editor
                 g.Call(typeof(Mathf),"Clamp",null,new[]{typeof(float),typeof(float),typeof(float)},g.Get(typeof(Vector3),"x",resolved),points.Min(v=>v.x)-.5f,points.Max(v=>v.x)+.5f).result,
                 g.Call(typeof(Mathf),"Clamp",null,new[]{typeof(float),typeof(float),typeof(float)},g.Get(typeof(Vector3),"y",resolved),points.Min(v=>v.y)+.04f,points.Max(v=>v.y)+.75f).result,
                 g.Call(typeof(Mathf),"Clamp",null,new[]{typeof(float),typeof(float),typeof(float)},g.Get(typeof(Vector3),"z",resolved),points.Min(v=>v.z)-.5f,points.Max(v=>v.z)+.5f).result);
-            var p=g.SetVar(aim.exit,"Aim",bounded);g.SetVar(p,"Target",aim.result);
+            var p=g.SetVar(aim.exit,"Aim",bounded);p=g.SetVar(p,"Target",aim.result);
+            for(int index=0;index<bindings.arraySize;index++)
+            {
+                var collider=(Collider)bindings.GetArrayElementAtIndex(index).FindPropertyRelative("hitCollider").objectReferenceValue;
+                var contact=collider.transform.Find("Yangın sunumu/"+YanYanaFirePresentation.FireContactName);
+                if(!contact)continue;
+                var direct=g.Branch(p,Is(g,g.Var("Target"),index));
+                var center=g.Get(typeof(Transform),"position",contact);
+                var normal=g.Get(typeof(Transform),"forward",camera.transform);
+                var origin=g.Get(typeof(Ray),"origin",ray);var direction=g.Get(typeof(Ray),"direction",ray);
+                var numerator=g.Call(typeof(Vector3),"Dot",null,new[]{typeof(Vector3),typeof(Vector3)},g.Call(typeof(Vector3),"op_Subtraction",null,new[]{typeof(Vector3),typeof(Vector3)},center,origin).result,normal).result;
+                var denominator=g.Call(typeof(Mathf),"Max",null,new[]{typeof(float),typeof(float)},.001f,g.Call(typeof(Vector3),"Dot",null,new[]{typeof(Vector3),typeof(Vector3)},direction,normal).result).result;
+                var projected=g.Call(typeof(Ray),"GetPoint",ray,new[]{typeof(float)},g.Binary<ScalarDivide>(numerator,denominator)).result;
+                float radius=YanYanaFirePresentation.FireContactRadius(collider.transform)*Mathf.Max(collider.transform.lossyScale.x,collider.transform.lossyScale.z);
+                var offset=g.Call(typeof(Vector3),"ClampMagnitude",null,new[]{typeof(Vector3),typeof(float)},g.Call(typeof(Vector3),"op_Subtraction",null,new[]{typeof(Vector3),typeof(Vector3)},projected,center).result,radius).result;
+                var inside=g.Call(typeof(Vector3),"op_Addition",null,new[]{typeof(Vector3),typeof(Vector3)},center,offset).result;
+                // Hit testing stays generous; the jet and splash meet the visible burning fuel.
+                var endpoint=V3(g,g.Get(typeof(Vector3),"x",inside),g.Call(typeof(Mathf),"Clamp",null,new[]{typeof(float),typeof(float),typeof(float)},g.Get(typeof(Vector3),"y",inside),g.Get(typeof(Vector3),"y",center),g.Binary<ScalarSubtract>(g.Get(typeof(Vector3),"y",center),-radius*.25f)).result,g.Get(typeof(Vector3),"z",inside));
+                g.SetVar(direct.ifTrue,"Aim",endpoint);p=direct.ifFalse;
+            }
         }
     }
 }

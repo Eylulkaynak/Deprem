@@ -64,13 +64,15 @@ internal static class MobilePortraitGameView
 
             Type singletonType = typeof(ScriptableSingleton<>).MakeGenericType(sizesType);
             object sizes = singletonType.GetProperty("instance", AllMembers)?.GetValue(null);
+            string activeGroup = BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget).ToString();
+            if (!Enum.IsDefined(groupType, activeGroup)) activeGroup = "Standalone";
             object standaloneGroup = sizesType.GetMethod("GetGroup", AllMembers)?.Invoke(
                 sizes,
-                new[] { Enum.Parse(groupType, "Standalone") });
+                new[] { Enum.Parse(groupType, activeGroup) });
 
             if (standaloneGroup == null)
             {
-                throw new InvalidOperationException("Standalone Game View size group was not found.");
+                throw new InvalidOperationException(activeGroup + " Game View size group was not found.");
             }
 
             int portraitIndex = FindSizeIndex(standaloneGroup, width, height);

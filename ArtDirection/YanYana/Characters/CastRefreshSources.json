@@ -1,0 +1,936 @@
+{
+    "sources": [
+        {
+            "actor": "Ada",
+            "renderer": "Visual/Komsu",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/Interaction/Ada_InteractionSurface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Ada_ClothesAndFace_0.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Efe",
+            "renderer": "Visual/Can",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/Interaction/Efe_InteractionSurface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Efe_ClothesAndFace_0.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Derya",
+            "renderer": "Visual/Anne",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Derya_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Derya_ClothesAndFace_0.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Emre",
+            "renderer": "Visual/Baba",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Emre_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Emre_ClothesAndFace_0.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Yusuf",
+            "renderer": "Visual/Baba",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/Neighbors/Yusuf_CaneSurface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Yusuf_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Idil",
+            "renderer": "Visual/Firefighter",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/Interaction/FirefighterConnectedUniform.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Idil_ClothesAndFace_0.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/Interaction/Idil_ProtectiveGloves.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Idil",
+            "renderer": "İskeleti takip eden itfaiye kolları/Sol kesintisiz kol kumaşı",
+            "mesh": {
+                "path": "Assets/YanYana/Art/Models/FirefighterConnectedLeftForearm.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Art/Materials/FirefighterUniformSleeve.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Art/Materials/FirefighterUniformReflector.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Art/Materials/FirefighterUniformReflectorSilver.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Idil",
+            "renderer": "İskeleti takip eden itfaiye kolları/Sağ kesintisiz kol kumaşı",
+            "mesh": {
+                "path": "Assets/YanYana/Art/Models/FirefighterConnectedRightForearm.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Art/Materials/FirefighterUniformSleeve.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Art/Materials/FirefighterUniformReflector.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Art/Materials/FirefighterUniformReflectorSilver.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Bora",
+            "renderer": "Visual/RescueWorker",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Bora_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Bora_ClothesAndFace_0.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Yardım bekleyen komşu 0",
+            "renderer": "Visual/Anne",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Derya_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Selma_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Yardım bekleyen komşu 1",
+            "renderer": "Visual/Baba",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Emre_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Mert_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Yardım bekleyen komşu 2",
+            "renderer": "Visual/Anne",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Derya_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Gul_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Deniz",
+            "renderer": "Deniz/Deniz_SculptedBody",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Deniz/Deniz.fbx",
+                "id": -9164945964699876961
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Deniz/Materials/Deniz portable approved palette.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Deniz/Materials/Deniz mouth interior.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Deniz/Materials/Deniz teeth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Deniz/Materials/Deniz eyelid crease.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Deniz",
+            "renderer": "Deniz/Deniz_Wardrobe",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Deniz/Deniz.fbx",
+                "id": -8682824284824124351
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Deniz/Materials/Deniz sand canvas cloth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Deniz/Materials/Deniz bag stitched binding.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Aslı",
+            "renderer": "Visual/Anne",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Derya_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Asli_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Ozan",
+            "renderer": "Visual/Baba",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Emre_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Ozan_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Selma",
+            "renderer": "Visual/Anne",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Derya_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Selma_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Mert",
+            "renderer": "Visual/Baba",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Emre_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Mert_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Gül",
+            "renderer": "Gul/Gul_SculptedBody",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Gul/Gul.fbx",
+                "id": -5613664780536929408
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Gul/Materials/Gul portable approved palette.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Gul/Materials/Gul mouth interior.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Gul/Materials/Gul teeth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Gul/Materials/Gul eyelid crease.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Gül",
+            "renderer": "Gul/Gul_Wardrobe",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Gul/Gul.fbx",
+                "id": -151007844736022653
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Gul/Materials/Gul woven long skirt cloth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Gul/Materials/Gul skirt hem.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Cem",
+            "renderer": "Visual/Baba",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Emre_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Deniz_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Nermin",
+            "renderer": "Visual/Anne",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Derya_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Asli_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Orhan",
+            "renderer": "Visual/Baba",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Emre_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Mert_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Suna",
+            "renderer": "Visual/Anne",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ApprovedStyle/Derya_Surface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Gul_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Kemal dede",
+            "renderer": "Kemal/Kemal_SculptedBody",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Kemal/Kemal.fbx",
+                "id": 654355298207328569
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Kemal/Materials/Kemal portable approved palette.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Kemal/Materials/Kemal mouth interior.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Kemal/Materials/Kemal teeth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Kemal/Materials/Kemal eyelid crease.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Kemal dede",
+            "renderer": "Kemal/Kemal_Wardrobe",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Kemal/Kemal.fbx",
+                "id": 9104199386191218245
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Kemal/Materials/Kemal burgundy knitted cloth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Kemal/Materials/Kemal vest ribbing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Ali dede",
+            "renderer": "Visual/Baba",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/Neighbors/Yusuf_CaneSurface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/Neighbors/Yusuf_Clothing.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Mina",
+            "renderer": "Visual/Komsu",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/Interaction/Ada_InteractionSurface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Ada_ClothesAndFace_0.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Can",
+            "renderer": "Visual/Can",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/Interaction/Efe_InteractionSurface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Efe_ClothesAndFace_0.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Elif",
+            "renderer": "Visual/Komsu",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/Interaction/Ada_InteractionSurface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Ada_ClothesAndFace_0.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Arda",
+            "renderer": "Arda/Arda_SculptedBody",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Arda.fbx",
+                "id": 4735369534793618653
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Materials/Efe_0_0.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Materials/Arda mouth interior.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Materials/Arda teeth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Materials/Arda eyelid crease.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Arda",
+            "renderer": "Arda/Arda_Wardrobe",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Arda.fbx",
+                "id": 1783420946582827648
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Materials/Arda portable approved palette.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Lale",
+            "renderer": "Visual/Komsu",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/Interaction/Ada_InteractionSurface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Ada_ClothesAndFace_0.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Umut",
+            "renderer": "Visual/Can",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/Interaction/Efe_InteractionSurface.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ApprovedStyle/Efe_ClothesAndFace_0.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Ece · ailesini bekleyen çocuk",
+            "renderer": "Ece/Ece_SculptedBody",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Ece.fbx",
+                "id": 2318755033725610656
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ada_0_0.001.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece mouth interior.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece teeth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece eyelid crease.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Ece · ailesini bekleyen çocuk",
+            "renderer": "Ece/Ece_Wardrobe",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Ece.fbx",
+                "id": -1474722257507325785
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Efe_0_0.001.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece soft plum denim cloth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece skirt hem stitching.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece pigtail painted curls.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Aylin · Ece’nin annesi",
+            "renderer": "Aylin/Aylin_SculptedBody",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Aylin/Aylin.fbx",
+                "id": 3976771452010018994
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Aylin/Materials/Ada_0_0.001.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Aylin/Materials/Aylin mouth interior.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Aylin/Materials/Aylin teeth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Aylin/Materials/Aylin eyelid crease.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Zeynep · aile danışma görevlisi",
+            "renderer": "Zeynep/Zeynep_SculptedBody",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Zeynep/Zeynep.fbx",
+                "id": 5843750528535875490
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Zeynep/Materials/Zeynep portable approved palette.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Zeynep/Materials/Zeynep mouth interior.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Zeynep/Materials/Zeynep teeth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Zeynep/Materials/Zeynep eyelid crease.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Eren · sokak güvenlik görevlisi",
+            "renderer": "Eren/Eren_SculptedBody",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Eren.fbx",
+                "id": -4673720081715595079
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Materials/Emre_0_0.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Materials/Eren mouth interior.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Materials/Eren teeth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Materials/Eren eyelid crease.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Eren · sokak güvenlik görevlisi",
+            "renderer": "Eren/Eren_Wardrobe",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Eren.fbx",
+                "id": 7964665675978376093
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Materials/Eren ochre safety cloth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Materials/Eren navy binding.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Materials/Eren woven silver tape.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Materials/Eren ochre stitching.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Materials/Eren reinforced orange cloth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Eren/Materials/Eren cream ID patch.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Mina",
+            "renderer": "Cast visual/Ece_SculptedBody",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Ece.fbx",
+                "id": 2318755033725610656
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ada_0_0.001.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece mouth interior.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece teeth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece eyelid crease.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Mina",
+            "renderer": "Cast visual/Ece_Wardrobe",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Ece.fbx",
+                "id": -1474722257507325785
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Efe_0_0.001.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece soft plum denim cloth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece skirt hem stitching.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Ece/Materials/Ece pigtail painted curls.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Umut",
+            "renderer": "Cast visual/Arda_SculptedBody",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Arda.fbx",
+                "id": 4735369534793618653
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Materials/Efe_0_0.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Materials/Arda mouth interior.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Materials/Arda teeth.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Materials/Arda eyelid crease.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Umut",
+            "renderer": "Cast visual/Arda_Wardrobe",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Arda.fbx",
+                "id": 1783420946582827648
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/ResidentWorkshop/Arda/Materials/Arda portable approved palette.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Ece · ailesini bekleyen çocuk",
+            "renderer": "Ece/Closed neck and hood lining",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/RefreshedCast/Ece/NeckLining.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/RefreshedCast/Ece/NeckSkin.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/RefreshedCast/Ece/HoodLining.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Mina",
+            "renderer": "Cast visual/Closed neck and hood lining",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/RefreshedCast/Mina/NeckLining.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/RefreshedCast/Mina/NeckSkin.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/RefreshedCast/Mina/HoodLining.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Arda",
+            "renderer": "Arda/Closed sweater collar",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/RefreshedCast/Arda/CollarLining.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/RefreshedCast/Arda/CollarSkin.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/RefreshedCast/Arda/SweaterInner.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "actor": "Park sakini · Umut",
+            "renderer": "Cast visual/Closed sweater collar",
+            "mesh": {
+                "path": "Assets/YanYana/Characters/RefreshedCast/Umut/CollarLining.asset",
+                "id": 4300000
+            },
+            "materials": [
+                {
+                    "path": "Assets/YanYana/Characters/RefreshedCast/Umut/CollarSkin.mat",
+                    "id": 2100000
+                },
+                {
+                    "path": "Assets/YanYana/Characters/RefreshedCast/Umut/SweaterInner.mat",
+                    "id": 2100000
+                }
+            ],
+            "enabled": true
+        }
+    ]
+}

@@ -56,6 +56,7 @@ public static partial class StoryFiretruckRunnerSceneBuilder
         settings.FindProperty("minigameId").stringValue = "firetruck-runner";
         settings.FindProperty("displayName").stringValue = "ACİL ROTA • SONSUZ SÜRÜŞ";
         settings.FindProperty("externalResultOnly").boolValue = true;
+        settings.FindProperty("hubSceneName").stringValue = "Deprem_App";
         settings.FindProperty("progressManager").objectReferenceValue = progress;
         settings.ApplyModifiedPropertiesWithoutUndo();
         manager.resultReporter = reporter;
@@ -251,8 +252,11 @@ public static partial class StoryFiretruckRunnerSceneBuilder
         Asset(Town+"/SM_Veh_Firetruck_01.fbx","FiretruckVisual",m.truck,m.truck.position,new Vector3(2.55f,2.6f,5.7f),Vector3.zero);
         for(int side=-1;side<=1;side+=2)
         {
-            var lightGo=Ball(m.truck,"EmergencyBeacon",new Vector3(side*.5f,2.65f,.85f),new Vector3(.34f,.15f,.28f),side<0?orange:teal);
-            var l=lightGo.AddComponent<Light>();l.type=LightType.Point;l.range=4;l.color=side<0?Hex("#FF6252"):Hex("#43B9FF");l.shadows=LightShadows.None;
+            var lamp = Child(m.truck, "EmergencyBeacon");
+            lamp.localPosition = new Vector3(side * .5f, 2.65f, .85f);
+            var l = lamp.gameObject.AddComponent<Light>();
+            l.type = LightType.Point; l.range = 2.2f; l.color = side < 0 ? Hex("#FF6252") : Hex("#43B9FF");
+            l.shadows = LightShadows.None;
             if(side<0)m.redBeacon=l;else m.blueBeacon=l;
         }
         m.shieldVisual=Child(m.truck,"ShieldEffect").gameObject;
@@ -292,12 +296,7 @@ public static partial class StoryFiretruckRunnerSceneBuilder
         AssetDatabase.Refresh();
         var stage=m.transform.root.Find("ApoPortraitStudio");
         if(stage!=null)Object.DestroyImmediate(stage.gameObject);
-        var image=m.guidePanel.transform.Find("Live3DApo");
-        if(image!=null)Object.DestroyImmediate(image.gameObject);
         BuildApo(m.transform.root,m);
-        var oldWindow=m.guidePanel.transform.Find("PortraitWindow");
-        if(oldWindow!=null)Object.DestroyImmediate(oldWindow.gameObject);
-        PlaceGuidePortrait(m,m.guidePanel.GetComponentInChildren<UnityEngine.UI.RawImage>(true));
         EditorUtility.SetDirty(m);
         EditorSceneManager.MarkSceneDirty(m.gameObject.scene);
         EditorSceneManager.SaveScene(m.gameObject.scene);
@@ -376,8 +375,7 @@ public static partial class StoryFiretruckRunnerSceneBuilder
         camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(0,0,0,0);camera.cullingMask=1<<30;camera.targetTexture=rt;camera.depth=-2;
         var light=Child(stage,"PortraitLight");light.localRotation=Quaternion.Euler(34,-28,0);
         var lamp=light.gameObject.AddComponent<Light>();lamp.type=LightType.Directional;lamp.intensity=.85f;lamp.color=Cream;lamp.cullingMask=1<<30;
-        var face=Rect(m.guidePanel.transform,"Live3DApo",Vector2.one*.5f,Vector2.one*.5f,new Vector2(-327,5),new Vector2(153,153));
-        var raw=face.gameObject.AddComponent<RawImage>();raw.texture=rt;raw.raycastTarget=false;
+        camera.enabled=false;
     }
     private static AnimatorController MakeApoAnimation(GameObject actor)
     {

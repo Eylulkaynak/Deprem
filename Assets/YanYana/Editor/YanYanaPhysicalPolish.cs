@@ -142,7 +142,8 @@ namespace YanYana.Editor
                 string key=branch.Key;Vector3 point=key=="flashlight"?anchors["Anchor_FlashlightWork"].position:key=="bag"?anchors["Anchor_BagWork"].position:key=="radio"?anchors["Anchor_RadioWork"].position:key=="map"?anchors["Anchor_FamilyMap"].position:key=="family"?familyDesk.transform.position:key=="relief"?aidCenter+new Vector3(-1,.02f,-.3f):key=="aid"?aidCenter+new Vector3(-2.2f,1.75f,2.15f):key=="hose"?street["Idil"].position+new Vector3(.7f,.12f,-.5f):key.StartsWith("fire")?fireStands[int.Parse(key.Substring(4))]+new Vector3(0,.5f,-2.2f):anchors["Anchor_Comfort"].position;
                 object target=point;
                 if(key=="sibling")target=g.Get(typeof(Transform),"position",physicalItems["SiblingHandCue"].transform);
-                if(key=="intro"||key=="introDrop")target=g.Get(typeof(Transform),"position",physicalItems["IntroKit"].transform);
+                if(key=="intro")target=g.Call(typeof(Transform),"TransformPoint",physicalItems["IntroKit"].transform,new[]{typeof(Vector3)},YanYanaIntroHandSeams.GripLocal(true,0)).result;
+                if(key=="introDrop")target=g.Get(typeof(Transform),"position",physicalItems["IntroKit"].transform);
                 if(key.StartsWith("supply"))target=anchors["Anchor_RadioWork"].position+new Vector3(0,.15f,-.1f);
                 if(key=="relief")target=aidCenter+new Vector3(0,.07f,2.3f);
                 if(key=="bagfit")

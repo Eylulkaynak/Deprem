@@ -1,7 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
 <linker>
+  <assembly fullname="Unity.RenderPipelines.Universal.Runtime">
+    <type fullname="UnityEngine.Rendering.Universal.UniversalAdditionalCameraData">
+      <method name="SetRenderer" />
+    </type>
+  </assembly>
+  <assembly fullname="UnityEngine.AnimationModule">
+    <type fullname="UnityEngine.Animator">
+      <method name="SetBool" />
+      <method name="Play" />
+    </type>
+    <type fullname="UnityEngine.AnimationClip">
+      <method name="SampleAnimation" />
+    </type>
+  </assembly>
+  <assembly fullname="UnityEngine.ParticleSystemModule">
+    <type fullname="UnityEngine.ParticleSystem">
+      <method signature="System.Void Stop(System.Boolean,UnityEngine.ParticleSystemStopBehavior)" />
+      <method signature="System.Void Play(System.Boolean)" />
+      <method signature="System.Void Emit(System.Int32)" />
+    </type>
+  </assembly>
   <assembly fullname="Assembly-CSharp">
     <type fullname="Deprem.Minigames.FirefighterExtinguishManager" preserve="all" />
     <type fullname="Deprem.Story.StorySiblingFollower" preserve="all" />
     <type fullname="Deprem.Story.StoryPlayerMovement" preserve="all" />
+    <type fullname="Deprem.Accessibility.ReadingFreeYanYanaGuide" preserve="all" />
   </assembly>
 </linker>

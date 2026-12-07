@@ -65,12 +65,11 @@ namespace Deprem.Learning
     [Serializable] public sealed class FamilyGuardian { public string id, name, linkedAt; }
     [Serializable] public sealed class FamilyGuardiansResponse { public FamilyGuardian[] guardians = Array.Empty<FamilyGuardian>(); }
     [Serializable] public sealed class FamilyPairCode { public string code, expiresAt; }
-    [Serializable] public sealed class FamilyVerificationRequest { public string email, country; }
-    [Serializable] public sealed class FamilyAuthRequest { public string email, password; }
+    [Serializable] public sealed class FamilyAuthRequest { public string email, password, name; }
     [Serializable] public sealed class FamilySession { public string token, email, name, expiresAt; public bool verified; }
-    [Serializable] public sealed class FamilyApprovalRequest { public string scope; public int noticeVersion = 1; }
+    [Serializable] public sealed class FamilyApprovalRequest { public string scope, emailCode; public int noticeVersion = 2; public bool confirmed; }
     [Serializable] public sealed class FamilyCodeRequest { public string code; }
-    [Serializable] public sealed class FamilyOk { public bool ok; public string id, updatedAt; }
+    [Serializable] public sealed class FamilyOk { public bool ok; public string id, updatedAt; public int noticeVersion; }
     [Serializable] public sealed class FamilyError { public string error, message; }
     public sealed class FamilyResponse<T> where T : class
     {
@@ -118,6 +117,7 @@ namespace Deprem.Learning
         public string profileId, token, lastSyncUtc = "";
         public bool enabled, pendingStop;
         public int consentVersion;
+        public bool HasProgressPermission => consentVersion == 1 || consentVersion == 2;
         public string permissionId;
         [NonSerialized] public string uploadedJson, syncError;
         [NonSerialized] public float retryAfter;

@@ -56,7 +56,7 @@ namespace YanYana.Editor
             if(EditorApplication.timeSinceStartup>=nativeSprayUntil)
             {
                 QueueSpray(EventType.MouseUp);nativeSprayIndex++;
-                if(nativeSprayIndex>=3)
+                if(nativeSprayIndex>=nativeManager.FireCount)
                 {
                     File.WriteAllText("ClientExports/YanYana/Reports/physical-native-spray.txt","Unity Editor queued Game View mouse input, no ApplyWater calls. Success="+nativeManager.IsSuccessful+" stage="+Variables.Object(Flow).Get("FireStage")+" heldFrames="+nativeHeldFrames+" aim="+nativeManager.CurrentAimPoint);
                     EditorApplication.update-=NativeSprayTick;return;
@@ -68,13 +68,14 @@ namespace YanYana.Editor
         [MenuItem("Tools/Yan Yana/QA/Physical Aid Fixture")]
         static void AidFixture(){Fixture(6,Find("Street_Aid").transform.position+Vector3.forward*.9f);Click(Find("Bora"));}
         [MenuItem("Tools/Yan Yana/QA/Physical Aid Routing Test")]
-        static void AidTest()
+        static void AidTest() => VerifyAidRouting(result => File.WriteAllText("ClientExports/YanYana/Reports/physical-aid-routing.txt",result));
+        static void VerifyAidRouting(Action<string> record)
         {
-            var at=Find("Street_Aid").transform.position;var places=new[]{at+new Vector3(-3,1.75f,.05f),at+new Vector3(0,1.75f,-1.4f),at+new Vector3(3,1.75f,.05f)};
+            var places=Enumerable.Range(0,3).Select(i=>Find("İhtiyaç simgesi "+i).transform.position).ToArray();
             var token=Find("Taşınan ihtiyaç işareti 0");Drag(token,places[1]);bool wrong=(int)Variables.Object(Flow).Get("VisitorHelped0")==0;
             for(int i=0;i<3;i++)Drag(Find("Taşınan ihtiyaç işareti "+i),places[i]);
             bool all=Enumerable.Range(0,3).All(i=>(int)Variables.Object(Flow).Get("VisitorHelped"+i)==1);
-            File.WriteAllText("ClientExports/YanYana/Reports/physical-aid-routing.txt","Isolated aid fixture; actual pointer handlers. Wrong destination rejected="+wrong+"; three correct routes="+all);
+            record("Wrong destination rejected="+wrong+"; three correct routes="+all);
             if(!wrong||!all)throw new InvalidOperationException("Aid routing failed.");
         }
         [MenuItem("Tools/Yan Yana/QA/Physical Relief Test")]
@@ -109,7 +110,7 @@ namespace YanYana.Editor
         [MenuItem("Tools/Yan Yana/QA/Physical Radio")]
         static void Radio()=>Click(Find("Ayarlanabilir radyo"));
         [MenuItem("Tools/Yan Yana/QA/Physical Radio Test")]
-        static void RadioTest(){var dial=Find("Frekans düğmesi");Drag(dial,dial.transform.position+new Vector3(.1f,0,.173205f));if((int)Variables.Object(Flow).Get("RadioReady")!=1)throw new InvalidOperationException("Radio tuning at120 degrees failed.");}
+        static void RadioTest(){var dial=Find("Frekans düğmesi");Drag(dial,RadioDragDestination(dial));if((int)Variables.Object(Flow).Get("RadioReady")!=1)throw new InvalidOperationException("Radio tuning at120 degrees failed.");}
         [MenuItem("Tools/Yan Yana/QA/Physical Map")]
         static void Map()=>Click(Find("Ailecek denenen resimli mahalle planı"));
         [MenuItem("Tools/Yan Yana/QA/Physical Map Test")]

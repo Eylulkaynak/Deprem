@@ -101,7 +101,7 @@ namespace YanYana.Editor
             foreach (var f in WaitPhysical(() => Flow != old && Find("Yan Yana · başlangıç").activeSelf, "Saved game menu")) yield return f;
             foreach (var f in FramesFor(1f)) yield return f; InterfaceButton("Continue", true);
             foreach (var f in WaitPhysical(() => ReadyIn(""), "Continue saved adventure")) yield return f;
-            if (State("IntroDone") != 0) throw new InvalidOperationException("UI changed an unfinished adventure decision.");
+            if (State("IntroDone") != 1 || State("FamilyPlan") != 0) throw new InvalidOperationException("Resuming changed the initial preparation checkpoint.");
             YanYanaQA.SetGameView(540, 960);
         }
     }

@@ -38,8 +38,8 @@ namespace YanYana.Editor
         static IEnumerable<object> SiblingSupportSequence()
         {
             var old=Flow;New();yield return null;foreach(var f in WaitPhysical(()=>Flow!=old&&ReadyIn(""),"Fresh adventure"))yield return f;
-            foreach(var f in IntroCarrySequence(true,false))yield return f;
-            BeginBridge();foreach(var f in WaitPhysical(()=>ReadyIn("bridge"),"Toy bridge"))yield return f;BridgeTest();foreach(var f in WaitPhysical(()=>State("Phase")==1&&ReadyIn(""),"Quake begins"))yield return f;
+            foreach(var f in EnterFamilyPreparation())yield return f;
+            FinishPreparation();foreach(var f in WaitPhysical(()=>State("Phase")==1&&ReadyIn(""),"Quake begins"))yield return f;
             foreach(var f in PhysicalCoverSequence())yield return f;
             Click(Find("Efe"));foreach(var f in WaitPhysical(()=>ReadyIn("sibling"),"Listen to Efe"))yield return f;Capture();
             foreach(var f in FramesFor(.6f))yield return f;

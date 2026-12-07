@@ -295,10 +295,10 @@ namespace YanYana.Editor
                 }
                 string title = new[] { "SU VE DİNLENME", "SAĞLIK EKİBİ", "AİLE BULUŞMA" }[i];
                 foreach (var t in world.Cast<Transform>().Where(t => t.name == title)) t.gameObject.SetActive(false);
-                var board = Shape("Yardım başlığı · çift yüzlü levha", root, new Vector3(0, 2.03f, .87f), new Vector3(1.92f, .30f, .075f), "ND_Sign"); p = g.Set(p, typeof(Renderer), "enabled", board.GetComponent<Renderer>(), supportsVisible);
+                var board = Shape("Yardım başlığı · çift yüzlü levha", root, new Vector3(0, 2.33f, .87f), new Vector3(1.92f, .30f, .075f), "ND_Sign"); p = g.Set(p, typeof(Renderer), "enabled", board.GetComponent<Renderer>(), supportsVisible);
                 foreach (int side in new[] { -1, 1 })
                 {
-                    var label = Group("Okunur yardım başlığı " + side, root, new Vector3(0, 2.03f, .87f + side * .041f)).gameObject.AddComponent<TextMeshPro>();
+                    var label = Group("Okunur yardım başlığı " + side, root, new Vector3(0, 2.33f, .87f + side * .041f)).gameObject.AddComponent<TextMeshPro>();
                     label.font = font; label.text = title; label.fontSize = 2.1f; label.enableAutoSizing = true; label.fontSizeMin = 1.4f; label.fontSizeMax = 2.1f; label.alignment = TextAlignmentOptions.Center; label.color = materials["ND_SignWhite"].color; label.rectTransform.sizeDelta = new Vector2(1.85f, .27f); label.transform.localRotation = Quaternion.Euler(0, side < 0 ? 0 : 180, 0);
                     p = g.Set(p, typeof(Renderer), "enabled", label.GetComponent<Renderer>(), supportsVisible);
                 }

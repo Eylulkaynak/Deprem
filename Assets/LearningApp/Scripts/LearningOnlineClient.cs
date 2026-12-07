@@ -125,8 +125,7 @@ namespace Deprem.Learning
     // Owns requests independently of page/game coroutines, which ResetPage stops.
     public sealed class LearningOnlineClient : MonoBehaviour
     {
-        [Serializable] private sealed class FriendRequest { public string code, playerId; public bool accept; }
-        [Serializable] private sealed class RoomRequest { public string gameId, friendId, requestId, code; public bool adult; }
+        [Serializable] private sealed class RoomRequest { public string gameId, requestId, code; public bool adult; }
         [Serializable] private sealed class ActionRequest { public OnlineAction[] events; }
         [Serializable] private sealed class ErrorResponse { public string error; }
 
@@ -276,15 +275,11 @@ namespace Deprem.Learning
             if (Busy) { LastError = "Bağlantı işlemi sürüyor. Biraz sonra tekrar dene."; Changed?.Invoke(); return; }
             StartCoroutine(Request<OnlineSnapshot>("POST", path, payload, snapshot => { Apply(snapshot); completed?.Invoke(); }));
         }
-        public void AddFriend(string code) => Mutate("/v1/friends/request", new FriendRequest { code = code });
-        public void Respond(string player, bool accept) => Mutate("/v1/friends/respond", new FriendRequest { playerId = player, accept = accept });
-        public void RemoveFriend(string player) => Mutate("/v1/friends/remove", new FriendRequest { playerId = player });
-        public void CreateRoom(LearningLevel level, string friend = null) => Mutate("/v1/rooms", new RoomRequest { gameId = level.id, adult = level.adult, friendId = friend, requestId = Guid.NewGuid().ToString("N") });
+        public void CreateRoom(LearningLevel level) => Mutate("/v1/rooms", new RoomRequest { gameId = level.id, adult = level.adult, requestId = Guid.NewGuid().ToString("N") });
         public void Join(string code) => Mutate("/v1/rooms/join", new RoomRequest { code = code });
         public void Ready() { if (Room != null) Mutate("/v1/rooms/" + Room.id + "/ready"); }
         public void Leave(Action completed) { if (Room != null) Mutate("/v1/rooms/" + Room.id + "/leave", null, completed); else completed?.Invoke(); }
         public void Acknowledge(Action completed) { if (Room != null) Mutate("/v1/rooms/" + Room.id + "/ack", null, completed); else completed?.Invoke(); }
-        public void Decline(string room) => Mutate("/v1/rooms/" + room + "/decline");
         public void QueueAction(string key, string target = "", int index = 0)
         {
             if (Room == null || Room.Terminal) return;

@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from Services.Family.server import QuietHandler, ThreadedServer
-from Services.Family.verification_fixture import TestMailbox, activate_in_browser
+from Services.Family.verification_fixture import TestMailbox
 from Services.Mobile.server import MobileApplication
 
 
@@ -49,8 +49,10 @@ def main():
             for file in source.iterdir():
                 if file.is_file():
                     copy(file, project / "Assets/LearningApp" / directory / file.name)
-        for name in ("FamilyStyles.uss", "LearningStyles.uss"):
-            copy(ROOT / "Assets/LearningApp/Resources/LearningApp" / name, project / "Assets/LearningApp/Resources/LearningApp" / name)
+        resources = ROOT / "Assets/LearningApp/Resources/LearningApp"
+        for item in resources.iterdir():
+            if item.is_file():
+                copy(item, project / "Assets/LearningApp/Resources/LearningApp" / item.name)
     for name in ("Scripts", "Resources", "Scenes"):
         source = ROOT / "Assets/LearningApp" / name
         if not args.reuse:
@@ -82,6 +84,13 @@ def main():
         "ProjectSettings/ProjectSettings.asset",
     ):
         copy(ROOT / relative, project / relative)
+    # The isolated family scene does not load the 3D story. Compile the same scene predicate
+    # used by LearningGameBridge without importing the unrelated story's audio, UI and scenes.
+    router = (ROOT / "Assets/Esik3D/Original/Scripts/Core/GameSceneRouter.cs").read_text(encoding="utf-8-sig")
+    predicate = next(line.strip() for line in router.splitlines() if "public static bool IsGameScene(Scene scene) =>" in line)
+    (project / "Assets/FamilyTestSceneRouter.cs").write_text(
+        "using System; using UnityEngine.SceneManagement;\nnamespace AfetUyanisi.Core { public static class GameSceneRouter { "
+        + predicate + " } }\n", encoding="utf-8")
     build_settings = """%YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
 --- !u!1045 &1
@@ -121,18 +130,18 @@ EditorBuildSettings:
     app = MobileApplication(database)
     email = "ui-" + uuid.uuid4().hex + "@example.test"
     password = uuid.uuid4().hex
-    mailbox = TestMailbox()
-    def open_test_mail(recipient, reference):
-        assert recipient == email and mailbox.sent[-1][1] == "CY"
-        activate_in_browser(app.family, reference, "Derya", password)
-    mailbox.on_delivery = open_test_mail
-    app.family.verifier = mailbox
+    mailbox_path = folder / ("mailbox-" + uuid.uuid4().hex)
+    mailbox_path.mkdir()
+    def save_test_code(recipient, scope, code):
+        assert recipient == email
+        (mailbox_path / scope).write_text(code, encoding="ascii")
+    app.family.mailer = TestMailbox(on_delivery=save_test_code)
     with make_server("127.0.0.1", 0, app, ThreadedServer, QuietHandler) as service:
         worker = threading.Thread(target=service.serve_forever, daemon=True)
         worker.start()
         try:
             environment["DEPREM_FAMILY_TEST_URL"] = f"http://127.0.0.1:{service.server_port}"
-            environment.update(DEPREM_TEST_PARENT=email, DEPREM_TEST_PASSWORD=password)
+            environment.update(DEPREM_TEST_PARENT=email, DEPREM_TEST_PASSWORD=password, DEPREM_TEST_MAILBOX=str(mailbox_path))
             command = [args.unity, "-batchmode", "-projectPath", str(project), "-runTests", "-testPlatform", "EditMode",
                        "-testFilter", "Deprem.Learning.Tests.LearningFamilyTests;Deprem.Learning.Tests.LearningFamilyIntegrationTests;Deprem.Learning.Tests.LearningOnlineTests",
                        "-testResults", str(result_file), "-logFile", str(log_file)]
@@ -145,6 +154,7 @@ EditorBuildSettings:
         finally:
             service.shutdown()
             worker.join(timeout=10)
+            shutil.rmtree(mailbox_path)
     reports = args.reports or ROOT / "ClientExports/DepremApp/Family"
     reports.mkdir(parents=True, exist_ok=True)
     if result_file.exists():

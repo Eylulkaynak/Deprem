@@ -64,7 +64,7 @@ namespace YanYana.Editor
             rolePanel = Panel("Karakter geçişi", safeRect, new Vector2(.08f, .44f), new Vector2(.92f, .65f), Vector2.zero, Vector2.zero, Paper).gameObject;
             roleBannerText = Label("Şimdi İdil", rolePanel.transform, Vector2.zero, Vector2.one, new Vector2(20, 20), new Vector2(-20, -20), 38, Ink, TextAlignmentOptions.Center); rolePanel.SetActive(false);
             titlePanel = Panel("Yan Yana · başlangıç", safeRect, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(.96f, .93f, .84f, .95f)).gameObject;
-            Label("DEPREM", titlePanel.transform, new Vector2(.06f, .57f), new Vector2(.94f, .91f), Vector2.zero, Vector2.zero, 84, Ink, TextAlignmentOptions.Center);
+            Label("YAN YANA", titlePanel.transform, new Vector2(.06f, .57f), new Vector2(.94f, .91f), Vector2.zero, Vector2.zero, 84, Ink, TextAlignmentOptions.Center);
             Label("Birlikte hazırlanalım.\nBirlikte yol bulalım.", titlePanel.transform, new Vector2(.1f, .46f), new Vector2(.9f, .57f), Vector2.zero, Vector2.zero, 28, Ink, TextAlignmentOptions.Center);
             var duo = Rect("Ada ve Efe", titlePanel.transform, new Vector2(.14f, .3f), new Vector2(.86f, .47f), Vector2.zero, Vector2.zero);
             for (int i = 0; i < 2; i++)

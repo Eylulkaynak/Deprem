@@ -4,46 +4,18 @@ Uygulamada **Arkadaşlar** sekmesi ve Oyunlar ekranında **Arkadaşınla yarış
 
 ## Oyuncu akışı
 
-1. Arkadaşlar sekmesini aç; hesabın seçili yerel profile göre otomatik bağlanır.
+1. Doğrulanmış veli, panelinden **Arkadaş yarışlarına izin ver** seçeneğini onaylar. İzin bu cihazdaki profile uygulanabilir. Başka bir cihaz için 10 karakterli kod Arkadaşlar ekranında girilir.
 2. Arkadaş kodunu paylaş veya arkadaşının koduyla istek gönder. Karşı taraf isteği kabul eder.
 3. Arkadaşındaki **Yarışa davet et** düğmesiyle bir oyun seç. Alternatif olarak **Yarış** ekranından oda aç ve oda kodunu paylaş.
 4. İkiniz de **Hazırım** düğmesine basın. Aynı sunucu turu ve beş saniyelik geri sayımla oyun başlar.
 5. Oynarken rakibin puanı ve ilerlemesi güncellenir. Önce puan, eşit puanda sunucunun kaydettiği bitirme süresi sonucu belirler; 0,1 saniye içindeki eşit sonuçlar beraberliktir.
 6. **Sıralama** ekranında herkesi veya arkadaşlarını; tüm zamanları veya son yedi günü; bütün oyunları veya tek oyunu seçebilirsin. Çocuk/yetişkin sonuçları ayrıdır. Her oyun için en iyi tamamlanmış yarış puanı toplanır; aynı oyunu tekrar oynamak toplam puanı şişirmez.
 
-**Bu cihazdaki aile profilleri** düğmesi eski yerel profil seçicisini açar. Dersler, hazırlık planları ve kişisel bilgiler çevrimiçi API'ye yüklenmez. Sunucuya oyuncu adı ve oyun hamleleri gönderilir.
+**Profilim → Ses ve profil ayarları → Yarış hesabımı sil** oyuncunun sunucu hesabını ve ilişkili kayıtlarını kaldırır. Dersi ve yerel hazırlık planını etkilemez. Yarış hizmetine profil adı gitmez. Sunucu rastgele bir takma ad verir.
 
-## Bu bilgisayarda başlatma
+## Yerel ve canlı sunucu
 
-Proje kökünden PowerShell:
-
-```powershell
-./Tools/LearningApp/Online/start-online.ps1
-```
-
-Python 3.11+ yeterlidir; yerel çalışmada ek Python paketi gerekmez. Sunucu arka planda `127.0.0.1:8765` üzerinde çalışır. Unity'de `Tools > Deprem App > Open Native App` ve Play ile aç. Varsayılan istemci adresi bu yerel sunucudur.
-
-Yerel veritabanı `Tools/LearningApp/Online/data/online.sqlite3`, günlük ve PID dosyaları aynı `data` klasöründedir; Git'e dahil edilmez. Unity hesap bilgisi `learning-progress-v1.json` yanındaki `learning-online-v1.json` dosyasına yazılır. Her yerel profil ve sunucu adresi ayrı hesap kullanır. Bu dosyanın silinmesi önceki çevrimiçi hesaba erişimi kaybettirir; taşıma/yedekleme sırasında koru.
-
-Aynı ağda iki geliştirme istemcisi için:
-
-```powershell
-./Tools/LearningApp/Online/start-online.ps1 -BindAddress 0.0.0.0
-```
-
-Her iki istemcide **Arkadaşlar > Bağlantı ayarı** üzerinden sunucu bilgisayarının LAN adresini, örneğin `http://192.168.1.20:8765`, gir. İşletim sisteminin güvenlik duvarında bu bağlantıya izin verilmesi gerekebilir. `localhost` farklı cihazlarda farklı bilgisayarlara işaret eder. HTTP bağlantıları Unity Editor ve geliştirme derlemelerine açıktır; yayın derlemesi HTTPS adresi kullanır.
-
-## İnternet üzerinden yayın
-
-Bu çalışma herkese açık bir sunucuya dağıtım yapmaz. Farklı ağlardaki oyuncuların bağlanması için internetten erişilen kalıcı bir HTTPS sunucusu gerekir. İstemci varsayılanını `Assets/LearningApp/Resources/LearningApp/OnlineConfig.json` içindeki `baseUrl` alanından ayarla; cihazdaki Bağlantı ayarı bu varsayılanı değiştirebilir.
-
-Linux sunucusunda Docker kurulumu:
-
-```sh
-docker compose -f Tools/LearningApp/Online/compose.yaml up -d --build
-```
-
-Compose, SQLite verisini `online-data` biriminde tutar ve portu yalnız sunucu loopback adresine açar. HTTPS reverse proxy'yi `127.0.0.1:8765` adresine yönlendir. Sağlık kontrolü `GET /health` sonucunda `service: deprem-online` ve `version: 1` döner. Konteyner tek Gunicorn worker ve sekiz thread kullanır; SQLite işlemleri bir süreç içindeki kilitle seri yapılır. Birden fazla worker/replica için önce paylaşımlı veritabanı ve oda eşzamanlaması eklenmelidir.
+Proje kökünde `python -m Services.Mobile.server --dev --database .codex_tmp/mobile-local.sqlite3` komutu iki API’yi `127.0.0.1:8787` üzerinden açar. Mobil üretim ayarı Unity’de **Tools → Deprem App → Family → Service Configuration** menüsünden kaydedilir. Mağaza sürümünde oyuncu sunucu adresi değiştiremez. [Kurulum ve işletim](../Services/Mobile/README.md)
 
 ## Yarış ve bağlantı kuralları
 
@@ -70,10 +42,10 @@ Unity EditMode filtreleri: `Deprem.Learning.Tests.LearningOnlineTests` ve mevcut
 Unity çalışma zamanı kontrolü için önce ayrı test sunucusunu başlat:
 
 ```powershell
-./Tools/LearningApp/Online/start-online.ps1 -Port 8766 -DatabasePath .codex_tmp/learning-online/runtime.sqlite3
+python -m Services.Mobile.server --dev --database .codex_tmp/learning-online/runtime.sqlite3
 ```
 
-Sonra Play modundayken `Tools > Deprem App > Review > Run Online Verification` menüsünü seç. Kontrol, test sunucusu `127.0.0.1:8766` ve ayrı geçici kayıtlarla iki Unity HTTP istemcisini çalıştırır; kullanıcının eğitim kaydını ve canlı veritabanını kullanmaz.
+Otomasyon için `python Tools/LearningApp/verify-family.py` komutu kendi sunucusu ve sentetik velisini hazırlar. Ayrı uzun yarış denetimi için Editor’ı yerel test sunucusunun `DEPREM_FAMILY_TEST_URL`, doğrulanmış test velisinin `DEPREM_TEST_PARENT` ve `DEPREM_TEST_PASSWORD` değerleriyle başlatın. Play modunda **Tools → Deprem App → Review → Run Online Verification** menüsünü açın.
 
 ### 5 Ekim 2026 sonucu
 

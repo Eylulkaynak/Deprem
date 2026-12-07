@@ -22,7 +22,7 @@ namespace YanYana.Editor
         {
             Fixture(7,Find("Street_Aid").transform.position+Vector3.forward*1.4f);Find("Senin yolun · neden ve sonuç").SetActive(false);
             foreach(int index in new[]{1,2,3,4})Find("Buluşma yolu "+index).SetActive(false);
-            var vars=Variables.Object(Flow);vars.Set("FamilyPlan",finalRoute==1||finalRoute==2?1:0);vars.Set("FacadeReported",finalRoute==1?1:0);vars.Set("FireAssisted",0);vars.Set("NeighborTogether",finalRoute==1||finalRoute==3?1:0);vars.Set("FinalStep",0);vars.Set("Ending",0);vars.Set("Reunited",0);vars.Set("InfoVerified",1);
+            var vars=Variables.Object(Flow);vars.Set("FamilyPlan",finalRoute==1||finalRoute==2?1:0);vars.Set("FacadeReported",1);vars.Set("FireAssisted",finalRoute==1?1:0);vars.Set("NeighborTogether",finalRoute==1||finalRoute==3?1:0);vars.Set("FinalStep",0);vars.Set("Ending",0);vars.Set("Reunited",0);vars.Set("InfoVerified",1);
             finalStarted=lastFinalAction=EditorApplication.timeSinceStartup;CustomEvent.Trigger(Flow,"BeginReunion");
         }
         static void ReunionTick()

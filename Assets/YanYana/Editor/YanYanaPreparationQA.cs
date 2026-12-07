@@ -31,7 +31,17 @@ namespace YanYana.Editor
             if(!EditorApplication.isPlaying){EditorApplication.update-=CollectionTick;return;}
             string key=collectibles[collectionIndex];double elapsed=EditorApplication.timeSinceStartup-collectionStarted;
             if((key=="Water"||key=="Food")&&ReadyIn("supply"+key))
-                Drag(Find("İncelenen "+key+" 1"),Find("Ambalaj incelemesi · "+key).transform.position+new Vector3(0,.035f,-.34f));
+            {
+                var root=Find("Ambalaj incelemesi · "+key).transform;
+                if(State(key+"PackageFace1")<0)Click(Package(key,1));
+                else Drag(Find("İncelenen "+key+" 1"),root.position+new Vector3(0,.035f,-.34f));
+            }
+            if(key=="Blanket"&&ReadyIn("blanket"))
+            {
+                var center=Find("İki kez katlanan battaniye").transform.position;
+                if(State("BlanketFoldStep")==0)Drag(Find("Battaniye sol köşesi"),center+new Vector3(.325f,.030f,.14f));
+                else if(State("BlanketFoldStep")==1)Drag(Find("Battaniye alt köşesi"),center+new Vector3(.18f,.030f,.285f));
+            }
             if((int)Variables.Object(Flow).Get("Found."+key)==1)
             {
                 if(!ReadyIn(""))return;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Deprem.Minigames;
 using TMPro;
 using UnityEngine;
@@ -64,6 +65,7 @@ namespace Deprem.Story
         [Header("Apo guide")]
         public GameObject guidePanel;
         public TMP_Text guideText;
+        public Image guideArrow;
         public Animator guideAnimator;
         [TextArea] public string[] guideTips = Array.Empty<string>();
         public MinigameSessionManager resultReporter;
@@ -74,11 +76,14 @@ namespace Deprem.Story
         private int lane, health, collisionCount, coinCount, score, streak, powersCollected;
         private int challenge, challengeCoins, challengePowers, recycledSections, lastBankedCoins;
         private float distance, runSeconds, clock, countdown, shieldUntil, magnetUntil, turboUntil;
-        private float invulnerableUntil, slowUntil, shakeUntil, challengeDistance, guideUntil;
+        private float invulnerableUntil, slowUntil, shakeUntil, challengeDistance;
         private float nextHud, previousTruckX;
         private bool pointerTracking, saveDirty, boostCharged, resultReported;
         private Vector2 pointerStart;
+        private int swipeFinger = -1;
+        private readonly List<RaycastResult> swipeHits = new List<RaycastResult>();
         private Vector3 truckOrigin, cameraOrigin;
+        private string garageDrivingTip;
 
         public RunState State => state;
         public float Distance => distance;
@@ -113,6 +118,7 @@ namespace Deprem.Story
             }
             truckOrigin = truck.position;
             cameraOrigin = runnerCamera.transform.position;
+            garageDrivingTip = garageMessage.text;
             foreach (TrackSection s in sections)
             {
                 s.origin = s.root.localPosition;
@@ -134,12 +140,12 @@ namespace Deprem.Story
             {
                 if (state == RunState.Paused) Resume();
                 else if (state == RunState.Driving || state == RunState.Countdown) Pause();
+                else { ReturnToHub(); return; }
             }
             if (state == RunState.Paused || Time.timeScale <= 0f) return;
             float dt = Mathf.Min(Time.deltaTime, .1f);
             clock += dt;
             AnimateScene(dt);
-            if (guidePanel != null && clock > guideUntil) guidePanel.SetActive(false);
             if (state == RunState.Countdown)
             {
                 countdown -= dt;
@@ -182,7 +188,6 @@ namespace Deprem.Story
             if (missionFill != null) missionFill.fillAmount = 0;
             SetState(RunState.Countdown);
             if (engineAudio != null) engineAudio.Play();
-            Say("Şerit değiştirmek için kaydır veya ← → kullan.", 4f);
             UpdateHud();
         }
         public void Restart() => StartRun();
@@ -197,30 +202,57 @@ namespace Deprem.Story
             if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) ChangeLane(-1);
             if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) ChangeLane(1);
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow)) ActivateTurbo();
-            bool touch = Input.touchCount > 0;
-            Vector2 position = touch ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
-            bool down = touch ? Input.GetTouch(0).phase == TouchPhase.Began : Input.GetMouseButtonDown(0);
-            bool up = touch ? Input.GetTouch(0).phase == TouchPhase.Ended || Input.GetTouch(0).phase == TouchPhase.Canceled : Input.GetMouseButtonUp(0);
-            if (down)
+            if (Input.touchCount > 0)
             {
-                bool overUi = EventSystem.current != null && (touch
-                    ? EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId)
-                    : EventSystem.current.IsPointerOverGameObject());
-                pointerTracking = !overUi;
-                pointerStart = position;
-            }
-            if (pointerTracking)
-            {
-                Vector2 delta = position - pointerStart;
-                float threshold = Mathf.Max(28f, Screen.width * .045f);
-                if (Mathf.Abs(delta.x) > threshold && Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
+                for (int i = 0; i < Input.touchCount; i++)
                 {
-                    ChangeLane(delta.x > 0 ? 1 : -1);
-                    pointerStart = position;
+                    Touch touch = Input.GetTouch(i);
+                    if (swipeFinger < 0 && touch.phase == TouchPhase.Began)
+                    {
+                        swipeFinger = touch.fingerId;
+                        BeginSwipe(touch.position);
+                    }
+                    if (touch.fingerId != swipeFinger) continue;
+                    if (touch.phase != TouchPhase.Canceled) TrackSwipe(touch.position);
+                    if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                    {
+                        pointerTracking = false;
+                        swipeFinger = -1;
+                    }
+                    break;
                 }
-                else if (delta.y > threshold * 1.3f) { ActivateTurbo(); pointerTracking = false; }
+                return;
             }
-            if (up) pointerTracking = false;
+            if (swipeFinger >= 0) { swipeFinger = -1; pointerTracking = false; }
+            if (Input.GetMouseButtonDown(0)) BeginSwipe(Input.mousePosition);
+            if (Input.GetMouseButton(0) || Input.GetMouseButtonUp(0)) TrackSwipe(Input.mousePosition);
+            if (Input.GetMouseButtonUp(0)) pointerTracking = false;
+        }
+        private void BeginSwipe(Vector2 position)
+        {
+            pointerStart = position;
+            pointerTracking = true;
+            var events = EventSystem.current;
+            if (events == null) return;
+            events.RaycastAll(new PointerEventData(events) { position = position }, swipeHits);
+            pointerTracking = swipeHits.Count == 0;
+            swipeHits.Clear();
+        }
+        private void TrackSwipe(Vector2 position)
+        {
+            if (!pointerTracking) return;
+            Vector2 delta = position - pointerStart;
+            float threshold = Mathf.Max(28f, Screen.width * .045f);
+            if (Mathf.Abs(delta.x) > threshold && Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
+            {
+                pointerTracking = false;
+                ChangeLane(delta.x > 0 ? 1 : -1);
+            }
+            else if (delta.y > threshold * 1.3f && delta.y > Mathf.Abs(delta.x))
+            {
+                pointerTracking = false;
+                ActivateTurbo();
+            }
         }
         private void MoveTruck(float dt)
         {
@@ -295,7 +327,6 @@ namespace Deprem.Story
                             if (!TurboActive) shieldUntil = 0;
                             invulnerableUntil = clock + .65f;
                             h.root.gameObject.SetActive(false);
-                            Say("Darbe engellendi.", 1.8f);
                         }
                         else RegisterHit();
                         if (state == RunState.Results) return;
@@ -314,8 +345,6 @@ namespace Deprem.Story
             invulnerableUntil = clock + 1.55f; slowUntil = clock + .85f; shakeUntil = clock + .22f;
             if (hitFlash != null) hitFlash.alpha = .65f;
             if (hitAudio != null) hitAudio.Play();
-            Say(health > 0 ? health + " can kaldı. Boş şeride geç."
-                : "Tur bitti.", 2.5f);
             UpdateHud();
             if (health <= 0) FinishRun();
         }
@@ -348,9 +377,9 @@ namespace Deprem.Story
         private void ApplyPower(PowerKind kind)
         {
             powersCollected++;
-            if (kind == PowerKind.Shield) { shieldUntil = clock + 8f + save.shield * 2f; Say("Kalkan açık. Bir darbeyi karşılar.", 2.5f); }
-            else if (kind == PowerKind.Magnet) { magnetUntil = clock + 7f + save.magnet * 2f; Say("Mıknatıs açık. Madalyalar sana gelir.", 2.5f); }
-            else { turboUntil = clock + 3f + save.turbo * .7f; Say("Turbo açık. Bu sürede darbe almazsın.", 2.5f); }
+            if (kind == PowerKind.Shield) shieldUntil = clock + 8f + save.shield * 2f;
+            else if (kind == PowerKind.Magnet) magnetUntil = clock + 7f + save.magnet * 2f;
+            else turboUntil = clock + 3f + save.turbo * .7f;
             if (powerAudio != null) powerAudio.Play();
             UpdateHud();
         }
@@ -369,7 +398,6 @@ namespace Deprem.Story
             int reward = 15 + challenge * 3;
             save.wallet += reward; saveDirty = true; challenge++;
             challengeDistance = distance; challengeCoins = coinCount; challengePowers = powersCollected;
-            Say("Hedef tamamlandı. +" + reward + " İMO", 2.5f);
             BankRun();
         }
         private void FinishRun()
@@ -426,25 +454,31 @@ namespace Deprem.Story
         {
             walletText.text = save.wallet + " İMO";
             recordText.text = "Rekor  " + save.bestScore + "   •   " + Mathf.FloorToInt(save.bestDistance) + " m";
-            garageMessage.text = "3 can · 1 turbo hakkı. Topladığın madalyalarla süreleri uzat.";
+            garageMessage.text = garageDrivingTip;
             for (int i = 0; i < upgradeLabels.Length; i++)
             {
                 int level = i == 0 ? save.shield : i == 1 ? save.magnet : save.turbo;
                 float duration = i == 0 ? 8 + level * 2 : i == 1 ? 7 + level * 2 : 3 + level * .7f;
-                upgradeLabels[i].text = "Seviye " + level + "  ·  " + duration.ToString("0.#") + " sn\n" +
-                    (level >= 5 ? "En üst seviye" : UpgradeCost(level) + " İMO  ·  Geliştir");
+                upgradeLabels[i].text = "Sv. " + level + " · " + duration.ToString("0.#") + " sn\n" +
+                    (level >= 5 ? "En üst seviye" : UpgradeCost(level) + " İMO");
                 if (i < upgradeButtons.Length) upgradeButtons[i].interactable = level < 5;
             }
         }
         public void Pause()
         {
             if (state != RunState.Driving && state != RunState.Countdown) return;
+            UpdateHud();
             resumeState = state; SetState(RunState.Paused); BankRun();
         }
         public void Resume() { if (state == RunState.Paused) SetState(resumeState); }
         public void ReturnToHub()
         {
             BankRun();
+            if (Deprem.Learning.LearningGameBridge.Instance != null && !MinigameScenarioJourney.IsCurrentScene)
+            {
+                Deprem.Learning.LearningGameBridge.Instance.ReturnToLearning();
+                return;
+            }
             if (resultReporter != null) resultReporter.ReturnToHub(); else SceneManager.LoadScene("Minigame_Hub");
         }
         private void OnApplicationPause(bool paused) { if (paused) { Pause(); BankRun(); } }
@@ -452,33 +486,83 @@ namespace Deprem.Story
         private void OnDisable() => BankRun();
         private void SetState(RunState value)
         {
-            state = value; pointerTracking = false;
-            if (guidePanel != null && value != RunState.Driving && value != RunState.Countdown) guidePanel.SetActive(false);
+            state = value; pointerTracking = false; swipeFinger = -1;
+            if (guidePanel != null) guidePanel.SetActive(value == RunState.Countdown || value == RunState.Driving);
+            if (value == RunState.Countdown)
+            {
+                if (guideText != null) guideText.text = "Şerit için yana kaydır.";
+                if (guideArrow != null) guideArrow.rectTransform.localRotation = Quaternion.identity;
+            }
+            if (value == RunState.Driving) UpdateGuide();
             garagePanel.SetActive(value == RunState.Garage);
             completionPanel.SetActive(value == RunState.Results);
             pausePanel.SetActive(value == RunState.Paused);
-            drivingHud.SetActive(value == RunState.Driving || value == RunState.Countdown || value == RunState.Paused);
+            drivingHud.SetActive(value == RunState.Driving || value == RunState.Countdown);
             countdownText.gameObject.SetActive(value == RunState.Countdown);
             if (engineAudio != null)
             {
                 if (value == RunState.Driving || value == RunState.Countdown) engineAudio.UnPause();
                 else engineAudio.Pause();
             }
-            if (guideAnimator != null) guideAnimator.speed = value == RunState.Paused ? 0 : 1;
+            if (guideAnimator != null)
+            {
+                bool explaining = value == RunState.Garage || value == RunState.Paused;
+                guideAnimator.speed = explaining ? 1 : 0;
+                if (explaining) guideAnimator.SetTrigger("Explain");
+            }
         }
-        private void Say(string message, float duration)
+        private void UpdateGuide()
         {
-            if (guidePanel != null) guidePanel.SetActive(true);
-            if (guideText != null) guideText.text = message;
-            if (guideAnimator != null) guideAnimator.SetTrigger("Explain");
-            guideUntil = clock + duration;
+            if (state != RunState.Driving || guideText == null) return;
+            // Group by authored row, even when an approaching vehicle has moved ahead of its neighbours.
+            float nearest = float.PositiveInfinity;
+            float rowZ = 0f;
+            TrackSection next = null;
+            foreach (var section in sections)
+            {
+                foreach (var hazard in section.hazards)
+                {
+                    if (hazard.passed || !hazard.root.gameObject.activeSelf) continue;
+                    float ahead = hazard.root.position.z - truck.position.z;
+                    if (ahead <= 0 || ahead >= nearest || ahead > CurrentSpeed * 2.7f) continue;
+                    nearest = ahead;
+                    next = section;
+                    rowZ = hazard.root.localPosition.z + hazard.approachTravel;
+                }
+            }
+            int target = lane;
+            if (next != null)
+            {
+                int blocked = 0;
+                foreach (var hazard in next.hazards)
+                {
+                    if (hazard.passed || !hazard.root.gameObject.activeSelf ||
+                        Mathf.Abs(hazard.root.localPosition.z + hazard.approachTravel - rowZ) > 1f) continue;
+                    int index = Mathf.Clamp(Mathf.RoundToInt(hazard.root.position.x / laneWidth), -1, 1);
+                    blocked |= 1 << (index + 1);
+                }
+                int best = int.MaxValue;
+                for (int candidate = -1; candidate <= 1; candidate++)
+                {
+                    int steps = Mathf.Abs(candidate - lane);
+                    if ((blocked & (1 << (candidate + 1))) != 0 || steps >= best) continue;
+                    best = steps;
+                    target = candidate;
+                }
+            }
+            string message = next == null ? "Yol açık, devam et." : guideTips.Length == 3 ? guideTips[target + 1] : "Açık şeridi takip et.";
+            if (guideText.text != message) guideText.text = message;
+            if (guideArrow != null)
+                guideArrow.rectTransform.localRotation = Quaternion.Euler(0, 0, -90f * Math.Sign(target - lane));
         }
+
         private void UpdateHud()
         {
+            UpdateGuide();
             distanceText.text = Mathf.FloorToInt(distance).ToString("N0") + " m";
             coinCountText.text = coinCount.ToString(); scoreText.text = score.ToString("N0");
             speedText.text = Mathf.RoundToInt(CurrentSpeed * 3.6f) + " km/sa";
-            healthText.text = health == 3 ? "● ● ●" : health == 2 ? "● ● <color=#526477>●</color>" : "● <color=#526477>● ●</color>";
+            healthText.text = health + " can";
             comboText.text = streak >= 5 ? streak + " seri" : "";
             powerText.text = (ShieldActive ? "Kalkan " + Mathf.CeilToInt(shieldUntil - clock) + " sn   " : "") +
                 (MagnetActive ? "Mıknatıs " + Mathf.CeilToInt(magnetUntil - clock) + " sn   " : "") +
@@ -491,8 +575,9 @@ namespace Deprem.Story
         }
         private void AnimateScene(float dt)
         {
-            if (redBeacon != null) redBeacon.intensity = Mathf.Sin(clock * 14f) > 0 ? 3.5f : .1f;
-            if (blueBeacon != null) blueBeacon.intensity = Mathf.Sin(clock * 14f) < 0 ? 3.5f : .1f;
+            float pulse = .5f + .5f * Mathf.Sin(clock * 6f);
+            if (redBeacon != null) redBeacon.intensity = .2f + pulse;
+            if (blueBeacon != null) blueBeacon.intensity = 1.2f - pulse;
             if (shieldVisual != null) shieldVisual.SetActive(ShieldActive && state == RunState.Driving);
             if (turboVisual != null) turboVisual.SetActive(TurboActive && state == RunState.Driving);
             if (hitFlash != null) hitFlash.alpha = Mathf.MoveTowards(hitFlash.alpha, 0, dt * 2f);
@@ -509,7 +594,7 @@ namespace Deprem.Story
         {
             if (state == RunState.Paused || truck == null || runnerCamera == null || Time.timeScale <= 0) return;
             float dt = Mathf.Min(Time.deltaTime, .1f);
-            Vector3 target = cameraOrigin + new Vector3(truck.position.x * .2f, 0, 0);
+            Vector3 target = cameraOrigin + new Vector3(truck.position.x * .62f, 0, 0);
             if (clock < shakeUntil) target += new Vector3(Mathf.Sin(clock * 66), Mathf.Cos(clock * 52), 0) * .045f;
             runnerCamera.transform.position = Vector3.Lerp(runnerCamera.transform.position, target, dt * 7);
             runnerCamera.fieldOfView = Mathf.Lerp(runnerCamera.fieldOfView, TurboActive ? 63f : 59f, dt * 3);

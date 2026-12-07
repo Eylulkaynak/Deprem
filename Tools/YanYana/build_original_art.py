@@ -139,14 +139,14 @@ def profile(name, rings, material, bone=None, segments=32):
     bpy.context.collection.objects.link(obj)
     return finish(obj, name, material, bone)
 
-def export(name, category='Props'):
+def export(name, category='Props', model_path=None):
     source = SOURCE/category/(name+'.blend')
     bpy.ops.wm.save_as_mainfile(filepath=str(source))
     bpy.ops.object.select_all(action='DESELECT')
     for obj in bpy.context.scene.objects:
         if obj.type in ('MESH', 'ARMATURE', 'EMPTY'):
             obj.select_set(True)
-    bpy.ops.export_scene.fbx(filepath=str(MODELS/(name+'.fbx')), use_selection=True,
+    bpy.ops.export_scene.fbx(filepath=str(model_path or MODELS/(name+'.fbx')), use_selection=True,
         object_types={'MESH','ARMATURE','EMPTY'}, apply_unit_scale=True,
         add_leaf_bones=False, bake_anim=False, axis_forward='-Z', axis_up='Y',
         use_mesh_modifiers=True, path_mode='AUTO')

@@ -86,6 +86,12 @@ namespace YanYana.Editor
                 ApplyInteractiveQuake();
                 YanYanaNeighborhoodDesign.Apply();
                 YanYanaPreparationPolish.Apply();
+                YanYanaScenePolish.Apply();
+                YanYanaTapNavigationAuthoring.AuthorFamilyGuides(flow, castRoot.transform);
+                if (!world.transform.Find("Gerçek müdahale alanı 1/Alev odağı 1 0/Yangın sunumu")) YanYanaFirePresentation.Apply();
+                YanYanaMeydan.ApplyAndSave();
+                YanYanaInterfaceArtDirection.ApplyGameplayGuidance();
+                RefreshPresentationPause();
                 EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), ScenePath); AssetDatabase.SaveAssets();
                 var authoredMachines=UnityEngine.Object.FindObjectsByType<ScriptMachine>(FindObjectsInactive.Include,FindObjectsSortMode.None);
                 File.WriteAllText("ClientExports/YanYana/Reports/scene-inventory.json","{\n  \"scene\": \""+ScenePath+"\",\n  \"version\": \"physical-adventure\",\n  \"chapters\": 8,\n  \"endings\": 4,\n  \"scriptMachines\": "+authoredMachines.Length+",\n  \"graphUnits\": "+authoredMachines.Sum(x=>x.graph?.units.Count??0)+",\n  \"newAuthoredRuntimeCSharp\": 0\n}");
@@ -217,11 +223,27 @@ namespace YanYana.Editor
         static void CreatePhysicalNavigation()
         {
             foreach (var floor in world.GetComponentsInChildren<Transform>().Where(t => t.name == "COLLIDER_Floor" || t.name.StartsWith("COLLIDER_MahalleZemini") || t.name.StartsWith("COLLIDER_Avlu") || t.name.StartsWith("COLLIDER_Sahanlik") || t.name.StartsWith("COLLIDER_Basamak") || t.name.StartsWith("COLLIDER_AnaYol") || t.name.StartsWith("COLLIDER_YanYol") || t.name.StartsWith("COLLIDER_Baglanti")))
+                BindPhysicalFloor(floor);
+        }
+        internal static void BindSquareFloors(Transform square,GameObject sceneFlow)
+        {
+            flow=sceneFlow;
+            foreach(var floor in square.GetComponentsInChildren<Transform>().Where(t=>t.name.EndsWith(" · temel")))
             {
-                var g = new YanYanaGraphAuthor(floor.gameObject, "Serbest ve kesintisiz yürüme"); var click = g.Add(new OnPointerClick()); g.Bind(click.target, floor.gameObject);
-                var allowed = g.Branch(click.trigger, CanExplore(g)); var raycast = g.Get(typeof(PointerEventData), "pointerCurrentRaycast", click.data);
-                var p=g.SetVar(allowed.ifTrue,"ApproachTarget",flow,flow);g.Do(p, typeof(StoryPlayerMovement), "TrySetDestination", g.Var("ActiveMover",flow), new[] { typeof(Vector3) }, g.Get(typeof(RaycastResult), "worldPosition", raycast)); g.Dirty();
+                floor.name="COLLIDER_"+floor.name;
+                BindPhysicalFloor(floor);
             }
+        }
+        static void BindPhysicalFloor(Transform floor)
+        {
+            var g=new YanYanaGraphAuthor(floor.gameObject,"Serbest ve kesintisiz yürüme");
+            var click=YanYanaTapNavigationAuthoring.FloorPress(g);
+            var allowed=g.Branch(click.trigger,CanExplore(g));
+            var raycast=g.Get(typeof(PointerEventData),"pointerCurrentRaycast",click.data);
+            var destination=g.Get(typeof(RaycastResult),"worldPosition",raycast);
+            var move=g.SetVar(allowed.ifTrue,"ApproachTarget",flow,flow);
+            g.Do(move,typeof(StoryPlayerMovement),"TrySetDestination",g.Var("ActiveMover",flow),new[]{typeof(Vector3)},destination);
+            g.Dirty();
         }
         static void ApproachWorkspace(GameObject objectRoot, string id, Vector3 approachPoint, string goal, string line)
         {
@@ -240,13 +262,17 @@ namespace YanYana.Editor
         static (ControlOutput path, ValueOutput point) PointerOnPlane(YanYanaGraphAuthor g, ControlOutput path, ValueOutput data, float height)
         {
             var screen = g.Get(typeof(PointerEventData), "position", data);
-            var ray = g.Call(typeof(Camera), "ScreenPointToRay", camera, new[] { typeof(Vector3) }, V3(g,g.Get(typeof(Vector2),"x",screen),g.Get(typeof(Vector2),"y",screen),0f)).result;
+            return (path, WorkplanePoint(g,camera,screen,height));
+        }
+
+        internal static ValueOutput WorkplanePoint(YanYanaGraphAuthor g, Camera view, ValueOutput screen, float height)
+        {
+            var ray = g.Call(typeof(Camera), "ScreenPointToRay", view, new[] { typeof(Vector3) }, V3(g,g.Get(typeof(Vector2),"x",screen),g.Get(typeof(Vector2),"y",screen),0f)).result;
             // Plane literals do not serialize their private normal/distance in native VS.
             // Intersect the authored horizontal work surface using the ray's public vectors.
             var origin=g.Get(typeof(Ray),"origin",ray);var direction=g.Get(typeof(Ray),"direction",ray);
             var distance=g.Binary<ScalarDivide>(g.Binary<ScalarSubtract>(height,g.Get(typeof(Vector3),"y",origin)),g.Get(typeof(Vector3),"y",direction));
-            var point=g.Call(typeof(Ray),"GetPoint",ray,OneFloat,distance).result;
-            return (path,point);
+            return g.Call(typeof(Ray),"GetPoint",ray,OneFloat,distance).result;
         }
 
         static void CreatePhysicalMenusAndSave()
@@ -260,7 +286,7 @@ namespace YanYana.Editor
             {
                 string gesture=branch.Key.StartsWith("supply")?"Çevir ve incele · seçtiğini çanta yerine sürükle":branch.Key=="bagfit"?"Fermuarı kumaştaki iz boyunca çek":branch.Key=="flashlight"?"Kapağı kaydır · pilleri çevir ve yerleştir":branch.Key=="bag"?"Bir eşya seç · sürükle · çevir":branch.Key=="radio"?"Düğmeyi döndür · yayını bul":branch.Key=="bridge"?"Tahtaları suyun üzerine yerleştir":branch.Key=="hose"?"Bağlantıyı yerleştir · vanayı çevir":"Aile taşını açık yoldan götür";
                 if(branch.Key=="sibling")gesture="Ada’nın elini Efe’nin eline götür";
-                if(branch.Key=="intro")gesture="Kutuyu Ada’nın ellerine doğru sürükle";
+                if(branch.Key=="intro")gesture="Sapları Ada’ya doğru sürükle";
                 if(branch.Key=="introDrop")gesture="Yana sürükle: çevir · aşağı sürükle: bırak";
                 var q=Text(main,branch.Value,gestureText,gesture);q=main.Active(q,workCameras[branch.Key].gameObject,true); q=main.Wait(q,.75f); q=Released(main,q); main.SetVar(q,"Busy",false);
             }

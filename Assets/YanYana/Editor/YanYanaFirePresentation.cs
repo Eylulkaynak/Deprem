@@ -19,8 +19,11 @@ namespace YanYana.Editor
     {
         const string Art = "Assets/YanYana/Art/Materials/";
         const string GraphTitle = "Su ile azalan alev; duman ve ıslak iz kalır";
+        const float ExtinguishDuration = 1.4f;
+        public const string FireContactName = "Alev tabanındaki su teması";
         static T[] All<T>() where T : UnityEngine.Object => UnityEngine.Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         static Transform Find(string name) => All<Transform>().First(t => t.name == name);
+        public static string LastPoseReviewFolder { get; private set; }
 
         [MenuItem("Tools/Yan Yana/QA/Fire Pose Review")]
         public static void ReviewPose()
@@ -31,7 +34,7 @@ namespace YanYana.Editor
                 report.Add(bone+"="+actor.InverseTransformPoint(animator.GetBoneTransform(bone).position).ToString("F4"));
             foreach(string name in new[]{"İdil’in gerçek hortum başlığı","Hortum su çıkışı","Sol el hortum kavrama","Sağ el hortum kavrama"})
                 report.Add(name+"="+actor.InverseTransformPoint(Find(name).position).ToString("F4"));
-            string folder="ClientExports/YanYana/Screenshots/fire-pose-review";
+            string folder="ClientExports/YanYana/Screenshots/fire-pose-review-"+DateTime.Now.ToString("yyyyMMdd-HHmmssfff");
             Directory.CreateDirectory(folder); Directory.CreateDirectory("ClientExports/YanYana/Reports");
             File.WriteAllLines("ClientExports/YanYana/Reports/fire-pose-review.txt",report);
             var go=new GameObject("Temporary editor review camera"); var camera=go.AddComponent<Camera>(); camera.CopyFrom(Camera.main); camera.enabled=false;
@@ -66,6 +69,7 @@ namespace YanYana.Editor
                 }
             }
             finally{RenderTexture.active=previous;RenderTexture.ReleaseTemporary(target);UnityEngine.Object.DestroyImmediate(texture);UnityEngine.Object.DestroyImmediate(go);}
+            LastPoseReviewFolder=folder;
         }
 
         [MenuItem("Tools/Yan Yana/Presentation/Polish Firefighting")]
@@ -76,6 +80,92 @@ namespace YanYana.Editor
             EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
             EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
             Debug.Log("Fire presentation saved: layered flames, independent smoke, cooled targets and authored hose grip.");
+        }
+
+        [MenuItem("Tools/Yan Yana/Presentation/Fit Fire And Water Contact")]
+        public static void FitFireAndWaterContact()
+        {
+            if(EditorApplication.isPlaying)throw new InvalidOperationException("Stop Play before fitting fire targets.");
+            var managers=All<FirefighterExtinguishManager>().Where(m=>m.name.StartsWith("Gerçek müdahale alanı ")).ToArray();
+            if(managers.Length!=3)throw new InvalidOperationException("Open the authored YanYana_Adventure scene.");
+            var report=new List<string>();
+            foreach(var manager in managers)
+            {
+                var data=new SerializedObject(manager);var fires=data.FindProperty("fires");
+                data.FindProperty("extinguishSeconds").floatValue=ExtinguishDuration;
+                var first=(Collider)fires.GetArrayElementAtIndex(0).FindPropertyRelative("hitCollider").objectReferenceValue;
+                data.FindProperty("aimPlaneHeight").floatValue=first.transform.position.y+.02f;
+                for(int index=0;index<fires.arraySize;index++)
+                {
+                    var collider=(BoxCollider)fires.GetArrayElementAtIndex(index).FindPropertyRelative("hitCollider").objectReferenceValue;
+                    FitTargetFootprint(collider.transform);
+                    var fuel=FireFuelBounds(collider.transform);
+                    var flame=collider.transform.Find("Yangın sunumu/Alev dilleri").GetComponentInChildren<ParticleSystem>();
+                    report.Add(collider.name+" fuel="+fuel.size.ToString("F3")+" collider="+collider.size.ToString("F3")+" flameWidth="+flame.main.startSizeX.constantMax+" extinguishSeconds="+ExtinguishDuration);
+                }
+                data.ApplyModifiedPropertiesWithoutUndo();EditorUtility.SetDirty(manager);
+            }
+            foreach(var preview in All<Transform>().Where(t=>t.name=="Bekleyen yangın odağı"&&t.Find("Yangın sunumu")))FitTargetFootprint(preview);
+            YanYanaAdventureBuilder.RefreshImmersiveFireInput();
+            AssetDatabase.SaveAssets();
+            var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
+            Directory.CreateDirectory("ClientExports/YanYana/Reports");
+            File.WriteAllLines("ClientExports/YanYana/Reports/fire-contact-authoring-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".txt",report);
+            Debug.Log("Fire footprints and water contact fitted; extinguish duration "+ExtinguishDuration+" seconds.");
+        }
+
+        public static Bounds FireFuelBounds(Transform target)
+        {
+            var fuel=target.Find("Yangın sunumu/Yanan malzeme");
+            if(!fuel)throw new InvalidOperationException("Missing authored fuel: "+target.name);
+            Bounds bounds=default;bool first=true;
+            foreach(var filter in fuel.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var meshBounds=filter.sharedMesh.bounds;
+                for(int corner=0;corner<8;corner++)
+                {
+                    var point=meshBounds.center+Vector3.Scale(meshBounds.extents,new Vector3((corner&1)==0?-1:1,(corner&2)==0?-1:1,(corner&4)==0?-1:1));
+                    point=target.InverseTransformPoint(filter.transform.TransformPoint(point));
+                    if(first){bounds=new Bounds(point,Vector3.zero);first=false;}else bounds.Encapsulate(point);
+                }
+            }
+            if(first)throw new InvalidOperationException("Fuel has no visible mesh: "+target.name);
+            return bounds;
+        }
+
+        public static float FireContactRadius(Transform target)
+        {
+            var bounds=FireFuelBounds(target);
+            return Mathf.Max(bounds.size.x,bounds.size.z)*.22f;
+        }
+
+        static void FitTargetFootprint(Transform target)
+        {
+            var bounds=FireFuelBounds(target);float diameter=Mathf.Max(bounds.size.x,bounds.size.z);
+            var root=target.Find("Yangın sunumu");var tongues=root.Find("Alev dilleri");
+            // Keep the fire rooted in the fuel as the suppression graph scales its height.
+            tongues.localPosition=new Vector3(bounds.center.x,bounds.max.y-diameter*.05f,bounds.center.z);
+            foreach(var ps in tongues.GetComponentsInChildren<ParticleSystem>(true))
+            {
+                bool core=ps.name=="Sıcak alev çekirdeği";var main=ps.main;
+                ps.transform.localPosition=Vector3.up*(diameter*.35f);
+                main.startSizeX=new ParticleSystem.MinMaxCurve(diameter*(core?.50f:.90f),diameter*(core?.70f:1.15f));
+                main.startSizeY=new ParticleSystem.MinMaxCurve(diameter*(core?.65f:1.10f),diameter*(core?.95f:1.50f));
+                var shape=ps.shape;shape.radius=diameter*(core?.13f:.24f);
+                EditorUtility.SetDirty(ps);
+            }
+            var contact=root.Find(FireContactName);if(!contact)contact=Group(FireContactName,root);
+            contact.localPosition=new Vector3(bounds.center.x,bounds.max.y+diameter*.08f,bounds.center.z);
+            contact.localRotation=Quaternion.identity;contact.localScale=Vector3.one;
+            var collider=target.GetComponent<BoxCollider>();
+            if(collider)
+            {
+                collider.center=new Vector3(bounds.center.x,bounds.max.y+diameter*.50f,bounds.center.z);
+                collider.size=new Vector3(bounds.size.x*.96f,diameter*1.1f,bounds.size.z*.96f);
+                EditorUtility.SetDirty(collider);
+            }
+            var smoke=root.Find("Duman yukarıda dağılır");
+            if(smoke)smoke.localPosition=new Vector3(bounds.center.x,bounds.max.y+diameter*.82f,bounds.center.z);
         }
 
         [MenuItem("Tools/Yan Yana/Presentation/Keep Hose Outside Body")]
@@ -317,17 +407,17 @@ namespace YanYana.Editor
             foreach (var manager in All<FirefighterExtinguishManager>().Where(m => m.name.StartsWith("Gerçek müdahale alanı ")))
             {
                 var data = new SerializedObject(manager);
-                data.FindProperty("extinguishSeconds").floatValue = 2.6f;
+                data.FindProperty("extinguishSeconds").floatValue = ExtinguishDuration;
                 data.FindProperty("sprayRadius").floatValue = .26f;
                 data.FindProperty("upperBodyAimWeight").floatValue = 0;
                 var bindings = data.FindProperty("fires");
+                var first=(Collider)bindings.GetArrayElementAtIndex(0).FindPropertyRelative("hitCollider").objectReferenceValue;
+                data.FindProperty("aimPlaneHeight").floatValue=first.transform.position.y+.02f;
                 for (int i = 0; i < bindings.arraySize; i++)
                 {
                     var binding = bindings.GetArrayElementAtIndex(i);
                     var collider = (BoxCollider)binding.FindPropertyRelative("hitCollider").objectReferenceValue;
                     var target = collider.transform;
-                    collider.center = new Vector3(0,.34f,0);
-                    collider.size = new Vector3(.57f,.82f,.57f);
                     var oldVisual = target.Find("Alev, duman ve ışık");
                     if (oldVisual) oldVisual.gameObject.SetActive(false);
                     var parcel = target.Find("Parcel"); if (parcel) parcel.gameObject.SetActive(false);
@@ -439,6 +529,7 @@ namespace YanYana.Editor
             var smoke = Smoke(root,smokeMaterial,variant);
             var lamp = Group("Alevin çevre ışığı",root,Vector3.up*.32f).gameObject.AddComponent<Light>();
             lamp.type = LightType.Point; lamp.color = new Color(1,.36f,.07f); lamp.range=.95f; lamp.intensity=.34f; lamp.shadows=LightShadows.None;
+            FitTargetFootprint(target);
             return (tongues,smoke,lamp,wet);
         }
         static Gradient Fade(Color start, Color end, float opacity)

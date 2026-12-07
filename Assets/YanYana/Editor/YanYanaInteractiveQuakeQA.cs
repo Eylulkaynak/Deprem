@@ -113,7 +113,8 @@ namespace YanYana.Editor
         }
         static IEnumerable<object> QuakeDragTo(GameObject target, Func<Vector3> destination, float travel = 1f, float stay = .8f, bool release = true)
         {
-            Vector2 start = QuakeScreen(target.transform.position); QuakePress(target, start);
+            foreach (var frame in WaitPhysical(() => StreetTouch(target) != null,"Wait for the hand to accept input")) yield return frame;
+            Vector2 start = RequireStreetTouch(target).position; QuakePress(target, start);
             double began = EditorApplication.timeSinceStartup;
             while (EditorApplication.timeSinceStartup - began < travel)
             {
@@ -124,7 +125,7 @@ namespace YanYana.Editor
             if (release) QuakeRelease();
         }
 
-        static IEnumerable<object> InteractiveCoverSequence(bool regressions = false)
+        static IEnumerable<object> InteractiveCoverSequence(bool regressions = false, bool quickSwipe = false)
         {
             foreach (var frame in WaitPhysical(() => State("CoverStage") == 1 && ReadyIn(""), "Automatic indoor quake onset")) yield return frame;
             QuakeFrame("01-onset");
@@ -149,14 +150,40 @@ namespace YanYana.Editor
                 foreach (var frame in WaitPhysical(() => Flow != previous && State("CoverStage") == 1 && ReadyIn(""), "Quake reload safely restarts its gestures")) yield return frame;
                 ada = Find("Ada"); QuakeAssert(Mathf.Abs(ada.transform.position.y) < .12f && QuakeNumber("QCrouch") < .03f && !Convert.ToBoolean(Variables.Object(Flow).Get("QPressed")), "Reload keeps the children on the floor and cancels the previous gesture");
             }
-            Vector2 beginning = QuakeScreen(ada.transform.position + Vector3.up * .8f); QuakePress(ada, beginning);
-            double start = EditorApplication.timeSinceStartup;
-            while (EditorApplication.timeSinceStartup - start < 1.2)
+            Vector2 beginning = QuakeScreen(ada.transform.position + Vector3.up * .8f);
+            if (quickSwipe)
             {
-                QuakeMove(beginning + Vector2.down * Screen.height * .19f * Mathf.Clamp01((float)(EditorApplication.timeSinceStartup - start) / 1.2f)); yield return null;
+                QuakePress(ada, beginning);
+                QuakeMove(beginning + Vector2.down * Screen.height * .065f);
+                foreach (var frame in QuakeSeconds(.15f)) yield return frame;
+                QuakeRelease();
+                foreach (var frame in QuakeSeconds(.5f)) yield return frame;
+                QuakeAssert(State("CoverStage")==1 && QuakeNumber("QCrouch")<.03f,
+                    "An unfinished short swipe returns to standing without advancing.");
             }
-            foreach (var frame in QuakeSeconds(.75f)) yield return frame; QuakeFrame("03-crouched"); QuakeRelease();
-            foreach (var frame in WaitPhysical(() => State("CoverStage") == 2 && ReadyIn(""), "Controlled crouch complete")) yield return frame;
+            QuakePress(ada, beginning);
+            double start = EditorApplication.timeSinceStartup;
+            double gestureSeconds = quickSwipe ? .15 : 1.2;
+            while (EditorApplication.timeSinceStartup - start < gestureSeconds)
+            {
+                float progress = Mathf.Clamp01((float)((EditorApplication.timeSinceStartup - start) / gestureSeconds));
+                QuakeMove(beginning + Vector2.down * Screen.height * .19f * progress);
+                yield return null;
+            }
+            QuakeMove(beginning + Vector2.down * Screen.height * .19f);
+            if (quickSwipe)
+            {
+                QuakeRelease();
+                File.AppendAllText(physicalCheckReport, $"Full-height pointer gesture, release at {EditorApplication.timeSinceStartup-start:F3}s without hold.\n");
+            }
+            else
+            {
+                foreach (var frame in QuakeSeconds(.75f)) yield return frame;
+                QuakeFrame("03-crouched");
+                QuakeRelease();
+            }
+            foreach (var frame in WaitPhysical(() => State("CoverStage") == 2 && ReadyIn(""), "Controlled crouch complete", quickSwipe ? 5 : 25)) yield return frame;
+            if(quickSwipe)QuakeFrame("03-crouched");
             var palm = Find("Başta güvenli avuç teması · Ada").transform;
             foreach (var frame in QuakeDragTo(Find("Başını koruyan el"), () => palm.position, 1.1f, .8f)) yield return frame;
             foreach (var frame in WaitPhysical(() => State("CoverStage") == 3 && Find("Masaya tutunan el").GetComponent<Collider>().enabled, "Sustained hand-to-head gesture and rendered next target")) yield return frame;
@@ -164,6 +191,19 @@ namespace YanYana.Editor
             var post = Find("Anchor_HoldAda").transform;
             foreach (var frame in QuakeDragTo(Find("Masaya tutunan el"), () => post.position, 1.1f, .8f, regressions)) yield return frame;
             foreach (var frame in WaitPhysical(() => State("CoverStage") == 4, "Sustained hand-to-table gesture")) yield return frame;
+            foreach (string who in new[]{"Ada","Efe","Derya","Emre"})
+            {
+                var rig=YanYanaGaitReview.AnimatorFor(Find(who));
+                Vector3 Bone(HumanBodyBones bone)=>rig.GetBoneTransform(bone).position;
+                var left=new[]{Bone(HumanBodyBones.LeftUpperArm),Bone(HumanBodyBones.LeftLowerArm),Bone(HumanBodyBones.LeftHand)};
+                var right=new[]{Bone(HumanBodyBones.RightUpperArm),Bone(HumanBodyBones.RightLowerArm),Bone(HumanBodyBones.RightHand)};
+                // Check the whole arm. Crossed forearms can still have far-apart wrists.
+                float gap=float.MaxValue;
+                for(int a=0;a<2;a++)for(int b=0;b<2;b++)
+                    for(int i=0;i<=12;i++)for(int j=0;j<=12;j++)
+                        gap=Mathf.Min(gap,Vector3.Distance(Vector3.Lerp(left[a],left[a+1],i/12f),Vector3.Lerp(right[b],right[b+1],j/12f)));
+                QuakeAssert(gap>.065f,who+" keeps room between the arms while holding cover: "+gap.ToString("F3")+" m");
+            }
             QuakeFrame("05-table-contact");
             if (regressions)
             {
@@ -197,14 +237,12 @@ namespace YanYana.Editor
             {
                 var previous = Flow; New(); yield return null;
                 foreach (var frame in WaitPhysical(() => Flow != previous && ReadyIn(""), "Fresh review journey")) yield return frame;
-                foreach (var frame in IntroCarrySequence(false, false)) yield return frame;
+                foreach (var frame in EnterFamilyPreparation()) yield return frame;
                 foreach (var frame in WaitPhysical(() => State("IntroDone") == 1 && ReadyIn(""), "Opening carried physically")) yield return frame;
                 YanYanaQA.SetGameView(540, 960); foreach (var frame in QuakeSeconds(.5f)) yield return frame;
                 Variables.Object(Flow).Set("Sound", true); Variables.Object(Flow).Set("ReducedMotion", false); AudioListener.volume = 1;
                 YanYanaDeliveryTools.StartRecording();
-                BeginBridge(); foreach (var frame in WaitPhysical(() => ReadyIn("bridge"), "Walk to Efe's bridge")) yield return frame;
-                var bridge = Find("Anchor_CoverAda").transform.position + Vector3.up * (Find("Anchor_Comfort").transform.position.y + .035f);
-                for (int i = 0; i < 3; i++) foreach (var frame in TimedDrag(Find("Köprü parçası " + i), bridge + new Vector3(-.2f + i * .2f, 0, 0))) yield return frame;
+                FinishPreparation();
                 foreach (var frame in InteractiveCoverSequence(quakeRegressionRun)) yield return frame;
                 Click(Find("Efe")); foreach (var frame in WaitPhysical(() => ReadyIn("sibling"), "Efe remains reachable")) yield return frame;
                 yield return null;
@@ -213,7 +251,7 @@ namespace YanYana.Editor
                 foreach (var frame in WaitPhysical(() => State("SiblingChecked") == 1 && ReadyIn(""), "Physical support after the earthquake")) yield return frame;
                 QuakeFrame("07-sibling-support");
                 foreach (var frame in QuakeSeconds(1.3f)) yield return frame;
-                File.AppendAllText(physicalCheckReport, quakeRegressionRun ? "COMPLETE: actual bridge onset, analog crouch, head/hand drags, held grip, cancellation, pointer ownership, reload, pause/resume and sibling continuity.\n" : "COMPLETE: actual bridge onset, analog crouch, head/hand drags, grip sustained without re-pressing, floor exit and sibling support.\n");
+                File.AppendAllText(physicalCheckReport, quakeRegressionRun ? "COMPLETE: end of home preparation, analog crouch, head/hand drags, held grip, cancellation, pointer ownership, reload, pause/resume and sibling continuity.\n" : "COMPLETE: end of home preparation, analog crouch, head/hand drags, grip sustained without re-pressing, floor exit and sibling support.\n");
             }
             finally { YanYanaDeliveryTools.StopRecording(); RestoreQuakePreferences(); }
         }

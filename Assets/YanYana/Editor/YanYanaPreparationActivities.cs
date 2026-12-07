@@ -54,7 +54,7 @@ namespace YanYana.Editor
         static void CreateFamilyMapPuzzle()
         {
             InitialPhysical("MapCell");
-            var origin=anchors["Anchor_FamilyMap"].position+new Vector3(-.78f,-.30f,-.40f);
+            var origin=YanYanaSalonLayout.MapOrigin;
             const float size=.22f;
             var board=Group("Ailecek denenen resimli mahalle planı",world.transform,origin);
             Shape("Harita tahtası",PrimitiveType.Cube,board.transform,new Vector3(.22f,-.035f,.33f),new Vector3(.76f,.065f,.98f),mats["YY_wood"]);
@@ -96,7 +96,7 @@ namespace YanYana.Editor
             }
             var restore=main.Event("RestorePhysicalObjects");main.Set(restore.trigger,typeof(Transform),"position",token.transform,Add(main,origin+Vector3.up*.065f,V3(main,main.Binary<ScalarMultiply>(main.Binary<ScalarModulo>(main.Var("MapCell"),3f),size),0f,main.Binary<ScalarMultiply>(main.Call(typeof(Mathf),"Floor",null,OneFloat,main.Binary<ScalarDivide>(main.Var("MapCell"),3f)).result,size))));
             WorkCamera("map",origin+new Vector3(.22f,0,.33f),1.0f);
-            ApproachWorkspace(board,"map",anchors["Approach_FamilyMap"].position+Vector3.left*.84f,"Ailece buluşma yolunu dene","Derya: Aile taşını açık yoldan büyük ağaca götür.");g.Dirty();
+            ApproachWorkspace(board,"map",YanYanaSalonLayout.MapApproach,"Ailece buluşma yolunu dene","Derya: Aile taşını açık yoldan büyük ağaca götür.");g.Dirty();
         }
 
         static void CreatePhysicalHomeSafety()

@@ -1,6 +1,26 @@
-# Türkçe kadın anlatıcı — 1 Ekim 2026
+# Türkçe anlatım ve kişisel tekrar
 
-Yerel öğrenme uygulamasının sesli anlatımı tamamen **ElevenLabs / Nisa – Encouraging, Friendly and Soft / Eleven v4** sesine geçirildi. Her metinde `[gently]` yönlendirmesi kullanılıyor. **669 metin eşleşmesinin tamamı 668 benzersiz Nisa kaydına bağlıdır; etkin manifestte önceki ses sağlayıcısına ait kayıt yoktur.** Çalışma anında TTS hizmetine, API anahtarına veya internet bağlantısına ihtiyaç yoktur.
+Çocuk yolunda 21 bölüm ve 63 kısa ders var. Kişisel tekrarda Nisa önce ekrandaki senaryoyu, sonra soruyu, ardından şıkları gösterildikleri sırayla okur. **Dinle** aynı diziyi baştan oynatır. Ses dosyaları uygulamayla birlikte gelir ve çevrimdışı çalışır.
+
+**Doğru Davranışı Seç** quizinde 25 konuda 86 soru vardır. Her tur altı sorudur. Tek kişilik quiz, çocuğun henüz görmediği sorulara öncelik verir. Yanlış yanıttan sonra iki başka soru tamamlandığında Nisa aynı konuyu başka bir senaryoyla sorar. Tur sona erdiğinde veya uygulama kapandığında bekleyen tekrar o profilde saklanır. Çevrimiçi yarışta iki oyuncu sunucunun seçtiği ortak soruları görür.
+
+**Günlük kişisel tekrar**, 63 çocuk dersindeki 189 soru ile quizdeki 86 soruda yapılan yanlışları birlikte değerlendirir. Her ders iki veya üç sorudan oluşur. Genel havuzda 45 konu için 158 sesli senaryo bulunur. Aynı konu hem derste hem quizde kaçırılmışsa birlikte çalışılır.
+
+Aile planı, haberleşme ve acil çantayla ilgili 74 ders sorusu ve 29 quiz sorusunda çocuğun seçtiği yanlış şık ayrıca kaydedilir. Bu 182 yanlış seçenek için katalogda 59 takip sorusu ve 312 farklı senaryo vardır. Örneğin telefon hatları yoğunken herkesi aramayı seçen çocuk kısa mesaj göndermeyi çalışır. Aynı soruda buluşma yerini olaydan sonra seçen çocuk, ailesiyle bu kararı ne zaman vermesi gerektiğini çalışır. Çanta sorularında çocuk karıştırdığı iki eşyayı belirli bir iş için karşılaştırır.
+
+Şıkların ekrandaki sırası değişse de takip sorusu seçilen cevaba bağlı kalır. Çocuk günlük derste tekrar yanılırsa aynı kararı ertesi gün başka bir durumda dener. Doğru hatırladığı kararlar aralıklı tekrar takvimine girer. Nisa her takip sorusunda ekrandaki senaryoyu, soruyu ve iki seçeneği sırayla okur. Eşlemeler ve senaryolar `Tools/LearningApp/choice-practice.mjs` dosyasındadır.
+
+Çocuk günlük tekrarda yanlış yanıtladığı konuları ertesi gün başka senaryolarla yeniden çalışır. Bu konular önce seçilir. Kalan sorularda hem ders hem quiz yanlışlarına yer ayrılır. Aynı gün bir konuda verilen yanıtlar tek tekrar sayılır. O konuda bir yanlış varsa aralık bir güne döner. Verilen yanıtların hepsi doğruysa sonraki tekrar için sırasıyla 2, 4, 7, 14 ve 30 gün beklenir. Yeni bir ders veya quiz yanlışı o konuyu daha erken geri getirir. Çocuk günlük dersi yarıda bıraksa da verdiği yanıtlar hesaba katılır. Tekrar günü geçtiyse konu, çocuk döndüğünde çalışılabilir. Henüz zamanı gelen konu yoksa ders haritası sıradaki tekrara kaç gün kaldığını gösterir.
+
+Ders haritasından, ders listesinden ve ders ya da quiz sonuç ekranından tekrara girilebilir. Çocuk günlük dersi açana kadar yeni bir kaynaktan gelen yanlış da plana katılabilir. Başladıktan sonra sorular ve şık sırası o gün için korunur. Uygulama yeniden açıldığında sıradaki sorudan devam edilir. Yeni günlük ders, önceki günlük derste kullanılan senaryoları atlar. Nisa önce senaryoyu, sonra soruyu ve şıkları ekrandaki sırayla okur. Bitirilen günlük ders seriye bir etkinlik ekler. Derse özgü tekrar metinleri `Tools/LearningApp/daily-lesson-practice.json` dosyasındadır.
+
+Günlük dersin sonunda çocuk doğru sayısını, iyi hatırladığı konuları ve yarın başka bir senaryoyla çalışacağı konuları görür. Aynı konuda bir yanlış varsa o konu yalnızca yarının listesinde görünür. Nisa her dolu grubun başlığını ve her konunun ekrandaki kısa hatırlatma cümlesini okur. Çocuk **Dinle** ile özeti yeniden dinleyebilir. Tamamladığı derse aynı gün **Özeti gör** ile dönebilir.
+
+42 yeni dersin her birinde bir okuma kartı, bir durum sorusu, bir doğru-yanlış sorusu ve önceki bir beceriyi yoklayan bir soru bulunur. `Tools/LearningApp/practice-courses.json` ders metinlerini içerir. `node Tools/LearningApp/study-content.mjs` yüklü Unity kataloğunu günceller. `python Tools/LearningApp/import-nisa-excerpts.py` FFmpeg ile mevcut Nisa kayıtlarından cümleleri ve çanta senaryolarında geçen eşya adlarını birleştirir. FFmpeg yolu `--ffmpeg` ile verilebilir.
+
+## Stüdyo kayıtları
+
+İlk stüdyo üretiminde Nisa – Encouraging, Friendly and Soft sesi, Eleven v4 modeli ve `[gently]` yönlendirmesi kullanıldı. Aşağıdaki üretim geçmişi 1 Ekim 2026 tarihli arşivi anlatır.
 
 ElevenLabs kuyruğu ve üretim kanıtları `ClientExports/DepremApp/Narration/ElevenLabs` klasöründedir. `queue.json` 668 benzersiz klibi içerir; her kayıt metin ve ses ayarına göre sabit bir kaynak kimliği taşır. `checkpoint.json` üretimin tamamlanma durumunu, `Receipts` özgün dosya adlarını ve SHA-256 özetlerini, `Originals` indirilen sesleri saklar. Hesap değiştirilince tamamlanmış klipler yeniden üretilmez. API anahtarı projeye eklenmemiştir.
 
@@ -45,7 +65,7 @@ python -X utf8 Tools/LearningApp/generate-elevenlabs.py --recover-only
 ```
 
 - Katalog: `Assets/LearningApp/Resources/LearningApp/Narration/manifest.json`.
-- 669 metin kaydı / 668 etkin benzersiz ses; sağlayıcı bilgisi her kayıtta tutulur.
+- Güncel katalog 1.206 metni 1.205 ayrı ses dosyasına bağlar. Özgün Nisa kayıtlarından alınan 117 kısa kesit, iki parçalı 313 okuma, eşya adlarıyla oluşturulan 105 çanta senaryosu ve yarının senaryolarını tanıtan bir sesli özet başlığı içerir.
 - ElevenLabs: mono, 44,1 kHz, 128 kbps MP3; ses yüksekliği dengelenmiştir. Etkin manifestte tüm dosyalar ElevenLabs Nisa kaydıdır.
 - Unity içe alma: Vorbis, bellekte sıkıştırılmış ses, ön yükleme kapalı. Oynatıcı bir klibin ses verisi hazır olduktan sonra çalar; aktif klip tamamlanınca bırakılır.
 - ElevenLabs ses örneği: `ClientExports/DepremApp/Narration/elevenlabs-nisa-ornek.mp3`. Önceki `kadin-anlatici-ornek.mp3` eski sağlayıcıya aittir.
@@ -58,7 +78,7 @@ python -X utf8 Tools/LearningApp/generate-elevenlabs.py --recover-only
 4. `Tools > Deprem App > Review > Play App`.
 5. `Tools > Deprem App > Narration > Verify Runtime`.
 
-Ses kapsamı testi tüm dersleri, yanıtları, açıklamaları, oyun sorularını ve rehber metinlerini kontrol eder; 668 klibin Unity'de çözülebildiğini, süresini ve mono olduğunu doğrular. Eski kayıtların yeni tercih varsayılanlarıyla açılması ve profil ayrımı ayrıca test edilir. Çalışma zamanı kontrolü ayrı bir geçici kayıt kullanır, bitince önceki kayıt kaynağına döner. Sonuç ve gerçek Unity görüntüleri `ClientExports/DepremApp/Narration` klasöründedir.
+Ses kapsamı testi derslerde, quizde ve kişisel tekrarda kullanılan senaryoları, soruları, seçenekleri, açıklamaları ve rehber metinlerini denetler. Unity her benzersiz klibi yükler, süresini ve kanal sayısını doğrular. Quiz ve kişisel tekrar kontrolleri ayrıca AudioSource üzerinde çalan klipleri ekrandaki metinlerin sırasıyla karşılaştırır.
 
 Tüm ElevenLabs kayıtları tamamlandıktan sonra EditMode **12/12**, çalışma zamanı **31/31** kontrol geçti. Güncel ses çözümleme denetimi `ElevenLabs/audio-audit.json`, çalışma zamanı sonucu `runtime-report.txt` içindedir. Birden fazla klibin sırayla bitmesi, otomatik ses temizliği, bekleyen başlangıcın sayfa değişiminde iptali ve ses sıfırdayken hafıza oyununu bekletmeme kontrolleri korunur.
 

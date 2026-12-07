@@ -88,14 +88,10 @@ class OnlineTests(unittest.TestCase):
     def board(self, who, adult=False, **filters):
         return self.call(who,"/v1/leaderboard",method="GET",query={k:[str(v)] for k,v in dict(adult="true" if adult else "false",**filters).items()})
 
-    def friend(self):
-        self.call(self.a,"/v1/friends/request",{"code":self.b["code"]})
-        self.call(self.b,"/v1/friends/respond",{"playerId":self.a["id"],"accept":True})
-
     def test_session_is_idempotent_private_and_persistent(self):
         snapshot = self.call(self.a,"/v1/session",{"name":"Ada Yeni"})
         self.assertEqual(snapshot["me"]["id"],self.a["id"])
-        self.assertEqual(snapshot["me"]["code"],self.a["code"])
+        self.assertNotIn("code", snapshot["me"])
         self.assertNotIn("credential",json.dumps(snapshot))
         self.service.db.close()
         self.service = OnlineService(self.path,clock=lambda:self.now)
@@ -106,7 +102,6 @@ class OnlineTests(unittest.TestCase):
         self.assertEqual(error.exception.status,401)
 
     def test_current_account_erasure_survives_retry_and_preserves_opponent_score(self):
-        self.friend()
         room = self.room()
         moves = self.actions(room)
         self.send(self.a,room,moves); self.now += 1; self.send(self.b,room,moves)
@@ -144,31 +139,24 @@ class OnlineTests(unittest.TestCase):
         self.assertTrue(self.service.dispatch("DELETE","/v1/account",credential=credential)["ok"])
         self.assertIsNone(self.service.db.execute("SELECT 1 FROM players WHERE id='old-player'").fetchone())
 
-    def test_friend_request_consent_reverse_request_remove_and_reject(self):
-        self.call(self.a,"/v1/friends/request",{"code":self.b["code"]})
-        self.assertEqual(len(self.state(self.a)["friends"]),0)
-        self.assertEqual(self.state(self.b)["incoming"][0]["id"],self.a["id"])
-        self.call(self.b,"/v1/friends/request",{"code":self.a["code"]})
-        self.assertEqual(self.state(self.a)["friends"][0]["id"],self.b["id"])
-        self.call(self.a,"/v1/friends/remove",{"playerId":self.b["id"]})
-        self.assertEqual(len(self.state(self.b)["friends"]),0)
-        self.call(self.a,"/v1/friends/request",{"code":self.b["code"]})
-        self.call(self.b,"/v1/friends/respond",{"playerId":self.a["id"],"accept":False})
-        self.assertEqual(len(self.state(self.a)["outgoing"]),0)
-        with self.assertRaises(ApiError):
-            self.call(self.a,"/v1/friends/request",{"code":self.a["code"]})
+    def test_other_accounts_cannot_lookup_contact_or_invite_by_permanent_id(self):
+        for path, payload in (("/v1/friends/request", {"code":"EXAMPLE8"}),
+                              ("/v1/friends/respond", {"playerId":self.a["id"], "accept":True}),
+                              ("/v1/rooms", {"gameId":"bag-packing","adult":False,"friendId":self.a["id"]})):
+            with self.assertRaises(ApiError):
+                self.call(self.b, path, payload)
+        self.assertEqual(self.state(self.a)["invites"], [])
+        self.assertEqual(self.state(self.b)["friends"], [])
 
-    def test_private_invite_access_and_decline(self):
-        self.friend()
-        r = self.call(self.a,"/v1/rooms",{"gameId":"safe-choice","adult":False,"friendId":self.b["id"],"requestId":secrets.token_hex(16)})["room"]
-        self.assertEqual(self.state(self.b)["invites"][0]["roomId"],r["id"])
-        with self.assertRaises(ApiError) as error:
-            self.call(self.c,"/v1/rooms/join",{"code":r["code"]})
-        self.assertEqual(error.exception.status,403)
-        with self.assertRaises(ApiError):
-            self.call(self.c,f'/v1/rooms/{r["id"]}/ready')
-        self.call(self.b,f'/v1/rooms/{r["id"]}/decline')
-        self.assertEqual(self.state(self.a)["room"]["state"],"cancelled")
+    def test_private_room_masks_opponent_and_hides_their_actions(self):
+        r = self.room()
+        for viewer, other in ((self.a,self.b), (self.b,self.a)):
+            state = self.state(viewer)["room"]
+            self.assertNotIn(other["id"], json.dumps(state))
+            enemy = next(p for p in state["players"] if p["id"] != viewer["id"])
+            self.assertEqual(enemy["id"], "opponent")
+            self.assertFalse({"code", "accepted", "eventSeq", "online"}.intersection(enemy))
+            self.assertEqual(state["ownerId"], self.a["id"] if viewer == self.a else "opponent")
 
     def test_room_retry_capacity_and_common_round(self):
         body = {"gameId":"match-pairs","adult":False,"requestId":secrets.token_hex(16)}
@@ -190,7 +178,7 @@ class OnlineTests(unittest.TestCase):
                     self.now += 1
                     result = self.send(self.b,r,moves)["room"]
                     self.assertEqual(result["state"],"finished")
-                    self.assertEqual(result["winnerId"],self.a["id"])
+                    self.assertEqual(result["winnerId"],"opponent")
                     self.assertTrue(all(p["score"]==1000 for p in result["players"]))
             self.assertEqual(self.board(self.a,adult)["self"]["score"],8000)
 
@@ -265,12 +253,11 @@ class OnlineTests(unittest.TestCase):
         self.assertEqual(self.board(self.a)["self"]["score"],1000)
         self.assertEqual(self.board(self.a,scope="friends")["entries"][0]["id"],self.a["id"])
         self.assertEqual(len(self.board(self.a,adult=True)["entries"]),0)
-        self.friend()
-        self.assertEqual(len(self.board(self.a,scope="friends")["entries"]),2)
+        self.assertEqual(len(self.board(self.a,scope="friends")["entries"]),1)
         self.assertEqual(len(self.board(self.a,game="safe-choice")["entries"]),0)
         self.now += 8*86400
         self.assertEqual(len(self.board(self.a,period="week")["entries"]),0)
-        self.assertEqual(len(self.board(self.a)["entries"]),2)
+        self.assertEqual(len(self.board(self.a)["entries"]),1)
 
     def test_wsgi_validation_and_real_two_client_http_flow(self):
         app = WsgiApplication(self.service)
@@ -284,8 +271,6 @@ class OnlineTests(unittest.TestCase):
                 data = json.dumps(payload).encode() if payload is not None else None
                 req = urllib.request.Request(base+path,data=data,headers={"Authorization":"Bearer "+self.credentials[who["id"]],"Content-Type":"application/json"})
                 return json.load(urllib.request.urlopen(req,timeout=3))
-            request(self.a,"/v1/friends/request",{"code":self.b["code"]})
-            request(self.b,"/v1/friends/respond",{"playerId":self.a["id"],"accept":True})
             r = request(self.a,"/v1/rooms",{"gameId":"bag-packing","adult":False,"requestId":secrets.token_hex(16)})["room"]
             request(self.b,"/v1/rooms/join",{"code":r["code"]})
             request(self.a,f'/v1/rooms/{r["id"]}/ready',{})
@@ -295,7 +280,7 @@ class OnlineTests(unittest.TestCase):
             request(self.a,f'/v1/rooms/{r["id"]}/actions',{"events":events})
             self.now += 1
             result = request(self.b,f'/v1/rooms/{r["id"]}/actions',{"events":events})
-            self.assertEqual(result["room"]["winnerId"],self.a["id"])
+            self.assertEqual(result["room"]["winnerId"],"opponent")
             self.assertEqual(request(self.a,"/v1/leaderboard?adult=false")["self"]["score"],1000)
             http.shutdown(); worker.join(timeout=3)
 

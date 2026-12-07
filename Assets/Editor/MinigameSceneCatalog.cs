@@ -2,10 +2,12 @@ using System.Linq;
 using UnityEditor;
 
 /// <summary>
-/// Yayın sahnelerinin tek kaynağı. Hiçbir builder kendi başına listeyi daraltmaz.
+/// Eğitim uygulamasında açılabilen oyunların mobil yayın sahneleri.
 /// </summary>
 public static class MinigameSceneCatalog
 {
+    public const string AppPath = "Assets/LearningApp/Scenes/Deprem_App.unity";
+    public const string AdventurePath = "Assets/YanYana/Scenes/YanYana_Adventure.unity";
     public const string MainMenuPath = "Assets/Scenes/Story_Rebuild_MainMenu.unity";
     public const string HubPath = "Assets/Scenes/Minigame_Hub.unity";
     public const string FiretruckPath = "Assets/Scenes/Story_04_FiretruckRunner.unity";
@@ -16,23 +18,22 @@ public static class MinigameSceneCatalog
     public const string EmergencyBagRushPath = "Assets/Scenes/Minigame_EmergencyBagRush.unity";
     public const string EmergencyCorridorPath = "Assets/Scenes/Minigame_EmergencyCorridor.unity";
     public const string RubbleSignalPath = "Assets/Scenes/Minigame_RubbleSignal.unity";
+    public const string AidDeskPath = "Assets/Scenes/Minigame_AidDesk.unity";
+
+    public const string QuakeWorkshopPath = "Assets/Scenes/Minigame_QuakeWorkshop.unity";
 
     public static readonly string[] OrderedScenePaths =
     {
-        MainMenuPath,
-        "Assets/Scenes/Story_01_RebuildPreview.unity",
-        "Assets/Scenes/Story_02_RebuildPreview.unity",
-        "Assets/Scenes/Story_03_RebuildPreview.unity",
-        "Assets/Scenes/Story_04_RebuildPreview.unity",
-        HubPath,
+        AppPath,
+        AdventurePath,
         FiretruckPath,
-        FirefighterExtinguishPath,
-        Evacuation25DPath,
-        AftershockCoverPath,
-        RoomSafetyPath,
-        EmergencyBagRushPath,
-        EmergencyCorridorPath,
-        RubbleSignalPath
+        AidDeskPath,
+        "Assets/Esik3D/Scenes/MainMenu.unity",
+        "Assets/Esik3D/Scenes/EarthquakeHome.unity",
+        "Assets/Esik3D/Scenes/FloodSchool.unity",
+        "Assets/Esik3D/Scenes/FloodEvening.unity",
+        "Assets/Esik3D/Scenes/GameEnd.unity",
+        QuakeWorkshopPath
     };
 
     public static void PublishBuildSettings()

@@ -17,6 +17,7 @@ namespace Deprem.Accessibility
         private ReadingFreeIcon hand, ring;
         private TMP_Text gesture;
         private Transform authoredCue;
+        private string lastGesture, normalizedGesture = "";
         private void Start()
         {
             foreach(var t in FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -36,33 +37,27 @@ namespace Deprem.Accessibility
         private void LateUpdate()
         {
             if (hand==null) return;
-            bool show=Time.timeScale>0f&&!Read("Paused",true)&&!Read("Busy",false)&&Read("Phase",0)<8&&Camera.main!=null;
+            int phase = Read("Phase", 0);
+            bool show=Time.timeScale>0f&&!Read("Paused",true)&&!Read("Busy",false)&&phase<8&&Camera.main!=null;
             Vector3? world=null;string workspace=Read("Workspace","");
-            if (show && Read("IntroDone",0)==0) world=Read("IntroCuePosition",Vector3.zero);
-            if (show && world==null)
+            if (show && phase == 0 && Read("IntroDone",0)==0) world=Read("IntroCuePosition",Vector3.zero);
+            if (show && world==null && Read("HandContact",false))
             {
-                Transform target=Read("HandContact",false)?Read<Transform>("ActiveHandTarget"):null;
-                if(target==null||!target.gameObject.activeInHierarchy)
-                {
-                    string key=workspace=="flashlight"?"Anchor_FlashlightWork":workspace=="bag"||workspace=="bagfit"?"Anchor_BagWork":workspace=="radio"||workspace.StartsWith("supply")?"Anchor_RadioWork":workspace=="map"||workspace=="family"?"Anchor_FamilyMap":null;
-                    if (key!=null) target=Find(key);
-                    else if(workspace=="")
-                    {
-                        int phase=Read("Phase",0);
-                        target=Find(phase==0?"Anchor_FlashlightWork":phase==1?"Anchor_Comfort":phase==2?(Read("SiblingChecked",0)==1?"Anchor_Exit":"Efe"):phase==3||phase==31?"Yusuf":phase==4?"Idil":phase==6?"Aid":"Ada");
-                    }
-                }
+                Transform target=Read<Transform>("ActiveHandTarget");
                 if(target!=null&&target.gameObject.activeInHierarchy) world=target.position;
             }
             Vector3 screen=Vector3.zero;
             if(show&&authoredCue!=null&&authoredCue.gameObject.activeInHierarchy) screen=authoredCue.position;
             else if(show&&world.HasValue) screen=Camera.main.WorldToScreenPoint(world.Value);
             else show=false;
-            if(screen.z<0)show=false;
+            if(screen.z<0 || !Screen.safeArea.Contains((Vector2)screen))show=false;
             hand.gameObject.SetActive(show);ring.gameObject.SetActive(show);if(!show)return;
-            string hint=ReadingFree3D.Normalize(gesture!=null?gesture.text:"");
+            string source = gesture != null ? gesture.text : "";
+            if (source != lastGesture) { normalizedGesture = ReadingFree3D.Normalize(source); lastGesture = source; }
+            string hint = normalizedGesture;
             float t=Mathf.Repeat(Time.time,2)/2,travel=Mathf.SmoothStep(0,1,Mathf.Clamp01(t*1.5f));
-            Vector3 delta=hint.Contains("asagi")?Vector3.down*Screen.height*.05f:hint.Contains("surukle")||hint.Contains("kaydir")?Vector3.right*Screen.width*.10f:Vector3.zero;
+            Vector3 delta=hint.Contains("asagi")?Vector3.down*Screen.height*.05f:hint.Contains("yukari")?Vector3.up*Screen.height*.05f:
+                hint.Contains("saga")?Vector3.right*Screen.width*.10f:hint.Contains("sola")?Vector3.left*Screen.width*.10f:Vector3.zero;
             if(workspace=="intro" && Find("Kutuyu kavrama noktası")!=null)
                 delta=Camera.main.WorldToScreenPoint(Find("Kutuyu kavrama noktası").position)-screen;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,screen+delta*travel,null,out var point);

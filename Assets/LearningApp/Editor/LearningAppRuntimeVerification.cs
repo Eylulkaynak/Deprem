@@ -153,6 +153,75 @@ namespace Deprem.Learning.Editor
                 while (profile.MoveNext()) yield return profile.Current;
                 results.Add("COMPLETE"); yield break;
             }
+            if (Environment.GetCommandLineArgs().Contains("-esikReview"))
+            {
+                foreach (string chapter in new[] { "EarthquakeHome", "FloodSchool" })
+                {
+                    App.ShowTab("games"); Press("Play_Eşik"); yield return null;
+                    while (LearningGameBridge.Instance.IsLoading) yield return null;
+                    var play = EsikIntegrationQA.StartChapter(chapter);
+                    while (play.MoveNext()) yield return play.Current;
+                    LearningGameBridge.Instance.ReturnToLearning(); yield return null;
+                    while (LearningGameBridge.Instance.IsLoading) yield return null;
+                    opening = WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
+                    EsikIntegrationQA.CheckClosed();
+                    yield return new EditorWaitForSeconds(1.6f);
+                }
+                results.Add("PASS: Eşik menu, both disaster chapters and return to learning.");
+                results.Add("COMPLETE"); yield break;
+            }
+            bool stations = Environment.GetCommandLineArgs().Contains("-yanYanaActivities");
+            if (stations || Environment.GetCommandLineArgs().Contains("-yanYanaSceneOnly"))
+            {
+                global::YanYana.Editor.YanYanaPhysicalQA.BeginSceneReview();
+                try
+                {
+                    bool walking = Environment.GetCommandLineArgs().Contains("-walkCycle") || Environment.GetCommandLineArgs().Contains("-walkCarry");
+                    bool shelter = Environment.GetCommandLineArgs().Contains("-coverPosture");
+                    if (stations || shelter) global::YanYana.Editor.YanYanaPhysicalQA.LoadPreparationCheckpoint();
+                    App.ShowTab("games");
+                    Press("Play_Yan Yana");
+                    yield return null;
+                    while (LearningGameBridge.Instance.IsLoading) yield return null;
+                    Check(SceneManager.GetActiveScene().name == LearningGameBridge.RouteScene("adventure"), "Yan Yana did not open");
+                    if (walking || shelter)
+                    {
+                        var check = walking ? global::YanYana.Editor.YanYanaPhysicalQA.ReviewContinuousWalking()
+                            : global::YanYana.Editor.YanYanaPhysicalQA.ReviewFamilyShelterPosture();
+                        foreach (var frame in check) yield return frame;
+                        results.Add(walking ? "PASS: continuous visible walking from a room floor tap."
+                            : "PASS: family bodies crouch and clear the tabletop during the earthquake.");
+                        yield break;
+                    }
+                    if (stations)
+                    {
+                        foreach (var frame in global::YanYana.Editor.YanYanaPhysicalQA.ReviewStations()) yield return frame;
+                        LearningGameBridge.Instance.ReturnToLearning(); yield return null;
+                        while (LearningGameBridge.Instance.IsLoading) yield return null;
+                        opening = WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
+                        results.Add("PASS: Yan Yana activity review through the learning app.");
+                        results.Add("COMPLETE"); yield break;
+                    }
+                    foreach (var frame in global::YanYana.Editor.YanYanaPhysicalQA.ReviewScenePresentation()) yield return frame;
+                    var overlay = LearningGameBridge.Instance.GetComponent<UIDocument>().rootVisualElement;
+                    Click.Invoke(overlay.Q<Button>("ReturnToLearning").clickable, new object[] { null, 0 });
+                    Check(Time.timeScale == 0, "Return confirmation did not pause the adventure");
+                    Click.Invoke(overlay.Q<Button>("ConfirmReturnToLearning").clickable, new object[] { null, 0 });
+                    yield return null;
+                    while (LearningGameBridge.Instance.IsLoading) yield return null;
+                    opening = WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
+                    Check(Time.timeScale == 1, "The app is still paused");
+                    App.ShowTab("games"); Press("Play_Yan Yana"); yield return null;
+                    while (LearningGameBridge.Instance.IsLoading) yield return null;
+                    foreach (var frame in global::YanYana.Editor.YanYanaPhysicalQA.ReviewRemainingChapters()) yield return frame;
+                    LearningGameBridge.Instance.ReturnToLearning(); yield return null;
+                    while (LearningGameBridge.Instance.IsLoading) yield return null;
+                    opening = WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
+                }
+                finally { global::YanYana.Editor.YanYanaPhysicalQA.FinishSceneReview(); }
+                results.Add("PASS: Yan Yana fresh start, family preparation, resume, shelter, sibling support, apartment exit, evacuation, fire, aid, broadcast, identity check, family reunion and return to the app.");
+                results.Add("COMPLETE"); yield break;
+            }
             if (Environment.GetCommandLineArgs().Contains("-appThemeOnly"))
             {
                 var review = LearningImoBrandReview.Run();

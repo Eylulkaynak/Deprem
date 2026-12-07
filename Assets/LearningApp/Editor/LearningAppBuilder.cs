@@ -117,17 +117,39 @@ namespace Deprem.Learning.Editor
         [MenuItem("Tools/Deprem App/Build Android APK")]
         public static void BuildAndroid()
         {
+            BuildAndroid(false);
+        }
+
+        [MenuItem("Tools/Deprem App/Build Google Play Internal AAB")]
+        public static void BuildGooglePlayInternal()
+        {
+            BuildAndroid(true);
+        }
+
+        private static void BuildAndroid(bool googlePlay)
+        {
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
                 throw new BuildFailedException("Install Android Build Support (SDK, NDK and OpenJDK) for Unity 6000.0.58f2 in Unity Hub first.");
             string output = Environment.GetEnvironmentVariable("DEPREM_ANDROID_BUILD_PATH");
-            if (string.IsNullOrWhiteSpace(output)) output = "Builds/DepremApp/DepremApp.apk";
+            if (string.IsNullOrWhiteSpace(output)) output = googlePlay ? "Builds/DepremApp/Deprem-Internal.aab" : "Builds/DepremApp/DepremApp.apk";
             output = Path.GetFullPath(output);
+            if (!string.Equals(Path.GetExtension(output), googlePlay ? ".aab" : ".apk", StringComparison.OrdinalIgnoreCase))
+                throw new BuildFailedException("Build output extension does not match the selected Android format.");
+            string uploadKeystore = Environment.GetEnvironmentVariable("DEPREM_ANDROID_KEYSTORE_PATH");
+            string uploadPassword = Environment.GetEnvironmentVariable("DEPREM_ANDROID_KEYSTORE_PASSWORD");
+            string uploadAlias = Environment.GetEnvironmentVariable("DEPREM_ANDROID_KEY_ALIAS");
+            string uploadAliasPassword = Environment.GetEnvironmentVariable("DEPREM_ANDROID_KEY_PASSWORD");
+            if (googlePlay && (!File.Exists(uploadKeystore) || string.IsNullOrEmpty(uploadPassword) ||
+                               string.IsNullOrEmpty(uploadAlias) || string.IsNullOrEmpty(uploadAliasPassword)))
+                throw new BuildFailedException("Google Play requires upload signing credentials in DEPREM_ANDROID_KEYSTORE_PATH, DEPREM_ANDROID_KEYSTORE_PASSWORD, DEPREM_ANDROID_KEY_ALIAS and DEPREM_ANDROID_KEY_PASSWORD.");
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             bool appBundle = EditorUserBuildSettings.buildAppBundle;
             bool exportProject = EditorUserBuildSettings.exportAsGoogleAndroidProject;
             MobileTextureSubtarget textureFormat = EditorUserBuildSettings.androidBuildSubtarget;
-            bool expansionFiles = PlayerSettings.Android.useAPKExpansionFiles;
+            bool expansionFiles = PlayerSettings.Android.splitApplicationBinary;
             bool customKeystore = PlayerSettings.Android.useCustomKeystore;
+            string keystoreName = PlayerSettings.Android.keystoreName, keystorePassword = PlayerSettings.Android.keystorePass;
+            string keyaliasName = PlayerSettings.Android.keyaliasName, keyaliasPassword = PlayerSettings.Android.keyaliasPass;
             AndroidArchitecture architectures = PlayerSettings.Android.targetArchitectures;
             AndroidSdkVersions minSdk = PlayerSettings.Android.minSdkVersion, targetSdk = PlayerSettings.Android.targetSdkVersion;
             var backend = PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android);
@@ -140,27 +162,38 @@ namespace Deprem.Learning.Editor
             string sdk = UnityEditor.Android.AndroidExternalToolsSettings.sdkRootPath;
             string ndk = UnityEditor.Android.AndroidExternalToolsSettings.ndkRootPath;
             string jdk = UnityEditor.Android.AndroidExternalToolsSettings.jdkRootPath;
+            string gradle = UnityEditor.Android.AndroidExternalToolsSettings.gradlePath;
 #endif
             try
             {
+                using var input = new MobileInputBuildScope();
 #if UNITY_ANDROID
                 string sdkOverride = Environment.GetEnvironmentVariable("DEPREM_ANDROID_SDK_PATH");
                 string ndkOverride = Environment.GetEnvironmentVariable("DEPREM_ANDROID_NDK_PATH");
                 string jdkOverride = Environment.GetEnvironmentVariable("DEPREM_ANDROID_JDK_PATH");
+                string gradleOverride = Environment.GetEnvironmentVariable("DEPREM_ANDROID_GRADLE_PATH");
                 if (!string.IsNullOrWhiteSpace(sdkOverride)) UnityEditor.Android.AndroidExternalToolsSettings.sdkRootPath = Path.GetFullPath(sdkOverride);
                 if (!string.IsNullOrWhiteSpace(ndkOverride)) UnityEditor.Android.AndroidExternalToolsSettings.ndkRootPath = Path.GetFullPath(ndkOverride);
                 if (!string.IsNullOrWhiteSpace(jdkOverride)) UnityEditor.Android.AndroidExternalToolsSettings.jdkRootPath = Path.GetFullPath(jdkOverride);
+                if (!string.IsNullOrWhiteSpace(gradleOverride)) UnityEditor.Android.AndroidExternalToolsSettings.gradlePath = Path.GetFullPath(gradleOverride);
 #endif
                 ConfigureMobile(); Validate();
-                // One signed APK contains both ARM tablet architectures and all game data.
-                EditorUserBuildSettings.buildAppBundle = false;
+                // Play receives a release AAB; Unity delivers the additional scenes as install-time assets.
+                EditorUserBuildSettings.buildAppBundle = googlePlay;
                 EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
                 EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ETC2;
-                PlayerSettings.Android.useAPKExpansionFiles = false;
-                PlayerSettings.Android.useCustomKeystore = false;
-                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+                PlayerSettings.Android.splitApplicationBinary = googlePlay;
+                PlayerSettings.Android.useCustomKeystore = googlePlay;
+                if (googlePlay)
+                {
+                    PlayerSettings.Android.keystoreName = Path.GetFullPath(uploadKeystore);
+                    PlayerSettings.Android.keystorePass = uploadPassword;
+                    PlayerSettings.Android.keyaliasName = uploadAlias;
+                    PlayerSettings.Android.keyaliasPass = uploadAliasPassword;
+                }
+                PlayerSettings.Android.targetArchitectures = googlePlay ? AndroidArchitecture.ARM64 : AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
                 PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)23;
-                PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)35;
+                PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
                 PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
                 PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
@@ -171,7 +204,11 @@ namespace Deprem.Learning.Editor
                 if (report.summary.result != BuildResult.Succeeded)
                     throw new BuildFailedException($"Android build {report.summary.result}: {report.summary.totalErrors} errors.");
                 File.WriteAllText(Path.Combine(Path.GetDirectoryName(output), "android-build-info.txt"),
-                    $"Result: {report.summary.result}\nTarget: Android APK\nArchitectures: ARMv7, ARM64\nMinimum API: 23\nTarget API: 35\nScenes: {scenes.Length}\nBytes: {report.summary.totalSize}\n\n" + string.Join("\n", scenes) + "\n");
+                    $"Result: {report.summary.result}\nTarget: Android {(googlePlay ? "AAB (Google Play internal)" : "APK")}\n" +
+                    $"Package: {PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)}\nVersion: {PlayerSettings.bundleVersion} ({PlayerSettings.Android.bundleVersionCode})\n" +
+                    $"Architectures: {(googlePlay ? "ARM64" : "ARMv7, ARM64")}\nMinimum API: 23\nTarget API: {(int)PlayerSettings.Android.targetSdkVersion}\n" +
+                    $"Signing: {(googlePlay ? "Upload key" : "Android debug key")}\nDevelopment build: false\n" +
+                    $"Scenes: {scenes.Length}\nBytes: {new FileInfo(output).Length}\n\n" + string.Join("\n", scenes) + "\n");
                 Debug.Log($"[Deprem App] ANDROID BUILD SUCCEEDED: {output}; {scenes.Length} scenes.");
             }
             finally
@@ -179,8 +216,12 @@ namespace Deprem.Learning.Editor
                 EditorUserBuildSettings.buildAppBundle = appBundle;
                 EditorUserBuildSettings.exportAsGoogleAndroidProject = exportProject;
                 EditorUserBuildSettings.androidBuildSubtarget = textureFormat;
-                PlayerSettings.Android.useAPKExpansionFiles = expansionFiles;
+                PlayerSettings.Android.splitApplicationBinary = expansionFiles;
                 PlayerSettings.Android.useCustomKeystore = customKeystore;
+                PlayerSettings.Android.keystoreName = keystoreName;
+                PlayerSettings.Android.keystorePass = keystorePassword;
+                PlayerSettings.Android.keyaliasName = keyaliasName;
+                PlayerSettings.Android.keyaliasPass = keyaliasPassword;
                 PlayerSettings.Android.targetArchitectures = architectures;
                 PlayerSettings.Android.minSdkVersion = minSdk; PlayerSettings.Android.targetSdkVersion = targetSdk;
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, backend);
@@ -193,6 +234,7 @@ namespace Deprem.Learning.Editor
                 if (Directory.Exists(sdk)) UnityEditor.Android.AndroidExternalToolsSettings.sdkRootPath = sdk;
                 if (Directory.Exists(ndk)) UnityEditor.Android.AndroidExternalToolsSettings.ndkRootPath = ndk;
                 if (Directory.Exists(jdk)) UnityEditor.Android.AndroidExternalToolsSettings.jdkRootPath = jdk;
+                if (Directory.Exists(gradle)) UnityEditor.Android.AndroidExternalToolsSettings.gradlePath = gradle;
 #endif
             }
         }

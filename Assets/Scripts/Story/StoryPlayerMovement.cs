@@ -22,7 +22,6 @@ namespace Deprem.Story
         private Action onArrived;
         private bool navigationEnabled = true;
         private bool destinationPending;
-        private float destinationRequestedAt;
         private int speedHash;
         private NavMeshPath reusablePath;
         private bool faceOnArrival;
@@ -134,8 +133,8 @@ namespace Deprem.Story
             if (!TryResolveReachableDestination(worldPosition, out Vector3 resolvedDestination))
                 return false;
 
-            reusablePath ??= new NavMeshPath();
-            if (!agent.CalculatePath(resolvedDestination, reusablePath) || reusablePath.status != NavMeshPathStatus.PathComplete)
+            // The resolver leaves the complete path to the chosen point in reusablePath.
+            if (!agent.SetPath(reusablePath))
                 return false;
 
             CancelScriptedFacing();
@@ -144,26 +143,16 @@ namespace Deprem.Story
             arrivalFacing = facing;
             if (agent.isStopped)
                 agent.isStopped = false;
-            destinationPending = agent.SetPath(reusablePath);
-            destinationRequestedAt = Time.time;
+            destinationPending = true;
             activeDestination = resolvedDestination;
-            if (!destinationPending)
-            {
-                onArrived = null;
-                faceOnArrival = false;
-            }
-            return destinationPending;
+            return true;
         }
 
         private bool HasActuallyReachedDestination()
         {
             float threshold = agent.stoppingDistance + arrivalPadding;
-            if (!float.IsInfinity(agent.remainingDistance) && !float.IsNaN(agent.remainingDistance) &&
-                agent.remainingDistance <= threshold)
-                return true;
-
             if (agent.hasPath)
-                return false;
+                return agent.remainingDistance <= threshold && agent.velocity.sqrMagnitude <= 0.01f;
 
             Vector3 offset = activeDestination - agent.nextPosition;
             offset.y = 0f;
@@ -197,17 +186,21 @@ namespace Deprem.Story
             {
                 float radius = fallbackSearchRadius * ring / rings;
                 float sampleRadius = Mathf.Max(0.45f, radius / rings);
+                // Farther rings cannot improve on a point inside their nearest possible edge.
+                float minDistance = Mathf.Max(0f, radius - sampleRadius);
+                if (minDistance * minDistance >= bestScore)
+                    break;
                 for (int sample = 0; sample < samples; sample++)
                 {
                     float angle = sample * Mathf.PI * 2f / samples;
                     Vector3 candidate = searchCenter + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
-                    if (!TryReachableSample(candidate, sampleRadius, out Vector3 reachable))
+                    if (!TrySample(candidate, sampleRadius, out Vector3 reachable))
                         continue;
 
                     Vector3 delta = reachable - flattenedRequest;
                     delta.y = 0f;
                     float score = delta.sqrMagnitude;
-                    if (score >= bestScore)
+                    if (score >= bestScore || !HasCompletePath(reachable))
                         continue;
 
                     bestScore = score;
@@ -217,7 +210,7 @@ namespace Deprem.Story
             }
 
             if (found)
-                return true;
+                return HasCompletePath(resolvedPosition);
 
             // Çok uzaktaki bir duvara ya da duvarın arkasına dokunulduğunda, ışın çarpma noktası
             // NavMesh'ten tamamen kopuk olabilir. Oyuncudan dokunulan X/Z yönüne doğru geri tarayıp
@@ -236,14 +229,21 @@ namespace Deprem.Story
 
         private bool TryReachableSample(Vector3 requestedPosition, float radius, out Vector3 reachablePosition)
         {
+            return TrySample(requestedPosition, radius, out reachablePosition) && HasCompletePath(reachablePosition);
+        }
+
+        private bool HasCompletePath(Vector3 destination)
+        {
+            return agent.CalculatePath(destination, reusablePath) && reusablePath.status == NavMeshPathStatus.PathComplete;
+        }
+
+        private bool TrySample(Vector3 requestedPosition, float radius, out Vector3 reachablePosition)
+        {
             reachablePosition = default;
             if (!NavMesh.SamplePosition(requestedPosition, out NavMeshHit sampled, radius, agent.areaMask))
                 return false;
             if (!IsInsideMovementConstraint(sampled.position))
                 return false;
-            if (!agent.CalculatePath(sampled.position, reusablePath) || reusablePath.status != NavMeshPathStatus.PathComplete)
-                return false;
-
             reachablePosition = sampled.position;
             return true;
         }

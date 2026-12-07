@@ -1,0 +1,28 @@
+00:01.453  blend            | Read blend: "C:\Users\Gokturk\Documents\GitHub\Deprem\ArtDirection\ChibiFamily\Baba\Baba.blend"
+C:\Users\Gokturk\Documents\GitHub\Deprem\Tools\ChibiFamily\package_character.py:126: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if not m or not m.use_nodes:continue
+00:03.563  cycles           | WARNING CUEW initialization failed: Error opening the library
+Info: Baking map saved to internal image, save it externally or pack it
+ATLAS BaseColor
+Info: Baking map saved to internal image, save it externally or pack it
+ATLAS Roughness
+C:\Users\Gokturk\Documents\GitHub\Deprem\Tools\ChibiFamily\package_character.py:51: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(obj.name+'_Atlas');m.use_nodes=True;p=m.node_tree.nodes['Principled BSDF'];p.inputs['Specular IOR Level'].default_value=.22
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+18:16:50 | INFO: Starting glTF 2.0 export
+18:16:50 | INFO: Extracting primitive: Baba_Face_Quad.002
+18:16:50 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+18:16:51 | INFO: Primitives created: 1
+18:16:51 | INFO: Finished glTF 2.0 export in 0.9958372116088867 s
+00:16.016  render           | Saved: 'C:\Users\Gokturk\Documents\GitHub\Deprem\ArtDirection\ChibiFamily\Baba\Portable\MobilePreview.png'
+
+
+FBX export starting... 'C:\\Users\\Gokturk\\Documents\\GitHub\\Deprem\\ArtDirection\\ChibiFamily\\Baba\\Portable\\Baba_Mobile.fbx'
+export finished in 0.3321 sec.
+Info: No new files have been packed
+Info: Saved as "Baba_Rigged.blend"
+PORTABLE_READY Baba {"name": "Baba", "LOD0": {"vertices": 28081, "triangles": 55423, "bones": 39, "max_weights": 4, "weight_error": 4.6566128730773926e-08, "materials": 1, "uv_layers": 1, "shape_keys": ["Blink_L", "Blink_R", "Smile", "Mouth_A", "Mouth_E", "Mouth_O", "Worried", "Surprised"]}, "LOD1": {"vertices": 12308, "triangles": 23999, "bones": 39, "max_weights": 4, "weight_error": 4.516914486885071e-08, "materials": 1, "uv_layers": 1, "shape_keys": ["Blink_L", "Blink_R", "Smile", "Mouth_A", "Mouth_E", "Mouth_O", "Worried", "Surprised"]}, "reduction": {"max_surface_distance_m": 0.0058222548104822636, "p95_surface_distance_m": 0.0004264087459887376}, "atlas_size": 2048, "source_art": "C:\\Users\\Gokturk\\Documents\\GitHub\\Deprem\\ArtDirection\\ChibiFamily\\Baba\\Baba.blend", "status": "art_review_not_integrated"}
+Blender 5.2.0 LTS (hash fbe6228777e7 built 2026-07-14 01:35:40)
+
+Blender quit

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Unity.Cinemachine;
@@ -18,6 +19,76 @@ namespace YanYana.Editor
         static T[] All<T>() where T:UnityEngine.Object => UnityEngine.Object.FindObjectsByType<T>(FindObjectsInactive.Include,FindObjectsSortMode.None);
         static Transform Find(string name)=>All<Transform>().First(t=>t.name==name);
         const string StoryboardPath="ArtDirection/YanYana/Camera/ImmersionShots.json";
+        static readonly Vector3 RoomFollowOffset=new Vector3(2.1f,2.05f,-4.15f);
+        static readonly Vector3 CarryFollowOffset=new Vector3(3.3f,2.05f,-3.3f);
+        static Vector3 FollowOffset(CinemachineCamera view)=>view.name.EndsWith("introCarry")?CarryFollowOffset:RoomFollowOffset;
+        static CinemachineBlenderSettings.CustomBlend[] IntroPickupCuts()=>new[]{
+            new CinemachineBlenderSettings.CustomBlend{From="Yakından incele · introCarry",To="Yakından incele · intro",Blend=new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut,0)},
+            new CinemachineBlenderSettings.CustomBlend{From="Yakından incele · intro",To="Yakından incele · introCarry",Blend=new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut,0)}};
+        static void ApplyIntroPickupCuts(CinemachineBlenderSettings blends)
+        {
+            // A straight camera blend crosses the wall beside the low stand.
+            var cuts=IntroPickupCuts();
+            blends.CustomBlends=(blends.CustomBlends??Array.Empty<CinemachineBlenderSettings.CustomBlend>())
+                .Where(existing=>!cuts.Any(cut=>cut.From==existing.From&&cut.To==existing.To)).Concat(cuts).ToArray();
+            EditorUtility.SetDirty(blends);
+        }
+        [MenuItem("Tools/Yan Yana/Art/Fix Intro Carry Camera")]
+        [MenuItem("Tools/Yan Yana/Art/Fix Low Adventure Cameras")]
+        static void FixLowAdventureCameras()
+        {
+            if(EditorApplication.isPlaying)throw new InvalidOperationException("Leave Play before authoring presentation.");
+            var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if(scene.path!="Assets/YanYana/Scenes/YanYana_Adventure.unity")throw new InvalidOperationException("Open YanYana_Adventure first.");
+            var view=All<CinemachineCamera>().Single(c=>c.gameObject.scene==scene&&c.name=="Yakından incele · introCarry");
+            ApplyLowFollowCamera(view);
+            var walking=All<CinemachineCamera>().Single(c=>c.gameObject.scene==scene&&c.name=="Ada ile odada gezin");
+            var owner=scene.GetRootGameObjects().Single(o=>o.name.StartsWith("01 Akış"));
+            ApplyWalkingCamera(walking,owner);
+            FitCarryPlayerCollider();
+            var blends=Camera.main.GetComponent<CinemachineBrain>().CustomBlends;
+            if(!blends)throw new InvalidOperationException("The adventure camera blend asset is missing.");
+            Undo.RecordObject(blends,"Clear intro pickup camera transitions");ApplyIntroPickupCuts(blends);AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
+        }
+        static void ApplyLowFollowCamera(CinemachineCamera view)
+        {
+            var follow=view.GetComponent<CinemachineFollow>();
+            Undo.RecordObjects(new UnityEngine.Object[]{view,follow,view.transform},"Lower adventure follow camera");
+            // The right diagonal clears the entrance door without turning the view overhead.
+            var offset=FollowOffset(view);
+            follow.FollowOffset=offset;
+            follow.TrackerSettings.PositionDamping=new Vector3(.35f,.45f,.35f);
+            view.transform.SetPositionAndRotation(view.Follow.position+offset,Quaternion.LookRotation(-offset,Vector3.up));
+            var lens=view.Lens;lens.FieldOfView=54;view.Lens=lens;
+            EditorUtility.SetDirty(view);EditorUtility.SetDirty(follow);EditorUtility.SetDirty(view.transform);
+        }
+        static void FitCarryPlayerCollider()
+        {
+            var actor=All<UnityEngine.AI.NavMeshAgent>().Single(a=>a.name=="Ada");
+            var capsule=actor.GetComponent<CapsuleCollider>();
+            // An oversized picking capsule intercepts touches on the visibly exposed held box.
+            Undo.RecordObject(capsule,"Fit Ada's picking capsule to her movement body");
+            capsule.radius=actor.radius;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(capsule);
+            EditorUtility.SetDirty(capsule);
+        }
+        public static void ApplyWalkingCamera(CinemachineCamera view,GameObject owner)
+        {
+            ApplyLowFollowCamera(view);
+            // The optional shake graph restores its authored baseline every frame.
+            foreach(var machine in owner.GetComponents<ScriptMachine>().Where(m=>m.graph.title=="İsteğe bağlı düşük genlikli kamera sarsıntısı"))
+            {
+                Undo.RecordObject(machine,"Lower the camera shake baseline");
+                foreach(var unit in machine.graph.units)
+                {
+                    foreach(string key in unit.defaultValues.Keys.ToArray())
+                        if(unit.defaultValues[key] is Vector3 v&&v.magnitude>3f&&v.y>1f&&v.z<-.5f)unit.defaultValues[key]=RoomFollowOffset;
+                    if(unit is Literal literal&&literal.value is Vector3 offset&&offset.magnitude>3f&&offset.y>1f&&offset.z<-.5f)literal.value=RoomFollowOffset;
+                }
+                EditorUtility.SetDirty(machine);
+            }
+        }
         public static void Apply()
         {
             if(EditorApplication.isPlaying)throw new InvalidOperationException("Leave Play before authoring presentation.");
@@ -25,6 +96,7 @@ namespace YanYana.Editor
         }
         static void Cameras()
         {
+            FitCarryPlayerCollider();
             Directory.CreateDirectory(Path.GetDirectoryName(StoryboardPath));
             if(!File.Exists(StoryboardPath))File.WriteAllText(StoryboardPath,JsonUtility.ToJson(new Storyboard{shots=All<CinemachineCamera>().Select(c=>new Shot{name=c.name,position=c.transform.position,euler=c.transform.eulerAngles,size=c.Lens.OrthographicSize}).ToArray()},true));
             var originals=JsonUtility.FromJson<Storyboard>(File.ReadAllText(StoryboardPath)).shots.ToDictionary(s=>s.name);
@@ -32,15 +104,17 @@ namespace YanYana.Editor
             const string blendPath="Assets/YanYana/Animation/ImmersionCameraBlends.asset";
             var blends=AssetDatabase.LoadAssetAtPath<CinemachineBlenderSettings>(blendPath);if(!blends){blends=ScriptableObject.CreateInstance<CinemachineBlenderSettings>();AssetDatabase.CreateAsset(blends,blendPath);}
             blends.CustomBlends=new[]{new CinemachineBlenderSettings.CustomBlend{From="AD · mahalle açılış kadrajı",To="**ANY CAMERA**",Blend=new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut,0)},new CinemachineBlenderSettings.CustomBlend{From="**ANY CAMERA**",To="AD · mahalle açılış kadrajı",Blend=new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut,0)},new CinemachineBlenderSettings.CustomBlend{From="Yakından incele · aid",To="Yakından incele · relief",Blend=new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut,1.85f)}};brain.CustomBlends=blends;EditorUtility.SetDirty(blends);
+            ApplyIntroPickupCuts(blends);
             foreach(var view in All<CinemachineCamera>())
             {
                 if(view.name=="AD · mahalle açılış kadrajı")continue;
-                var old=originals[view.name];var lens=view.Lens;lens.ModeOverride=LensSettings.OverrideModes.Perspective;lens.FieldOfView=52;lens.NearClipPlane=.06f;lens.FarClipPlane=65;
+                if(!originals.TryGetValue(view.name,out var old))continue;
+                var lens=view.Lens;lens.ModeOverride=LensSettings.OverrideModes.Perspective;lens.FieldOfView=52;lens.NearClipPlane=.06f;lens.FarClipPlane=65;
                 var follow=view.GetComponent<CinemachineFollow>();
                 if(follow)
                 {
-                    follow.FollowOffset=view.name.EndsWith("introCarry")?new Vector3(-1.25f,2.15f,-4.2f):new Vector3(-2.1f,2.05f,-4.15f);
-                    follow.TrackerSettings.PositionDamping=new Vector3(.35f,.65f,.35f);
+                    follow.FollowOffset=FollowOffset(view);
+                    follow.TrackerSettings.PositionDamping=new Vector3(.35f,.45f,.35f);
                     view.transform.SetPositionAndRotation(view.Follow.position+follow.FollowOffset,Quaternion.LookRotation(-follow.FollowOffset,Vector3.up));lens.FieldOfView=54;
                 }
                 else if(view.name.StartsWith("Yakından incele · fire"))
@@ -80,6 +154,8 @@ namespace YanYana.Editor
                         if(key=="sibling") {view.transform.position=new Vector3(.7f,1.4f,-4.2f);view.transform.LookAt(new Vector3(.7f,.8f,-1.65f));lens.FieldOfView=48;}
                         if(key=="relief") {view.transform.position=new Vector3(4,1.8f,-23.1f);view.transform.LookAt(new Vector3(3,.5f,-20.2f));lens.FieldOfView=50;}
                     }
+                    if(key.StartsWith("reunionRoute") && int.TryParse(key.Substring("reunionRoute".Length),out int ending))
+                        YanYanaAdventureBuilder.FrameReunionSign(view.transform,Find("Final yol işareti "+ending).position,Find("Street_Aid").position+Vector3.forward*1.1f);
                 }
                 view.Lens=lens;
             }

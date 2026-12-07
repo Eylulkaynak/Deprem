@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.EventSystems;
@@ -41,6 +43,99 @@ namespace YanYana.Editor
             var update=main.Add(new Unity.VisualScripting.Update());var outside=main.Branch(update.trigger,And(main,And(main,CanExplore(main),Is(main,main.Var("Phase"),3)),main.Binary<Less>(main.Get(typeof(Vector3),"z",main.Get(typeof(Transform),"position",cast["Ada"].transform)),-10f)));
             p=main.SetVar(outside.ifTrue,"Phase",4);p=Text(main,p,chapterText,"MAHALLEDE DAYANIŞMA");p=Text(main,p,goalText,"Güvenli taraftaki İdil’e ulaş");p=Text(main,p,lineText,"Efe: İtfaiye ekibi burada. Güvenli taraftan yaklaşalım.");p=main.Set(p,typeof(Light),"intensity",sun,1.05f);main.Send(p,flow,"CommitCheckpoint");
             CreateFacadeReport();
+            AuthorApartmentExitView();
+        }
+
+        internal static void MountApartmentExitLight()
+        {
+            var door = QuakeFind("Kapalı kapı");
+            var lamp = QuakeFind("Erişilebilir acil aydınlatma");
+            var worldRoot = door.parent.parent;
+            const string name = "Daire çıkışının aydınlatma sövesi";
+            var jamb = worldRoot.Find(name) ?? worldRoot.Find("EVAC · kapı aydınlatma dikmesi");
+            var baseY = door.position.y - door.lossyScale.y * .5f;
+            var mount = door.position + new Vector3(.81f, .4f, .14f);
+            if (!jamb)
+            {
+                var finish = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(Root + "Art/Materials/YY_cream.mat");
+                jamb = Shape(name, PrimitiveType.Cube, worldRoot, Vector3.zero, Vector3.one, finish).transform;
+            }
+            // Both the inside of the door and the camera on the landing see this fixed jamb.
+            lamp.SetParent(worldRoot, true);
+            jamb.name = name;
+            jamb.position = new Vector3(mount.x, baseY + .75f, door.position.z);
+            jamb.localScale = new Vector3(.29f, 1.50f, .17f);
+            lamp.position = mount;
+            lamp.SetParent(jamb, true);
+        }
+
+        public static void AuthorApartmentExitView()
+        {
+            var door = QuakeFind("Kapalı kapı");
+            var story = door.gameObject.scene.GetRootGameObjects().Single(r => r.name.StartsWith("01 Akış"));
+            MountApartmentExitLight();
+            var lamp = QuakeFind("Erişilebilir acil aydınlatma");
+            if (!lamp.Find("Işık camı"))
+            {
+                var cream = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(Root+"Art/Materials/YY_cream.mat");
+                var teal = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(Root+"Art/Materials/YY_teal.mat");
+                Shape("Işık camı",PrimitiveType.Cube,lamp,new Vector3(0,.08f,.51f),new Vector3(.84f,.60f,.09f),cream);
+                Shape("Açma düğmesi",PrimitiveType.Cube,lamp,new Vector3(.25f,-.32f,.53f),new Vector3(.25f,.16f,.11f),teal);
+            }
+            var sibling = QuakeAll<StorySiblingFollower>().Single(m => m.name == "Efe");
+            BindAftershockPointer(sibling.gameObject,story);
+            FrameSiblingsOnLanding(story);
+            const string title = "Efe ile aydınlatılmış çıkışa ilerle";
+            if (story.GetComponents<ScriptMachine>().Any(m => m.graph?.title == title)) return;
+            var view = new GameObject("Daire çıkışı · ışık ve kapı").AddComponent<CinemachineCamera>();
+            view.transform.SetParent(door.parent.parent,true);
+            view.transform.position = new Vector3(-.8f,1.85f,-.5f);
+            view.transform.LookAt(door.position + new Vector3(.2f,.05f,.1f));
+            var lens = view.Lens;
+            lens.ModeOverride = LensSettings.OverrideModes.Perspective;
+            lens.FieldOfView = 48;
+            lens.NearClipPlane = .05f;
+            view.Lens = lens;
+            view.Priority = 50;
+            view.gameObject.SetActive(false);
+
+            var g = new YanYanaGraphAuthor(story,title);
+            var inspecting = And(g,Is(g,g.Var("Phase"),2),Is(g,g.Var("SiblingChecked"),1));
+            var frame = g.Add(new Unity.VisualScripting.LateUpdate()).trigger;
+            g.Active(frame,view.gameObject,And(g,inspecting,Is(g,g.Var("Workspace"),"")));
+            // Opening the door also sends the family through it. A loaded doorway checkpoint
+            // takes the same path, while a completed landing or courtyard remains player-controlled.
+            g.Initial("WalkingThroughExit",false);
+            var leaving = And(g,Is(g,g.Var("Phase"),3),And(g,Is(g,g.Var("ExitOpened"),1),Is(g,g.Var("AftershockDone"),0)));
+            var ready = And(g,CanExplore(g),And(g,leaving,Is(g,g.Var("WalkingThroughExit"),false)));
+            var go = g.Branch(g.Add(new Unity.VisualScripting.Update()).trigger,ready);
+            var player = QuakeAll<StoryPlayerMovement>().Single(m => m.name == "Ada");
+            var walk = g.Call(typeof(StoryPlayerMovement),"TrySetDestination",player,
+                new[]{typeof(Vector3)},QuakeFind("Street_StairsStart").position);
+            g.Link(go.ifTrue,walk.enter);
+            g.SetVar(walk.exit,"WalkingThroughExit",walk.result);
+            g.Dirty();
+        }
+
+        static void FrameSiblingsOnLanding(GameObject story)
+        {
+            const string title = "Artçı başlangıcında kardeşleri kadraja al";
+            if (story.GetComponents<ScriptMachine>().Any(m => m.graph?.title == title)) return;
+            var g = new YanYanaGraphAuthor(story,title);
+            var after = QuakeFind("Yakından incele · aftershock");
+            var ada = QuakeAll<StoryPlayerMovement>().Single(m => m.name == "Ada").transform;
+            var efe = QuakeAll<StorySiblingFollower>().Single(m => m.name == "Efe").transform;
+            var active = g.Branch(g.Add(new Unity.VisualScripting.Update()).trigger,Is(g,g.Var("Phase"),31));
+            g.Initial("LandingCameraPlaced",false);
+            g.SetVar(active.ifFalse,"LandingCameraPlaced",false);
+            var enter = g.Branch(active.ifTrue,Is(g,g.Var("LandingCameraPlaced"),false));
+            var center = g.Call(typeof(Vector3),"Lerp",null,new[]{typeof(Vector3),typeof(Vector3),typeof(float)},
+                g.Get(typeof(Transform),"position",ada),g.Get(typeof(Transform),"position",efe),.5f).result;
+            var eye = new Vector3(-.25f,1.85f,3.4f);
+            var path = g.Set(enter.ifTrue,typeof(Transform),"position",after,Add(g,center,eye));
+            path = g.Set(path,typeof(Transform),"rotation",after,Quaternion.LookRotation(Vector3.up*.65f-eye));
+            g.SetVar(path,"LandingCameraPlaced",true);
+            g.Dirty();
         }
 
         static void ApproachEvent(GameObject target,Vector3 point,string finishedEvent,int phase)
@@ -99,7 +194,9 @@ namespace YanYana.Editor
             DressDamagedWall(debris.transform);
             var collider=debris.AddComponent<BoxCollider>();collider.center=new Vector3(.1f,.7f,.3f);collider.size=new Vector3(1.2f,1.6f,1.4f);
             facadeBarrier=Group("Görevlinin kapattığı cephe şeridi",world.transform,point+new Vector3(-.7f,0,.1f));
-            for(int i=0;i<3;i++)Model("Cone",facadeBarrier.transform,new Vector3(-.8f+i*.8f,0,0),1,0);facadeBarrier.SetActive(false);
+            for(int i=0;i<3;i++)Model("Cone",facadeBarrier.transform,new Vector3(-.8f+i*.8f,0,0),1,0);
+            YanYanaMeydanArt.SeatStreetCones(facadeBarrier.transform);
+            facadeBarrier.SetActive(false);
             ApproachEvent(debris,point,"ReportFacade",4);
             var report=main.Event("ReportFacade");var p=main.SetVar(report.trigger,"FacadeReported",1);p=main.Active(p,facadeBarrier,true);p=Text(main,p,lineText,"Ada: Cepheden parçalar düşmüş. Görevli: Alternatif yolu işaretliyorum.");main.Send(p,flow,"CommitCheckpoint");
             CreateWallRouteChoice(point);

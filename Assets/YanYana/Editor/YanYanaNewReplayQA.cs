@@ -49,10 +49,11 @@ namespace YanYana.Editor
         static IEnumerable<object> UnclosedBagSequence()
         {
             var old=Flow;New();yield return null;foreach(var f in WaitPhysical(()=>Flow!=old&&ReadyIn(""),"New unpacked journey"))yield return f;
-            foreach(var f in IntroCarrySequence(true,false))yield return f;
+            foreach(var f in EnterFamilyPreparation())yield return f;
             Click(Find("Odada bulunacak · Water"));foreach(var f in WaitPhysical(()=>ReadyIn("supplyWater"),"Inspect water before carrying"))yield return f;
-            var center=Find("Ambalaj incelemesi · Water").transform.position;
-            foreach(var f in TimedDrag(Find("İncelenen Water 1"),center+new Vector3(0,.035f,-.34f)))yield return f;
+            var water=Package("Water",1);Click(water);
+            var pocket=Find("Ambalaj incelemesi · Water").transform.Find("Seçtiğin malzemenin yeri");
+            foreach(var f in DropPackage(water,pocket))yield return f;
             foreach(var f in WaitPhysical(()=>ReadyIn(""),"Usable water selected"))yield return f;
             Bag();foreach(var f in WaitPhysical(()=>ReadyIn("bag"),"Pack water but leave the bag open"))yield return f;
             var origin=Find("Anchor_BagWork").transform.position+new Vector3(-.2375f,.083f,-.13f);

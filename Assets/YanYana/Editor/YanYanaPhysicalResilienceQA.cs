@@ -103,7 +103,7 @@ namespace YanYana.Editor
         static IEnumerable<object> TemporalReplaySequence()
         {
             var previous=Flow;New();yield return null;foreach(var f in WaitPhysical(()=>Flow!=previous&&ReadyIn(""),"New replay test"))yield return f;
-            foreach(var f in IntroCarrySequence(true,false))yield return f;
+            foreach(var f in EnterFamilyPreparation())yield return f;
             Map();foreach(var f in WaitPhysical(()=>ReadyIn("map"),"Map"))yield return f;MapTest();Back();foreach(var f in WaitPhysical(()=>ReadyIn(""),"Leave map"))yield return f;
             Fener();foreach(var f in WaitPhysical(()=>ReadyIn("flashlight"),"Flashlight"))yield return f;BatteryTest();Back();foreach(var f in WaitPhysical(()=>ReadyIn(""),"Leave flashlight"))yield return f;
             Radio();foreach(var f in WaitPhysical(()=>ReadyIn("radio"),"Radio"))yield return f;RadioTest();Back();foreach(var f in WaitPhysical(()=>ReadyIn(""),"Leave radio"))yield return f;

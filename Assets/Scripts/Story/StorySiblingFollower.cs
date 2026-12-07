@@ -19,6 +19,7 @@ namespace Deprem.Story
         private int speedHash;
         private float nextRepathAt;
         private Vector3 lastTargetPosition;
+        private Transform lastTarget;
         private bool following;
         private StoryPlayerMovement targetMovement;
         private bool scriptedFacing;
@@ -32,7 +33,6 @@ namespace Deprem.Story
         {
             agent = GetComponent<NavMeshAgent>();
             animator ??= GetComponentInChildren<Animator>();
-            targetMovement = target != null ? target.GetComponent<StoryPlayerMovement>() : null;
             speedHash = Animator.StringToHash(speedParameter);
             agent.updateRotation = false;
             agent.stoppingDistance = followDistance;
@@ -49,7 +49,12 @@ namespace Deprem.Story
             if (agent == null || !agent.isOnNavMesh)
                 return;
 
-            targetMovement ??= target != null ? target.GetComponent<StoryPlayerMovement>() : null;
+            if (target != lastTarget)
+            {
+                lastTarget = target;
+                targetMovement = target != null ? target.GetComponent<StoryPlayerMovement>() : null;
+                nextRepathAt = 0f;
+            }
             if (targetMovement != null && targetMovement.StoryInputLocked)
             {
                 StopFollowingMotion();
@@ -74,19 +79,21 @@ namespace Deprem.Story
             if (animator != null && animator.isActiveAndEnabled)
                 animator.SetFloat(speedHash, velocity.magnitude, 0.12f, Time.deltaTime);
 
-            if (!following || target == null)
+            if (!following || target == null || agent.pathPending)
                 return;
 
             Vector3 delta = target.position - transform.position;
             delta.y = 0f;
-            if (delta.sqrMagnitude <= followDistance * followDistance)
-            {
-                if (agent.hasPath)
-                    agent.ResetPath();
+            float restDistance = followDistance + Mathf.Min(0.025f, followDistance * 0.1f);
+            if (!agent.hasPath && delta.sqrMagnitude <= restDistance * restDistance)
                 return;
-            }
 
-            if (Time.time < nextRepathAt && (target.position - lastTargetPosition).sqrMagnitude < repathDistance * repathDistance)
+            // Keep the active route through the stopping band so the agent brakes naturally.
+            // A stationary waypoint needs another request only if its route was lost.
+            float targetTravel = (target.position - lastTargetPosition).sqrMagnitude;
+            if (agent.hasPath && agent.pathStatus == NavMeshPathStatus.PathComplete && targetTravel < 0.0001f)
+                return;
+            if (Time.time < nextRepathAt && targetTravel < repathDistance * repathDistance)
                 return;
 
             nextRepathAt = Time.time + repathInterval;

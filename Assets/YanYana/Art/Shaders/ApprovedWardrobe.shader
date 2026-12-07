@@ -6,7 +6,7 @@ Shader "YanYana/Approved Wardrobe"
         _WardrobeRegions("Authored garment and hair regions", 2D) = "black" {}
         _WardrobeColor("Garment colour", Color) = (1,1,1,1)
         _GreyColor("Grey hair", Color) = (.65,.65,.6,1)
-        _WardrobeMode("0 navy / 1 coral fabric", Float) = 0
+        _WardrobeMode("0 navy / 1 coral / 2 purple fabric", Float) = 0
         _GreyAmount("Grey hair amount", Range(0,1)) = 0
         // Specular vs Metallic workflow
         _WorkflowMode("WorkflowMode", Float) = 1.0

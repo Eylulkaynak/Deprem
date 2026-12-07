@@ -97,24 +97,22 @@ namespace Deprem.Learning.Editor
             LearningFamilyConfig.EditorEndpointOverride = null;
             guardian.SignIn(email,password,_ => { });
             yield return Await(() => !guardian.Busy, "Guardian login timed out");
-            Check(guardian.ParentVerified, "The local test guardian needs a verified account.");
+            Check(guardian.ParentSignedIn, "The local test guardian must be signed in.");
             foreach (var racer in new[] { peer, Client })
             {
                 FamilyPairCode grant = null;
-                guardian.IssueApproval("race",(value,_) => grant = value);
+                string mailFile = Path.Combine(Environment.GetEnvironmentVariable("DEPREM_TEST_MAILBOX"), "race");
+                guardian.RequestConsentCode("race", _ => { });
+                yield return Await(() => !guardian.Busy && File.Exists(mailFile), "Race email not delivered");
+                guardian.IssueApproval("race", File.ReadAllText(mailFile), (value,_) => grant = value);
                 yield return Await(() => !guardian.Busy, "Permission timed out");
                 Check(grant != null, "Could not obtain a race permission");
                 racer.AuthorizeRace(grant.code,racer.Connect);
                 yield return Await(() => racer.Connected && !racer.Busy, "Racer did not activate");
             }
             Screen("friends"); yield return Await(() => Client.Connected && peer.Connected && !Client.Busy && !peer.Busy,"Clients did not connect");
-            UI.Q<Foldout>("AddOnlineFriend").value = true;
-            UI.Q<TextField>("FriendCode").value = peer.State.me.code; Press("SendFriendRequest");
-            yield return Await(() => peer.State.incoming.Length==1 && !peer.Busy,"Friend request not delivered");
-            peer.Respond(Client.State.me.id,true);
-            yield return Await(() => Client.State.friends.Length==1 && peer.State.friends.Length==1 && !Client.Busy,"Friend approval not synchronized");
+            Check(Client.State.friends.Length == 0 && peer.State.friends.Length == 0, "Private accounts should not expose a directory.");
             ScreenCapture.CaptureScreenshot(Folder + "/friends.png"); yield return new EditorWaitForSeconds(.2f);
-            Pass("Two Unity HTTP clients connect; friend code request and approval synchronize.");
             bool reconnect = true;
             foreach (bool adult in new[] { false,true })
             {
@@ -185,14 +183,9 @@ namespace Deprem.Learning.Editor
             }
             Screen("board"); yield return Await(() => Client.Board?.self != null,"Leaderboard not loaded");
             Check(Client.Board.self.score>0,"Leaderboard has no verified points");
-            UI.Q<DropdownField>("LeaderboardScope").value="Arkadaşlarım";
-            yield return Await(() => Client.Board != null && Client.Board.entries.Length==2,"Friends board incorrect");
+            Check(Client.Board.entries.Length == 1 && Client.Board.entries[0].id == Client.State.me.id, "The board should contain only the viewer");
             ScreenCapture.CaptureScreenshot(Folder + "/leaderboard.png"); yield return new EditorWaitForSeconds(.2f);
-            Pass("Global/friends leaderboard loads verified results; both age modes remain separate.");
-            Screen("friends"); yield return Await(() => !Client.Busy,"Busy before remove");
-            Press("RemoveFriend_" + peer.State.me.id); Press("Arkadaşı çıkar");
-            yield return Await(() => Client.State.friends.Length==0 && peer.State.friends.Length==0,"Friend removal not synchronized");
-            Pass("Friend removal synchronizes; no runtime errors during verification.");
+            Pass("The personal ranking contains the account's own results.");
         }
         private static IEnumerable<OnlineAction> PeerMoves(LearningLevel d)
         {

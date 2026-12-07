@@ -174,7 +174,7 @@ namespace YanYana.Editor
             foreach(var sleeve in sleeves)
             {
                 var mesh=sleeve.sharedMesh;var edges=new Dictionary<(int,int),int>();var triangles=mesh.triangles;
-                var baked=new Mesh();sleeve.BakeMesh(baked);var drawn=baked.vertices.Select(v=>sleeve.transform.TransformPoint(v)).ToArray();var expected=YanYanaEditableCharacterExport.EvaluateSurface(sleeve);
+                var baked=new Mesh();sleeve.BakeMesh(baked);var drawn=baked.vertices.Select(v=>sleeve.transform.TransformPoint(v)).ToArray();var expected=EvaluateShapedUniform(sleeve);
                 float renderedError=drawn.Select((v,i)=>Vector3.Distance(v,expected[i])).Max();UnityEngine.Object.DestroyImmediate(baked);
                 float maxRadiusError=0;var rings=new[]{-.15f,.05f,.22f,.42f,.62f,.67f,.71f,.78f,.84f,.92f,1f};
                 for(int ring=0;ring<rings.Length;ring++)
@@ -189,6 +189,7 @@ namespace YanYana.Editor
                 if(edges.Values.Any(n=>n!=2)||mesh.boneWeights.Any(w=>Mathf.Abs(w.weight0+w.weight1+w.weight2+w.weight3-1)>.001f))throw new InvalidOperationException("Open seam or invalid forearm binding.");
                 File.AppendAllText("ClientExports/YanYana/Reports/connected-fire-sleeves.txt","PASS "+sleeve.name+" closed native surface bound to elbow and glove; no detached primitive.\n");
             }
+            ReviewUniformSeams();
         }
     }
 }

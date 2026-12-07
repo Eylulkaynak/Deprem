@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
+using Unity.Cinemachine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Unity.VisualScripting;
@@ -52,6 +53,97 @@ namespace YanYana.Editor
             var mover=actor.AddComponent<StoryPlayerMovement>();Serialized(mover,"animator",anim);return actor;
         }
 
+        // The outgoing hose close-up cannot show the next person to speak to across the street.
+        internal static void FrameAidArrival(GameObject story, Transform bora)
+        {
+            const string title = "Yardım noktasına gelince Bora’yı göster";
+            if (story.GetComponents<ScriptMachine>().Any(m => m.graph?.title == title)) return;
+            var view = new GameObject("Bora ve yardım noktası").AddComponent<CinemachineCamera>();
+            var aid = QuakeFind("Yakından incele · aid");
+            view.transform.SetParent(aid.parent,true);
+            view.transform.position = bora.position + new Vector3(-2.4f,2.1f,4.6f);
+            view.transform.LookAt(bora.position + Vector3.up*.92f);
+            var lens = view.Lens;
+            lens.ModeOverride = LensSettings.OverrideModes.Perspective;
+            lens.FieldOfView = 48;
+            lens.NearClipPlane = .05f;
+            view.Lens = lens;
+            view.Priority = 50;
+            view.gameObject.SetActive(false);
+            var g = new YanYanaGraphAuthor(story,title);
+            var onStreet = And(g,Is(g,g.Var("Phase"),6),Is(g,g.Var("Role"),"Ada"));
+            var tick = g.Add(new Unity.VisualScripting.LateUpdate());
+            g.Active(tick.trigger,view.gameObject,And(g,onStreet,Is(g,g.Var("Workspace"),"")));
+            g.Dirty();
+        }
+
+        internal static void FrameAidTables(CinemachineCamera view, Vector3 station)
+        {
+            view.transform.position = station + new Vector3(0,6.6f,12.4f);
+            view.transform.LookAt(station + new Vector3(0,1.12f,.2f));
+            var lens = view.Lens;
+            lens.FieldOfView = 66;
+            view.Lens = lens;
+            EditorUtility.SetDirty(view);
+            foreach (var sign in QuakeAll<Transform>().Where(t => t.name == "Yardım başlığı · çift yüzlü levha" || t.name.StartsWith("Okunur yardım başlığı ")))
+            {
+                if (sign is RectTransform label)
+                {
+                    var at = label.anchoredPosition3D;
+                    at.y = 2.33f;
+                    label.anchoredPosition3D = at;
+                }
+                else
+                {
+                    var at = sign.localPosition;
+                    at.y = 2.33f;
+                    sign.localPosition = at;
+                }
+                EditorUtility.SetDirty(sign);
+            }
+        }
+
+        internal static void GiveYusufAReunionPlace(GameObject story)
+        {
+            const string title = "Yusuf aileye yer açıp yanında bekler";
+            if (story.GetComponents<ScriptMachine>().Any(m => m.graph?.title == title)) return;
+            var family = QuakeFind("Buluşma yolu 3");
+            var meeting = family.Find("Efe’nin aile buluşma yeri 3").position + new Vector3(.65f,0,-1.1f);
+            var place = Group("Yusuf’un aile yanındaki yeri",family).transform;
+            place.position = meeting + new Vector3(1.42f,0,.10f);
+            var view = QuakeFind("Yakından incele · reunion3").GetComponent<CinemachineCamera>();
+            view.transform.position = meeting + new Vector3(.34f,2.05f,5.05f);
+            view.transform.LookAt(meeting + new Vector3(.33f,.83f,.50f));
+            var lens = view.Lens;
+            lens.FieldOfView = 57;
+            view.Lens = lens;
+            var yusuf = QuakeAll<StorySiblingFollower>().Single(f => f.name == "Yusuf");
+            var g = new YanYanaGraphAuthor(story,title);
+            var begin = g.Branch(g.Event("StageReunion",true).trigger,Is(g,g.Var("Ending"),3));
+            var p = g.Set(begin.ifTrue,typeof(Collider),"enabled",yusuf.GetComponent<CapsuleCollider>(),false);
+            p = g.Do(p,typeof(StorySiblingFollower),"SetFollowing",yusuf,OneBool,false);
+            p = g.Set(p,typeof(StorySiblingFollower),"target",yusuf,place);
+            p = g.Set(p,typeof(StorySiblingFollower),"targetMovement",yusuf,null);
+            p = g.Set(p,typeof(StorySiblingFollower),"followDistance",yusuf,.12f);
+            p = g.Set(p,typeof(NavMeshAgent),"stoppingDistance",yusuf.GetComponent<NavMeshAgent>(),.12f);
+            p = g.Do(p,typeof(StorySiblingFollower),"SetFollowing",yusuf,OneBool,true);
+            var arrived = g.Add(new WaitUntilUnit());
+            var distance = g.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},
+                g.Get(typeof(Transform),"position",yusuf.transform),place.position).result;
+            g.Bind(arrived.condition,g.Binary<Less>(distance,.25f));
+            g.Link(p,arrived.enter);
+            p = g.Do(arrived.exit,typeof(StorySiblingFollower),"SetFollowing",yusuf,OneBool,false);
+            g.Do(p,typeof(StorySiblingFollower),"FaceTowards",yusuf,new[]{typeof(Vector3)},meeting+Vector3.forward);
+            g.Dirty();
+        }
+
+        internal static void FrameReunionSign(Transform view, Vector3 sign, Vector3 entry)
+        {
+            // Keep the floor emblem inside a portrait frame while the children walk in from the aid table.
+            var focus = Vector3.Lerp(entry,sign,.72f) + Vector3.up*.26f;
+            view.LookAt(focus);
+        }
+
         static void CreatePhysicalAid()
         {
             aidVisitors.Clear();aidCenter=street["Aid"].position;
@@ -68,6 +160,7 @@ namespace YanYana.Editor
             var aidView=WorkCamera("aid",aidCenter+new Vector3(0,.45f,-.6f),8.3f,false);aidView.transform.position=aidCenter+new Vector3(0,9.3f,5.8f);aidView.transform.LookAt(aidCenter+new Vector3(0,0,-.65f));
             var bora=cast["Bora"];var hit=bora.AddComponent<CapsuleCollider>();hit.radius=.30f;hit.height=1.80f;hit.center=Vector3.up*.90f;
             ApproachEvent(bora,aidCenter+Vector3.forward*.9f,"EnterAid",6);
+            FrameAidArrival(flow,bora.transform);
             aidRequests=Group("İnsanların ihtiyacını dinle ve yönlendir",interactions.transform);
             for(int i=0;i<3;i++)
             {
@@ -101,7 +194,7 @@ namespace YanYana.Editor
             var advance=main.Event("AdvanceAid",true);path=main.SetVar(advance.trigger,"Busy",true);path=Text(main,path,chapterText,"BORA’NIN YARDIM NOKTASI");path=main.Active(path,activityBack,false);path=main.Active(path,rotateControl,false);foreach(var view in workCameras.Values)path=main.Active(path,view.gameObject,false);
             path=main.Active(path,aidRequests,false);path=main.Active(path,aidRelief,false);path=main.Active(path,familyDesk,false);path=main.Active(path,aidBroadcast,false);path=main.Send(path,flow,"RestoreAid");
             var stage=main.Add(new SwitchOnInteger{options=new List<int>{0,1,2,4}});main.Bind(stage.selector,main.Var("AidStage"));main.Link(path,stage.enter);
-            path=main.Active(stage.branches[0].Value,aidRequests,true);path=main.SetVar(path,"Workspace","aid");path=main.Active(path,aidView.gameObject,true);path=Text(main,path,goalText,"Komşuları uygun masalara yönlendir");path=Text(main,path,chapterText,"BORA’NIN YARDIM NOKTASI");path=Text(main,path,lineText,"Bora: Önce dinleyelim. İhtiyaç işaretini uygun masaya götürelim.");path=Text(main,path,gestureText,"İhtiyaca dokun · masasına sürükle");main.Send(path,flow,"FinishAidCameraBlend");
+            path=main.Active(stage.branches[0].Value,aidRequests,true);path=main.SetVar(path,"Workspace","aid");path=main.Active(path,aidView.gameObject,true);path=Text(main,path,goalText,"Komşuları masalara yönlendir");path=Text(main,path,chapterText,"BORA’NIN YARDIM NOKTASI");path=Text(main,path,lineText,"Bora: Önce dinleyelim. İhtiyaç işaretini uygun masaya götürelim.");path=Text(main,path,gestureText,"İhtiyaca dokun · masasına sürükle");main.Send(path,flow,"FinishAidCameraBlend");
             path=main.Active(stage.branches[1].Value,aidRelief,true);path=main.SetVar(path,"Workspace","relief");path=main.Active(path,workCameras["relief"].gameObject,true);path=Text(main,path,goalText,"Su ve yiyeceği Efe’ye ulaştır");path=Text(main,path,gestureText,"Şişeyi mindere · paketi tabağa sürükle");
             var packed=main.Branch(path,And(main,PackedForTravel(main,"Water"),Is(main,main.Var("WaterReady"),1)));var a=Text(main,packed.ifTrue,lineText,"Ada: Çantadaki su kapalı. Yiyeceği de kontrol edelim.");main.Send(a,flow,"FinishAidCameraBlend");a=Text(main,packed.ifFalse,lineText,"Bora: Kapalı su ve uygun yiyeceği masadan alabiliriz.");main.Send(a,flow,"FinishAidCameraBlend");
             path=main.Active(stage.branches[2].Value,familyDesk,true);path=main.SetVar(path,"Workspace","family");path=main.Active(path,workCameras["family"].gameObject,true);path=Text(main,path,goalText,"Aile bilgilerini iki işaretle doğrula");path=Text(main,path,gestureText,"Bilgiyi aç · eşleşen iki parçayı yerleştir");path=Text(main,path,lineText,"Bora: Aileyi ve buluşma işaretini birlikte doğrulayalım.");main.Send(path,flow,"FinishAidCameraBlend");
@@ -109,27 +202,52 @@ namespace YanYana.Editor
             var settled=main.Event("FinishAidCameraBlend",true);path=main.Wait(settled.trigger,.82f);path=Released(main,path);var familyInput=main.Branch(path,Is(main,main.Var("Workspace"),"family"));main.Send(familyInput.ifTrue,flow,"PrepareFamilyInput");main.SetVar(familyInput.ifFalse,"Busy",false);
         }
 
+        // The limestone starts 3.5 cm above the district floor. Four millimetres of weave
+        // keep the rest mat on top of it and the drag plane on the cloth.
+        internal static Vector3 ReliefSupplyOrigin(Vector3 station) => station + new Vector3(0,.039f,5.05f);
+
+        internal static void PlaceReliefTargets(Transform root, Vector3 at)
+        {
+            const string surfaces = "Assets/YanYana/Art/Apartment/Surfaces/";
+            var rug = AssetDatabase.LoadAssetAtPath<Material>(surfaces+"Anadolu kilimi.mat");
+            var fabric = AssetDatabase.LoadAssetAtPath<Material>(surfaces+"Keten koltuk.mat");
+            var ceramic = AssetDatabase.LoadAssetAtPath<Material>(surfaces+"Salon Ceramic.mat");
+            YanYanaApartmentArt.Sheet(root,"Dinlenme için temiz örtü",at+new Vector3(0,0,.30f),
+                new Vector3(90,0,0),new Vector3(1.82f,1.65f,1),rug);
+            YanYanaApartmentArt.Place(root,"Dinlenme su hedefi","Models","Cushion",
+                at+new Vector3(.50f,.06f,0),new Vector3(.50f,.12f,.39f),0,_=>fabric);
+            YanYanaApartmentArt.Place(root,"Efe’nin yiyecek tabağı","Models","ReliefPlate",
+                at+new Vector3(.50f,.021f,.70f),new Vector3(.44f,.042f,.44f),0,_=>ceramic);
+        }
+
+        internal static void FrameReliefSupplies(CinemachineCamera view, Vector3 at)
+        {
+            var focus=at+new Vector3(0,.07f,.30f);
+            view.transform.position=focus+new Vector3(0,4.02f,-1.82f);
+            view.transform.LookAt(focus);
+            var lens=view.Lens;
+            lens.FieldOfView=56;
+            view.Lens=lens;
+            EditorUtility.SetDirty(view);
+        }
+
         static void CreateReliefAndIdentity(Vector3 table)
         {
             InitialPhysical("ReliefWaterGiven");InitialPhysical("ReliefFoodGiven");
-            var at=aidCenter+new Vector3(0,.02f,2.3f);aidRelief=Group("Çantanın veya yardım masasının suyu",interactions.transform);aidRelief.SetActive(false);
-            Shape("Dinlenme için temiz örtü",PrimitiveType.Cube,aidRelief.transform,at+new Vector3(0,-.012f,.30f),new Vector3(1.7f,.018f,1.55f),mats["YY_sand"]);
-            var cushion=Model("Cushion",aidRelief.transform,at+Vector3.right*.5f,1.8f,0);
-            cushion.name="Dinlenme su hedefi";
+            var at=ReliefSupplyOrigin(aidCenter);aidRelief=Group("Çantanın veya yardım masasının suyu",interactions.transform);aidRelief.SetActive(false);
+            PlaceReliefTargets(aidRelief.transform,at);
             var bottle=Model("Water",aidRelief.transform,at+Vector3.left*.5f,1.6f,0);bottle.name="Efe’ye verilecek su";var hit=bottle.AddComponent<BoxCollider>();hit.size=new Vector3(.3f,.7f,.3f);hit.center=Vector3.up*.2f;
-            WorldPortrait("Efe’nin dinlenme yeri","Efe",aidRelief.transform,cushion.transform.position+Vector3.up*.16f,.38f);
             var g=new YanYanaGraphAuthor(bottle,"Hazırlık varsa çantadan, yoksa yardım masasından su al");var drag=g.Add(new OnDrag());g.Bind(drag.target,bottle);var can=g.Branch(drag.trigger,AtWork(g,"relief"));var point=PointerOnPlane(g,can.ifTrue,drag.data,at.y);g.Set(point.path,typeof(Transform),"position",bottle.transform,point.point);
-            var end=g.Add(new OnEndDrag());g.Bind(end.target,bottle);can=g.Branch(end.trigger,AtWork(g,"relief"));var fit=g.Branch(can.ifTrue,g.Binary<Less>(g.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},g.Get(typeof(Transform),"position",bottle.transform),cushion.transform.position).result,.42f));
+            var end=g.Add(new OnEndDrag());g.Bind(end.target,bottle);can=g.Branch(end.trigger,AtWork(g,"relief"));var fit=g.Branch(can.ifTrue,g.Binary<Less>(g.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},g.Get(typeof(Transform),"position",bottle.transform),at+Vector3.right*.5f).result,.42f));
             var p=g.SetVar(fit.ifTrue,"ReliefWaterGiven",1,flow);p=g.Active(p,bottle,false);p=Text(g,p,lineText,"Efe: Suyum geldi. Yiyeceği de kontrol edelim.");p=g.Send(p,flow,"CommitCheckpoint");g.Send(p,flow,"CheckReliefSupplies");g.Set(fit.ifFalse,typeof(Transform),"position",bottle.transform,at+Vector3.left*.5f);g.Dirty();
             var restoreWater=main.Event("RestoreAid");p=main.Set(restoreWater.trigger,typeof(Transform),"position",bottle.transform,at+Vector3.left*.5f);main.Active(p,bottle,Is(main,main.Var("ReliefWaterGiven"),0));
             var foodRest=at+new Vector3(-.5f,0,.70f);var foodPlace=at+new Vector3(.50f,0,.70f);
             var food=SupplyModel("Food",aidRelief.transform,foodRest,.27f);food.name="Efe’ye verilecek yiyecek";var foodHit=food.AddComponent<BoxCollider>();foodHit.center=Vector3.up*.15f;foodHit.size=new Vector3(.35f,.45f,.4f);
-            Shape("Efe’nin yiyecek tabağı",PrimitiveType.Cylinder,aidRelief.transform,foodPlace,new Vector3(.40f,.018f,.38f),mats["YY_cream"]);
             var fg=new YanYanaGraphAuthor(food,"Uygun paketi çantadan veya yardım masasından getir");var foodDrag=fg.Add(new OnDrag());fg.Bind(foodDrag.target,food);var foodCan=fg.Branch(foodDrag.trigger,AtWork(fg,"relief"));var foodPoint=PointerOnPlane(fg,foodCan.ifTrue,foodDrag.data,foodRest.y);fg.Set(foodPoint.path,typeof(Transform),"position",food.transform,foodPoint.point);
             var foodEnd=fg.Add(new OnEndDrag());fg.Bind(foodEnd.target,food);foodCan=fg.Branch(foodEnd.trigger,AtWork(fg,"relief"));var foodFits=fg.Branch(foodCan.ifTrue,fg.Binary<Less>(fg.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},fg.Get(typeof(Transform),"position",food.transform),foodPlace).result,.25f));
             p=fg.SetVar(foodFits.ifTrue,"ReliefFoodGiven",1,flow);p=fg.Active(p,food,false);p=fg.Send(p,flow,"CommitCheckpoint");fg.Send(p,flow,"CheckReliefSupplies");fg.Set(foodFits.ifFalse,typeof(Transform),"position",food.transform,foodRest);fg.Dirty();
             var restoreFood=main.Event("RestoreAid");p=main.Set(restoreFood.trigger,typeof(Transform),"position",food.transform,foodRest);main.Active(p,food,Is(main,main.Var("ReliefFoodGiven"),0));
-            foreach(var supply in new[]{("Water",at+new Vector3(-.5f,.04f,-.23f)),("Food",foodRest+new Vector3(0,.04f,.33f))})
+            foreach(var supply in new[]{("Water",at+new Vector3(-.5f,.004f,-.23f)),("Food",foodRest+new Vector3(0,.004f,.33f))})
             {
                 var label=WorldText("",aidRelief.transform,supply.Item2,.071f,Ink);label.name="Malzeme kaynağı · "+supply.Item1;label.transform.rotation=Quaternion.Euler(90,0,0);
                 var updateSource=main.Event("RestoreAid");var ownSupply=main.Branch(updateSource.trigger,And(main,PackedForTravel(main,supply.Item1),Is(main,main.Var(supply.Item1+"Ready"),1)));
@@ -137,7 +255,7 @@ namespace YanYana.Editor
             }
             var checkedSupplies=main.Event("CheckReliefSupplies");var both=main.Branch(checkedSupplies.trigger,And(main,Is(main,main.Var("ReliefWaterGiven"),1),Is(main,main.Var("ReliefFoodGiven"),1)));
             p=main.SetVar(both.ifTrue,"ReliefGiven",1);p=main.SetVar(p,"AidStage",4);p=Text(main,p,lineText,"Efe: Teşekkür ederim. Şimdi ailemizi birlikte bulalım.");p=main.Send(p,flow,"CommitCheckpoint");main.Send(p,flow,"AdvanceAid");
-            var reliefView=WorkCamera("relief",at+new Vector3(0,.10f,.30f),1.55f,false);reliefView.transform.position=at+new Vector3(0,2.7f,-1.8f);reliefView.transform.LookAt(at+new Vector3(0,.10f,.30f));
+            var reliefView=WorkCamera("relief",at+new Vector3(0,.10f,.30f),1.55f,false);FrameReliefSupplies(reliefView,at);
             var reliefCutaway=new YanYanaGraphAuthor(flow,"Malzeme yakın planında ön plandaki görevli kadrajı kapatmaz");var reliefFrame=reliefCutaway.Add(new Unity.VisualScripting.LateUpdate());var reliefPath=reliefFrame.trigger;
             foreach(var renderer in cast["Bora"].GetComponentsInChildren<Renderer>())reliefPath=reliefCutaway.Set(reliefPath,typeof(Renderer),"enabled",renderer,Is(reliefCutaway,Is(reliefCutaway,reliefCutaway.Var("Workspace",flow),"relief"),false));reliefCutaway.Dirty();
 
@@ -194,13 +312,30 @@ namespace YanYana.Editor
             Shape("Ağaç tacı",PrimitiveType.Sphere,root.transform,new Vector3(0,.025f,.04f),new Vector3(.28f,.035f,.23f),mats["YY_teal"]);
         }
 
+        public static void UpdateReunionDecision()
+        {
+            var machine = QuakeAll<ScriptMachine>().Single(m => m.graph.title == "Kesintisiz macera · gerçek nesne durumları");
+            var graph = machine.graph;
+            var detour = graph.units.OfType<SetVariable>().Single(s =>
+                Equals(EvacRead(graph, s.name), "Ending") && Equals(EvacRead(graph, s.input), 1));
+            var branch = (If)graph.controlConnections.Single(c => c.destination == detour.assign).source.unit;
+            // All families must report the unsafe wall before leaving the street.
+            if (branch.condition.connection.source.unit is Or either)
+            {
+                var assistance = either.b.connection.source;
+                new YanYanaGraphAuthor(machine).Replace(branch.condition, assistance);
+                EditorUtility.SetDirty(machine);
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(machine.gameObject.scene);
+            }
+        }
+
         static void CreatePhysicalFinals()
         {
             finalWorlds.Clear();finalDestinations.Clear();InitialPhysical("FinalStep");InitialPhysical("Reunited");
             var begin=main.Event("BeginReunion",true);var p=main.SetVar(begin.trigger,"Busy",true);p=main.SetVar(p,"Phase",7);p=main.SetVar(p,"Workspace","");p=main.Active(p,familyDesk,false);p=main.Active(p,aidRelief,false);p=main.Active(p,aidRequests,false);
             foreach(var view in workCameras.Values)p=main.Active(p,view.gameObject,false);
             p=main.Send(p,flow,"EnterRole","Ada");p=main.Wait(p,1.1f);
-            var alternate=main.Branch(p,Or(main,Is(main,main.Var("FacadeReported"),1),Is(main,main.Var("FireAssisted"),1)));
+            var alternate=main.Branch(p,Is(main,main.Var("FireAssisted"),1));
             p=main.SetVar(alternate.ifTrue,"Ending",1);main.Send(p,flow,"StageReunion");var planned=main.Branch(alternate.ifFalse,Is(main,main.Var("FamilyPlan"),1));p=main.SetVar(planned.ifTrue,"Ending",2);main.Send(p,flow,"StageReunion");var neighbour=main.Branch(planned.ifFalse,Is(main,main.Var("NeighborTogether"),1));p=main.SetVar(neighbour.ifTrue,"Ending",3);main.Send(p,flow,"StageReunion");p=main.SetVar(neighbour.ifFalse,"Ending",4);main.Send(p,flow,"StageReunion");
             for(int ending=1;ending<=4;ending++)
             {
@@ -218,6 +353,7 @@ namespace YanYana.Editor
                 var stage=main.Event("StageReunion",true);var chosen=main.Branch(stage.trigger,Is(main,main.Var("Ending"),ending));p=main.SetVar(chosen.ifTrue,"Busy",true);p=main.Active(p,root,true);p=main.Do(p,typeof(StoryPlayerMovement),"Warp",movers["Derya"],new[]{typeof(Vector3)},destination+new Vector3(-.42f,0,0));p=main.Set(p,typeof(Transform),"position",cast["Emre"].transform,destination+new Vector3(.46f,0,0));p=main.Set(p,typeof(Transform),"rotation",cast["Derya"].transform,Quaternion.identity);p=main.Set(p,typeof(Transform),"rotation",cast["Emre"].transform,Quaternion.identity);
                 p=Text(main,p,chapterText,new[]{"YENİ YOLDA BİRLİKTE","SÖZ VERDİĞİMİZ YERDE","KOMŞU ELİ","SESİMİZİ DUYDULAR"}[ending-1]);p=Text(main,p,goalText,ending==1?"Yeni yolun işaretini takip et":ending==2?"Tanıdığın aile ağacını bul":ending==3?"Yusuf’un gösterdiği yere yürü":"Görevlinin buluşma işaretine ulaş");p=Text(main,p,gestureText,"Yerdeki aile işaretine dokun");p=main.Do(p,typeof(StoryPlayerMovement),"SetStoryInputLocked",movers["Ada"],OneBool,false);p=SetReunionView(main,p,ending,main.Var("FinalStep"));p=main.Wait(p,.8f);p=Released(main,p);p=main.SetVar(p,"Busy",false);p=main.Send(p,flow,"PresentReunionStep");main.Send(p,flow,"CommitCheckpoint");
             }
+            GiveYusufAReunionPlace(flow);
             // A restored checkpoint must describe its saved interaction. A saved
             // greeting restarts that short animation and completes normally.
             var present=main.Event("PresentReunionStep");var savedStep=main.Add(new SwitchOnInteger{options=new List<int>{0,1,2,3}});main.Bind(savedStep.selector,main.Var("FinalStep"));main.Link(present.trigger,savedStep.enter);
@@ -240,6 +376,7 @@ namespace YanYana.Editor
             var entry=aidCenter+Vector3.forward*1.1f;
             var routeFocus=(entry+first)*.5f+Vector3.up*.3f;
             var route=WorkCamera("reunionRoute"+ending,routeFocus,ending==2||ending==3?6.4f:5.4f,false);route.transform.position=routeFocus+new Vector3(0,7,5);route.transform.LookAt(routeFocus);
+            FrameReunionSign(route.transform,first,entry);
             var approachFocus=(first+destination)*.5f+Vector3.up*.55f;
             var approach=WorkCamera("reunionApproach"+ending,approachFocus,ending==2||ending==3?4.9f:4.2f,false);
             // Look along the diagonal walk so both generations fit the portrait

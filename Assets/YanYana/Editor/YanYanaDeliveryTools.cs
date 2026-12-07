@@ -54,16 +54,21 @@ namespace YanYana.Editor
         }
 
         [MenuItem("Tools/Yan Yana/Delivery/Start Normal Speed Recording")]
-        public static void StartRecording()
+        public static void StartRecording()=>StartRecording(540,960);
+        public static void StartRecording(int width,int height)
+            =>StartRecording(width,height,null,null);
+        public static void StartRecording(int width,int height,RenderTexture closeView,string closePath)
         {
             if(!EditorApplication.isPlaying||SceneManager.GetActiveScene().path!=YanYanaAdventureBuilder.ScenePath)throw new InvalidOperationException("Play only the new adventure first.");
             if(recording!=null&&recording.IsRecording())throw new InvalidOperationException("A recording is already active.");
             Directory.CreateDirectory("ClientExports/YanYana/Recordings");
             var settings=ScriptableObject.CreateInstance<RecorderControllerSettings>();settings.SetRecordModeToManual();settings.FrameRate=30;settings.CapFrameRate=true;settings.FrameRatePlayback=FrameRatePlayback.Variable;settings.ExitPlayMode=false;
             var movie=ScriptableObject.CreateInstance<MovieRecorderSettings>();movie.name="Yan Yana actual Game View";movie.Enabled=true;movie.CaptureAudio=true;
-            movie.ImageInputSettings=new GameViewInputSettings{OutputWidth=540,OutputHeight=960};
+            movie.ImageInputSettings=new GameViewInputSettings{OutputWidth=width,OutputHeight=height};
             movie.OutputFile=Path.GetFullPath("ClientExports/YanYana/Recordings/physical-playthrough-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-            settings.AddRecorderSettings(movie);recording=new RecorderController(settings);recording.PrepareRecording();if(!recording.StartRecording())throw new InvalidOperationException("Recorder failed to start.");started=DateTime.UtcNow;
+            settings.AddRecorderSettings(movie);
+            if(closeView){var close=ScriptableObject.CreateInstance<MovieRecorderSettings>();close.name="Native character motion close inspection";close.Enabled=true;close.CaptureAudio=false;close.ImageInputSettings=new RenderTextureInputSettings{RenderTexture=closeView};close.OutputFile=Path.GetFullPath(closePath);settings.AddRecorderSettings(close);}
+            recording=new RecorderController(settings);recording.PrepareRecording();if(!recording.StartRecording())throw new InvalidOperationException("Recorder failed to start.");started=DateTime.UtcNow;
         }
         [MenuItem("Tools/Yan Yana/Delivery/Stop Recording")]
         public static void StopRecording()

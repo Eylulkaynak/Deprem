@@ -12,13 +12,19 @@ from urllib.request import Request, urlopen
 from wsgiref.simple_server import make_server
 
 from server import CODE_TTL, SESSION_TTL, FamilyApplication, QuietHandler, ThreadedServer, digest
+from consent_mail import CODE_TTL as EMAIL_TTL, FOLLOW_UP_DELAY
+import consents
+from verification_fixture import TestMailbox
+from urllib.parse import urlsplit
 
 
 class FamilyApiTests(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.now = [1_791_158_400]
-        self.app = FamilyApplication(Path(self.folder.name) / "family.sqlite3", clock=lambda: self.now[0])
+        self.mail = TestMailbox()
+        self.app = FamilyApplication(Path(self.folder.name) / "family.sqlite3", clock=lambda: self.now[0], mailer=self.mail)
+        self.sponsor = None
 
     def tearDown(self):
         self.folder.cleanup()
@@ -28,14 +34,35 @@ class FamilyApiTests(unittest.TestCase):
         status = []
         env = {"REQUEST_METHOD": method, "PATH_INFO": path, "CONTENT_TYPE": "application/json",
                "CONTENT_LENGTH": str(len(payload)), "wsgi.input": io.BytesIO(payload), "REMOTE_ADDR": "127.0.0.1",
-               "HTTP_AUTHORIZATION": "Bearer " + token}
+               "HTTP_AUTHORIZATION": "Bearer " + token if token else ""}
         output = (app or self.app)(env, lambda code, headers: status.append(int(code.split()[0])))
         return status[0], json.loads(b"".join(output))
 
-    def parent(self, email="veli@example.test", name="Veli"):
-        status, data = self.request("POST", "/v1/parent/register", {"email": email, "name": name, "password": "Birlikte2026!"})
+    def parent(self, email="veli@example.test", name="Veli", legacy=True):
+        status, data = self.request("POST", "/v1/parent/register", {"name": name, "email": email, "password": "Birlikte2026!"})
         self.assertEqual(status, 200, data)
+        if legacy:
+            # Model accounts which completed the previous release's guardian verification.
+            with closing(self.app.connect()) as db, db:
+                db.execute("INSERT INTO verified_guardians SELECT id,? FROM parents WHERE email=?", (self.now[0], email.casefold()))
+            self.sponsor = self.sponsor or data["token"]
         return data["token"]
+
+    def start(self, parent, scope="progress"):
+        return self.request("POST", "/v1/parent/consent/start", {"scope": scope, "noticeVersion": 2}, parent)
+
+    def approve(self, parent, code, scope="progress", confirmed=True):
+        return self.request("POST", "/v1/parent/approval-code",
+                            {"scope": scope, "noticeVersion": 2, "confirmed": confirmed, "emailCode": code}, parent)
+
+    def browser(self, method, query):
+        payload = query.encode() if method == "POST" else b""
+        env = {"REQUEST_METHOD": method, "PATH_INFO": "/v1/parent/consent/withdraw",
+               "QUERY_STRING": query if method == "GET" else "", "CONTENT_TYPE": "application/x-www-form-urlencoded",
+               "CONTENT_LENGTH": str(len(payload)), "wsgi.input": io.BytesIO(payload)}
+        status = []
+        result = self.app(env, lambda code, _: status.append(int(code.split()[0])))
+        return status[0], b"".join(result).decode()
 
     @staticmethod
     def progress(name="Ada", completed=None):
@@ -47,6 +74,11 @@ class FamilyApiTests(unittest.TestCase):
 
     def child(self, name="Ada"):
         token = "d_" + secrets.token_urlsafe(32)
+        parent = self.sponsor or self.parent()
+        with closing(self.app.connect()) as db, db:
+            pid = db.execute("SELECT parent_id FROM sessions WHERE token_hash=?", (digest(parent),)).fetchone()[0]
+            code = consents.issue(db, pid, "progress", self.now[0])
+        self.assertEqual(self.request("POST", "/v1/child/authorize", {"code": code}, token)[0], 200)
         status, data = self.request("PUT", "/v1/child/progress", self.progress(name), token)
         self.assertEqual(status, 200, data)
         return token, data["id"]
@@ -90,8 +122,26 @@ class FamilyApiTests(unittest.TestCase):
         self.assertEqual(children[ada_id]["progress"]["xp"], 80)
         self.assertEqual(children[can_id]["progress"]["xp"], 50)
         self.assertEqual(len(children[can_id]["progress"]["completed"]), 1)
+        self.assertEqual({permission["label"] for permission in data["permissions"]}, {"Ada", "Can"})
         self.assertNotIn("token", json.dumps(data))
         self.assertNotIn("email", json.dumps(data))
+
+    def test_entire_published_child_path_syncs_and_resumes_at_its_last_lesson(self):
+        catalog = Path(__file__).resolve().parents[2] / "Assets/LearningApp/Resources/LearningApp/catalog.json"
+        courses = [c["id"] for c in json.loads(catalog.read_text(encoding="utf-8"))["courses"] if not c["adult"]]
+        parent = self.parent()
+        child, child_id = self.child()
+        self.link(parent, child)
+        data = self.progress(completed=courses)
+        data["progress"].update(resumeCourse=courses[-1], reviewTopics=[{"courseId": c, "count": 1} for c in courses])
+        self.assertEqual(self.request("PUT", "/v1/child/progress", data, child)[0], 200)
+        _, response = self.request("GET", "/v1/parent/children", token=parent)
+        saved = next(c["progress"] for c in response["children"] if c["id"] == child_id)
+        self.assertCountEqual(saved["completed"], courses)
+        self.assertEqual(saved["resumeCourse"], courses[-1])
+        self.assertEqual(len(saved["reviewTopics"]), len(courses))
+        data["progress"]["resumeCourse"] = "child-" + str(len(courses))
+        self.assertEqual(self.request("PUT", "/v1/child/progress", data, child)[0], 400)
 
     def test_other_parent_and_child_cannot_access_or_write_another_child(self):
         parent = self.parent()
@@ -112,7 +162,7 @@ class FamilyApiTests(unittest.TestCase):
             status, _ = self.request(method, path, body, token)
             self.assertEqual(status, 401, path)
         _, guardians = self.request("GET", "/v1/child/guardians", token=other)
-        self.assertEqual(guardians["guardians"], [])
+        self.assertEqual([p["name"] for p in guardians["guardians"]], ["Veli"])
 
     def test_pair_codes_expire_are_single_use_and_rotation_invalidates_previous(self):
         parent = self.parent()
@@ -163,6 +213,7 @@ class FamilyApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         _, data = self.request("GET", "/v1/parent/children", token=parent)
         self.assertEqual(data["children"], [])
+        self.assertEqual([permission["label"] for permission in data["permissions"]], [""])
         unused = self.code(child)
         status, _ = self.request("DELETE", "/v1/child", token=child)
         self.assertEqual(status, 200)
@@ -186,8 +237,46 @@ class FamilyApiTests(unittest.TestCase):
         status, _ = self.request("DELETE", "/v1/parent/account", token=parent)
         self.assertEqual(status, 200)
         self.assertEqual(self.request("GET", "/v1/parent/children", token=parent)[0], 401)
-        _, data = self.request("GET", "/v1/child/guardians", token=child)
-        self.assertEqual(data["guardians"], [])
+        self.assertEqual(self.request("GET", "/v1/child/permission", token=child)[0], 403)
+
+    def test_mailbox_ownership_scope_expiry_and_withdrawal(self):
+        parent = self.parent(legacy=False)
+        other = self.parent("other@example.test", legacy=False)
+        child = "d_" + secrets.token_urlsafe(32)
+        self.assertEqual(self.request("PUT", "/v1/child/progress", self.progress(), child)[0], 403)
+        status, reply = self.start(parent)
+        self.assertEqual(status, 200)
+        self.assertNotIn("code", reply)
+        code = self.mail.codes["veli@example.test", "progress"]
+        self.assertEqual(self.approve(other, code)[0], 403)
+        self.assertEqual(self.approve(parent, code, "race")[0], 403)
+        self.assertEqual(self.approve(parent, code, confirmed=False)[0], 400)
+        self.assertEqual(self.start(parent)[0], 429)
+        self.now[0] += EMAIL_TTL
+        self.assertEqual(self.approve(parent, code)[0], 403)
+        self.assertEqual(self.start(parent)[0], 200)
+        code = self.mail.codes["veli@example.test", "progress"]
+        status, grant = self.approve(parent, code)
+        self.assertEqual(status, 200)
+        self.assertEqual(self.approve(parent, code)[0], 403)
+        self.assertEqual(self.request("POST", "/v1/child/authorize", {"code": grant["code"]}, child)[0], 200)
+        self.assertEqual(self.request("PUT", "/v1/child/progress", self.progress(), child)[0], 200)
+        self.assertEqual(self.request("GET", "/v1/parent/children", token=parent)[1]["children"][0]["progress"]["name"], "Ada")
+        self.assertFalse(self.request("GET", "/v1/parent/children", token=other)[1]["children"])
+        self.assertEqual(self.request("POST", "/v1/child/pair-code", {}, child)[0], 403)
+        self.assertEqual(self.request("POST", "/v1/parent/verification/check", token=parent)[1]["verified"], False)
+        self.app.send_due_receipts()
+        self.assertFalse(self.mail.receipts)
+        self.now[0] += FOLLOW_UP_DELAY
+        self.app.send_due_receipts()
+        self.app.send_due_receipts()
+        self.assertEqual(len(self.mail.receipts), 1)
+        query = urlsplit(self.mail.receipts[0][3]).query
+        self.assertIn("Bu izni geri al", self.browser("GET", query)[1])
+        self.assertEqual(self.request("GET", "/v1/child/permission", token=child)[0], 200)
+        self.assertEqual(self.browser("POST", query)[0], 200)
+        self.assertEqual(self.request("GET", "/v1/child/permission", token=child)[0], 403)
+        self.assertIn("etkin izin bulunmuyor", self.browser("POST", query)[1])
 
     def test_logout_and_expiry_invalidate_sessions(self):
         parent = self.parent()
@@ -197,6 +286,42 @@ class FamilyApiTests(unittest.TestCase):
         new = self.parent("anne@example.test")
         self.now[0] += SESSION_TTL
         self.assertEqual(self.request("GET", "/v1/parent/children", token=new)[0], 401)
+
+    def test_failed_mail_delivery_cannot_grant_access_and_new_registration_is_independent(self):
+        self.mail.configured = False
+        parent = self.parent(legacy=False)
+        self.assertEqual(self.request("POST", "/v1/parent/register", {"name":"V", "email":"veli@example.test", "password":"different-password"})[0], 409)
+        self.assertEqual(self.start(parent)[0], 503)
+        self.assertEqual(self.approve(parent, "")[0], 403)
+        self.mail.configured = True
+        self.assertEqual(self.start(parent)[0], 200)
+        for _ in range(5):
+            self.assertEqual(self.approve(parent, "WRONG")[0], 403)
+        self.assertEqual(self.approve(parent, self.mail.codes["veli@example.test", "progress"])[0], 403)
+        self.assertEqual(self.request("POST", "/v1/parent/verification/start", {"email":"veli@example.test", "country":"CY"})[0], 410)
+        self.assertEqual(self.request("POST", "/v1/parent/approval-code", {"scope":"race", "noticeVersion":1}, parent)[0], 400)
+
+    def test_delayed_mail_retries_after_restart_and_parent_deletion_clears_secrets(self):
+        parent = self.parent(legacy=False)
+        self.start(parent)
+        grant = self.approve(parent, self.mail.codes["veli@example.test","progress"])[1]["code"]
+        child = "d_" + secrets.token_urlsafe(32)
+        self.request("POST", "/v1/child/authorize", {"code": grant}, child)
+        self.now[0] += FOLLOW_UP_DELAY
+        self.mail.configured = False
+        self.app.send_due_receipts()
+        self.assertFalse(self.mail.receipts)
+        self.now[0] += 301
+        self.mail.configured = True
+        restarted = FamilyApplication(self.app.database, clock=lambda: self.now[0], mailer=self.mail)
+        restarted.send_due_receipts()
+        self.assertEqual(len(self.mail.receipts), 1)
+        session = self.request("POST", "/v1/parent/login", {"email":"veli@example.test","password":"Birlikte2026!"})[1]["token"]
+        self.start(session, "race")
+        self.assertEqual(self.request("DELETE","/v1/parent/account",token=session)[0], 200)
+        with closing(self.app.connect()) as db:
+            for table in ("children", "email_challenges", "consent_receipts", "permissions"):
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM " + table).fetchone()[0], 0)
 
     def test_private_fields_adult_progress_and_invalid_payloads_are_rejected(self):
         child, _ = self.child()
@@ -241,7 +366,8 @@ class FamilyApiTests(unittest.TestCase):
                     with urlopen(request, timeout=10) as response:
                         return response.status
                 except HTTPError as error:
-                    return error.code
+                    with error:
+                        return error.code
 
             try:
                 with ThreadPoolExecutor(max_workers=2) as pool:

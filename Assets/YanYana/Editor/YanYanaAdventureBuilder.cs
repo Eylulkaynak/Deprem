@@ -310,7 +310,7 @@ namespace YanYana.Editor
             cam.transform.LookAt(new Vector3(0, 1, 0)); cam.AddComponent<AudioListener>(); cam.AddComponent<PhysicsRaycaster>();
             brain = cam.AddComponent<CinemachineBrain>(); brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, .75f);
             var sunObject = Group("Ada ışığı", presentation.transform); sun = sunObject.AddComponent<Light>();
-            sun.type = LightType.Directional; sun.color = Hex("#FFF4E5"); sun.intensity = 1.05f; sun.shadows = LightShadows.Soft;
+            sun.type = LightType.Directional; sun.color = Hex("#FFF4E5"); sun.intensity = 1.05f; sun.shadows = LightShadows.Hard;
             sunObject.transform.rotation = Quaternion.Euler(48, -34, 0);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Hex("#BCCDC8"); RenderSettings.ambientEquatorColor = Hex("#CAB995"); RenderSettings.ambientGroundColor = Hex("#8E9B90");

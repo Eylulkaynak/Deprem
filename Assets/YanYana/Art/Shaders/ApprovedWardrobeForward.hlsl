@@ -243,15 +243,29 @@ void LitPassFragment(
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
     // Authored vertex regions keep colour edits away from hands and faces. Texture-space
     // chroma then retains the exact textile/hair boundary, including antialiased texels.
-    half3 rgb = LinearToSRGB(surfaceData.albedo);
+    // Classify the source textile before the per-character skin tint. Otherwise
+    // darker complexions change the chroma test and leave pink flecks in coats.
+    half3 rgb = LinearToSRGB(surfaceData.albedo / max(_BaseColor.rgb, 0.0001h));
+    // Preserve the cloth mask through dark neutral stitches at collars and cuffs.
+    // Absolute blue-channel thresholds left their near-black texels unrecoloured.
     half navy = smoothstep(.005h,.025h,rgb.b-rgb.r) * smoothstep(.005h,.025h,rgb.b-rgb.g);
-    half coral = smoothstep(.86h,.905h,rgb.b/max(.01h,rgb.g)) * smoothstep(1.08h,1.18h,rgb.r/max(.01h,rgb.g));
+    half darkStitch = 1-smoothstep(.18h,.30h,max(rgb.r,max(rgb.g,rgb.b)));
+    navy = max(navy,darkStitch);
+    half coral = smoothstep(.78h,.84h,rgb.b/max(.01h,rgb.g)) * smoothstep(1.04h,1.10h,rgb.r/max(.01h,rgb.g));
     half2 wardrobe = SAMPLE_TEXTURE2D(_WardrobeRegions,sampler_WardrobeRegions,input.uv).rg;
-    half cloth = wardrobe.r * lerp(navy,coral,_WardrobeMode);
+    half purple = smoothstep(.015h,.04h,min(rgb.r,rgb.b)-rgb.g);
+    half gold = smoothstep(.10h,.20h,min(rgb.r,rgb.g)-rgb.b);
+    half cyan = smoothstep(.03h,.10h,min(rgb.g,rgb.b)-rgb.r);
+    // Modes 10..14 use an offline semantic mask. Do not classify noisy texels again.
+    half mode = _WardrobeMode >= 10 ? _WardrobeMode - 10 : _WardrobeMode;
+    half regionChroma = mode>3.5h ? cyan : mode>2.5h ? gold : mode>1.5h ? purple : lerp(navy,coral,mode);
+    half cloth = wardrobe.r * (_WardrobeMode >= 10 ? 1 : regionChroma);
     half lum = dot(surfaceData.albedo,half3(.2126h,.7152h,.0722h));
-    half textureShade = clamp(sqrt(lum / lerp(.016h,.24h,_WardrobeMode)),.35h,1.45h);
+    half sourceLum = mode>3.5h ? .35h : mode>2.5h ? .35h : mode>1.5h ? .09h : lerp(.016h,.24h,mode);
+    half textureShade = clamp(sqrt(lum / sourceLum),.35h,1.45h);
     half3 coloured = _WardrobeColor.rgb * textureShade;
-    half grey = wardrobe.g * _GreyAmount * (1-smoothstep(.44h,.58h,rgb.r));
+    half grey = wardrobe.g * _GreyAmount * (1-smoothstep(.44h,.58h,rgb.r)) * smoothstep(.008h,.035h,rgb.r-rgb.b);
+    if (_WardrobeMode >= 10) grey = wardrobe.g * _GreyAmount;
     surfaceData.albedo = lerp(surfaceData.albedo,coloured,cloth);
     surfaceData.albedo = lerp(surfaceData.albedo,_GreyColor.rgb*clamp(sqrt(lum/.055h),.24h,1.25h),grey);
 

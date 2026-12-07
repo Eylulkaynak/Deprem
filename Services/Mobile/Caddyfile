@@ -1,0 +1,16 @@
+{$SERVICE_DOMAIN} {
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        Strict-Transport-Security "max-age=31536000"
+    }
+    handle_path /belgeler/* {
+        root * /srv/belgeler
+        file_server
+    }
+    @api path /health /v1/*
+    handle @api {
+        reverse_proxy api:8787
+    }
+    respond 404
+}

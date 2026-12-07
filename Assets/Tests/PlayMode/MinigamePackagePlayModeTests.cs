@@ -25,6 +25,223 @@ public sealed class MinigamePackagePlayModeTests
     private const int PerformanceSampleFrames = 180;
 
     [UnityTest]
+    public IEnumerator AidDesk_SixVisitorsWithRealInputCorrectionAndTwoItemRequests()
+    {
+        MonoBehaviour session = null;
+        yield return LoadStartedSession("Minigame_AidDesk", value => session = value);
+        var progress = GetPrivate<MonoBehaviour>(session, "progressManager");
+        ResetProgressForTest(progress, "aid-desk-test-" + Guid.NewGuid().ToString("N") + ".json");
+        string testProfile = GetProperty<string>(progress, "ProfilePath");
+        Mouse mouse = InputSystem.AddDevice<Mouse>();
+        try
+        {
+            Assert.That(GetProperty<int>(session, "StageCount"), Is.EqualTo(6));
+            Assert.That(GetProperty<string>(session, "MinigameId"), Is.EqualTo("aid-desk"));
+            SetPrivate(session, "stageTransitionSeconds", .05f);
+            Array stages = GetPrivate<Array>(session, "stages");
+            Camera camera = GetPrivate<Camera>(session, "worldCamera");
+            string[] cast = { "Aylin", "Ali", "Kemal", "Meral", "Ege", "Nermin" };
+            var queue = PublicField<GameObject>(stages.GetValue(0), "stageRoot").transform.parent.Find("Tek sıra");
+            Assert.That(queue.childCount, Is.EqualTo(cast.Length));
+            int totalDeliveries = 0;
+            for (int index = 0; index < 6; index++)
+            {
+                Assert.That(GetProperty<int>(session, "ActiveStageIndex"), Is.EqualTo(index));
+                object stage = stages.GetValue(index);
+                object[] actions = PublicField<Array>(stage, "actions").Cast<object>().ToArray();
+                Assert.That(actions.Length, Is.EqualTo(4));
+                Assert.That(PublicField<bool>(stage, "showGuidesOnEnter"), Is.False);
+                Assert.That(PublicField<float>(stage, "hintDelaySeconds"), Is.Zero);
+                int needed = index < 4 ? 1 : 2;
+                Assert.That(PublicField<int>(stage, "requiredSuccesses"), Is.EqualTo(needed));
+                Assert.That(actions.Count(action => PublicField<bool>(action, "isCorrect")), Is.EqualTo(needed));
+                float presentationDeadline = Time.realtimeSinceStartup + 3;
+                while (GetPrivate<bool>(session, "inputLocked") && Time.realtimeSinceStartup < presentationDeadline) yield return null;
+                var speaker = queue.Find(cast[index]);
+                Assert.That(speaker.gameObject.activeInHierarchy, Is.True);
+                bool usesStep = cast[index] == "Ali" || cast[index] == "Ege";
+                Assert.That(speaker.localPosition.z, Is.EqualTo(usesStep ? 1.26f : 1.65f).Within(.03f));
+                Assert.That(speaker.localPosition.y, Is.EqualTo(usesStep ? .365f : .045f).Within(.03f));
+                if (index > 0) Assert.That(queue.Find(cast[index-1]).gameObject.activeSelf, Is.False);
+                var animator = speaker.GetComponentInChildren<Animator>();
+                Assert.That(animator.name, Is.EqualTo(cast[index]));
+                Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Listen"), Is.True);
+                var head = animator.GetComponentsInChildren<Transform>().Single(bone => bone.name == "Head");
+                Vector3 headOnScreen = camera.WorldToViewportPoint(head.position);
+                float lastZ = speaker.localPosition.z;
+                foreach (string name in cast.Skip(index + 1))
+                {
+                    var waiting = queue.Find(name);
+                    Assert.That(waiting.gameObject.activeInHierarchy, Is.True);
+                    Assert.That(waiting.localPosition.x, Is.EqualTo(speaker.localPosition.x).Within(.01f));
+                    Assert.That(waiting.localPosition.z, Is.GreaterThan(lastZ + .8f));
+                    lastZ = waiting.localPosition.z;
+                }
+                Vector3 trayOnScreen = camera.WorldToViewportPoint(PublicField<Transform>(actions[0], "dragTarget").position);
+                Assert.That(headOnScreen.y, Is.GreaterThan(trayOnScreen.y + .025f),
+                    "The speaking visitor's head must remain visibly above the delivery tray in Play Mode.");
+                Assert.That(headOnScreen.y, Is.InRange(.30f, .93f), "The speaker must stay between the dialogue and the top bar.");
+                Directory.CreateDirectory(".codex_tmp/aid-desk");
+                ScreenCapture.CaptureScreenshot(Path.GetFullPath(".codex_tmp/aid-desk/visitor-" + (index + 1) + ".png"));
+                yield return new WaitForEndOfFrame();
+                // Asking for detail must show only this visitor's clarification, without costing points.
+                var ask = Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                    .Single(button => button.name.StartsWith("Ask_"));
+                var portrait = ask.transform.parent.Find("Portre · " + cast[index] + "/Çerçeve/Portre");
+                Assert.That(portrait.GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo(cast[index]));
+                var clarification = ask.transform.parent.Find("Clarification").gameObject;
+                Assert.That(clarification.activeSelf, Is.False);
+                int beforeQuestion = GetProperty<int>(session, "Score");
+                ask.onClick.Invoke();
+                Assert.That(clarification.activeInHierarchy, Is.True);
+                Assert.That(GetProperty<int>(session, "Score"), Is.EqualTo(beforeQuestion));
+                if (index == 0)
+                {
+                    object wrong = actions.First(action => !PublicField<bool>(action, "isCorrect"));
+                    yield return DriveActionThroughRealMouse(session, mouse, stage, wrong, camera, "Aid desk wrong item", false);
+                    Assert.That(GetProperty<int>(session, "ActiveStageIndex"), Is.Zero);
+                    Assert.That(GetProperty<int>(session, "Score"), Is.EqualTo(940));
+                    Assert.That(GetProperty<int>(session, "MistakeCount"), Is.EqualTo(1));
+                    Assert.That(GetPrivate<CanvasGroup>(session, "feedbackGroup").alpha, Is.GreaterThan(0));
+                    Assert.That(PublicField<Collider>(wrong, "targetCollider").transform.position,
+                        Is.EqualTo(PublicField<Vector3>(wrong, "startPosition")));
+                }
+                object[] correct = actions.Where(action => PublicField<bool>(action, "isCorrect")).ToArray();
+                for (int item = 0; item < correct.Length; item++)
+                {
+                    if (index == 1) SetPrivate(session, "stageTransitionSeconds", 1.8f);
+                    yield return DriveActionThroughRealMouse(session, mouse, stage, correct[item], camera, "Aid desk visitor " + index, true);
+                    if (index == 1)
+                    {
+                        float handoffDeadline = Time.realtimeSinceStartup + .9f;
+                        while (!(animator.GetCurrentAnimatorStateInfo(0).IsName("Receive") &&
+                                 animator.GetCurrentAnimatorStateInfo(1).IsName("Grateful")) &&
+                               Time.realtimeSinceStartup < handoffDeadline) yield return null;
+                        Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Receive"), Is.True);
+                        Assert.That(animator.GetCurrentAnimatorStateInfo(1).IsName("Grateful"), Is.True);
+                        while (animator.GetCurrentAnimatorStateInfo(0).normalizedTime < .38f &&
+                               Time.realtimeSinceStartup < handoffDeadline) yield return null;
+                        ScreenCapture.CaptureScreenshot(Path.GetFullPath(".codex_tmp/aid-desk/teslim.png"));
+                        yield return new WaitForEndOfFrame();
+                        var exit = speaker.Find("DepartureMotion");
+                        float moving = Time.realtimeSinceStartup + 1f;
+                        while (exit.localPosition.x < .1f && Time.realtimeSinceStartup < moving) yield return null;
+                        Assert.That(exit.localPosition.x, Is.GreaterThan(.08f));
+                        Invoke(session, "ResetCurrentStage");
+                        float reset = Time.realtimeSinceStartup + 3;
+                        while (GetPrivate<bool>(session, "inputLocked") && Time.realtimeSinceStartup < reset) yield return null;
+                        Assert.That(exit.localPosition.magnitude, Is.LessThan(.01f), "Reset must return the departing character to the counter.");
+                        Assert.That(animator.GetCurrentAnimatorStateInfo(0).IsName("Listen"), Is.True);
+                        SetPrivate(session, "stageTransitionSeconds", .05f);
+                        yield return DriveActionThroughRealMouse(session, mouse, stage, correct[item], camera, "Aid desk after departure reset", true);
+                    }
+                    float unlock = Time.realtimeSinceStartup + 3;
+                    while (GetPrivate<bool>(session, "inputLocked") && GetProperty<int>(session, "ActiveStageIndex") == index
+                           && !GetProperty<bool>(session, "IsCompleted") && Time.realtimeSinceStartup < unlock) yield return null;
+                    if (correct.Length == 2 && item == 0)
+                    {
+                        Assert.That(GetProperty<int>(session, "ActiveStageIndex"), Is.EqualTo(index), "One item cannot finish a two-item request.");
+                        if (index == 4)
+                        {
+                            Invoke(session, "ResetCurrentStage");
+                            Assert.That(PublicField<bool>(correct[0], "consumed"), Is.False);
+                            yield return DriveActionThroughRealMouse(session, mouse, stage, correct[0], camera, "Aid desk reset recovery", true);
+                            float resetUnlock = Time.realtimeSinceStartup + 3;
+                            while (GetPrivate<bool>(session, "inputLocked") && Time.realtimeSinceStartup < resetUnlock) yield return null;
+                        }
+                    }
+                    totalDeliveries++;
+                }
+                float deadline = Time.realtimeSinceStartup + 3;
+                while (!GetProperty<bool>(session, "IsCompleted") && GetProperty<int>(session, "ActiveStageIndex") == index
+                       && Time.realtimeSinceStartup < deadline) yield return null;
+            }
+            Assert.That(totalDeliveries, Is.EqualTo(8));
+            Assert.That(GetProperty<bool>(session, "IsCompleted"), Is.True);
+            Assert.That(GetPrivate<GameObject>(session, "resultPanel").activeInHierarchy, Is.True);
+            object record = Invoke(progress, "GetRecord", "aid-desk");
+            Assert.That(PublicField<int>(record, "completionCount"), Is.EqualTo(1));
+            Assert.That(PublicField<int>(record, "bestScore"), Is.EqualTo(940));
+            Assert.That(File.Exists(testProfile), Is.True, "The existing progress manager must persist the result.");
+            ScreenCapture.CaptureScreenshot(Path.GetFullPath(".codex_tmp/aid-desk/shift-result.png"));
+            yield return new WaitForEndOfFrame();
+            yield return null;
+            Invoke(session, "RetryScene");
+            yield return null; yield return null;
+            session = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
+                .Single(value => value.GetType().Name == "MinigameSessionManager");
+            Assert.That(GetProperty<int>(session, "ActiveStageIndex"), Is.Zero);
+            Assert.That(GetProperty<int>(session, "Score"), Is.EqualTo(1000));
+            Assert.That(GetPrivate<GameObject>(session, "resultPanel").activeSelf, Is.False);
+        }
+        finally
+        {
+            if (mouse.added) InputSystem.RemoveDevice(mouse);
+            if (File.Exists(testProfile)) File.Delete(testProfile);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator AidDesk_MenuRouteAndReturnAreAvailable()
+    {
+        Type bridge = AppDomain.CurrentDomain.GetAssemblies()
+            .Select(assembly => assembly.GetType("Deprem.Learning.LearningGameBridge")).First(type => type != null);
+        string route = (string)bridge.GetMethod("RouteScene").Invoke(null, new object[] { "aid-desk" });
+        Assert.That(route, Is.EqualTo("Minigame_AidDesk"));
+        Assert.That(Application.CanStreamedLevelBeLoaded(route), Is.True);
+        MonoBehaviour session = null;
+        yield return LoadStartedSession(route, value => session = value);
+        Invoke(session, "ReturnToHub");
+        yield return null; yield return null;
+        Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Deprem_App"));
+    }
+
+#if UNITY_EDITOR
+    [UnityTest]
+    public IEnumerator AidDesk_TallPortraitKeepsAllFiveCounterCardsVisible()
+    {
+        if (Application.isBatchMode) Assert.Ignore("This check requires a rendered Game View.");
+        Type viewType = typeof(UnityEditor.EditorWindow).Assembly.GetType("UnityEditor.GameView");
+        var view = UnityEditor.EditorWindow.GetWindow(viewType);
+        var selectedSize = viewType.GetProperty("selectedSizeIndex", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        object originalSize = selectedSize.GetValue(view);
+        try
+        {
+            Assert.That(UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Deprem/Use Tall Portrait Game View"), Is.True);
+            MonoBehaviour session = null;
+            yield return LoadStartedSession("Minigame_AidDesk", value => session = value);
+            float deadline = Time.realtimeSinceStartup + 3f;
+            while (GetPrivate<bool>(session, "inputLocked") && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(new Vector2Int(Screen.width, Screen.height), Is.EqualTo(new Vector2Int(1080, 2340)));
+            var camera = GetPrivate<Camera>(session, "worldCamera");
+            var corners = new Vector3[4];
+            GameObject.Find("RequestCard").GetComponent<RectTransform>().GetWorldCorners(corners);
+            float dialogueTop = RectTransformUtility.WorldToScreenPoint(null, corners[1]).y;
+            var labels = Object.FindObjectsByType<RectTransform>(FindObjectsSortMode.None).Where(label => label.name == "Baskı").ToArray();
+            Assert.That(labels.Length, Is.EqualTo(5));
+            foreach (var label in labels)
+            {
+                label.GetWorldCorners(corners);
+                foreach (var corner in corners)
+                {
+                    Vector3 screen = camera.WorldToScreenPoint(corner);
+                    Assert.That(screen.x, Is.InRange(0f, (float)Screen.width), label.parent.name);
+                    Assert.That(screen.y, Is.GreaterThan(dialogueTop), label.parent.name);
+                }
+            }
+            Directory.CreateDirectory(".codex_tmp/aid-desk");
+            ScreenCapture.CaptureScreenshot(Path.GetFullPath(".codex_tmp/aid-desk/visitor-tall.png"));
+            yield return new WaitForEndOfFrame();
+        }
+        finally
+        {
+            selectedSize.SetValue(view, originalSize);
+            view.Repaint();
+        }
+    }
+#endif
+
+    [UnityTest]
     public IEnumerator AftershockCover_ErrorCorrectionThenEndToEndCompletion()
     {
         yield return CompleteScene("Minigame_AftershockCover", "aftershock-cover", true);

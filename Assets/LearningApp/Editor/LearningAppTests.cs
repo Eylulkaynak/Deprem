@@ -67,9 +67,11 @@ namespace Deprem.Learning.Tests
         [Test] public void NativeAppStartsBeforeEvery3DScene()
         {
             var enabled = EditorBuildSettings.scenes.Where(s => s.enabled).ToArray();
+            Assert.That(enabled.Length, Is.EqualTo(MinigameSceneCatalog.OrderedScenePaths.Length));
             Assert.That(enabled[0].path, Is.EqualTo(Editor.LearningAppBuilder.ScenePath));
-            foreach (string route in new[] { "adventure", "story", "minigames" })
+            foreach (string route in new[] { "adventure", "minigames", "aid-desk", "esik", "quake-workshop" })
                 Assert.That(enabled.Any(s => Path.GetFileNameWithoutExtension(s.path) == LearningGameBridge.RouteScene(route)), Is.True, route);
+            Assert.That(LearningGameBridge.RouteScene("story"), Is.Null);
             Assert.That(LearningGameBridge.RouteScene("../../arbitrary"), Is.Null);
         }
         [Test] public void ReadingAnAdultArticlePreservesTheChildsUnfinishedExercise()

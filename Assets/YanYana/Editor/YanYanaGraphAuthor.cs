@@ -62,6 +62,21 @@ namespace YanYana.Editor
                 Graph.controlConnections.Add(new ControlConnection(source, destination));
         }
 
+        public void Replace(ValueInput input, object value)
+        {
+            if (input.hasValidConnection) Graph.valueConnections.Remove(input.connection);
+            Bind(input,value);
+        }
+
+        public ValueOutput Choose(object condition, object yes, object no)
+        {
+            var choice=Add(new SelectUnit());
+            Bind(choice.condition,condition);
+            Bind(choice.ifTrue,yes);
+            Bind(choice.ifFalse,no);
+            return choice.selection;
+        }
+
         public InvokeMember Call(Type type, string name, object target, Type[] parameters, params object[] values)
         {
             var unit = Add(new InvokeMember(new Member(type, name, parameters)));

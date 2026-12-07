@@ -94,7 +94,7 @@ namespace YanYana.Editor
         static void MapScreenQA()=>StartPhysicalCheck(MapScreenSequence(),"physical-map-screen-reachability");
         static IEnumerable<object> MapScreenSequence()
         {
-            foreach(var f in IntroCarrySequence(true,true))yield return f;
+            foreach(var f in EnterFamilyPreparation(true))yield return f;
             foreach(var f in WaitPhysical(()=>ReadyIn("")&&State("IntroDone")==1,"Opening complete"))yield return f;
             Map();foreach(var f in WaitPhysical(()=>ReadyIn("map")&&!Find("Kamera geçişinde dokunmayı beklet").GetComponent<UnityEngine.UI.Image>().raycastTarget,"Map and input settled"))yield return f;
             var board=Find("Ailecek denenen resimli mahalle planı").transform;var token=Find("Haritadaki aile taşı");

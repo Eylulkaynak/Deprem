@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import argparse
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "Docs/Magaza/web"
@@ -52,8 +53,15 @@ def main():
         if check:
             if not target.exists() or target.read_text(encoding="utf-8") != source:
                 raise SystemExit("Outdated Unity legal text: " + name)
-        else:
-            target.write_text(source, encoding="utf-8", newline="\n")
+        elif not target.exists() or target.read_text(encoding="utf-8") != source:
+            # Unity can keep an imported TextAsset memory-mapped on Windows.
+            with tempfile.NamedTemporaryFile(dir=target.parent, suffix=".tmp", delete=False) as output:
+                output.write(source.encode("utf-8"))
+            pending = Path(output.name)
+            try:
+                pending.replace(target)
+            finally:
+                pending.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

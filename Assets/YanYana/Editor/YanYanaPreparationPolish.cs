@@ -30,7 +30,7 @@ namespace YanYana.Editor
             return bounds;
         }
 
-        static readonly string[] RequiredItems = { "Water", "Food", "Flashlight", "Radio", "FirstAid", "Blanket", "FamilyCard", "Whistle" };
+        internal static readonly string[] RequiredItems = { "Water", "Food", "Flashlight", "Radio", "FirstAid", "Blanket", "FamilyCard", "Whistle" };
         static GameObject Flow => All<Transform>().First(t => t.name.StartsWith("01 Akış")).gameObject;
         static TMP_Text Dialogue => Find("Kısa konuşma").GetComponentsInChildren<TMP_Text>(true).First(t => !t.name.StartsWith("KKTC_"));
         static object Constant(ValueInput input)

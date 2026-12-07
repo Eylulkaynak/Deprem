@@ -408,20 +408,20 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_PressedColor: {r: 0.7921569, g: 0.8509804, b: 0.81960785, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.69, b: 0.66, a: 0.65}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: d7478de6c40ca624592a0a3708b05e5b, type: 3}
-    m_SelectedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_DisabledSprite: {fileID: 21300000, guid: 63fc427e3bc3c5d4d8f3ad12daf97bbf, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -458,14 +458,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5a65fe8b86c68c4da0b01ed76ffc822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -860,7 +860,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 162761771}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
@@ -880,8 +880,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_EffectColor: {r: 0.03137255, g: 0.06666667, b: 0.13725491, a: 0.64705884}
-  m_EffectDistance: {x: 0, y: -12}
+  m_EffectColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.22}
+  m_EffectDistance: {x: 0, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &162761775
 MonoBehaviour:
@@ -896,14 +896,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.11764706, b: 0.21176471, a: 0.98039216}
+  m_Color: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.98039216}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: febb154538ebc314f977c0932d589c93, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -980,15 +980,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "G\xDCVENL\u0130 TAHL\u0130YE 2.5D"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1000,7 +1000,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1385,15 +1385,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "ENKAZDA S\u0130NYAL"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1405,7 +1405,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1650,7 +1650,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 254916313}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
@@ -1670,8 +1670,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_EffectColor: {r: 0.03137255, g: 0.06666667, b: 0.13725491, a: 0.64705884}
-  m_EffectDistance: {x: 0, y: -12}
+  m_EffectColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.22}
+  m_EffectDistance: {x: 0, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &254916317
 MonoBehaviour:
@@ -1686,14 +1686,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.11764706, b: 0.21176471, a: 0.98039216}
+  m_Color: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.98039216}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: febb154538ebc314f977c0932d589c93, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1770,15 +1770,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: OYNA
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.05882353, g: 0.11764706, b: 0.18039216, a: 1}
+    rgba: 4281212431
+  m_fontColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1790,12 +1790,12 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35
+  m_fontSize: 29.95
   m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -1887,15 +1887,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0 / 3 YILDIZ
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.7490196, b: 0.28235295, a: 1}
+    rgba: 4282957823
+  m_fontColor: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1907,7 +1907,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -2023,15 +2023,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0 / 3 YILDIZ
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.7490196, b: 0.28235295, a: 1}
+    rgba: 4282957823
+  m_fontColor: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2043,7 +2043,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -2159,15 +2159,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0 / 3 YILDIZ
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.7490196, b: 0.28235295, a: 1}
+    rgba: 4282957823
+  m_fontColor: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2179,7 +2179,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -2381,15 +2381,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "0 / 50 \u0130MO"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.38431373, g: 0.90588236, b: 0.84313726, a: 1}
+    rgba: 4292339554
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2401,7 +2401,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -2591,20 +2591,20 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_PressedColor: {r: 0.7921569, g: 0.8509804, b: 0.81960785, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.69, b: 0.66, a: 0.65}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: d7478de6c40ca624592a0a3708b05e5b, type: 3}
-    m_SelectedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_DisabledSprite: {fileID: 21300000, guid: 63fc427e3bc3c5d4d8f3ad12daf97bbf, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -2641,14 +2641,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5a65fe8b86c68c4da0b01ed76ffc822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2726,15 +2726,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "0 / 50 \u0130MO"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.38431373, g: 0.90588236, b: 0.84313726, a: 1}
+    rgba: 4292339554
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2746,7 +2746,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -3083,20 +3083,20 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_PressedColor: {r: 0.7921569, g: 0.8509804, b: 0.81960785, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.69, b: 0.66, a: 0.65}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: d7478de6c40ca624592a0a3708b05e5b, type: 3}
-    m_SelectedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_DisabledSprite: {fileID: 21300000, guid: 63fc427e3bc3c5d4d8f3ad12daf97bbf, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -3133,14 +3133,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5a65fe8b86c68c4da0b01ed76ffc822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3198,15 +3198,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0130LK G\xD6REV HAZIR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
-  m_sharedMaterial: {fileID: -7261314726466128145, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4c080a0137b470f429a09663d8612897, type: 2}
+  m_sharedMaterial: {fileID: -5221908228721245307, guid: 4c080a0137b470f429a09663d8612897, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.56078434, g: 0.7372549, b: 0.827451, a: 1}
+    rgba: 4292066447
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3218,7 +3218,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -3347,7 +3347,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 540879104}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
@@ -3367,8 +3367,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_EffectColor: {r: 0.03137255, g: 0.06666667, b: 0.13725491, a: 0.64705884}
-  m_EffectDistance: {x: 0, y: -12}
+  m_EffectColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.22}
+  m_EffectDistance: {x: 0, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &540879108
 MonoBehaviour:
@@ -3383,14 +3383,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.11764706, b: 0.21176471, a: 0.98039216}
+  m_Color: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.98039216}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: febb154538ebc314f977c0932d589c93, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3642,15 +3642,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: --:--
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.85882354, g: 0.8980392, b: 0.92156863, a: 1}
+    rgba: 4293649883
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3662,7 +3662,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -3864,14 +3864,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.35686275, g: 0.8784314, b: 0.9137255, a: 0.5294118}
+  m_Color: {r: 0.15294118, g: 0.38039216, b: 0.39607844, a: 0.5294118}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 184cb934cb0db5143bacb622649a271b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4196,7 +4196,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 652809784}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
@@ -4216,8 +4216,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_EffectColor: {r: 0.03137255, g: 0.06666667, b: 0.13725491, a: 0.64705884}
-  m_EffectDistance: {x: 0, y: -12}
+  m_EffectColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.22}
+  m_EffectDistance: {x: 0, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &652809788
 MonoBehaviour:
@@ -4232,14 +4232,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.11764706, b: 0.21176471, a: 0.98039216}
+  m_Color: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.98039216}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: febb154538ebc314f977c0932d589c93, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4316,15 +4316,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "G\xDCVENL\u0130 ODA CHALLENGE"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4336,7 +4336,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -4433,15 +4433,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: --:--
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.85882354, g: 0.8980392, b: 0.92156863, a: 1}
+    rgba: 4293649883
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4453,7 +4453,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -4569,15 +4569,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: --:--
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.85882354, g: 0.8980392, b: 0.92156863, a: 1}
+    rgba: 4293649883
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4589,7 +4589,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -4723,20 +4723,20 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_PressedColor: {r: 0.7921569, g: 0.8509804, b: 0.81960785, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.69, b: 0.66, a: 0.65}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: d7478de6c40ca624592a0a3708b05e5b, type: 3}
-    m_SelectedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_DisabledSprite: {fileID: 21300000, guid: 63fc427e3bc3c5d4d8f3ad12daf97bbf, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -4773,14 +4773,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5a65fe8b86c68c4da0b01ed76ffc822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4956,15 +4956,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0 / 3 YILDIZ
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.7490196, b: 0.28235295, a: 1}
+    rgba: 4282957823
+  m_fontColor: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4976,7 +4976,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -5178,15 +5178,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "0 / 50 \u0130MO"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.38431373, g: 0.90588236, b: 0.84313726, a: 1}
+    rgba: 4292339554
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5198,7 +5198,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -5327,7 +5327,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 846665730}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
@@ -5347,8 +5347,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_EffectColor: {r: 0.03137255, g: 0.06666667, b: 0.13725491, a: 0.64705884}
-  m_EffectDistance: {x: 0, y: -12}
+  m_EffectColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.22}
+  m_EffectDistance: {x: 0, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &846665734
 MonoBehaviour:
@@ -5363,14 +5363,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.11764706, b: 0.21176471, a: 0.98039216}
+  m_Color: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.98039216}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: febb154538ebc314f977c0932d589c93, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -5705,15 +5705,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: OYNA
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.05882353, g: 0.11764706, b: 0.18039216, a: 1}
+    rgba: 4281212431
+  m_fontColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5725,12 +5725,12 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35
+  m_fontSize: 29.95
   m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -5987,7 +5987,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 80
@@ -6051,15 +6051,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: OYNA
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.05882353, g: 0.11764706, b: 0.18039216, a: 1}
+    rgba: 4281212431
+  m_fontColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6071,12 +6071,12 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35
+  m_fontSize: 29.95
   m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -6187,15 +6187,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: OYNA
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.05882353, g: 0.11764706, b: 0.18039216, a: 1}
+    rgba: 4281212431
+  m_fontColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6207,12 +6207,12 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35
+  m_fontSize: 29.95
   m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -6304,15 +6304,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0 / 3 YILDIZ
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.7490196, b: 0.28235295, a: 1}
+    rgba: 4282957823
+  m_fontColor: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6324,7 +6324,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -6450,14 +6450,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.35686275, g: 0.8784314, b: 0.9137255, a: 0.5294118}
+  m_Color: {r: 0.15294118, g: 0.38039216, b: 0.39607844, a: 0.5294118}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 184cb934cb0db5143bacb622649a271b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -6547,15 +6547,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0130LK G\xD6REV HAZIR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
-  m_sharedMaterial: {fileID: -7261314726466128145, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4c080a0137b470f429a09663d8612897, type: 2}
+  m_sharedMaterial: {fileID: -5221908228721245307, guid: 4c080a0137b470f429a09663d8612897, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.56078434, g: 0.7372549, b: 0.827451, a: 1}
+    rgba: 4292066447
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6567,7 +6567,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -6683,15 +6683,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "0 / 50 \u0130MO"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.38431373, g: 0.90588236, b: 0.84313726, a: 1}
+    rgba: 4292339554
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6703,7 +6703,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -6819,15 +6819,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0130LK G\xD6REV HAZIR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
-  m_sharedMaterial: {fileID: -7261314726466128145, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4c080a0137b470f429a09663d8612897, type: 2}
+  m_sharedMaterial: {fileID: -5221908228721245307, guid: 4c080a0137b470f429a09663d8612897, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.56078434, g: 0.7372549, b: 0.827451, a: 1}
+    rgba: 4292066447
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6839,7 +6839,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -6968,7 +6968,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1115157723}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
@@ -6988,8 +6988,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_EffectColor: {r: 0.03137255, g: 0.06666667, b: 0.13725491, a: 0.64705884}
-  m_EffectDistance: {x: 0, y: -12}
+  m_EffectColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.22}
+  m_EffectDistance: {x: 0, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &1115157727
 MonoBehaviour:
@@ -7004,14 +7004,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.11764706, b: 0.21176471, a: 0.98039216}
+  m_Color: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.98039216}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: febb154538ebc314f977c0932d589c93, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7079,14 +7079,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.35686275, g: 0.8784314, b: 0.9137255, a: 0.5294118}
+  m_Color: {r: 0.15294118, g: 0.38039216, b: 0.39607844, a: 0.5294118}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 184cb934cb0db5143bacb622649a271b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7144,15 +7144,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0 / 3 YILDIZ
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.7490196, b: 0.28235295, a: 1}
+    rgba: 4282957823
+  m_fontColor: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7164,7 +7164,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -7290,14 +7290,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.35686275, g: 0.8784314, b: 0.9137255, a: 0.5294118}
+  m_Color: {r: 0.15294118, g: 0.38039216, b: 0.39607844, a: 0.5294118}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 184cb934cb0db5143bacb622649a271b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7353,20 +7353,20 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_PressedColor: {r: 0.7921569, g: 0.8509804, b: 0.81960785, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.69, b: 0.66, a: 0.65}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: d7478de6c40ca624592a0a3708b05e5b, type: 3}
-    m_SelectedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_DisabledSprite: {fileID: 21300000, guid: 63fc427e3bc3c5d4d8f3ad12daf97bbf, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -7403,14 +7403,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5a65fe8b86c68c4da0b01ed76ffc822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7675,7 +7675,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1336650606}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
@@ -7695,8 +7695,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_EffectColor: {r: 0.03137255, g: 0.06666667, b: 0.13725491, a: 0.64705884}
-  m_EffectDistance: {x: 0, y: -12}
+  m_EffectColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.22}
+  m_EffectDistance: {x: 0, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &1336650610
 MonoBehaviour:
@@ -7711,14 +7711,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.11764706, b: 0.21176471, a: 0.98039216}
+  m_Color: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.98039216}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: febb154538ebc314f977c0932d589c93, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7795,15 +7795,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "AC\u0130L KOR\u0130DOR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7815,7 +7815,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -8009,15 +8009,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: --:--
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.85882354, g: 0.8980392, b: 0.92156863, a: 1}
+    rgba: 4293649883
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -8029,7 +8029,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -8143,20 +8143,20 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_PressedColor: {r: 0.7921569, g: 0.8509804, b: 0.81960785, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.69, b: 0.66, a: 0.65}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: d7478de6c40ca624592a0a3708b05e5b, type: 3}
-    m_SelectedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_DisabledSprite: {fileID: 21300000, guid: 63fc427e3bc3c5d4d8f3ad12daf97bbf, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -8193,14 +8193,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5a65fe8b86c68c4da0b01ed76ffc822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -8354,15 +8354,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0130LK G\xD6REV HAZIR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
-  m_sharedMaterial: {fileID: -7261314726466128145, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4c080a0137b470f429a09663d8612897, type: 2}
+  m_sharedMaterial: {fileID: -5221908228721245307, guid: 4c080a0137b470f429a09663d8612897, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.56078434, g: 0.7372549, b: 0.827451, a: 1}
+    rgba: 4292066447
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -8374,7 +8374,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -8488,20 +8488,20 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_PressedColor: {r: 0.7921569, g: 0.8509804, b: 0.81960785, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.69, b: 0.66, a: 0.65}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: d7478de6c40ca624592a0a3708b05e5b, type: 3}
-    m_SelectedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_DisabledSprite: {fileID: 21300000, guid: 63fc427e3bc3c5d4d8f3ad12daf97bbf, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -8538,14 +8538,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5a65fe8b86c68c4da0b01ed76ffc822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -8621,20 +8621,20 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_PressedColor: {r: 0.7921569, g: 0.8509804, b: 0.81960785, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.69, b: 0.66, a: 0.65}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: d7478de6c40ca624592a0a3708b05e5b, type: 3}
-    m_SelectedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_DisabledSprite: {fileID: 21300000, guid: 63fc427e3bc3c5d4d8f3ad12daf97bbf, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -8671,14 +8671,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5a65fe8b86c68c4da0b01ed76ffc822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -8775,15 +8775,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "ANA MEN\xDC"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.05882353, g: 0.11764706, b: 0.18039216, a: 1}
+    rgba: 4281212431
+  m_fontColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -8795,7 +8795,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -8968,15 +8968,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "0 / 50 \u0130MO"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.38431373, g: 0.90588236, b: 0.84313726, a: 1}
+    rgba: 4292339554
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -8988,7 +8988,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -9114,14 +9114,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.35686275, g: 0.8784314, b: 0.9137255, a: 0.5294118}
+  m_Color: {r: 0.15294118, g: 0.38039216, b: 0.39607844, a: 0.5294118}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 184cb934cb0db5143bacb622649a271b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -9198,15 +9198,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: ALEVE SU TUT
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9218,7 +9218,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -9315,15 +9315,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: --:--
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.85882354, g: 0.8980392, b: 0.92156863, a: 1}
+    rgba: 4293649883
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9335,7 +9335,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -9451,15 +9451,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0130LK G\xD6REV HAZIR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
-  m_sharedMaterial: {fileID: -7261314726466128145, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4c080a0137b470f429a09663d8612897, type: 2}
+  m_sharedMaterial: {fileID: -5221908228721245307, guid: 4c080a0137b470f429a09663d8612897, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.56078434, g: 0.7372549, b: 0.827451, a: 1}
+    rgba: 4292066447
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9471,7 +9471,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -9587,15 +9587,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0130LK G\xD6REV HAZIR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
-  m_sharedMaterial: {fileID: -7261314726466128145, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4c080a0137b470f429a09663d8612897, type: 2}
+  m_sharedMaterial: {fileID: -5221908228721245307, guid: 4c080a0137b470f429a09663d8612897, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.56078434, g: 0.7372549, b: 0.827451, a: 1}
+    rgba: 4292066447
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9607,7 +9607,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -9818,15 +9818,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "ART\xC7I! \xC7\xD6K\u2013KAPAN\u2013TUTUN"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9838,7 +9838,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -10052,14 +10052,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.35686275, g: 0.8784314, b: 0.9137255, a: 0.5294118}
+  m_Color: {r: 0.15294118, g: 0.38039216, b: 0.39607844, a: 0.5294118}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 184cb934cb0db5143bacb622649a271b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -10117,15 +10117,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: --:--
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.85882354, g: 0.8980392, b: 0.92156863, a: 1}
+    rgba: 4293649883
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -10137,7 +10137,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -10253,15 +10253,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: --:--
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.85882354, g: 0.8980392, b: 0.92156863, a: 1}
+    rgba: 4293649883
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -10273,7 +10273,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -10407,20 +10407,20 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_PressedColor: {r: 0.7921569, g: 0.8509804, b: 0.81960785, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.69, b: 0.66, a: 0.65}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: d7478de6c40ca624592a0a3708b05e5b, type: 3}
-    m_SelectedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_DisabledSprite: {fileID: 21300000, guid: 63fc427e3bc3c5d4d8f3ad12daf97bbf, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -10457,14 +10457,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5a65fe8b86c68c4da0b01ed76ffc822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -10541,15 +10541,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "DEPREME HAZIRLIK \u2022 8 S\u0130NEMAT\u0130K G\xD6REV"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.3882353, g: 0.8784314, b: 0.9137255, a: 1}
+    rgba: 4293517411
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -10561,7 +10561,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -10658,15 +10658,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0 / 3 YILDIZ
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.7490196, b: 0.28235295, a: 1}
+    rgba: 4282957823
+  m_fontColor: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -10678,7 +10678,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -10794,15 +10794,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 0 / 3 YILDIZ
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.7490196, b: 0.28235295, a: 1}
+    rgba: 4282957823
+  m_fontColor: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -10814,7 +10814,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -11016,15 +11016,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0130LK G\xD6REV HAZIR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
-  m_sharedMaterial: {fileID: -7261314726466128145, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4c080a0137b470f429a09663d8612897, type: 2}
+  m_sharedMaterial: {fileID: -5221908228721245307, guid: 4c080a0137b470f429a09663d8612897, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.56078434, g: 0.7372549, b: 0.827451, a: 1}
+    rgba: 4292066447
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -11036,7 +11036,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -11171,15 +11171,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: DEPREM SENARYOSU
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.05882353, g: 0.11764706, b: 0.18039216, a: 1}
+    rgba: 4281212431
+  m_fontColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -11191,7 +11191,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -11286,20 +11286,20 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_HighlightedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_PressedColor: {r: 0.7921569, g: 0.8509804, b: 0.81960785, a: 1}
+    m_SelectedColor: {r: 1, g: 0.9490196, b: 0.8117647, a: 1}
+    m_DisabledColor: {r: 0.65, g: 0.69, b: 0.66, a: 0.65}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: d7478de6c40ca624592a0a3708b05e5b, type: 3}
-    m_SelectedSprite: {fileID: 21300000, guid: 8900441b2d76dd045abee8fbad0ee0a3, type: 3}
-    m_DisabledSprite: {fileID: 21300000, guid: 63fc427e3bc3c5d4d8f3ad12daf97bbf, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
     m_NormalTrigger: Normal
     m_HighlightedTrigger: Highlighted
@@ -11336,14 +11336,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d5a65fe8b86c68c4da0b01ed76ffc822, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -11434,7 +11434,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1778664421}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
@@ -11454,8 +11454,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_EffectColor: {r: 0.03137255, g: 0.06666667, b: 0.13725491, a: 0.64705884}
-  m_EffectDistance: {x: 0, y: -12}
+  m_EffectColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.22}
+  m_EffectDistance: {x: 0, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &1778664425
 MonoBehaviour:
@@ -11470,14 +11470,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.11764706, b: 0.21176471, a: 0.98039216}
+  m_Color: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.98039216}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: febb154538ebc314f977c0932d589c93, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -11548,7 +11548,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1778964528}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
@@ -11568,8 +11568,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_EffectColor: {r: 0.03137255, g: 0.06666667, b: 0.13725491, a: 0.64705884}
-  m_EffectDistance: {x: 0, y: -12}
+  m_EffectColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.22}
+  m_EffectDistance: {x: 0, y: -3}
   m_UseGraphicAlpha: 1
 --- !u!114 &1778964532
 MonoBehaviour:
@@ -11584,14 +11584,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.07058824, g: 0.11764706, b: 0.21176471, a: 0.98039216}
+  m_Color: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 0.98039216}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: febb154538ebc314f977c0932d589c93, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -11736,15 +11736,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\xC7ANTA 30"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -11756,7 +11756,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -11958,15 +11958,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: OYNA
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.05882353, g: 0.11764706, b: 0.18039216, a: 1}
+    rgba: 4281212431
+  m_fontColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -11978,12 +11978,12 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35
+  m_fontSize: 29.95
   m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -12075,15 +12075,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: --:--
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.85882354, g: 0.8980392, b: 0.92156863, a: 1}
+    rgba: 4293649883
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -12095,7 +12095,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -12211,15 +12211,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0130LK G\xD6REV HAZIR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
-  m_sharedMaterial: {fileID: -7261314726466128145, guid: 76e0ccd6427ac144f89565ec05c4c271, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 4c080a0137b470f429a09663d8612897, type: 2}
+  m_sharedMaterial: {fileID: -5221908228721245307, guid: 4c080a0137b470f429a09663d8612897, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.56078434, g: 0.7372549, b: 0.827451, a: 1}
+    rgba: 4292066447
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -12231,7 +12231,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -12366,15 +12366,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: OYNA
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.05882353, g: 0.11764706, b: 0.18039216, a: 1}
+    rgba: 4281212431
+  m_fontColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -12386,12 +12386,12 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35
+  m_fontSize: 29.95
   m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -12569,14 +12569,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.35686275, g: 0.8784314, b: 0.9137255, a: 0.5294118}
+  m_Color: {r: 0.15294118, g: 0.38039216, b: 0.39607844, a: 0.5294118}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 184cb934cb0db5143bacb622649a271b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -12825,15 +12825,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: OYNA
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.05882353, g: 0.11764706, b: 0.18039216, a: 1}
+    rgba: 4281212431
+  m_fontColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -12845,12 +12845,12 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35
+  m_fontSize: 29.95
   m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -13028,15 +13028,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "0 / 50 \u0130MO"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.38431373, g: 0.90588236, b: 0.84313726, a: 1}
+    rgba: 4292339554
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -13048,7 +13048,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -13183,15 +13183,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "M\u0130N\u0130 OYUNLAR"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -13203,7 +13203,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -13300,15 +13300,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "0 / 50 \u0130MO"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.38431373, g: 0.90588236, b: 0.84313726, a: 1}
+    rgba: 4292339554
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -13320,7 +13320,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -13436,15 +13436,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "0 / 400 \u0130MO COIN"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 0.7647059, b: 0.30588236, a: 1}
+    rgba: 4283352063
+  m_fontColor: {r: 0.9529412, g: 0.7372549, b: 0.34901962, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -13456,7 +13456,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -13625,14 +13625,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.35686275, g: 0.8784314, b: 0.9137255, a: 0.5294118}
+  m_Color: {r: 0.15294118, g: 0.38039216, b: 0.39607844, a: 0.5294118}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 184cb934cb0db5143bacb622649a271b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f8fc1e0c98937c848bb279c9ff149ee1, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -13709,15 +13709,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u0130TFA\u0130YE AC\u0130L KO\u015EU"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
+  m_sharedMaterial: {fileID: 5204246246759629979, guid: b99f4ccc5bb5d134293400e98909c90b, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 1, g: 0.9647059, b: 0.8745098, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -13729,7 +13729,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -13912,15 +13912,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: "0 / 50 \u0130MO"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
-  m_sharedMaterial: {fileID: -2212045039145358452, guid: 6a51f117d6418cc4a8b801e0f69a2529, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.38431373, g: 0.90588236, b: 0.84313726, a: 1}
+    rgba: 4292339554
+  m_fontColor: {r: 0.7137255, g: 0.8392157, b: 0.79607844, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -13932,7 +13932,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -14067,15 +14067,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: OYNA
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
-  m_sharedMaterial: {fileID: 5283203175993406449, guid: dde2d8523895b2e43a9d70880b6e6dc1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
+  m_sharedMaterial: {fileID: 8743993255911482445, guid: abd1ffded0aa6884b98ade7fbcdeb05c, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.05882353, g: 0.11764706, b: 0.18039216, a: 1}
+    rgba: 4281212431
+  m_fontColor: {r: 0.13725491, g: 0.23529412, b: 0.23529412, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -14087,12 +14087,12 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 35
+  m_fontSize: 29.95
   m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 1

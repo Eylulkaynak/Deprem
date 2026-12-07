@@ -131,42 +131,11 @@ namespace YanYana.Editor
         {
             var board=All<Transform>().First(t=>t.name=="Ailecek denenen resimli mahalle planı");
             var token=All<Transform>().First(t=>t.name=="Haritadaki aile taşı");
-            var anchor=All<Transform>().First(t=>t.name=="Anchor_FamilyMap");
-            var old=board.position;var delta=anchor.position+new Vector3(-.78f,-.30f,-.40f)-old;
-            if(delta.sqrMagnitude>.000001f)
-            {
-                board.position+=delta;token.position+=delta;
-                All<CinemachineCamera>().First(c=>c.name=="Yakından incele · map").transform.position+=delta;
-                object Shift(object value,bool tokenGraph)
-                {
-                    if(value is Vector3 v&&Mathf.Abs(v.y-(old.y+.065f))<.0001f&&v.x>=old.x-.001f&&v.x<=old.x+.45f&&v.z>=old.z-.001f&&v.z<=old.z+.67f)return v+delta;
-                    if(tokenGraph&&value is float f&&Mathf.Abs(f-old.x)<.0001f)return f+delta.x;
-                    return value;
-                }
-                foreach(var machine in All<ScriptMachine>().Where(m=>m.gameObject==token.gameObject||m.graph.title=="Kesintisiz macera · gerçek nesne durumları"))
-                {
-                    foreach(var unit in machine.graph.units)
-                    {
-                        bool tokenGraph=machine.gameObject==token.gameObject;
-                        if(unit is Literal literal)literal.value=Shift(literal.value,tokenGraph);
-                        foreach(var key in unit.defaultValues.Keys.ToArray())unit.defaultValues[key]=Shift(unit.defaultValues[key],tokenGraph);
-                    }
-                    EditorUtility.SetDirty(machine);
-                }
-            }
-            var approach=All<Transform>().First(t=>t.name=="Approach_FamilyMap").position;
-            foreach(var machine in All<ScriptMachine>().Where(m=>m.graph.title=="Yaklaşınca map nesnesini incele"))
-            {
-                object StepAside(object value)=>value is Vector3 v&&(v-approach).sqrMagnitude<.000001f?v+Vector3.left*.84f:value;
-                foreach(var unit in machine.graph.units)
-                {
-                    if(unit is Literal literal)literal.value=StepAside(literal.value);
-                    foreach(var key in unit.defaultValues.Keys.ToArray())unit.defaultValues[key]=StepAside(unit.defaultValues[key]);
-                }
-                EditorUtility.SetDirty(machine);
-            }
-            foreach(var text in board.GetComponentsInChildren<TMPro.TMP_Text>(true).Where(t=>t.text=="EV"))text.fontSize=.8f;
             var owner=All<Transform>().First(t=>t.name.StartsWith("01 Akış")).gameObject;
+            var old=board.position;
+            YanYanaSalonLayout.TranslateMap(owner,board,token);
+            All<CinemachineCamera>().First(c=>c.name=="Yakından incele · map").transform.position+=board.position-old;
+            foreach(var text in board.GetComponentsInChildren<TMPro.TMP_Text>(true).Where(t=>t.text=="EV"))text.fontSize=.8f;
             const string label="İncelemede büyük yaklaşma kutusu küçük nesneleri örtmesin";
             foreach(var oldMachine in owner.GetComponents<ScriptMachine>().Where(m=>m.graph.title==label).ToArray())UnityEngine.Object.DestroyImmediate(oldMachine);
             var g=new YanYanaGraphAuthor(owner,label);var tick=g.Add(new Unity.VisualScripting.Update());var p=tick.trigger;

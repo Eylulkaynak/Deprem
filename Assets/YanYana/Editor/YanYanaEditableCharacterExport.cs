@@ -17,9 +17,27 @@ namespace YanYana.Editor
         [Serializable] public class Surface {public string name;public Vector3[] vertices;public Vector2[] uv;public FaceGroup[] groups;public Weight[] weights;public Bone[] bones;public Shape[] shapes;}
         [Serializable] public class FaceGroup {public int[] indices;public string texture,regionTexture;public Color color,wardrobeColor,greyColor;public float wardrobeMode,greyAmount;}
         [Serializable] public class Character {public string name;public string provenance;public Surface[] surfaces;}
-        public static Vector3[] EvaluateSurface(SkinnedMeshRenderer renderer,Mesh mesh=null)
+        public static Vector3[] EvaluateBlendSurface(SkinnedMeshRenderer renderer, bool normals=false)
         {
-            mesh=mesh?mesh:renderer.sharedMesh;var vertices=mesh.vertices;var weights=mesh.boneWeights;
+            var mesh=renderer.sharedMesh;var values=normals?mesh.normals:mesh.vertices;
+            var a=new Vector3[values.Length];var b=new Vector3[values.Length];var scratch=normals?new Vector3[values.Length]:null;
+            for(int shape=0;shape<mesh.blendShapeCount;shape++)
+            {
+                float weight=renderer.GetBlendShapeWeight(shape);if(Mathf.Abs(weight)<.00001f)continue;
+                int count=mesh.GetBlendShapeFrameCount(shape),upper=0;
+                while(upper<count-1&&mesh.GetBlendShapeFrameWeight(shape,upper)<weight)upper++;
+                int lower=upper-1;float low=lower<0?0:mesh.GetBlendShapeFrameWeight(shape,lower),high=mesh.GetBlendShapeFrameWeight(shape,upper);
+                Array.Clear(a,0,a.Length);
+                if(lower>=0)mesh.GetBlendShapeFrameVertices(shape,lower,normals?scratch:a,normals?a:null,null);
+                mesh.GetBlendShapeFrameVertices(shape,upper,normals?scratch:b,normals?b:null,null);
+                float t=(weight-low)/(high-low);
+                for(int i=0;i<values.Length;i++)values[i]+=Vector3.LerpUnclamped(a[i],b[i],t);
+            }
+            return values;
+        }
+        public static Vector3[] EvaluateSurface(SkinnedMeshRenderer renderer,Mesh mesh=null,bool includeBlendShapes=false)
+        {
+            mesh=mesh?mesh:renderer.sharedMesh;var vertices=includeBlendShapes?EvaluateBlendSurface(renderer):mesh.vertices;var weights=mesh.boneWeights;
             var matrices=renderer.bones.Select((bone,index)=>bone.localToWorldMatrix*mesh.bindposes[index]).ToArray();
             for(int i=0;i<vertices.Length;i++)
             {var w=weights[i];var v=vertices[i];vertices[i]=matrices[w.boneIndex0].MultiplyPoint3x4(v)*w.weight0+matrices[w.boneIndex1].MultiplyPoint3x4(v)*w.weight1+matrices[w.boneIndex2].MultiplyPoint3x4(v)*w.weight2+matrices[w.boneIndex3].MultiplyPoint3x4(v)*w.weight3;}

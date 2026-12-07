@@ -274,7 +274,8 @@ namespace YanYana.Editor
             var cueVisuals=cue.GetComponentsInChildren<Renderer>();
             var barrier=Group("Gaz için görevlinin kapattığı şerit",world.transform,new Vector3(.5f,ParkGround,-12.1f));
             for(int i=0;i<3;i++)Model("Cone",barrier.transform,new Vector3(-.75f+i*.75f,0,0),.8f,0);
-            Shape("Görevli güvenlik şeridi",PrimitiveType.Cube,barrier.transform,new Vector3(0,.48f,0),new Vector3(2.2f,.09f,.04f),mats["ParkFlower"]);barrier.SetActive(false);
+            YanYanaMeydanArt.SeatStreetCones(barrier.transform);
+            barrier.SetActive(false);
             var g=new YanYanaGraphAuthor(cue,"Gaz kokusundan uzaklaşıp yetişkine haber ver");click=g.Add(new OnPointerClick());g.Bind(click.target,cue);
             can=g.Branch(click.trigger,And(g,NeighborhoodAvailable(g,4),And(g,Is(g,g.Var("GasNoticed",flow),1),Is(g,g.Var("GasRetreated",flow),0))));g.Send(can.ifTrue,flow,"RetreatFromGas");
             var frame=g.Add(new Unity.VisualScripting.Update());p=frame.trigger;var shown=And(g,Is(g,g.Var("Phase",flow),4),And(g,Is(g,g.Var("GasNoticed",flow),1),Is(g,g.Var("GasRetreated",flow),0)));foreach(var r in cueVisuals)p=g.Set(p,typeof(Renderer),"enabled",r,shown);g.Set(p,typeof(Collider),"enabled",cue.GetComponent<Collider>(),shown);g.Dirty();

@@ -2,6 +2,13 @@ services:
   api:
     build: .
     restart: unless-stopped
+    environment:
+      PARENT_SMTP_HOST: ${PARENT_SMTP_HOST:-}
+      PARENT_SMTP_PORT: ${PARENT_SMTP_PORT:-587}
+      PARENT_SMTP_USER: ${PARENT_SMTP_USER:-}
+      PARENT_SMTP_PASSWORD: ${PARENT_SMTP_PASSWORD:-}
+      PARENT_MAIL_FROM: ${PARENT_MAIL_FROM:-}
+      PARENT_PUBLIC_ORIGIN: ${PARENT_PUBLIC_ORIGIN:-https://deprem.lootbagstudios.net}
     volumes:
       - family-data:/data
     read_only: true

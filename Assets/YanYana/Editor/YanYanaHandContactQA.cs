@@ -16,6 +16,42 @@ namespace YanYana.Editor
     public static class YanYanaHandContactQA
     {
         static readonly MethodInfo solve=typeof(FirefighterExtinguishManager).GetMethod("SolveArm",BindingFlags.NonPublic|BindingFlags.Static);
+
+        // Capture the live scene, including its evaluated skin and current animation.
+        // Contact measurements accompany the images; they do not replace visual review.
+        public static void CaptureIntroHands(string label)
+        {
+            const string output="ClientExports/YanYana/HandReview";
+            Directory.CreateDirectory(output);
+            var actor=UnityEngine.Object.FindObjectsByType<Deprem.Story.StoryPlayerMovement>(FindObjectsSortMode.None).Single(a=>a.name=="Ada").gameObject;
+            var kit=UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Single(t=>t.name=="Efe’nin taşınabilir oyun kutusu");
+            var flow=UnityEngine.Object.FindObjectsByType<Variables>(FindObjectsSortMode.None).First(v=>v.name.StartsWith("01 Akış")).gameObject;
+            var vars=Variables.Object(flow);var animator=actor.GetComponentInChildren<Animator>();int stage=Convert.ToInt32(vars.Get("IntroStage"));float turn=Convert.ToSingle(vars.Get("IntroTurn"));
+            bool drop=(string)vars.Get("Workspace")=="introDrop";var lines=new List<string>{label+" stage="+stage+" turn="+turn+" drop="+drop,"movementSpeed="+actor.GetComponent<UnityEngine.AI.NavMeshAgent>().velocity.magnitude};
+            foreach(bool right in new[]{false,true})
+            {
+                var hand=animator.GetBoneTransform(right?HumanBodyBones.RightHand:HumanBodyBones.LeftHand);var definition=YanYanaIntroArmPoseAuthoring.Read().hands.hands.Single(h=>h.right==right);var grip=definition.poses.Single(p=>p.name.EndsWith("_Loop"));
+                var contact=kit.TransformPoint(YanYanaIntroHandSeams.GripLocal(right,stage==1||stage==3?0:turn));
+                float error=Vector3.Distance(hand.TransformPoint(grip.center),contact);lines.Add((right?"right":"left")+" actualContactErrorMetres="+error);
+                if(stage>=1&&stage<=3&&error>.015f)throw new InvalidOperationException(label+" hand detached from kit: "+error);
+            }
+            File.WriteAllLines(output+"/"+label+".txt",lines);
+            var cameraObject=new GameObject("Temporary live hand review camera");var camera=cameraObject.AddComponent<Camera>();
+            try
+            {
+                camera.orthographic=true;camera.orthographicSize=.44f;camera.nearClipPlane=.01f;camera.farClipPlane=20;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.32f,.38f,.38f);
+                var center=new Vector3(0,.80f+(drop?.12f:0),.18f);
+                foreach(var shot in new[]{("front",new Vector3(0,.95f,1.5f)),("right",new Vector3(1.1f,1.05f,1.5f)),("left",new Vector3(-1.1f,1.05f,1.5f)),("side",new Vector3(1.5f,1.0f,.02f)),("left-side",new Vector3(-1.5f,1.0f,.02f)),("rear",new Vector3(1.1f,1.05f,-1.5f))})
+                {
+                    camera.transform.position=actor.transform.TransformPoint(shot.Item2);camera.transform.LookAt(actor.transform.TransformPoint(center));
+                    var target=RenderTexture.GetTemporary(720,720,24);var previous=RenderTexture.active;var image=new Texture2D(720,720,TextureFormat.RGB24,false);
+                    try{camera.targetTexture=target;camera.Render();RenderTexture.active=target;image.ReadPixels(new Rect(0,0,720,720),0,0);image.Apply();File.WriteAllBytes(output+"/"+label+"-"+shot.Item1+".png",image.EncodeToPNG());}
+                    finally{RenderTexture.active=previous;camera.targetTexture=null;RenderTexture.ReleaseTemporary(target);UnityEngine.Object.DestroyImmediate(image);}
+                }
+            }
+            finally{UnityEngine.Object.DestroyImmediate(cameraObject);}
+            ScreenCapture.CaptureScreenshot(output+"/"+label+"-game.png");
+        }
         [MenuItem("Tools/Yan Yana/QA/Measure Carried Props")]
         public static void MeasureCarriedProps()
         {

@@ -93,7 +93,7 @@ namespace YanYana.Editor
         {
             var previous = Flow; New(); yield return null;
             foreach (var f in WaitPhysical(() => Flow != previous && ReadyIn(""), "New preparation")) yield return f;
-            foreach (var f in IntroCarrySequence(false, false)) yield return f;
+            foreach (var f in EnterFamilyPreparation()) yield return f;
             foreach (var f in WaitPhysical(() => State("IntroDone") == 1 && ReadyIn(""), "Opening completed")) yield return f;
             PrepFrame("room"); foreach (var f in FramesFor(.35f)) yield return f;
             Bag(); foreach (var f in WaitPhysical(() => ReadyIn("bag"), "Empty bag")) yield return f;
@@ -124,7 +124,7 @@ namespace YanYana.Editor
             PrepCheck(State("Found.Radio") == 0, "Untuned radio cannot skip its mechanism");
             Radio(); foreach (var f in WaitPhysical(() => ReadyIn("radio"), "Tune radio")) yield return f;
             foreach (var f in FramesFor(.6f)) yield return f; PrepHit(Find("Frekans düğmesi"));
-            var dial = Find("Frekans düğmesi"); foreach (var f in TimedDrag(dial, dial.transform.position + new Vector3(.10f, 0, .173205f))) yield return f;
+            var dial = Find("Frekans düğmesi"); foreach (var f in TimedDrag(dial, RadioDragDestination(dial))) yield return f;
             PrepCheck(State("RadioReady") == 1, "Radio requires tuning into the clear band"); PrepFrame("radio"); foreach (var f in FramesFor(.35f)) yield return f;
             Back(); foreach (var f in WaitPhysical(() => ReadyIn(""), "Leave tested radio")) yield return f;
             foreach (string key in new[]{"Water", "Food"})
@@ -132,11 +132,11 @@ namespace YanYana.Editor
                 Click(Find("Odada bulunacak · " + key)); foreach (var f in WaitPhysical(() => ReadyIn("supply" + key), "Inspect " + key)) yield return f;
                 var root = Find("Ambalaj incelemesi · " + key).transform;
                 var good = Find("İncelenen " + key + " 1"); var bad = Find("İncelenen " + key + " 0");
-                foreach (var f in FramesFor(.6f)) yield return f; PrepHit(good); PrepHit(bad); PrepHit(Find("Ambalajı çevir · " + key));
+                foreach (var f in FramesFor(.6f)) yield return f; PrepHit(good); PrepHit(bad);
                 var destination = root.position + new Vector3(0, good.transform.position.y - root.position.y, -.34f);
                 foreach (var f in TimedDrag(good, destination)) yield return f;
                 PrepCheck(State("Found." + key) == 0 && ReadyIn("supply" + key), key + " must be inspected before selection");
-                foreach (var f in TimedDrag(Find("Ambalajı çevir · " + key), root.position + new Vector3(.18f, .025f, .03f))) yield return f;
+                Click(Package(key,1));
                 foreach (var f in TimedDrag(bad, destination)) yield return f;
                 PrepCheck(State("Found." + key) == 0 && State(key + "Ready") == 0 && ReadyIn("supply" + key), "Opened/expired " + key + " rejected with retry available");
                 PrepFrame("inspect-" + key); foreach (var f in FramesFor(.35f)) yield return f;
@@ -152,7 +152,9 @@ namespace YanYana.Editor
             }
             foreach (string key in new[]{"FirstAid", "Blanket", "FamilyCard", "Whistle", "ComfortFox"})
             {
-                Click(Find("Odada bulunacak · " + key)); foreach (var f in WaitPhysical(() => State("Found." + key) == 1 && ReadyIn(""), "Collect " + key)) yield return f;
+                Click(Find("Odada bulunacak · " + key));
+                if(key=="Blanket")foreach(var f in CompleteBlanketFolding())yield return f;
+                foreach (var f in WaitPhysical(() => State("Found." + key) == 1 && ReadyIn(""), "Collect " + key)) yield return f;
             }
             Map(); foreach (var f in WaitPhysical(() => ReadyIn("map"), "Family route")) yield return f;
             var map = Find("Ailecek denenen resimli mahalle planı").transform.position;
@@ -199,7 +201,7 @@ namespace YanYana.Editor
             foreach (var f in TimedDrag(Find("Çantanın sürüklenen fermuarı"), Find("BagZipWaypoint6").transform.position)) yield return f;
             PrepCheck(State("BagZipStep") == 0 && State("BagReady") == 0, "Zipper cannot skip its path");
             foreach (var f in CompleteBackpackFitting()) yield return f;
-            PrepCheck(State("BagReady") == 1 && State("BagCarried") == 1, "Zipper, both straps and actual walking required for readiness"); PrepFrame("carried"); foreach (var f in FramesFor(.35f)) yield return f;
+            PrepCheck(State("BagReady") == 1 && State("BagCarried") == 1, "Zipper and both straps finish the prepared bag"); PrepFrame("carried"); foreach (var f in FramesFor(.35f)) yield return f;
         }
     }
 }

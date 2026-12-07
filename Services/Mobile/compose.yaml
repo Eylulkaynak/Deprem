@@ -1,0 +1,40 @@
+name: deprem-mobile
+x-runtime-logging: &runtime-logging
+  driver: local
+  options: {max-size: "5m", max-file: "2"}
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: Services/Mobile/Dockerfile
+    command: ["python", "-m", "Services.Mobile.server", "--database", "/data/mobile.sqlite3", "--stage", "${DEPREM_STAGE:-live}"]
+    environment:
+      PARENT_SMTP_HOST: ${PARENT_SMTP_HOST:-}
+      PARENT_SMTP_PORT: ${PARENT_SMTP_PORT:-587}
+      PARENT_SMTP_USER: ${PARENT_SMTP_USER:-}
+      PARENT_SMTP_PASSWORD: ${PARENT_SMTP_PASSWORD:-}
+      PARENT_MAIL_FROM: ${PARENT_MAIL_FROM:-}
+      PARENT_PUBLIC_ORIGIN: ${PARENT_PUBLIC_ORIGIN:-https://deprem.lootbagstudios.net}
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    logging: *runtime-logging
+    restart: unless-stopped
+  https:
+    image: caddy:2-alpine
+    environment:
+      SERVICE_DOMAIN: ${SERVICE_DOMAIN:?SERVICE_DOMAIN required}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../Docs/Magaza/web:/srv/belgeler:ro
+      - tls:/data
+      - caddy-config:/config
+    logging: *runtime-logging
+    restart: unless-stopped
+volumes:
+  data:
+  tls:
+  caddy-config:

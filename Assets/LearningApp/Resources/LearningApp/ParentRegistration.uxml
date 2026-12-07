@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:TextField name="ParentName" label="Velinin görünen adı" max-length="48" />
+  <ui:TextField name="ParentEmail" label="Veli e-posta adresi" max-length="254" />
+  <ui:TextField name="ParentPassword" label="Parola (en az 10 karakter)" max-length="128" password="true" />
+  <ui:Label text="Hesabı açtıktan sonra ilerleme paylaşımı ve arkadaş yarışı için ayrı ayrı izin verebilirsiniz." class="paragraph" />
+  <ui:Button name="RegistrationPrivacy" text="Gizlilik politikası" class="secondary" />
+  <ui:Label name="ParentAuthError" class="family-error" />
+  <ui:Button name="ParentRegister" text="Hesap oluştur" class="green family-request" />
+  <ui:Button name="RegistrationBack" text="Girişe dön" class="secondary" />
+</ui:UXML>

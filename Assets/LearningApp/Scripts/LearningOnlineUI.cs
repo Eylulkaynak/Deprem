@@ -12,10 +12,10 @@ namespace Deprem.Learning
         private LearningOnlineClient online;
         private string onlineScreen, onlineStartedRoom;
         private bool miniOnline, boardRequested;
-        private string boardScope = "global", boardPeriod = "all", boardGame = "";
+        private string boardPeriod = "all", boardGame = "";
         private VisualElement onlineContent, onlineHud;
         private Label onlineStatus, onlineCountdown, onlineScoreLabel, onlineRivalLabel, onlineClockLabel;
-        private Button onlineConnectButton, onlineFriendButton, onlineJoinButton;
+        private Button onlineConnectButton, onlineJoinButton;
 
         private void InitializeOnline()
         {
@@ -63,12 +63,12 @@ namespace Deprem.Learning
             EnsureOnlineProfile();
             if (online.Room != null && !online.Room.Terminal && online.Self?.status == "joined") screen = "room";
             tab = "family";
-            ResetPage(screen == "board" ? "Sıralama" : screen == "room" ? "Arkadaş yarışı" : screen == "play" ? "Birlikte oyna" : "Arkadaşlar",
+            ResetPage(screen == "board" ? "Sıralamam" : screen == "room" ? "Arkadaş yarışı" : screen == "play" ? "Birlikte oyna" : "Arkadaşlar",
                 screen == "friends" ? "Bir kod paylaş, birlikte öğren." : "Aynı oyun, aynı başlangıç, tatlı bir rekabet.", screen != "room",
                 screen == "room" ? null : () => ShowOnlineScreen(screen));
             onlineScreen = screen; boardRequested = false;
             if (screen != "room") SetScreenLook("friends-screen");
-            onlineCountdown = null; onlineFriendButton = onlineJoinButton = null;
+            onlineCountdown = null; onlineJoinButton = null;
             backAction = screen == "room" ? (Action)ConfirmOnlineExit : () => ShowTab("games");
             if (screen == "room") header.Q<Button>("ModeSwitch").SetEnabled(false);
             else
@@ -79,7 +79,7 @@ namespace Deprem.Learning
                     var button = Button(tabs, label, () => ShowOnlineScreen(key), "secondary", "OnlineTab_" + key);
                     button.EnableInClassList("selected", key == screen);
                 }
-                Tab("friends", "Arkadaşlar"); Tab("play", "Yarış"); Tab("board", "Sıralama");
+                Tab("friends", "Arkadaşlar"); Tab("play", "Yarış"); Tab("board", "Sıralamam");
             }
             onlineStatus = Text(body, "", "online-status"); onlineStatus.name = "OnlineStatus";
             if (!online.MayConnect)
@@ -91,7 +91,7 @@ namespace Deprem.Learning
                 {
                     var setup = Box(body, "friends-list");
                     Text(setup, "Veli izni", "friends-heading");
-                    Text(setup, "Çevrimiçi yarışa katılmak için velinden bir izin kodu al. Takma adın ve puanın sıralamada görünür.", "small");
+                    Text(setup, "Özel bir odada yarışmak için velinden yarış izin kodunu al. Arkadaşın yalnızca o yarıştaki puanını ve durumunu görür.", "small");
                     var consent = new TextField("İzin kodu") { name = "RaceApprovalCode", maxLength = 16 }; setup.Add(consent);
                     Button(setup, "İzni kullan", () => online.AuthorizeRace(consent.value, () => {
                         if (consent.panel != null) ShowOnlineScreen(screen);
@@ -102,13 +102,7 @@ namespace Deprem.Learning
                 return;
             }
             onlineConnectButton = Button(body, "Bağlan / yeniden dene", online.Connect, "green", "OnlineConnect");
-            if (screen == "friends")
-            {
-                var add = Disclosure(body, "Kodla arkadaş ekle", "AddOnlineFriend");
-                var code = new TextField("Arkadaş kodu") { maxLength = 12, name = "FriendCode" }; add.Add(code);
-                onlineFriendButton = Button(add, "İstek gönder", () => online.AddFriend(code.value), "green", "SendFriendRequest");
-                Text(add, "Arkadaşının isteği kabul etmesiyle birbirinizi listenizde görebilirsiniz.", "small");
-            }
+            if (screen == "friends") AddLocalFriends();
             else if (screen == "play")
             {
                 var join = Box(body, "card"); Text(join, "Bir yarışa katıl", "section-title");
@@ -124,7 +118,7 @@ namespace Deprem.Learning
         }
         private void AddOnlineOptions(string screen)
         {
-            if (screen != "friends" || online.MayConnect)
+            if (screen != "friends")
                 Button(body, "Bu cihazdaki arkadaşlar", ShowPracticeFriends, "secondary", "LocalChallenges");
             var family = Disclosure(body, "Aile ve profiller", "FriendFamilyOptions");
             FamilyEntryButtons(family);
@@ -148,11 +142,11 @@ namespace Deprem.Learning
                 online.DeleteAccount(() => {
                     if (status.panel == null) return;
                     if (onlineScreen == null) ShowSettings(); else ShowOnlineScreen("friends");
-                    Notice("Yarış hesabın silindi", "Arkadaşların, davetlerin, yarış sonuçların ve sıralama kaydın silindi. Derslerin ve yıldızların bu cihazda duruyor.");
+                    Notice("Yarış hesabın silindi", "Yarış odaların, sonuçların ve sıralama kaydın silindi. Derslerin ve yıldızların bu cihazda duruyor.");
                 });
             }
             Button(parent, online.DeletionPending ? "Silme isteğini yeniden gönder" : "Yarış hesabımı sil", () =>
-                Confirm("Yarış hesabın silinsin mi?", "Bu profilin arkadaşları, davetleri, odaları, sonuçları ve sıralama kaydı kalıcı olarak silinir. Derslerine çevrimdışı devam edebilirsin.",
+                Confirm("Yarış hesabın silinsin mi?", "Bu profilin yarış odaları, sonuçları ve sıralama kaydı kalıcı olarak silinir. Derslerine çevrimdışı devam edebilirsin.",
                         "Yarış hesabımı sil", Erase), "secondary", "DeleteRaceAccount");
         }
         private void ShowPracticeFriends()
@@ -272,87 +266,22 @@ namespace Deprem.Learning
             onlineStatus.EnableInClassList("offline", !online.Connected || online.LastError != null);
             onlineConnectButton.style.display = !online.Connected || online.LastError != null ? DisplayStyle.Flex : DisplayStyle.None;
             onlineConnectButton.SetEnabled(!online.Busy);
-            onlineFriendButton?.SetEnabled(online.Connected && !online.Busy);
             onlineJoinButton?.SetEnabled(online.Connected && !online.Busy);
             onlineContent.Clear();
             if (!online.Connected)
             {
-                Text(onlineContent, "Arkadaşların ve yarış sonuçların bağlantı kurulduğunda burada görünür.", "subtitle"); return;
+                Text(onlineContent, "Yarış bilgilerin bağlantı kurulduğunda burada görünür.", "subtitle"); return;
             }
             switch (onlineScreen)
             {
-                case "friends": RenderOnlineFriends(); break;
+                case "friends": Button(onlineContent, "Özel odada yarış", () => ShowOnlineScreen("play"), "green", "OpenPrivateRace"); break;
                 case "play": RenderOnlineGames(); break;
                 case "board": RenderOnlineBoard(); break;
                 case "room": RenderOnlineRoom(); break;
             }
         }
-        private void RenderOnlineFriends()
-        {
-            var state = online.State;
-            var identity = Box(onlineContent, "card"); Text(identity, "Senin arkadaş kodun", "small");
-            Text(identity, DisplayOnlineCode(state.me.code), "online-code").name = "MyFriendCode";
-            Button(identity, "Kodu kopyala", () => GUIUtility.systemCopyBuffer = state.me.code, "secondary compact", "CopyFriendCode");
-            RenderOnlineInvites();
-            if (state.incoming.Length > 0)
-            {
-                Text(onlineContent, "Arkadaşlık istekleri", "section-title");
-                foreach (var person in state.incoming)
-                {
-                    var p = person; var card = OnlinePerson(onlineContent, person);
-                    var actions = Box(card, "row online-actions");
-                    Button(actions, "Kabul et", () => online.Respond(p.id, true), "green compact", "AcceptFriend_" + p.id);
-                    Button(actions, "Reddet", () => online.Respond(p.id, false), "secondary compact", "RejectFriend_" + p.id);
-                }
-            }
-            Text(onlineContent, "Arkadaşların · " + state.friends.Length, "section-title");
-            if (state.friends.Length == 0) Text(onlineContent, "Kodu arkadaşınla paylaş veya onun koduyla istek gönder.", "subtitle");
-            foreach (var person in state.friends.OrderByDescending(p => p.online).ThenBy(p => p.name))
-            {
-                var p = person; var card = OnlinePerson(onlineContent, p);
-                var actions = Box(card, "row online-actions");
-                Button(actions, "Yarışa davet et", () => ChooseFriendGame(p), "green compact", "ChallengeFriend_" + p.id);
-                Button(actions, "Çıkar", () => Confirm("Arkadaş çıkarılsın mı?", p.name + " arkadaş listenden çıkarılacak.", "Arkadaşı çıkar", () => { CloseModal(); online.RemoveFriend(p.id); }), "secondary compact", "RemoveFriend_" + p.id);
-            }
-            foreach (var p in state.outgoing)
-            {
-                var card = Box(onlineContent, "online-person"); Text(card, p.name, "path-name"); Text(card, "Arkadaşlık isteğin bekliyor.", "small");
-                string id = p.id; Button(card, "İsteği geri al", () => online.RemoveFriend(id), "secondary compact");
-            }
-        }
-        private VisualElement OnlinePerson(VisualElement parent, OnlinePlayer person)
-        {
-            var card = Box(parent, "online-person"); var row = Box(card, "row");
-            Box(row, "online-presence" + (person.online ? " connected" : ""));
-            Text(row, person.name, "path-name grow"); Text(card, person.online ? "Çevrimiçi" : "Şu an çevrimdışı", "small");
-            return card;
-        }
-        private void ChooseFriendGame(OnlinePlayer friend)
-        {
-            var panel = Modal(friend.name + " ile yarış", "Bir oyun seç; davet arkadaşının ekranında görünecek.");
-            var choices = new ScrollView(); choices.style.maxHeight = 360; choices.style.flexShrink = 1; panel.Add(choices);
-            foreach (var definition in catalog.Levels(Profile.adult))
-            {
-                var level = definition;
-                Button(choices, level.title, () => { CloseModal(); online.CreateRoom(level, friend.id); }, "secondary", "InviteGame_" + level.id);
-            }
-            Button(panel, "Geri", CloseModal, "secondary");
-        }
-        private void RenderOnlineInvites()
-        {
-            foreach (var invitation in online.State.invites)
-            {
-                var invite = invitation; var card = Box(onlineContent, "card");
-                Text(card, invite.from.name + " seni yarışa davet etti", "path-name");
-                Text(card, OnlineGameTitle(invite.gameId, invite.adult) + " · " + (invite.adult ? "Yetişkin" : "Çocuk"), "small");
-                var actions = Box(card, "row online-actions");
-                Button(actions, "Katıl", () => online.Join(invite.code), "green compact", "AcceptRace_" + invite.roomId);
-                Button(actions, "Reddet", () => online.Decline(invite.roomId), "secondary compact", "DeclineRace_" + invite.roomId);
-            }
-        }
         private void RenderOnlineGames()
         {
-            RenderOnlineInvites();
             Text(onlineContent, "Bir oyun seç, oda aç", "section-title");
             Text(onlineContent, "Oda kodunu paylaş. İkiniz de hazır olduğunuzda 5 saniyelik geri sayımla yarış başlar.", "subtitle");
             foreach (var definition in catalog.Levels(Profile.adult))
@@ -380,7 +309,7 @@ namespace Deprem.Learning
             }
             foreach (var player in room.players)
             {
-                var person = Box(card, "online-member"); Text(person, player.name + (player.id == online.State.me.id ? " · Sen" : ""), "path-name");
+                var person = Box(card, "online-member"); Text(person, player.name, "path-name");
                 Text(person, room.state == "waiting" ? player.ready ? "Hazır" : "Hazırlanıyor" : player.status == "left" ? "Yarıştan ayrıldı" : player.score + " puan · " + player.done + " / " + room.goal, "small");
             }
             if (room.state == "waiting")
@@ -403,7 +332,7 @@ namespace Deprem.Learning
                 Text(card, title, "title").name = "OnlineRaceResult";
                 Text(card, "Önce puan, eşit puanda bitirme süresi belirleyici. Tamamlanan oyunların puanı sıralamana eklenir.", "small");
                 foreach (var player in room.players.Where(p => p.status == "finished"))
-                    Text(card, player.name + " · " + player.score + " puan · " + player.elapsed.ToString("0.0") + " saniye", "paragraph");
+                    Text(card, player.name + " · " + player.score + " puan" + (player.id == online.State.me.id ? " · " + player.elapsed.ToString("0.0") + " saniye" : ""), "paragraph");
             }
             else Text(card, room.state == "expired" ? "Odanın süresi doldu. Yeni bir oda açabilirsin." : "Yarış iptal edildi.", "subtitle");
             if (room.Terminal)
@@ -424,8 +353,6 @@ namespace Deprem.Learning
         private void BuildBoardFilters()
         {
             var filters = Box(body, "online-filter");
-            var scope = new DropdownField("Kimler", new List<string> { "Herkes", "Arkadaşlarım" }, boardScope == "friends" ? 1 : 0) { name = "LeaderboardScope" }; filters.Add(scope);
-            scope.RegisterValueChangedCallback(e => { boardScope = e.newValue == "Herkes" ? "global" : "friends"; RequestOnlineBoard(); });
             var period = new DropdownField("Dönem", new List<string> { "Tüm zamanlar", "Son 7 gün" }, boardPeriod == "week" ? 1 : 0) { name = "LeaderboardPeriod" }; filters.Add(period);
             period.RegisterValueChangedCallback(e => { boardPeriod = e.newValue == "Son 7 gün" ? "week" : "all"; RequestOnlineBoard(); });
             var levels = catalog.Levels(Profile.adult); var names = new List<string> { "Tüm oyunlar" }; names.AddRange(levels.Select(l => l.title));
@@ -438,7 +365,7 @@ namespace Deprem.Learning
         private void RequestOnlineBoard()
         {
             if (!online.Connected) return;
-            boardRequested = true; online.LoadLeaderboard(Profile.adult, boardScope, boardPeriod, boardGame);
+            boardRequested = true; online.LoadLeaderboard(Profile.adult, "global", boardPeriod, boardGame);
         }
         private void RenderOnlineBoard()
         {
@@ -449,7 +376,7 @@ namespace Deprem.Learning
             {
                 var row = Box(onlineContent, "online-person row" + (p.id == online.State.me.id ? " current-player" : ""));
                 Text(row, p.rank.ToString(), "online-rank");
-                var copy = Box(row, "grow"); Text(copy, p.name + (p.id == online.State.me.id ? " · Sen" : ""), "path-name");
+                var copy = Box(row, "grow"); Text(copy, p.name, "path-name");
                 Text(copy, p.wins + " galibiyet · " + p.played + " yarış", "small"); Text(row, p.score + " puan", "path-name");
             }
             foreach (var p in board.entries) Entry(p);

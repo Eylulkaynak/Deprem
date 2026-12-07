@@ -46,7 +46,7 @@ namespace YanYana.Editor
             {
                 string workspace=(string)Variables.Object(Flow).Get("Workspace");if(workspace=="")workspace="phase"+Variables.Object(Flow).Get("Phase");
                 if(quakeReviewActive)QuakeFrame("setup-"+workspace+"-"+DateTime.Now.ToString("HHmmssfff"));
-                else if(!preparationReviewActive) {Directory.CreateDirectory("ClientExports/YanYana/Screenshots");ScreenCapture.CaptureScreenshot("ClientExports/YanYana/Screenshots/physical_"+workspace+".png");}
+                else if(!preparationReviewActive&&!SessionState.GetBool("IntroHands.Auto",false)&&!SessionState.GetBool("HomeFraming.Auto",false)) {Directory.CreateDirectory("ClientExports/YanYana/Screenshots");ScreenCapture.CaptureScreenshot("ClientExports/YanYana/Screenshots/physical_"+workspace+".png");}
                 EditorApplication.QueuePlayerLoopUpdate();EditorWindow.GetWindow(typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameView")).Repaint();return;
             }
             var cam=Camera.main;var previous=RenderTexture.active;var target=RenderTexture.GetTemporary(540,960,24,RenderTextureFormat.ARGB32);
@@ -64,15 +64,8 @@ namespace YanYana.Editor
         static void Bag()=>Click(Find("Aile çantası"));
         [MenuItem("Tools/Yan Yana/QA/Physical Back")]
         static void Back()=>Find("ActivityBack").GetComponent<Button>().onClick.Invoke();
-        [MenuItem("Tools/Yan Yana/QA/Physical Begin Bridge")]
-        static void BeginBridge()=>Find("PreparationDone").GetComponent<Button>().onClick.Invoke();
-        [MenuItem("Tools/Yan Yana/QA/Physical Bridge Test")]
-        static void BridgeTest()
-        {
-            if((string)Variables.Object(Flow).Get("Workspace")!="bridge")throw new InvalidOperationException("Walk to the toy bridge first.");
-            var at=Find("Anchor_CoverAda").transform.position+Vector3.up*(Find("Anchor_Comfort").transform.position.y+.035f);
-            for(int i=0;i<3;i++)Drag(Find("Köprü parçası "+i),at+new Vector3(-.20f+i*.20f,0,0));
-        }
+        [MenuItem("Tools/Yan Yana/QA/Finish Preparation")]
+        static void FinishPreparation()=>Find("PreparationDone").GetComponent<Button>().onClick.Invoke();
         [MenuItem("Tools/Yan Yana/QA/Physical Protect")]
         static void Protect()=>Click(Find("COLLIDER_TableTop"));
         [MenuItem("Tools/Yan Yana/QA/Physical Battery Test")]

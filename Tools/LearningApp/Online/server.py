@@ -115,20 +115,6 @@ class OnlineService:
             if self.db.execute(f"SELECT 1 FROM {table} WHERE code=?", (code,)).fetchone() is None:
                 return code
 
-    def player_view(self, player):
-        p = self.db.execute("SELECT id,name,code,last_seen FROM players WHERE id=?", (player,)).fetchone()
-        return {"id": p["id"], "name": p["name"], "code": p["code"], "online": self.clock() - p["last_seen"] < 25}
-
-    def are_friends(self, a, b):
-        return self.db.execute("SELECT 1 FROM friends WHERE status='accepted' AND ((sender=? AND recipient=?) OR (sender=? AND recipient=?))", (a,b,b,a)).fetchone() is not None
-
-    def friends(self, player, status="accepted", direction=None):
-        rows = self.db.execute("""SELECT f.* FROM friends f JOIN players p ON p.id=CASE WHEN f.sender=? THEN f.recipient ELSE f.sender END
-            JOIN permissions a ON a.subject=p.credential AND a.scope='race' AND a.notice_version=?
-            WHERE status=? AND (sender=? OR recipient=?)""", (player,consents.VERSION,status,player,player))
-        return [self.player_view(r["recipient"] if r["sender"] == player else r["sender"]) for r in rows
-                if direction is None or r[direction] == player]
-
     def member(self, room, player):
         result = self.db.execute("SELECT * FROM members WHERE room=? AND player=?", (room,player)).fetchone()
         require(result is not None, "Bu odaya erişimin yok.", 403)
@@ -149,27 +135,30 @@ class OnlineService:
         if active:
             self.db.execute("UPDATE members SET acknowledged=1 WHERE room=? AND player=?", (active["id"],player))
 
-    def room_view(self, room):
+    def room_view(self, room, viewer):
         r = self.room(room)
+        def visible_id(player):
+            return player if not player or player == viewer else "opponent"
+
         players = []
         for member in self.db.execute("SELECT * FROM members WHERE room=? ORDER BY rowid", (room,)):
-            p = self.player_view(member["player"])
-            p.update(ready=bool(member["ready"]), status=member["status"], done=member["done"],
-                     mistakes=member["mistakes"], score=member["score"], elapsed=member["elapsed"], eventSeq=member["event_seq"], accepted=json.loads(member["accepted"]))
+            mine = member["player"] == viewer
+            p = {"id": visible_id(member["player"]), "name": "Sen" if mine else "Arkadaşın",
+                 "ready": bool(member["ready"]), "status": member["status"], "done": member["done"],
+                 "score": member["score"]}
+            if mine:
+                p.update(mistakes=member["mistakes"], elapsed=member["elapsed"],
+                         eventSeq=member["event_seq"], accepted=json.loads(member["accepted"]))
             players.append(p)
-        return {"id":r["id"], "code":r["code"], "ownerId":r["owner"], "gameId":r["game"],
-                "adult":bool(r["adult"]), "seed":r["seed"], "round":json.loads(r["round"]), "goal":r["goal"],
-                "state":r["state"], "startsAt":r["starts"], "deadline":r["deadline"], "winnerId":r["winner"], "players":players}
+        return {"id": r["id"], "code": r["code"], "ownerId": visible_id(r["owner"]), "gameId": r["game"],
+                "adult": bool(r["adult"]), "seed": r["seed"], "round": json.loads(r["round"]), "goal": r["goal"],
+                "state": r["state"], "startsAt": r["starts"], "deadline": r["deadline"],
+                "winnerId": visible_id(r["winner"]), "players": players}
 
     def snapshot(self, player):
         active = self.active_room(player)
-        invites = [{"roomId":r["id"], "code":r["code"], "gameId":r["game"], "adult":bool(r["adult"]),
-                    "from":self.player_view(r["owner"])} for r in self.db.execute(
-                        "SELECT * FROM rooms WHERE invited=? AND state='waiting' AND NOT EXISTS (SELECT 1 FROM members WHERE room=rooms.id AND player=?)",
-                        (player,player))]
-        return {"serverTime":self.clock(), "me":self.player_view(player), "friends":self.friends(player),
-                "incoming":self.friends(player,"pending","recipient"), "outgoing":self.friends(player,"pending","sender"),
-                "invites":invites, "room":self.room_view(active["id"]) if active else None}
+        return {"serverTime": self.clock(), "me": {"id": player, "name": "Sen"}, "friends": [],
+                "incoming": [], "outgoing": [], "invites": [], "room": self.room_view(active["id"], player) if active else None}
 
     def make_round(self, definition, seed):
         r, rng = copy.deepcopy(definition), random.Random(seed)
@@ -314,31 +303,23 @@ class OnlineService:
         require(not game or (game,adult=="true") in self.levels, "Oyun bulunamadı.")
         params = [int(adult == "true"), self.clock()-7*86400 if period == "week" else 0]
         where = """adult=? AND finished>=? AND score>0 AND player IN
-            (SELECT p.id FROM players p JOIN permissions a ON a.subject=p.credential AND a.scope='race' AND a.notice_version=?)"""
+            (SELECT p.id FROM players p JOIN permissions a ON a.subject=p.credential AND a.scope='race' AND a.notice_version IN (1,?))"""
         params.append(consents.VERSION)
         if game:
             where += " AND game=?"
             params.append(game)
-        if scope == "friends":
-            ids = [player] + [p["id"] for p in self.friends(player)]
-            where += " AND player IN (" + ",".join("?" for _ in ids) + ")"
-            params += ids
         rows = self.db.execute(f"""WITH filtered AS (SELECT * FROM results WHERE {where}),
             best AS (SELECT player,game,MAX(score) AS score FROM filtered GROUP BY player,game),
             points AS (SELECT player,SUM(score) AS score FROM best GROUP BY player),
             stats AS (SELECT player,SUM(outcome='win') AS wins,COUNT(*) AS played FROM filtered GROUP BY player)
             SELECT p.player,p.score,s.wins,s.played FROM points p JOIN stats s ON s.player=p.player
             ORDER BY p.score DESC,s.wins DESC,p.player""", params).fetchall()
-        entries = []
-        me = None
-        for rank,row in enumerate(rows,1):
-            entry = {"id":row["player"], "name":"Oyuncu " + row["player"][:6].upper()}
-            entry.update(rank=rank,score=row["score"],wins=row["wins"],played=row["played"])
+        for rank, row in enumerate(rows, 1):
             if row["player"] == player:
-                me = entry
-            if rank <= 50:
-                entries.append(entry)
-        return {"entries":entries, "self":me, "serverTime":self.clock()}
+                entry = {"id": player, "name": "Sen", "rank": rank, "score": row["score"],
+                         "wins": row["wins"], "played": row["played"]}
+                return {"entries": [entry], "self": entry, "serverTime": self.clock()}
+        return {"entries": [], "self": None, "serverTime": self.clock()}
 
     def dispatch(self, method, path, payload=None, credential="", query=None, ip="local"):
         payload, query = payload or {}, query or {}
@@ -397,42 +378,12 @@ class OnlineService:
                 return self.snapshot(player)
             if method == "GET" and path == "/v1/leaderboard":
                 return self.leaderboard(player,query)
-            if method == "POST" and path == "/v1/friends/request":
-                code = str(payload.get("code","")).strip().upper().replace("-","")
-                other = self.db.execute("SELECT p.id FROM players p JOIN permissions a ON a.subject=p.credential "
-                                        "AND a.scope='race' AND a.notice_version=? WHERE p.code=?", (consents.VERSION,code)).fetchone()
-                require(other is not None, "Bu arkadaş kodu bulunamadı.", 404)
-                other = other["id"]
-                require(other != player, "Kendine arkadaşlık isteği gönderemezsin.")
-                if not self.are_friends(player,other):
-                    reverse = self.db.execute("SELECT 1 FROM friends WHERE sender=? AND recipient=?",(other,player)).fetchone()
-                    if reverse:
-                        self.db.execute("UPDATE friends SET status='accepted' WHERE sender=? AND recipient=?", (other,player))
-                    else:
-                        require(len(self.friends(player))+len(self.friends(player,"pending"))<100, "Arkadaş listesi dolu.")
-                        self.db.execute("INSERT OR IGNORE INTO friends VALUES (?,?,'pending')",(player,other))
-                return self.snapshot(player)
-            if method == "POST" and path in {"/v1/friends/respond","/v1/friends/remove"}:
-                other = payload.get("playerId","")
-                require(isinstance(other,str), "Geçersiz arkadaş.")
-                if path.endswith("respond"):
-                    require(type(payload.get("accept")) is bool, "İsteği kabul et veya reddet.")
-                    exists = self.db.execute("SELECT 1 FROM friends WHERE sender=? AND recipient=? AND status='pending'", (other,player)).fetchone()
-                    require(exists is not None, "Arkadaşlık isteği artık beklemiyor.", 409)
-                    if payload["accept"]:
-                        self.db.execute("UPDATE friends SET status='accepted' WHERE sender=? AND recipient=?", (other,player))
-                    else:
-                        self.db.execute("DELETE FROM friends WHERE sender=? AND recipient=?", (other,player))
-                else:
-                    self.db.execute("DELETE FROM friends WHERE (sender=? AND recipient=?) OR (sender=? AND recipient=?)", (other,player,player,other))
-                return self.snapshot(player)
+            if path.startswith("/v1/friends/"):
+                raise ApiError(410, "Arkadaşınla yarışmak için özel oda kodu kullan.")
             if method == "POST" and path == "/v1/rooms":
                 game,adult,invited = payload.get("gameId"),payload.get("adult"),payload.get("friendId") or None
                 require(isinstance(game,str) and type(adult) is bool and (game,adult) in self.levels, "Oyun bulunamadı.")
-                if invited:
-                    require(isinstance(invited,str) and self.are_friends(player,invited), "Önce bu kişiyi arkadaş olarak ekle.", 403)
-                    busy = self.active_room(invited)
-                    require(busy is None or busy["state"] in TERMINAL, "Arkadaşın şu anda başka bir yarışta.", 409)
+                require(not invited, "Odayı oluşturup geçici oda kodunu arkadaşına ver.", 400)
                 request_id = payload.get("requestId","")
                 require(re.fullmatch(r"[a-f0-9]{32}",request_id) is not None, "Geçersiz oda isteği.")
                 existing = self.db.execute("SELECT * FROM rooms WHERE id=?", (request_id,)).fetchone()
@@ -457,14 +408,10 @@ class OnlineService:
                     require(self.db.execute("SELECT COUNT(*) FROM members WHERE room=?",(room["id"],)).fetchone()[0]<2,"Oda dolu.",409)
                     self.db.execute("INSERT INTO members (room,player,last_seen) VALUES (?,?,?)", (room["id"],player,now))
                 return self.snapshot(player)
-            match = re.fullmatch(r"/v1/rooms/([a-f0-9]{32})/(ready|leave|ack|decline|actions)",path)
+            match = re.fullmatch(r"/v1/rooms/([a-f0-9]{32})/(ready|leave|ack|actions)",path)
             if method == "POST" and match:
                 room,operation = match.groups()
                 r = self.room(room)
-                if operation == "decline":
-                    require(r["invited"] == player and r["state"] == "waiting", "Bu davet artık beklemiyor.", 409)
-                    self.db.execute("UPDATE rooms SET state='cancelled' WHERE id=?",(room,))
-                    return self.snapshot(player)
                 m = self.member(room,player)
                 if operation == "ack":
                     require(r["state"] in TERMINAL, "Yarış hâlâ sürüyor.", 409)

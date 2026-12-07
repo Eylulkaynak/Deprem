@@ -201,14 +201,160 @@ namespace YanYana.Editor
             foreach(var type in new[]{"shelf","wardrobe"})
             {
                 var furniture=physicalItems[type];string flag=type=="shelf"?"ShelfSecured":"WardrobeSecured";
-                var animation=furniture.AddComponent<Animation>();var clip=new AnimationClip{legacy=true,name="Sarsıntıda "+type};
-                clip.SetCurve("",typeof(Transform),"localEulerAnglesRaw.x",new AnimationCurve(new Keyframe(0,0),new Keyframe(.25f,3),new Keyframe(.55f,-2),new Keyframe(.85f,8),new Keyframe(1.8f,78)));
-                string path=Root+"Animation/"+type+"_Unsecured.anim";var existing=AssetDatabase.LoadAssetAtPath<AnimationClip>(path);if(existing){EditorUtility.CopySerialized(clip,existing);UnityEngine.Object.DestroyImmediate(clip);clip=existing;}else AssetDatabase.CreateAsset(clip,path);
+                var animation=furniture.AddComponent<Animation>();var clip=BakeFurnitureFall(type,furniture.transform);
                 animation.AddClip(clip,clip.name);animation.clip=clip;animation.playAutomatically=false;animation.wrapMode=WrapMode.ClampForever;
                 var shake=main.Event("ShakeFurniture");var unsafeFurniture=main.Branch(shake.trigger,Is(main,main.Var(flag),0));main.Do(unsafeFurniture.ifTrue,typeof(Animation),"Play",animation,OneString,clip.name);
                 var restore=main.Event("RestorePhysicalObjects");var fallen=main.Branch(restore.trigger,And(main,main.Binary<GreaterOrEqual>(main.Var("Phase"),2),Is(main,main.Var(flag),0)));
-                main.Set(fallen.ifTrue,typeof(Transform),"localEulerAngles",furniture.transform,new Vector3(78,180,0));main.Set(fallen.ifFalse,typeof(Transform),"localEulerAngles",furniture.transform,new Vector3(0,180,0));
+                RestoreFurniturePose(main,fallen.ifTrue,animation,clip.length);
+                RestoreFurniturePose(main,fallen.ifFalse,animation,0f);
             }
+        }
+
+        static AnimationClip BakeFurnitureFall(string type, Transform furniture)
+        {
+            string path=Root+"Animation/"+type+"_Unsecured.anim";
+            var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+            if(!clip){clip=new AnimationClip();AssetDatabase.CreateAsset(clip,path);}
+            clip.ClearCurves();clip.legacy=true;clip.name="Sarsıntıda "+type;
+            bool shelf=type=="shelf";
+            // The family map table is directly in front of the shelf. Its open landing strip runs along the north wall.
+            // The wardrobe has clear floor in front of its doors; its handles project 10 cm past the front feet.
+            var edge=shelf?Vector3.right*.43f:Vector3.forward*.25f;
+            var axis=shelf?Vector3.back:Vector3.right;
+            float rest=shelf?90f:86f;
+            float delay=shelf?0:.11f;
+            var tip=new AnimationCurve(new Keyframe(0,0),new Keyframe(.18f,2.5f),new Keyframe(.36f,.4f),
+                new Keyframe(.60f,5),new Keyframe(.74f,3.5f),new Keyframe(1.02f,12,49,49),
+                new Keyframe(1.32f,39,130,130),new Keyframe(1.56f,rest),new Keyframe(1.63f,rest-1.7f),
+                new Keyframe(1.73f,rest));
+            var tilt=new AnimationCurve();var width=new AnimationCurve();var height=new AnimationCurve();var depth=new AnimationCurve();
+            const int samples=57;
+            var start=furniture.localPosition;
+            var facing=furniture.localRotation;
+            var vertices=FurnitureVertices(furniture);
+            for(int i=0;i<=samples;i++)
+            {
+                float time=i/30f;
+                float angle=tip.Evaluate(Mathf.Max(0,time-delay));
+                // Keep the room-facing bottom edge fixed as the body rotates over it.
+                var rotation=Quaternion.AngleAxis(angle,axis);
+                var at=start+facing*(edge-rotation*edge);
+                // As the lower door rim and handles touch down, the support point changes from the feet.
+                float radians=angle*Mathf.Deg2Rad,cosine=Mathf.Cos(radians),sine=Mathf.Sin(radians);
+                float low=float.PositiveInfinity;
+                foreach(var v in vertices)low=Mathf.Min(low,v.y*cosine-(shelf?v.x:v.z)*sine);
+                at.y=start.y-low;
+                tilt.AddKey(time,shelf?-angle:angle);width.AddKey(time,at.x);height.AddKey(time,at.y);depth.AddKey(time,at.z);
+            }
+            clip.SetCurve("",typeof(Transform),shelf?"localEulerAnglesRaw.z":"localEulerAnglesRaw.x",tilt);
+            clip.SetCurve("",typeof(Transform),"localEulerAnglesRaw.y",AnimationCurve.Constant(0,clip.length,furniture.localEulerAngles.y));
+            clip.SetCurve("",typeof(Transform),"localPosition.x",width);
+            clip.SetCurve("",typeof(Transform),"localPosition.y",height);
+            clip.SetCurve("",typeof(Transform),"localPosition.z",depth);
+            EditorUtility.SetDirty(clip);
+            return clip;
+        }
+
+        static void RestoreFurniturePose(YanYanaGraphAuthor graph, ControlOutput path, Animation animation, float time)
+        {
+            var stopped=graph.Do(path,typeof(Animation),"Stop",animation,Type.EmptyTypes);
+            graph.Do(stopped,typeof(AnimationClip),"SampleAnimation",animation.clip,new[]{typeof(GameObject),typeof(float)},animation.gameObject,time);
+        }
+
+        [MenuItem("Tools/Yan Yana/World/Bake apartment furniture falls")]
+        public static void BakeApartmentFurnitureFalls()
+        {
+            var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            if(EditorApplication.isPlaying || scene.path!=ScenePath) throw new InvalidOperationException("Open the Yan Yana adventure in Edit mode.");
+            var objects=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<Transform>(true)).ToLookup(t=>t.name);
+            var story=scene.GetRootGameObjects().Single(root=>root.name.StartsWith("01 "));
+            var g=new YanYanaGraphAuthor(story.GetComponents<ScriptMachine>().Single(m=>m.graph.title=="Kesintisiz macera · gerçek nesne durumları"));
+            foreach(var type in new[]{"shelf","wardrobe"})
+            {
+                var furniture=objects[type=="shelf"?"Hazırlanabilir raf":"Hazırlanabilir dolap"].Single();
+                var plate=objects["Safety_"+type+"_furniturePlate"].Single();
+                if(plate.parent!=furniture)plate.SetParent(furniture,true);
+                var animation=furniture.GetComponent<Animation>();
+                var clip=BakeFurnitureFall(type,furniture);
+                var old=g.Graph.units.OfType<SetMember>().Where(u=>u.member.name=="localEulerAngles" &&
+                    Equals(YanYanaActivityPresentation.Constant(u.target),furniture)).ToArray();
+                foreach(var setter in old)
+                {
+                    var pose=(Vector3)YanYanaActivityPresentation.Constant(setter.input);
+                    var before=g.Graph.controlConnections.Single(c=>c.destination==setter.assign).source;
+                    g.Graph.units.Remove(setter);
+                    RestoreFurniturePose(g,before,animation,pose.x>0?clip.length:0f);
+                }
+                var mapTable=objects["Harita tahtası"].Single().GetComponent<Renderer>().bounds;
+                mapTable.Encapsulate(new Vector3(mapTable.center.x,0,mapTable.center.z));
+                VerifyFurnitureArc(furniture,clip,objects["Architecture_NorthWall"].First().GetComponent<Renderer>().bounds.min.z,mapTable);
+            }
+            var quake=new YanYanaGraphAuthor(story.GetComponents<ScriptMachine>().Single(m=>m.graph.title=="Deprem etkileşimi · korunma akışı"));
+            StageAdultClearOfFurniture(quake,objects["Derya"].Single().GetComponent<StoryPlayerMovement>(),objects["Anchor_Derya"].Single().position);
+            quake.Dirty();g.Dirty();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+            if(!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene))throw new System.IO.IOException(scene.path);
+            AssetDatabase.SaveAssets();
+        }
+
+        static Vector3[] FurnitureVertices(Transform furniture)
+        {
+            var source=PrefabUtility.GetCorrespondingObjectFromSource(furniture.gameObject);
+            return source.GetComponentsInChildren<MeshFilter>().SelectMany(f=>f.sharedMesh.vertices.Select(v=>
+                source.transform.InverseTransformPoint(f.transform.TransformPoint(v)))).ToArray();
+        }
+
+        // Sample the real imported vertices, including the doors and handles, and restore the scene's standing pose.
+        static void VerifyFurnitureArc(Transform furniture, AnimationClip clip, float backWall, Bounds mapTable)
+        {
+            var start=furniture.localPosition;var facing=furniture.localRotation;
+            var vertices=FurnitureVertices(furniture);
+            float floor=float.PositiveInfinity, clearance=float.PositiveInfinity,tableGap=float.PositiveInfinity;
+            var top=Vector3.up*vertices.Max(v=>v.y);
+            var initialTop=furniture.TransformPoint(top);
+            try
+            {
+                for(int i=0;i<=114;i++)
+                {
+                    clip.SampleAnimation(furniture.gameObject,clip.length*i/114f);
+                    var pose=furniture.localToWorldMatrix;
+                    var body=new Bounds(pose.MultiplyPoint3x4(vertices[0]),Vector3.zero);
+                    foreach(var vertex in vertices)
+                    {
+                        var point=pose.MultiplyPoint3x4(vertex);
+                        body.Encapsulate(point);
+                        floor=Mathf.Min(floor,point.y);clearance=Mathf.Min(clearance,backWall-point.z);
+                    }
+                    float gap=Mathf.Max(mapTable.min.x-body.max.x,body.min.x-mapTable.max.x,
+                        mapTable.min.z-body.max.z,body.min.z-mapTable.max.z);
+                    tableGap=Mathf.Min(tableGap,gap);
+                }
+                var movement=initialTop-furniture.TransformPoint(top);
+                float travel=furniture.name.EndsWith("raf")?movement.x:movement.z;
+                if(travel<1.4f||floor<-.01f||clearance<.1f||tableGap<.02f)
+                    throw new InvalidOperationException($"{furniture.name} travel={travel:F3}, floor={floor:F3}, north wall={clearance:F3}, map table={tableGap:F3}");
+                Debug.Log($"{furniture.name} · 115 fall samples · roomward travel {travel:F3} m, minimum floor {floor:F3} m, north wall clearance {clearance:F3} m, map table clearance {tableGap:F3} m");
+            }
+            finally {furniture.localPosition=start;furniture.localRotation=facing;}
+        }
+
+        static void StageAdultClearOfFurniture(YanYanaGraphAuthor graph, StoryPlayerMovement adult, Vector3 position)
+        {
+            position+=Vector3.back*.45f;
+            if(graph.Graph.variables.IsDefined("AdultAtQuakeShelter"))
+            {
+                foreach(var call in graph.Graph.units.OfType<InvokeMember>().Where(u=>u.member.name=="Warp"&&Equals(YanYanaActivityPresentation.Constant(u.target),adult)).ToArray())
+                    graph.Replace(call.inputParameters[0],position);
+                return;
+            }
+            var shake=graph.Graph.units.OfType<TriggerCustomEvent>().Single(e=>Equals(YanYanaActivityPresentation.Constant(e.name),"ShakeFurniture"));
+            var connection=graph.Graph.controlConnections.Single(c=>c.destination==shake.enter);
+            var before=connection.source;graph.Graph.controlConnections.Remove(connection);
+            graph.Link(graph.Do(before,typeof(StoryPlayerMovement),"Warp",adult,new[]{typeof(Vector3)},position),shake.enter);
+            var restore=graph.Event("RestorePhysicalObjects");
+            var after=graph.Branch(restore.trigger,Is(graph,graph.Var("Phase"),2));
+            graph.Do(after.ifTrue,typeof(StoryPlayerMovement),"Warp",adult,new[]{typeof(Vector3)},position);
+            graph.Graph.variables.Set("AdultAtQuakeShelter",true);
         }
 
         static void CreateAfterQuakeInvestigation()

@@ -35,6 +35,26 @@ namespace YanYana.Editor
             throw new InvalidOperationException("No visible interactive point for "+target.name+": "+string.Join("; ",failures));
         }
         static PointerEventData ReunionPointer(Vector2 at,RaycastResult hit,GameObject target)=>new PointerEventData(EventSystem.current){position=at,pressPosition=at,pointerId=-1,button=PointerEventData.InputButton.Left,pointerCurrentRaycast=hit,pointerPressRaycast=hit,pointerPress=target,pointerDrag=target,eligibleForClick=true};
+        static IEnumerable<object> PlayReunionGesture(GameObject target, int step)
+        {
+            foreach (var f in FramesFor(.45f)) yield return f;
+            foreach (var f in WaitPhysical(() => !Find("Kamera geçişinde dokunmayı beklet").GetComponent<UnityEngine.UI.Image>().raycastTarget,"Accept a gesture at the reunion")) yield return f;
+            var pointer=VisibleReunionTarget(target,step);var data=ReunionPointer(pointer.screen,pointer.hit,target);
+            ExecuteEvents.ExecuteHierarchy(pointer.hit.gameObject,data,ExecuteEvents.pointerDownHandler);
+            if(step<2)
+            {
+                ExecuteEvents.Execute(target,data,ExecuteEvents.pointerUpHandler);ExecuteEvents.Execute(target,data,ExecuteEvents.pointerClickHandler);
+            }
+            else
+            {
+                data.dragging=true;ExecuteEvents.Execute(target,data,ExecuteEvents.beginDragHandler);double started=EditorApplication.timeSinceStartup;
+                while(EditorApplication.timeSinceStartup-started<.38)
+                {
+                    data.position=pointer.screen+Vector2.up*(Screen.height*.10f*Mathf.Clamp01((float)(EditorApplication.timeSinceStartup-started)/.35f));ExecuteEvents.Execute(target,data,ExecuteEvents.dragHandler);yield return null;
+                }
+                ExecuteEvents.Execute(target,data,ExecuteEvents.pointerUpHandler);ExecuteEvents.Execute(target,data,ExecuteEvents.endDragHandler);
+            }
+        }
         static IEnumerable<object> ReunionScreenSequence()
         {
             var folder="ClientExports/YanYana/Screenshots/reunion-screen-"+DateTime.Now.ToString("yyyyMMdd-HHmmss");Directory.CreateDirectory(folder);
@@ -64,21 +84,7 @@ namespace YanYana.Editor
                         ScreenCapture.CaptureScreenshot(folder+"/ending-"+ending+"-step"+step+"-"+height+".png");foreach(var f in FramesFor(.12f))yield return f;
                     }
                     YanYanaQA.SetGameView(540,960);foreach(var f in FramesFor(.65f))yield return f;
-                    var pointer=VisibleReunionTarget(target,step);var data=ReunionPointer(pointer.screen,pointer.hit,target);
-                    ExecuteEvents.ExecuteHierarchy(pointer.hit.gameObject,data,ExecuteEvents.pointerDownHandler);
-                    if(step<2)
-                    {
-                        ExecuteEvents.Execute(target,data,ExecuteEvents.pointerUpHandler);ExecuteEvents.Execute(target,data,ExecuteEvents.pointerClickHandler);
-                    }
-                    else
-                    {
-                        data.dragging=true;ExecuteEvents.Execute(target,data,ExecuteEvents.beginDragHandler);double started=EditorApplication.timeSinceStartup;
-                        while(EditorApplication.timeSinceStartup-started<.38)
-                        {
-                            data.position=pointer.screen+Vector2.up*(Screen.height*.10f*Mathf.Clamp01((float)(EditorApplication.timeSinceStartup-started)/.35f));ExecuteEvents.Execute(target,data,ExecuteEvents.dragHandler);yield return null;
-                        }
-                        ExecuteEvents.Execute(target,data,ExecuteEvents.pointerUpHandler);ExecuteEvents.Execute(target,data,ExecuteEvents.endDragHandler);
-                    }
+                    foreach (var frame in PlayReunionGesture(target,step)) yield return frame;
                 }
                 foreach(var f in WaitPhysical(()=>State("Phase")==8&&State("Reunited")==1,"Screen-driven ending completes"))yield return f;
                 if(State("Ending")!=ending)throw new InvalidOperationException("Screen inputs changed the ending.");File.AppendAllText(physicalCheckReport,"PASS screen-driven reunion "+ending+" completed.\n");

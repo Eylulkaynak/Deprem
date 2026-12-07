@@ -106,7 +106,7 @@ namespace YanYana.Editor
                 var p=g.Active(frame.trigger,marker,active);var arrived=g.Branch(p,And(g,active,CanExplore(g)));
                 var distance=g.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},g.Get(typeof(Transform),"position",cast["Ada"].transform),destination).result;
                 var close=g.Branch(arrived.ifTrue,g.Binary<Less>(distance,.30f));p=g.SetVar(close.ifTrue,"BagCarryStep",step+1,flow);p=g.Send(p,flow,"CommitCheckpoint");
-                if(step==1){p=g.SetVar(p,"BagCarryActive",0,flow);p=g.SetVar(p,"BagCarried",1,flow);p=g.SetVar(p,"BagReady",1,flow);p=g.Send(p,flow,"CommitCheckpoint");p=Text(g,p,goalText,"Hazırlığını odada sürdürebilirsin");Text(g,p,lineText,"Ada: Çanta kapalı. İki askıyla rahat yürüyebiliyorum.");}
+                if(step==1){p=g.SetVar(p,"BagCarryActive",0,flow);p=g.SetVar(p,"BagCarried",1,flow);p=g.SetVar(p,"BagReady",1,flow);p=g.Send(p,flow,"CommitCheckpoint");p=Text(g,p,goalText,"Çantan hazır");Text(g,p,lineText,"Ada: Çanta kapalı. İki askıyla rahat yürüyebiliyorum.");}
                 var click=g.Add(new OnPointerClick());g.Bind(click.target,marker);var can=g.Branch(click.trigger,And(g,active,CanExplore(g)));g.Do(can.ifTrue,typeof(StoryPlayerMovement),"TrySetDestination",movers["Ada"],new[]{typeof(Vector3)},destination);g.Dirty();
             }
             var hint=main.Event("RefreshCarryGoal");var activeTrial=main.Branch(hint.trigger,And(main,Is(main,main.Var("BagCarryActive"),1),Is(main,main.Var("Phase"),0)));

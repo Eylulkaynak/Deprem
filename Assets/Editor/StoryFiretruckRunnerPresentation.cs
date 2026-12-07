@@ -24,25 +24,27 @@ public static partial class StoryFiretruckRunnerSceneBuilder
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play mode before authoring.");
         var m = Object.FindFirstObjectByType<FiretruckRunnerManager>();
         if (m == null || m.gameObject.scene.path != ScenePath) throw new InvalidOperationException("Open the runner scene first.");
-        var root = m.transform.root;
-        LoadRunnerPresentationAssets();
-        var portrait = m.guidePanel != null ? m.guidePanel.GetComponentInChildren<RawImage>(true) : null;
-        if (portrait != null) portrait.transform.SetParent(root, false);
-        var oldHud = root.Find("RunnerHUD");
-        if (oldHud != null) Object.DestroyImmediate(oldHud.gameObject);
-        BuildHud(root, m);
-        if (portrait != null) PlaceGuidePortrait(m, portrait);
-        ApplyRunnerPresentation(root, m);
+        RebuildRunnerHud(m);
         EditorUtility.SetDirty(m);
         EditorSceneManager.MarkSceneDirty(m.gameObject.scene);
         EditorSceneManager.SaveScene(m.gameObject.scene);
         AssetDatabase.SaveAssets();
-        Debug.Log("Runner presentation saved: compact HUD, contextual guide, authored ribbon effects and street dressing.");
+        Debug.Log("Runner presentation saved: portrait controls and Abdullah Hoca guide.");
     }
 
     private static void LoadRunnerPresentationAssets()
     {
         Directory.CreateDirectory(Art);
+        var portraitImporter = (TextureImporter)AssetImporter.GetAtPath(PortraitPath);
+        if (portraitImporter == null) throw new FileNotFoundException("Missing Abdullah Hoca portrait", PortraitPath);
+        if (portraitImporter.textureType != TextureImporterType.Sprite || portraitImporter.spriteImportMode != SpriteImportMode.Single)
+        {
+            portraitImporter.textureType = TextureImporterType.Sprite;
+            portraitImporter.spriteImportMode = SpriteImportMode.Single;
+            portraitImporter.mipmapEnabled = false;
+            portraitImporter.maxTextureSize = 512;
+            portraitImporter.SaveAndReimport();
+        }
         regular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/StoryPlayful/Lexend Regular SDF.asset");
         bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Fonts/StoryPlayful/Lexend SemiBold SDF.asset");
         if (regular == null || bold == null) throw new InvalidOperationException("Runner fonts are missing.");
@@ -69,112 +71,200 @@ public static partial class StoryFiretruckRunnerSceneBuilder
         return card;
     }
 
+    private static readonly Vector2 Center = new Vector2(.5f, .5f);
+    private static readonly Vector2 Top = new Vector2(.5f, 1);
+    private static readonly Vector2 Bottom = new Vector2(.5f, 0);
+    private static readonly Color Night = Hex("#172F3C"), Rescue = Hex("#B43F35"), Pale = Hex("#D9E5E3");
+    private const string PortraitPath = Art + "/AbdullahHoca.png";
+
+    private static TMP_Text Label(Transform p, string name, string value, int size, Color color,
+        float x, float y, float w, float h, bool heavy = false, TextAlignmentOptions align = TextAlignmentOptions.MidlineLeft)
+    {
+        return Copy(p, name, value, size, color, new Vector2(x, y), new Vector2(w, h), heavy, align);
+    }
+
+    private static Button ActionButton(Transform p, string name, string title, Vector2 anchor, float x, float y,
+        float w, float h, Color fill, Color ink, int size, UnityEngine.Events.UnityAction action)
+    {
+        var button = Button(p, name, title, anchor, new Vector2(x, y), new Vector2(w, h), fill, ink, action);
+        button.GetComponentInChildren<TMP_Text>().fontSize = size;
+        return button;
+    }
+
+    private static void Portrait(Transform parent, float x, float diameter)
+    {
+        var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(PortraitPath);
+        if (sprite == null) throw new InvalidOperationException("Missing imported Abdullah Hoca portrait: " + PortraitPath);
+        var frame = Panel(parent, "PortraitWindow", Center, new Vector2(x, 0), Vector2.one * diameter, Color.white);
+        frame.GetComponent<Image>().sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/PortraitDisc.png");
+        frame.GetComponent<Image>().type = Image.Type.Simple;
+        frame.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+        var face = Rect(frame, "AbdullahHoca", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var image = face.gameObject.AddComponent<Image>();
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+    }
+
+    private static RectTransform Guide(Transform parent, Vector2 anchor, float y, bool driving, string tip, out TMP_Text message)
+    {
+        var card = Panel(parent, "ApoGuide", anchor, new Vector2(0, y), new Vector2(552, 98), Night);
+        Portrait(card, -224, 78);
+        Label(card, "GuideName", "Abdullah Hoca", 20, Hex("#FFCF8E"), -18, 20, 316, 30, true);
+        message = Label(card, "GuideMessage", tip, 24, Paper, driving ? -13 : 42, -15,
+            driving ? 326 : 436, 49, true);
+        return card;
+    }
+
     private static void BuildHud(Transform root, FiretruckRunnerManager m)
     {
-        var cv = Rect(root,"RunnerHUD",Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
-        var canvas = cv.gameObject.AddComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=50;
-        var scaler = cv.gameObject.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
+        var cv = Rect(root, "RunnerHUD", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var canvas = cv.gameObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 50;
+        var scaler = cv.gameObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(640, 1000);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         cv.gameObject.AddComponent<GraphicRaycaster>();
-        var safe=Rect(cv,"SafeArea",Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);safe.gameObject.AddComponent<StorySafeAreaPanel>();
-        var drive=Rect(safe,"Driving",Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);m.drivingHud=drive.gameObject;
+        var safe = Rect(cv, "SafeArea", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        safe.gameObject.AddComponent<StorySafeAreaPanel>();
+        var drive = Rect(safe, "Driving", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        m.drivingHud = drive.gameObject;
 
-        var telemetry=PaperCard(drive,"RunTelemetry",new Vector2(0,1),new Vector2(193,-70),new Vector2(322,96),Paper);
-        m.distanceText=Copy(telemetry,"Distance","0 m",34,Ink,new Vector2(-66,11),new Vector2(162,44),true);
-        m.speedText=Copy(telemetry,"Speed","61 km/sa",18,Muted,new Vector2(83,13),new Vector2(129,32));
-        m.healthText=Copy(telemetry,"Health","● ● ●",19,Hex("#D96B54"),new Vector2(-63,-26),new Vector2(158,28));
-        Copy(telemetry,"LivesCaption","CAN",12,Muted,new Vector2(83,-25),new Vector2(129,23));
-        var wallet=PaperCard(drive,"ScoreWallet",new Vector2(1,1),new Vector2(-203,-70),new Vector2(342,96),Paper);
-        m.scoreText=Copy(wallet,"Score","0",32,Ink,new Vector2(-72,12),new Vector2(154,44),true);
-        Copy(wallet,"ScoreCaption","PUAN",12,Muted,new Vector2(-72,-25),new Vector2(154,24));
-        var icon=Rect(wallet,"CoinIcon",Vector2.one*.5f,Vector2.one*.5f,new Vector2(34,12),new Vector2(35,35));
-        var im=icon.gameObject.AddComponent<Image>();im.sprite=coinIcon;im.preserveAspect=true;im.raycastTarget=false;
-        m.coinCountText=Copy(wallet,"Coins","0",28,Ink,new Vector2(100,12),new Vector2(90,44),true);
-        m.comboText=Copy(wallet,"Combo","",14,Accent,new Vector2(80,-26),new Vector2(142,23));
-        var mission=PaperCard(drive,"Mission",new Vector2(0,1),new Vector2(193,-155),new Vector2(322,54),Paper);
-        Copy(mission,"MissionCaption","HEDEF",11,Muted,new Vector2(-113,6),new Vector2(61,22));
-        m.missionText=Copy(mission,"MissionLabel","0 / 300 m",17,Ink,new Vector2(32,6),new Vector2(213,27));
-        var track=Panel(mission,"ProgressTrack",Vector2.one*.5f,new Vector2(0,-17),new Vector2(282,4),Hex("#D2DAD5"));
-        m.missionFill=Panel(track,"Progress",Vector2.one*.5f,Vector2.zero,new Vector2(282,4),Accent).GetComponent<Image>();
-        m.missionFill.type=Image.Type.Filled;m.missionFill.fillMethod=Image.FillMethod.Horizontal;m.missionFill.fillOrigin=0;m.missionFill.fillAmount=0;
-        var pause=Button(drive,"Pause","",new Vector2(.5f,1),new Vector2(0,-52),new Vector2(58,58),Paper,Ink,m.Pause);
-        pause.GetComponentInChildren<TMP_Text>().gameObject.SetActive(false);
-        for(int side=-1;side<=1;side+=2)Panel(pause.transform,"PauseBar",Vector2.one*.5f,new Vector2(side*6,0),new Vector2(5,21),Ink);
-        var left=Button(drive,"Left","‹",new Vector2(0,0),new Vector2(83,76),new Vector2(102,88),Paper,Ink,m.MoveLeft);
-        var right=Button(drive,"Right","›",new Vector2(1,0),new Vector2(-83,76),new Vector2(102,88),Paper,Ink,m.MoveRight);
-        left.GetComponent<Image>().color=new Color(Paper.r,Paper.g,Paper.b,.88f);right.GetComponent<Image>().color=left.GetComponent<Image>().color;
-        m.turboButton=Button(drive,"Turbo","Turbo  ↑",new Vector2(.5f,0),new Vector2(0,70),new Vector2(220,68),Amber,Ink,m.ActivateTurbo);
-        m.turboButton.GetComponentInChildren<TMP_Text>().fontSize=24;
-        m.powerText=Copy(drive,"Powers","",18,Paper,Vector2.zero,new Vector2(660,35),true);
-        m.powerText.rectTransform.anchorMin=m.powerText.rectTransform.anchorMax=new Vector2(.5f,0);
-        m.powerText.rectTransform.anchoredPosition=new Vector2(0,133);m.powerText.outlineWidth=.18f;m.powerText.outlineColor=Ink;
-        m.countdownText=Copy(safe,"Countdown","3",105,Paper,new Vector2(0,38),new Vector2(360,170),true);
-        m.countdownText.outlineWidth=.12f;m.countdownText.outlineColor=Ink;
+        var data = PaperCard(drive, "RunTelemetry", Top, new Vector2(-47, -53), new Vector2(458, 72), Night);
+        m.distanceText = Label(data, "Distance", "0 m", 32, Paper, -144, 0, 138, 58, true);
+        m.healthText = Label(data, "Health", "3 can", 22, Hex("#FFC6B4"), -17, 0, 96, 48, true);
+        var coin = Rect(data, "CoinIcon", Center, Center, new Vector2(64, 0), Vector2.one * 36);
+        var icon = coin.gameObject.AddComponent<Image>();
+        icon.sprite = coinIcon;
+        icon.preserveAspect = true;
+        icon.raycastTarget = false;
+        m.coinCountText = Label(data, "Coins", "0", 24, Paper, 151, 0, 116, 48, true);
+        var pause = ActionButton(drive, "Pause", "", Top, 238, -53, 76, 72, Night, Paper, 24, m.Pause);
+        for (int side = -1; side <= 1; side += 2)
+            Panel(pause.transform, "PauseBar", Center, new Vector2(side * 7, 0), new Vector2(7, 25), Paper);
+        var radio = Guide(drive, Top, -152, true, "Şerit için yana kaydır.", out m.guideText);
+        m.guidePanel = radio.gameObject;
+        var cue = Panel(radio, "LaneCue", Center, new Vector2(220, 0), new Vector2(66, 64), Hex("#2F5260"));
+        var arrow = Rect(cue, "Direction", Center, Center, Vector2.zero, new Vector2(43, 43));
+        m.guideArrow = arrow.gameObject.AddComponent<Image>();
+        m.guideArrow.raycastTarget = false;
+        m.guideArrow.sprite = PresentationSprite("LaneArrow", 96, (x,y) =>
+            new Color(1,1,1,InsidePolygon(new Vector2(x,y),LaneArrowShape) ? 1 : 0));
+        m.guideArrow.color = Hex("#FFCF8E");
+        m.guideTips = new[] { "Sol şeritten ilerle.", "Ortadan ilerle.", "Sağ şeritten ilerle." };
 
-        var flash=Rect(safe,"DamageFlash",Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
-        var flashImage=flash.gameObject.AddComponent<Image>();flashImage.sprite=PresentationSprite("EdgeFade",128,(x,y)=> {
-            float edge=Mathf.Max(Mathf.Abs(x),Mathf.Abs(y));return new Color(1,1,1,Mathf.Pow(Mathf.InverseLerp(.64f,1,edge),2));
-        });flashImage.color=new Color(.85f,.22f,.12f,.48f);flashImage.raycastTarget=false;
-        m.hitFlash=flash.gameObject.AddComponent<CanvasGroup>();m.hitFlash.alpha=0;m.hitFlash.blocksRaycasts=false;
+        ActionButton(drive, "Left", "‹", Bottom, -201, 66, 138, 88, Night, Paper, 58, m.MoveLeft);
+        m.turboButton = ActionButton(drive, "Turbo", "Turbo", Bottom, 0, 66, 206, 88, Amber, Night, 28, m.ActivateTurbo);
+        ActionButton(drive, "Right", "›", Bottom, 201, 66, 138, 88, Night, Paper, 58, m.MoveRight);
+        m.powerText = Copy(drive, "Powers", "", 21, Paper, Vector2.zero, new Vector2(550, 40), true);
+        m.powerText.rectTransform.anchorMin = m.powerText.rectTransform.anchorMax = Bottom;
+        m.powerText.rectTransform.anchoredPosition = new Vector2(0, 141);
+        m.powerText.outlineWidth = .2f;
+        m.powerText.outlineColor = Night;
+        m.countdownText = Copy(safe, "Countdown", "3", 86, Paper, new Vector2(0, 40), new Vector2(280, 140), true);
+        m.countdownText.outlineWidth = .15f;
+        m.countdownText.outlineColor = Night;
 
-        m.garagePanel=PresentationOverlay(safe,"Garage",new Vector2(0,45),new Vector2(940,634),out var garage).gameObject;
-        Copy(garage,"Edition","GARAJ",14,Accent,new Vector2(-228,264),new Vector2(380,26),true,TextAlignmentOptions.MidlineLeft);
-        Copy(garage,"Title","Acil Rota",48,Ink,new Vector2(-218,211),new Vector2(400,70),true,TextAlignmentOptions.MidlineLeft);
-        Copy(garage,"Subtitle","Engelleri aş. Madalyaları topla.",20,Muted,new Vector2(-130,157),new Vector2(576,36),false,TextAlignmentOptions.MidlineLeft);
-        m.walletText=Copy(garage,"Wallet","0 İMO",29,Accent,new Vector2(304,229),new Vector2(238,45),true,TextAlignmentOptions.MidlineRight);
-        m.recordText=Copy(garage,"Record","Rekor  0  ·  0 m",16,Muted,new Vector2(266,186),new Vector2(315,36),false,TextAlignmentOptions.MidlineRight);
-        Panel(garage,"Divider",Vector2.one*.5f,new Vector2(0,116),new Vector2(840,2),Hex("#D9E0D9"));
-        m.upgradeLabels=new TMP_Text[3];m.upgradeButtons=new Button[3];
-        string[] names={"Kalkan","Mıknatıs","Turbo"};
-        string[] details={"Bir darbeyi karşılar","Madalyaları çeker","Kısa süreli hız ve koruma"};
-        Color[] accents={Accent,Hex("#B85F46"),Hex("#A27621")};
-        for(int i=0;i<3;i++)
-        {
-            var card=Panel(garage,"Upgrade_"+names[i],Vector2.one*.5f,new Vector2((i-1)*282,-15),new Vector2(264,220),Hex("#E7EBE3"));
-            var glyph=Rect(card,"PowerIcon",Vector2.one*.5f,Vector2.one*.5f,new Vector2(-76,65),new Vector2(49,49));
-            var powerImage=glyph.gameObject.AddComponent<Image>();powerImage.sprite=PowerSprite(i);powerImage.color=accents[i];powerImage.raycastTarget=false;
-            Copy(card,"PowerName",names[i],23,Ink,new Vector2(36,65),new Vector2(160,38),true);
-            Copy(card,"Description",details[i],15,Muted,new Vector2(0,18),new Vector2(242,35));
-            m.upgradeButtons[i]=Button(card,"BuyUpgrade","",Vector2.one*.5f,new Vector2(0,-63),new Vector2(234,66),Paper,Ink,
-                i==0?(UnityEngine.Events.UnityAction)m.UpgradeShield:i==1?m.UpgradeMagnet:m.UpgradeTurbo);
-            m.upgradeLabels[i]=m.upgradeButtons[i].GetComponentInChildren<TMP_Text>();m.upgradeLabels[i].fontSize=17;m.upgradeLabels[i].font=regular;
-        }
-        m.garageMessage=Copy(garage,"GarageHint","3 can · 1 turbo hakkı",17,Muted,new Vector2(0,-162),new Vector2(840,48));
-        Button(garage,"Start","Sürüşe başla  ›",Vector2.one*.5f,new Vector2(174,-252),new Vector2(490,68),Accent,Paper,m.StartRun);
-        Button(garage,"Hub","Oyunlar",Vector2.one*.5f,new Vector2(-294,-252),new Vector2(250,68),Hex("#E0E6DF"),Ink,m.ReturnToHub);
+        var flash = Rect(safe, "DamageFlash", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var flashImage = flash.gameObject.AddComponent<Image>();
+        flashImage.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/EdgeFade.png");
+        flashImage.color = new Color(.85f, .22f, .12f, .48f);
+        flashImage.raycastTarget = false;
+        m.hitFlash = flash.gameObject.AddComponent<CanvasGroup>();
+        m.hitFlash.alpha = 0;
+        m.hitFlash.blocksRaycasts = false;
 
-        m.completionPanel=PresentationOverlay(safe,"Results",new Vector2(0,30),new Vector2(820,566),out var results).gameObject;
-        Copy(results,"ResultTitle","Tur bitti",36,Ink,new Vector2(0,219),new Vector2(730,65),true);
-        m.completionStats=Copy(results,"ResultStats","",25,Muted,new Vector2(0,37),new Vector2(720,265));
-        Button(results,"Retry","Tekrar sür",Vector2.one*.5f,new Vector2(180,-173),new Vector2(318,68),Accent,Paper,m.Restart);
-        Button(results,"Garage","Garaj",Vector2.one*.5f,new Vector2(-180,-173),new Vector2(318,68),Hex("#E0E6DF"),Ink,m.ShowGarage);
-        Button(results,"BackToGames","Oyunlara dön",Vector2.one*.5f,new Vector2(0,-237),new Vector2(400,36),Paper,Muted,m.ReturnToHub).GetComponentInChildren<TMP_Text>().fontSize=17;
-        m.pausePanel=PresentationOverlay(safe,"PauseOverlay",Vector2.zero,new Vector2(670,412),out var paused).gameObject;
-        Copy(paused,"PauseTitle","Duraklatıldı",34,Ink,new Vector2(0,142),new Vector2(600,58),true);
-        Copy(paused,"Controls","← →  veya kaydır: şerit değiştir\nSpace / ↑ : turbo     Esc : devam",21,Muted,new Vector2(0,38),new Vector2(598,105));
-        Button(paused,"Resume","Devam et",Vector2.one*.5f,new Vector2(0,-75),new Vector2(550,65),Accent,Paper,m.Resume);
-        Button(paused,"Exit","Oyunlara dön",Vector2.one*.5f,new Vector2(0,-153),new Vector2(420,38),Paper,Muted,m.ReturnToHub).GetComponentInChildren<TMP_Text>().fontSize=18;
-
-        var guide=PaperCard(safe,"ApoGuide",new Vector2(0,0),new Vector2(266,204),new Vector2(468,96),Paper);m.guidePanel=guide.gameObject;
-        m.guideText=Copy(guide,"GuideMessage","",20,Ink,new Vector2(49,0),new Vector2(330,74),false,TextAlignmentOptions.MidlineLeft);
-        m.guideTips=Array.Empty<string>();
-        if(Object.FindAnyObjectByType<EventSystem>()==null)new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
-        m.guidePanel.SetActive(false);m.drivingHud.SetActive(false);m.completionPanel.SetActive(false);m.pausePanel.SetActive(false);m.countdownText.gameObject.SetActive(false);
+        BuildGarage(safe, m);
+        BuildPauseAndResults(safe, m);
+        if (Object.FindAnyObjectByType<EventSystem>() == null)
+            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+        m.drivingHud.SetActive(false);
+        m.completionPanel.SetActive(false);
+        m.pausePanel.SetActive(false);
+        m.countdownText.gameObject.SetActive(false);
     }
+
+    private static readonly Vector2[] LaneArrowShape = {
+        new Vector2(0,.84f), new Vector2(.80f,.06f), new Vector2(.52f,-.20f), new Vector2(.20f,.13f),
+        new Vector2(.20f,-.76f), new Vector2(-.20f,-.76f), new Vector2(-.20f,.13f),
+        new Vector2(-.52f,-.20f), new Vector2(-.80f,.06f)
+    };
+
+    private static void BuildGarage(Transform safe, FiretruckRunnerManager m)
+    {
+        m.garagePanel = PresentationOverlay(safe, "Garage", Vector2.zero, new Vector2(596, 730), out var garage).gameObject;
+        Label(garage, "Edition", "İTFAİYE GARAJI", 19, Rescue, -139, 319, 272, 35, true);
+        Label(garage, "Title", "Acil Rota", 50, Night, -113, 265, 324, 78, true);
+        m.walletText = Label(garage, "Wallet", "0 İMO", 27, Night, 156, 312, 236, 45, true, TextAlignmentOptions.MidlineRight);
+        m.recordText = Label(garage, "Record", "Rekor 0 m", 18, Muted, 141, 260, 266, 55, false, TextAlignmentOptions.MidlineRight);
+        Guide(garage, Center, 162, false, "Şerit için yana kaydır.", out _);
+        m.upgradeLabels = new TMP_Text[3];
+        m.upgradeButtons = new Button[3];
+        string[] names = { "Kalkan", "Mıknatıs", "Turbo" };
+        string[] details = { "Bir darbeyi karşılar", "Madalyaları çeker", "Hız ve koruma verir" };
+        Color[] colors = { Accent, Rescue, Hex("#896321") };
+        for (int i = 0; i < names.Length; i++)
+        {
+            var row = Panel(garage, "Upgrade_" + names[i], Center, new Vector2(0, 52 - i * 77), new Vector2(552, 71), Hex("#E4E9E4"));
+            var symbol = Rect(row, "PowerIcon", Center, Center, new Vector2(-235, 0), new Vector2(40, 40));
+            var image = symbol.gameObject.AddComponent<Image>();
+            image.sprite = PowerSprite(i);
+            image.color = colors[i];
+            image.raycastTarget = false;
+            Label(row, "PowerName", names[i], 24, Ink, -70, 13, 246, 38, true);
+            Label(row, "Description", details[i], 18, Muted, -68, -15, 250, 32);
+            var action = i == 0 ? (UnityEngine.Events.UnityAction)m.UpgradeShield : i == 1 ? m.UpgradeMagnet : m.UpgradeTurbo;
+            var button = ActionButton(row, "BuyUpgrade", "", Center, 164, 0, 208, 61, Paper, Night, 19, action);
+            m.upgradeButtons[i] = button;
+            m.upgradeLabels[i] = button.GetComponentInChildren<TMP_Text>();
+        }
+        m.garageMessage = Copy(garage, "GarageHint", "Madalyalarla ekipmanını geliştir.", 18, Muted, new Vector2(0, -164), new Vector2(548, 38));
+        ActionButton(garage, "Start", "Sürüşe başla", Center, 0, -238, 552, 84, Rescue, Paper, 31, m.StartRun);
+        ActionButton(garage, "Hub", "Oyunlara dön", Center, 0, -317, 552, 60, Paper, Ink, 23, m.ReturnToHub);
+    }
+
+    private static void BuildPauseAndResults(Transform safe, FiretruckRunnerManager m)
+    {
+        m.pausePanel = PresentationOverlay(safe, "PauseOverlay", Vector2.zero, new Vector2(596, 652), out var paused).gameObject;
+        Label(paused, "PauseTitle", "Sürüş duraklatıldı", 40, Night, 0, 261, 544, 66, true);
+        Guide(paused, Center, 156, false, "Turbo için yukarı kaydır.", out _);
+        m.scoreText = Label(paused, "Score", "0", 33, Night, -146, 32, 242, 56, true);
+        Label(paused, "ScoreCaption", "PUAN", 17, Muted, -146, 78, 242, 36, true);
+        m.speedText = Label(paused, "Speed", "", 27, Night, 129, 32, 261, 55, true);
+        Label(paused, "SpeedCaption", "HIZ", 17, Muted, 129, 78, 261, 36, true);
+        Label(paused, "MissionCaption", "HEDEF", 17, Muted, -152, -39, 230, 35, true);
+        m.missionText = Label(paused, "MissionLabel", "", 23, Ink, -98, -78, 338, 45, true);
+        m.comboText = Label(paused, "Combo", "", 21, Accent, 166, -72, 193, 48, true, TextAlignmentOptions.MidlineRight);
+        var track = Panel(paused, "ProgressTrack", Center, new Vector2(0,-119), new Vector2(530,8), Pale);
+        m.missionFill = Panel(track, "Progress", Center, Vector2.zero, new Vector2(530,8), Accent).GetComponent<Image>();
+        m.missionFill.type = Image.Type.Filled;
+        m.missionFill.fillMethod = Image.FillMethod.Horizontal;
+        m.missionFill.fillAmount = 0;
+        ActionButton(paused, "Resume", "Devam et", Center, 0, -201, 552, 84, Rescue, Paper, 30, m.Resume);
+        ActionButton(paused, "Exit", "Oyunlara dön", Center, 0, -279, 552, 60, Paper, Ink, 23, m.ReturnToHub);
+
+        m.completionPanel = PresentationOverlay(safe, "Results", Vector2.zero, new Vector2(596, 620), out var results).gameObject;
+        Label(results, "ResultTitle", "Sürüş tamamlandı", 41, Night, 0, 239, 540, 72, true);
+        Panel(results, "Divider", Center, new Vector2(0,185), new Vector2(540,3), Pale);
+        m.completionStats = Copy(results, "ResultStats", "", 27, Ink, new Vector2(0, 66), new Vector2(530, 220));
+        ActionButton(results, "Retry", "Tekrar sür", Center, 0, -115, 552, 84, Rescue, Paper, 30, m.Restart);
+        ActionButton(results, "Garage", "Garaj", Center, 0, -203, 552, 70, Pale, Ink, 25, m.ShowGarage);
+        ActionButton(results, "BackToGames", "Oyunlara dön", Center, 0, -271, 552, 57, Paper, Ink, 22, m.ReturnToHub);
+    }
+
 
     private static RectTransform PresentationOverlay(Transform parent,string name,Vector2 p,Vector2 size,out RectTransform card)
     {
-        var root=Rect(parent,name,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero);
-        var dim=root.gameObject.AddComponent<Image>();dim.color=new Color(.06f,.13f,.17f,.4f);dim.raycastTarget=true;
-        card=PaperCard(root,name+"Card",Vector2.one*.5f,p,size,Paper);return root;
-    }
-
-    private static void PlaceGuidePortrait(FiretruckRunnerManager m, RawImage portrait)
-    {
-        var mask=Panel(m.guidePanel.transform,"PortraitWindow",Vector2.one*.5f,new Vector2(-182,0),new Vector2(78,78),Color.white);
-        mask.GetComponent<Image>().sprite=PresentationSprite("PortraitDisc",128,(x,y)=>new Color(1,1,1,Mathf.Clamp01((1-Mathf.Sqrt(x*x+y*y))*64)));
-        var clipping=mask.gameObject.AddComponent<Mask>();clipping.showMaskGraphic=false;
-        var r=portrait.rectTransform;r.SetParent(mask,false);r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;r.localScale=Vector3.one;
+        var canvas = parent.GetComponentInParent<Canvas>().transform;
+        var root = Rect(canvas, name, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        var dim = root.gameObject.AddComponent<Image>();
+        dim.color = new Color(.035f, .075f, .10f, .60f);
+        var content = Rect(root, "SafeArea", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        content.gameObject.AddComponent<StorySafeAreaPanel>();
+        card = PaperCard(content, name + "Card", Center, p, size, Paper);
+        return root;
     }
 
     private static Sprite PresentationSprite(string name,int side,Func<float,float,Color> sample)
@@ -222,14 +312,66 @@ public static partial class StoryFiretruckRunnerSceneBuilder
 
     private static void ApplyRunnerPresentation(Transform root,FiretruckRunnerManager m)
     {
-        if(m.guidePanel.GetComponentInChildren<Mask>(true)==null)
-        {
-            var portrait=m.guidePanel.GetComponentInChildren<RawImage>(true);if(portrait!=null)PlaceGuidePortrait(m,portrait);
-        }
         BuildRibbonEffects(m);
         DressRunnerStreet(m);
         ApplyRunnerLight(root,m);
+        FinishDrivingScene(m);
         m.coinAudio.volume=.075f;m.powerAudio.volume=.15f;m.hitAudio.volume=.16f;
+    }
+
+    public static void UpdateAuthoredDrivingLayout()
+    {
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+        try
+        {
+            var manager = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<FiretruckRunnerManager>(true)).Single();
+            RebuildRunnerHud(manager);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save the firetruck scene.");
+        }
+        finally { EditorSceneManager.CloseScene(scene, true); }
+    }
+
+    private static void RebuildRunnerHud(FiretruckRunnerManager m)
+    {
+        LoadRunnerPresentationAssets();
+        var root = m.transform.root;
+        var prior = root.Find("RunnerHUD");
+        if (prior != null) Object.DestroyImmediate(prior.gameObject);
+        BuildHud(root, m);
+        FinishDrivingScene(m);
+    }
+
+    private static void FinishDrivingScene(FiretruckRunnerManager m)
+    {
+        // The UI uses the approved portrait of this rig, including on mobile GPUs.
+        var studio = m.transform.root.Find("ApoPortraitStudio");
+        if (studio != null)
+        {
+            var portraitCamera = studio.GetComponentInChildren<Camera>(true);
+            if (portraitCamera != null) portraitCamera.enabled = false;
+        }
+        foreach (var light in new[] { m.redBeacon, m.blueBeacon })
+        {
+            var renderer = light.GetComponent<MeshRenderer>();
+            if (renderer != null) Object.DestroyImmediate(renderer);
+            var filter = light.GetComponent<MeshFilter>();
+            if (filter != null) Object.DestroyImmediate(filter);
+            var collider = light.GetComponent<Collider>();
+            if (collider != null) Object.DestroyImmediate(collider);
+            light.transform.localScale = Vector3.one;
+            light.range = 2.2f;
+            light.intensity = .7f;
+        }
+        // Keep distant traffic distinguishable while softening the edge of the six-section loop.
+        var scene = m.gameObject.scene;
+        var previous = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        UnityEngine.SceneManagement.SceneManager.SetActiveScene(scene);
+        RenderSettings.fogStartDistance = 82;
+        RenderSettings.fogEndDistance = 225;
+        RenderSettings.ambientEquatorColor = Hex("#B6C6CC");
+        UnityEngine.SceneManagement.SceneManager.SetActiveScene(previous);
+        EditorUtility.SetDirty(m);
     }
 
     private static void BuildRibbonEffects(FiretruckRunnerManager m)
@@ -317,7 +459,7 @@ public static partial class StoryFiretruckRunnerSceneBuilder
         string path=Art+"/RunnerColor.asset";var profile=AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
         if(profile==null){profile=ScriptableObject.CreateInstance<VolumeProfile>();AssetDatabase.CreateAsset(profile,path);}
         if(!profile.TryGet<Tonemapping>(out var tone)){tone=profile.Add<Tonemapping>();AssetDatabase.AddObjectToAsset(tone,profile);}tone.mode.Override(TonemappingMode.Neutral);
-        if(!profile.TryGet<ColorAdjustments>(out var adjust)){adjust=profile.Add<ColorAdjustments>();AssetDatabase.AddObjectToAsset(adjust,profile);}adjust.contrast.Override(8);adjust.saturation.Override(-8);adjust.postExposure.Override(-.12f);
+        if(!profile.TryGet<ColorAdjustments>(out var adjust)){adjust=profile.Add<ColorAdjustments>();AssetDatabase.AddObjectToAsset(adjust,profile);}adjust.contrast.Override(6);adjust.saturation.Override(16);adjust.postExposure.Override(.06f);
         if(!profile.TryGet<Bloom>(out var bloom)){bloom=profile.Add<Bloom>();AssetDatabase.AddObjectToAsset(bloom,profile);}bloom.threshold.Override(1.3f);bloom.intensity.Override(.08f);
         if(!profile.TryGet<Vignette>(out var vignette)){vignette=profile.Add<Vignette>();AssetDatabase.AddObjectToAsset(vignette,profile);}vignette.intensity.Override(.08f);vignette.smoothness.Override(.7f);
         volume.sharedProfile=profile;foreach(var component in profile.components)EditorUtility.SetDirty(component);EditorUtility.SetDirty(profile);

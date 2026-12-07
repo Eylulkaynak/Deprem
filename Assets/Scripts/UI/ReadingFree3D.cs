@@ -38,6 +38,7 @@ namespace Deprem.Accessibility
         private MinigameSessionManager session;
         private RectTransform guideRoot;
         private ReadingFreeIcon hand, destination;
+        private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
         private float scanAt;
         public int ConvertedLabelCount => bindings.Count;
 
@@ -91,7 +92,8 @@ namespace Deprem.Accessibility
                 binding.caption.overflowMode=TextOverflowModes.Ellipsis;binding.caption.raycastTarget=false;
                 text.enabled = false; bindings.Add(binding); Refresh(binding);
             }
-            scanAt = Time.unscaledTime + 2;
+            // Yan Yana's complete UI, including later stations and roles, is authored in this scene.
+            scanAt = gameObject.scene.name == "YanYana_Adventure" ? float.PositiveInfinity : Time.unscaledTime + 2;
         }
         public static ReadingFreeIcon NewIcon(Transform parent, string name)
         {
@@ -105,7 +107,8 @@ namespace Deprem.Accessibility
             UpdateGuide();
             foreach (var binding in bindings) if (binding.text != null)
             {
-                binding.text.enabled = false;
+                if (!binding.text.gameObject.activeInHierarchy) continue;
+                if (binding.text.enabled) binding.text.enabled = false;
                 if (binding.previous != Content(binding) || binding.action != null) Refresh(binding);
             }
         }
@@ -166,6 +169,14 @@ namespace Deprem.Accessibility
                 pictures = Pictures(message, path).Where(k=>k!="eye").Take(2).Concat(new[]{"hand"}).ToArray();
             else pictures = Pictures(message, path);
 
+            // The adventure already supplies a short, changing objective. Keep the person's
+            // name and the requested action even when the generic picture dictionary has no match.
+            if (path.Contains("tek amaç") && role == "efe’nin yanına git" && pictures.Length == 1 && pictures[0] == "eye")
+            {
+                if (message.Contains("idil")) pictures = new[] { "hose" };
+                else if (message.Contains("bora") || message.Contains("yusuf")) pictures = new[] { "team" };
+                else if (message.Contains("ulas") || message.Contains("ilerle")) pictures = new[] { "route" };
+            }
             string caption=Caption(b,role,message,pictures);
             if((role=="objectivetitle"||role=="objective") && pictures.Length>1) pictures=pictures.Where(p=>p!="check").Take(2).ToArray();
             bool titleOnly=role=="gametitle"||role=="minigametitle"||role=="pausetitle"||role=="chapterselectiontitle"||
@@ -208,7 +219,7 @@ namespace Deprem.Accessibility
         {
             string source=Regex.Replace(b.text.text??"",@"<[^>]*>","").Trim();
             source=Regex.Replace(source,@"\s*[·•]\s*\d+\s*/\s*\d+.*$","");
-            var culture=new CultureInfo("tr-TR");
+            var culture=Turkish;
             if(source.Length>1 && source==source.ToUpper(culture))source=source.Substring(0,1)+source.Substring(1).ToLower(culture);
             if(role.StartsWith("button:"))
             {
@@ -250,10 +261,10 @@ namespace Deprem.Accessibility
             }
             if(b.path.Contains("HubHeader")&&role=="title")return "Oyun zamanı";
             if(role.Contains("routebadgecaption"))return role.Contains("preparation")?"Çanta":role.Contains("safety")?"Ev":role.Contains("quake")?"Korun":"Çıkış";
-            if(b.path.Contains("Tek amaç")&&(role=="ada"||Normalize(role)=="bizim mahalle"))return source.Length<24?source:"";
+            if(b.path.Contains("Tek amaç") || b.path.Contains("Hareket ipucu")) return source;
             if(role=="resulttitle"||role=="completiontitle"||role=="successtitle")return message.Contains("doldu")||message.Contains("tekrar")?"Bir daha dene":"Harika!";
             if(role.Contains("feedback"))return pictures.Contains("replay")?"Bir daha dene":"Harika!";
-            if(role=="gestureverb"||role=="hinttext"||b.path.Contains("Hareket ipucu"))
+            if(role=="gestureverb"||role=="hinttext")
                 return pictures.Length==0?"":pictures[0]=="hold"?"Basılı tut":pictures[0]=="down"?"Aşağı kaydır":pictures[0]=="diagonal"?"Çapraz kaydır":pictures[0]=="horizontal"?"Sürükle":"Dokun";
             if(Secondary(role,b.path.ToLowerInvariant())||role=="nextaction"||role.Contains("timer")||role.Contains("counter")||role.Contains("badgevalue")||role=="badgetext"||role.Contains("stars"))return "";
             if(source.Length<=32&&source.Split(new[]{' ','\n'},StringSplitOptions.RemoveEmptyEntries).Length<=4)return source;
@@ -274,7 +285,7 @@ namespace Deprem.Accessibility
         }
         private string Content(Binding b) => b.role == "HintText" && touch != null
             ? guideTarget != null ? guideTarget.InteractionGesture.ToString() : ""
-            : b.text.text + (b.detail != null ? " " + b.detail.text : "");
+            : b.detail != null ? b.text.text + " " + b.detail.text : b.text.text;
         private static void ConfigureLayout(Binding b)
         {
             if (b.world) return;
@@ -310,7 +321,7 @@ namespace Deprem.Accessibility
             role == "actbadgecaption" || role == "minigametitle" || role == "objectivedetail" ||
             (path.Contains("tek amaç") && (role=="ada" || Normalize(role)=="bizim mahalle")) ||
             (role == "missiontext" && path.Contains("objectivestrip")) || path.Contains("karakter geçişi") || path.Contains("i̇steğe bağlı destek");
-        public static string Normalize(string value) => (value ?? "").ToLower(new CultureInfo("tr-TR"))
+        public static string Normalize(string value) => (value ?? "").ToLower(Turkish)
             .Replace('ı','i').Replace('ş','s').Replace('ğ','g').Replace('ü','u').Replace('ö','o').Replace('ç','c');
         private static string ButtonKind(string role, string message)
         {

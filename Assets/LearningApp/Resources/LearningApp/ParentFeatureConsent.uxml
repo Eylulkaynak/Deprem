@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:ScrollView mode="Vertical" horizontal-scroller-visibility="Hidden" style="flex-shrink: 1;">
+    <ui:Label name="FeatureRecipient" enable-rich-text="false" class="small" />
+    <ui:Button name="SendConsentCode" text="E-postama kod gönder" class="secondary family-request" />
+    <ui:TextField name="ConsentEmailCode" label="E-postadaki 8 karakterli kod" max-length="8" />
+    <ui:Label name="ConsentMailStatus" enable-rich-text="false" class="small" />
+    <ui:Button name="ConfirmFeatureConsent" text="Velisi olarak izin ver" class="green family-request" />
+    <ui:Button name="CancelFeatureConsent" text="Vazgeç" class="secondary" />
+  </ui:ScrollView>
+</ui:UXML>

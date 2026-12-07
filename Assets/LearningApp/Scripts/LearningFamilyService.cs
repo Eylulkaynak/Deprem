@@ -120,11 +120,13 @@ namespace Deprem.Learning
         }
 
         public void SignIn(string email, string password, Action<string> done)
-        { Interactive(AuthenticateRoutine(new FamilyAuthRequest { email = email.Trim(), password = password }, parentGeneration, done)); }
-        private IEnumerator AuthenticateRoutine(FamilyAuthRequest credentials, int generation, Action<string> done)
+        { Interactive(AuthenticateRoutine("/v1/parent/login", new FamilyAuthRequest { email = email.Trim(), password = password }, parentGeneration, done)); }
+        public void Register(string name, string email, string password, Action<string> done)
+        { Interactive(AuthenticateRoutine("/v1/parent/register", new FamilyAuthRequest { name = name.Trim(), email = email.Trim(), password = password }, parentGeneration, done)); }
+        private IEnumerator AuthenticateRoutine(string path, FamilyAuthRequest credentials, int generation, Action<string> done)
         {
             FamilyResponse<FamilySession> response = null;
-            yield return Api<FamilySession>("POST", "/v1/parent/login", null, credentials, r => response = r);
+            yield return Api<FamilySession>("POST", path, null, credentials, r => response = r);
             credentials.password = "";
             if (generation != parentGeneration) yield break;
             if (!response.Success) { done(response.Error); yield break; }
@@ -203,19 +205,20 @@ namespace Deprem.Learning
             if (device.pendingStop) { done(null, "Önceki paylaşım kapatılıyor. İnternet bağlantısıyla biraz sonra tekrar deneyin."); return; }
             Interactive(CreateCodeRoutine(device, done));
         }
-        public void IssueApproval(string scope, Action<FamilyPairCode, string> done)
+        public void RequestConsentCode(string scope, Action<string> done)
         {
-            if (!ParentVerified) { done(null, "Önce yetişkin doğrulamasını tamamlayın."); return; }
+            if (!ParentSignedIn) { done("Yeniden giriş yapın."); return; }
+            int session = parentGeneration;
+            Interactive(Api<FamilyOk>("POST", "/v1/parent/consent/start", parent.token,
+                new FamilyApprovalRequest { scope = scope }, r => { if (session == parentGeneration) done(r.Error); }));
+        }
+        public void IssueApproval(string scope, string emailCode, Action<FamilyPairCode, string> done)
+        {
+            if (!ParentSignedIn) { done(null, "Yeniden giriş yapın."); return; }
             int session = parentGeneration;
             Interactive(Api<FamilyPairCode>("POST", "/v1/parent/approval-code", parent.token,
-                new FamilyApprovalRequest { scope = scope }, r => { if (session == parentGeneration) done(r.Value, r.Error); }));
-        }
-        public void RequestVerificationEmail(string email, string country, Action<string> done)
-        {
-            int session = parentGeneration;
-            Interactive(Api<FamilyOk>("POST", "/v1/parent/verification/start", parent?.token,
-                new FamilyVerificationRequest { email = email, country = country },
-                r => { if (session == parentGeneration) done(r.Error); }));
+                new FamilyApprovalRequest { scope = scope, emailCode = emailCode.Trim(), confirmed = true },
+                r => { if (session == parentGeneration) done(r.Value, r.Error); }));
         }
         public void WithdrawPermission(string id, Action<string> done)
         {
@@ -246,7 +249,7 @@ namespace Deprem.Learning
             yield return Api<FamilyOk>("POST", "/v1/child/authorize", device.token,
                 new FamilyCodeRequest { code = code }, r => reply = r);
             if (!reply.Success || reply.Value?.ok != true) { done(reply.Error ?? "İzin doğrulanamadı."); yield break; }
-            device.consentVersion = 1; device.enabled = true; device.permissionId = reply.Value.id;
+            device.consentVersion = reply.Value.noticeVersion == 1 ? 1 : 2; device.enabled = true; device.permissionId = reply.Value.id;
             device.uploadedJson = null; device.retryAfter = 0;
             if (!devices.Save()) { device.enabled = false; done(devices.LastError); yield break; }
             yield return Upload(device, true, done);
@@ -313,7 +316,7 @@ namespace Deprem.Learning
         private IEnumerator Upload(FamilyDeviceCredential device, bool force, Action<string> done)
         {
             var profile = learning.Data.profiles.FirstOrDefault(p => p.id == device.profileId);
-            if (!device.enabled || device.consentVersion != 1 || profile == null) { done("Paylaşım kapalı."); yield break; }
+            if (!device.enabled || !device.HasProgressPermission || profile == null) { done("Paylaşım kapalı."); yield break; }
             var payload = new FamilyProgressRequest { progress = FamilySnapshot.FromProfile(profile, catalog) };
             string json = JsonUtility.ToJson(payload);
             if (!force && device.uploadedJson == json) { done(null); yield break; }
@@ -346,7 +349,7 @@ namespace Deprem.Learning
                 {
                     if (Busy || Time.unscaledTime < device.retryAfter) continue;
                     if (device.pendingStop) yield return StopRoutine(device, _ => { });
-                    else if (device.enabled && device.consentVersion == 1) yield return Upload(device, false, _ => { });
+                    else if (device.enabled && device.HasProgressPermission) yield return Upload(device, false, _ => { });
                 }
                 if (!Busy && PollParent && ParentSignedIn && Time.unscaledTime >= nextParentRefresh) yield return FetchChildren(null);
                 yield return new WaitForSecondsRealtime(2);

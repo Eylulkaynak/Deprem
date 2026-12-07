@@ -1,4 +1,4 @@
-"""Exercise a KWS Test deployment with three permissions granted by the test guardian."""
+"""Exercise a test deployment with three permissions granted by the test guardian."""
 import argparse
 from contextlib import closing, ExitStack
 from getpass import getpass
@@ -44,7 +44,7 @@ def check(ok, message):
 def run_pilot(request, get_code, report=print):
     health = request("GET", "/health")
     check(health.get("service") == "deprem-mobile" and health.get("stage") == "test"
-          and health.get("adultVerificationConfigured"), "Test sunucusu ve KWS Test ayarları hazır olmalı.")
+          and health.get("consentMailConfigured"), "Test sunucusunun veli e-postası ayarlanmalı.")
     child = "d_" + secrets.token_urlsafe(32)
     accounts = []
     with ExitStack() as cleanup:
@@ -63,16 +63,10 @@ def run_pilot(request, get_code, report=print):
             player = request("POST", "/v1/session", key)["me"]
             accounts.append((key, player))
         (first, player_a), (second, player_b) = accounts
-        request("POST", "/v1/friends/request", first, {"code": player_b["code"]})
-        incoming = request("GET", "/v1/state", second)["incoming"]
-        check(any(p["id"] == player_a["id"] for p in incoming), "Arkadaş isteği ulaşmadı.")
-        request("POST", "/v1/friends/respond", second, {"playerId": player_a["id"], "accept": True})
         room = request("POST", "/v1/rooms", first, {"gameId": "bag-packing", "adult": False,
-                       "friendId": player_b["id"], "requestId": secrets.token_hex(16)})["room"]
-        invites = request("GET", "/v1/state", second)["invites"]
-        invite = next((entry for entry in invites if entry["roomId"] == room["id"]), None)
-        check(invite is not None, "Özel yarış daveti ulaşmadı.")
-        joined = request("POST", "/v1/rooms/join", second, {"code": invite["code"]})["room"]
+                       "requestId": secrets.token_hex(16)})["room"]
+        joined = request("POST", "/v1/rooms/join", second, {"code": room["code"]})["room"]
+        check(player_a["id"] not in json.dumps(joined), "Rakibin kalıcı kimliği görünür durumda.")
         check(joined["round"] == room["round"], "İstemciler farklı yarış turları aldı.")
         route = "/v1/rooms/" + room["id"]
         request("POST", route + "/ready", first)
@@ -87,22 +81,22 @@ def run_pilot(request, get_code, report=print):
         for key, moves in ((first, correct), (second, [wrong, *correct])):
             request("POST", route + "/actions", key,
                     {"events": [{"seq": n, "key": item} for n, item in enumerate(moves, 1)]})
-        expected = {player_a["id"]: 1000, player_b["id"]: 925}
-        for key, _ in accounts:
+        for key, me in accounts:
             result = request("GET", "/v1/state", key)["room"]
-            check(result["state"] == "finished" and result["winnerId"] == player_a["id"],
-                  "Yarış sonucu uyuşmadı.")
+            winner = me["id"] if key == first else "opponent"
+            check(result["state"] == "finished" and result["winnerId"] == winner, "Yarış sonucu uyuşmadı.")
             scores = {p["id"]: p["score"] for p in result["players"]}
-            board = request("GET", "/v1/leaderboard?scope=friends&game=bag-packing", key)["entries"]
-            check(scores == expected and {p["id"]: p["score"] for p in board} == expected,
-                  "Sonuç ekranı ile arkadaş sıralaması uyuşmadı.")
+            my_score = 1000 if key == first else 925
+            board = request("GET", "/v1/leaderboard?game=bag-packing", key)["entries"]
+            check(sorted(scores.values()) == [925, 1000] and len(board) == 1 and
+                  board[0]["id"] == me["id"] and board[0]["score"] == my_score, "Kişisel sıralama ile yarış sonucu uyuşmadı.")
         report("İki istemci de aynı kazananı ve 1000–925 sonucunu gördü.")
     report("İki test yarış hesabı ve test ilerleme paylaşımı kaldırıldı.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("endpoint", help="KWS Test ortamının HTTPS adresi")
+    parser.add_argument("endpoint", help="Test ortamının HTTPS adresi")
     client = PilotClient(parser.parse_args().endpoint)
 
     def prompt(scope, number):

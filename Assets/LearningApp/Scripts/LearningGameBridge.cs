@@ -17,11 +17,11 @@ namespace Deprem.Learning
         private PanelSettings overlaySettings;
         private Button returnButton;
         private VisualElement confirmation;
-        private Label status;
         private VisualElement returnPicture;
-        private Image loadingPicture;
+        private VisualElement transitionLayer;
+        private ProgressBar transitionProgress;
         private bool Child => !LearningProgress.Current.Data.Active.adult;
-        private bool loading, dialogOpen;
+        private bool loading, dialogOpen, esikScene;
         private float previousTimeScale;
         private bool previousAudioPause;
         public bool IsLoading => loading;
@@ -29,9 +29,11 @@ namespace Deprem.Learning
         {
             switch (route)
             {
+                case "esik": return "MainMenu";
                 case "adventure": return "YanYana_Adventure";
-                case "story": return "Story_Rebuild_MainMenu";
-                case "minigames": return "Minigame_Hub";
+                case "minigames": return "Story_04_FiretruckRunner";
+                case "aid-desk": return "Minigame_AidDesk";
+                case "quake-workshop": return "Minigame_QuakeWorkshop";
                 default: return null;
             }
         }
@@ -67,18 +69,9 @@ namespace Deprem.Learning
             returnButton.style.flexDirection = FlexDirection.Row; returnButton.style.alignItems = Align.Center; returnButton.style.justifyContent = Justify.Center;
             returnPicture.style.width = 32; returnPicture.style.height = 32;
             confirmation = new VisualElement(); confirmation.AddToClassList("modal-layer"); confirmation.style.display = DisplayStyle.None; root.Add(confirmation);
-            status = new Label("Oyun açılıyor…") { pickingMode = PickingMode.Ignore };
-            status.style.position = Position.Absolute; status.style.top = Length.Percent(44); status.style.left = Length.Percent(15); status.style.width = Length.Percent(70);
-            status.style.backgroundColor = Color.white; status.style.color = new Color(0.08f, 0.25f, 0.36f); status.style.fontSize = 24;
-            status.style.paddingTop = status.style.paddingBottom = 20; status.style.unityTextAlign = TextAnchor.MiddleCenter;
-            status.style.display = DisplayStyle.None; root.Add(status);
-            loadingPicture = Picture("icon-menu-play"); status.Add(loadingPicture);
-        }
-        private static Image Picture(string key)
-        {
-            var picture = new Image { image = Resources.Load<Texture2D>("LearningApp/Art/" + key), pickingMode = PickingMode.Ignore };
-            picture.style.width = 56; picture.style.height = 56; picture.style.alignSelf = Align.Center;
-            return picture;
+            Resources.Load<VisualTreeAsset>("LearningApp/SceneTransition").CloneTree(root);
+            transitionLayer = root.Q("SceneTransition");
+            transitionProgress = transitionLayer.Q<ProgressBar>("TransitionProgress");
         }
         private static VisualElement NavigationPicture(bool home)
         {
@@ -100,17 +93,33 @@ namespace Deprem.Learning
         private void Refresh()
         {
             if (returnButton == null) return;
-            bool inApp = SceneManager.GetActiveScene().name == SceneName;
+            var scene = SceneManager.GetActiveScene();
+            bool hasOwnNavigation = scene.name == SceneName || scene.name == RouteScene("quake-workshop") || scene.name == RouteScene("minigames");
+            esikScene = AfetUyanisi.Core.GameSceneRouter.IsGameScene(scene);
             returnButton.text = Child ? "" : "‹  Eğitime dön";
             returnPicture.style.display = Child ? DisplayStyle.Flex : DisplayStyle.None;
             returnButton.style.width = Child ? 76 : 164;
-            returnButton.style.display = inApp ? DisplayStyle.None : DisplayStyle.Flex;
+            returnButton.style.right = esikScene ? new StyleLength(Length.Percent(17)) : new StyleLength(14);
+            PositionReturnButton();
+            returnButton.style.display = hasOwnNavigation ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+        private void PositionReturnButton()
+        {
+            if (returnButton == null || Screen.height <= 0) return;
+            // Leave the native Eşik interaction button and the adjacent pause control accessible.
+            returnButton.style.top = esikScene ? new StyleLength(Length.Percent(100f * (Screen.height - Screen.safeArea.yMax) / Screen.height + 1.5f)) : new StyleLength(StyleKeyword.Auto);
+            returnButton.style.bottom = esikScene ? new StyleLength(StyleKeyword.Auto) : new StyleLength(Length.Percent(100f * Screen.safeArea.yMin / Screen.height + 1.5f));
         }
         private void Update()
         {
-            if (returnButton != null && Screen.height > 0)
-                returnButton.style.bottom = Length.Percent(100f * Screen.safeArea.yMin / Screen.height + 1.5f);
-            if (!loading && SceneManager.GetActiveScene().name != SceneName && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            PositionReturnButton();
+#if ENABLE_LEGACY_INPUT_MANAGER
+            bool backPressed = Input.GetKeyDown(KeyCode.Escape);
+#else
+            bool backPressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#endif
+            var scene = SceneManager.GetActiveScene();
+            if (!loading && backPressed && scene.name != SceneName && scene.name != RouteScene("minigames") && !AfetUyanisi.Core.GameSceneRouter.IsGameScene(scene))
             { if (dialogOpen) CloseDialog(); else RequestReturn(); }
         }
         public void Launch(string route, Action<string> error = null)
@@ -130,14 +139,29 @@ namespace Deprem.Learning
         }
         private IEnumerator Load(string scene, Action<string> error)
         {
-            loading = true; status.text = Child ? "" : scene == SceneName ? "Eğitime dönülüyor…" : "Oyun açılıyor…"; status.style.display = DisplayStyle.Flex;
-            loadingPicture.style.display = Child ? DisplayStyle.Flex : DisplayStyle.None;
+            loading = true;
+            transitionProgress.value = 0;
             returnButton.SetEnabled(false); Time.timeScale = 1; AudioListener.pause = false;
+            transitionLayer.style.display = DisplayStyle.Flex;
+            yield return null;
             AsyncOperation operation = null;
             try { operation = SceneManager.LoadSceneAsync(scene); }
             catch (Exception e) { error?.Invoke(e.Message); Debug.LogException(e); }
-            if (operation != null) while (!operation.isDone) yield return null;
-            loading = false; status.style.display = DisplayStyle.None; returnButton.SetEnabled(true); Refresh();
+            if (operation != null)
+            {
+                while (!operation.isDone)
+                {
+                    transitionProgress.value = operation.progress;
+                    yield return null;
+                }
+                transitionProgress.value = 1;
+                yield return null;
+            }
+            transitionLayer.AddToClassList("leaving");
+            yield return new WaitForSecondsRealtime(0.22f);
+            transitionLayer.style.display = DisplayStyle.None;
+            transitionLayer.RemoveFromClassList("leaving");
+            loading = false; returnButton.SetEnabled(true); Refresh();
         }
         private void RequestReturn()
         {

@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import hmac
 import json
+from html import escape
 import logging
 import os
 from pathlib import Path
@@ -16,18 +17,25 @@ import re
 import secrets
 import sqlite3
 import time
+import threading
 from contextlib import closing
 from datetime import date, datetime, timezone
 from http import HTTPStatus
 from socketserver import ThreadingMixIn
+from urllib.parse import parse_qs
 from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
+
+if __package__:
+    from . import consents, consent_mail
+else:
+    import consents, consent_mail
 
 PASSWORD_ITERATIONS = 600_000
 CODE_TTL = 600
 SESSION_TTL = 12 * 60 * 60
 MAX_BODY = 32_768
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-COURSES = {f"child-{i}" for i in range(21)}
+COURSES = {f"child-{i}" for i in range(63)}
 GAMES = {"child:" + name for name in (
     "bag-packing", "category-sorting", "match-pairs", "safe-choice",
     "danger-hunt", "catch-bag", "safe-order", "memory-bag",
@@ -56,6 +64,17 @@ CREATE TABLE IF NOT EXISTS links (
 );
 CREATE TABLE IF NOT EXISTS rate_limits (
     key TEXT PRIMARY KEY, window_start INTEGER NOT NULL, attempts INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS parent_invitations (
+    email TEXT PRIMARY KEY, reference TEXT UNIQUE NOT NULL, last_attempt INTEGER NOT NULL,
+    expires INTEGER NOT NULL, dispatched INTEGER NOT NULL DEFAULT 0,
+    form_hash TEXT UNIQUE, form_expires INTEGER
+);
+DROP TABLE IF EXISTS verification_requests;
+CREATE TRIGGER IF NOT EXISTS delete_parent_invitation AFTER DELETE ON parents
+BEGIN DELETE FROM parent_invitations WHERE email=OLD.email; END;
+CREATE TABLE IF NOT EXISTS parent_activity (
+    parent_id TEXT PRIMARY KEY REFERENCES parents(id) ON DELETE CASCADE, last_active INTEGER NOT NULL
 );
 PRAGMA user_version = 1;
 """
@@ -92,9 +111,11 @@ def password_field(body, key="password"):
     return password
 
 
-def email_field(body):
+def email_field(body, registration=False):
     email = text_field(body, "email", 3, 254).casefold()
-    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+    if not registration and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        return email
+    if not re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_{}|~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+", email):
         raise ApiError(400, "invalid_email", "Geçerli bir e-posta adresi girin.")
     return email
 
@@ -114,7 +135,7 @@ def validate_snapshot(body):
         raise ApiError(400, "invalid_progress", "Yalnızca eğitim ilerlemesi paylaşılabilir.")
     name = text_field(data, "name", 1, 24)
     completed = data.get("completed", [])
-    if not isinstance(completed, list) or len(completed) > 21 or any(not isinstance(c, str) or c not in COURSES for c in completed):
+    if not isinstance(completed, list) or len(completed) > len(COURSES) or any(not isinstance(c, str) or c not in COURSES for c in completed):
         raise ApiError(400, "invalid_progress", "Ders listesi geçersiz.")
     results = data.get("results", [])
     if not isinstance(results, list) or len(results) > 8:
@@ -128,7 +149,7 @@ def validate_snapshot(body):
             raise ApiError(400, "invalid_progress", "Oyun yıldızları geçersiz.")
         games[item["id"]] = {"id": item["id"], "stars": stars, "score": int_field(item, "score")}
     topics = data.get("reviewTopics", [])
-    if not isinstance(topics, list) or len(topics) > 21:
+    if not isinstance(topics, list) or len(topics) > len(COURSES):
         raise ApiError(400, "invalid_progress", "Tekrar konuları geçersiz.")
     reviews = {}
     for item in topics:
@@ -155,8 +176,12 @@ def validate_snapshot(body):
 
 
 class FamilyApplication:
-    def __init__(self, database, clock=time.time):
+    def __init__(self, database, clock=time.time, mailer=None):
         self.database, self.clock = str(database), clock
+        self.mailer = mailer if mailer is not None else consent_mail.ParentMail()
+        self.public_origin = os.environ.get("PARENT_PUBLIC_ORIGIN") or "https://deprem.lootbagstudios.net"
+        if not re.fullmatch(r"https://[A-Za-z0-9.-]+(?::[0-9]+)?/?", self.public_origin):
+            raise ValueError("PARENT_PUBLIC_ORIGIN must be an HTTPS origin")
         Path(self.database).parent.mkdir(parents=True, exist_ok=True)
         with closing(self.connect()) as conn:
             version = conn.execute("PRAGMA user_version").fetchone()[0]
@@ -164,6 +189,12 @@ class FamilyApplication:
                 raise RuntimeError("Unsupported family database version")
             conn.execute("PRAGMA journal_mode = WAL")
             conn.executescript(SCHEMA)
+            conn.executescript(consents.SCHEMA)
+            conn.execute("CREATE TABLE IF NOT EXISTS mail_link_key (id INTEGER PRIMARY KEY CHECK(id=1), secret BLOB NOT NULL)")
+            conn.execute("INSERT OR IGNORE INTO mail_link_key VALUES (1,randomblob(32))")
+            self.link_key = conn.execute("SELECT secret FROM mail_link_key WHERE id=1").fetchone()[0]
+            conn.execute("INSERT OR IGNORE INTO parent_activity SELECT id,? FROM parents", (int(self.clock()),))
+            conn.commit()
         # Equal work for unknown accounts; this value never authenticates a user.
         self.dummy_salt = secrets.token_bytes(16)
 
@@ -175,7 +206,14 @@ class FamilyApplication:
 
     def __call__(self, environ, start_response):
         conn = None
+        browser = environ.get("PATH_INFO") in ("/v1/parent/consent/withdraw", "/v1/parent/verification/return", "/v1/parent/verification/activate")
         try:
+            if browser:
+                conn = self.connect()
+                conn.execute("BEGIN IMMEDIATE")
+                status, payload = self.withdraw_browser(conn, environ)
+                conn.commit()
+                return self.browser_response(start_response, status, [], payload)
             body = {}
             method = environ.get("REQUEST_METHOD", "GET")
             if method in ("POST", "PUT"):
@@ -212,6 +250,8 @@ class FamilyApplication:
         finally:
             if conn is not None:
                 conn.close()
+        if browser:
+            return self.browser_response(start_response, status, [], self.consent_page(result["message"]))
         payload = json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         headers = [("Content-Type", "application/json; charset=utf-8"), ("Content-Length", str(len(payload))),
                    ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")]
@@ -246,7 +286,13 @@ class FamilyApplication:
                            "WHERE s.token_hash = ? AND s.expires_at > ?", (digest(token), int(self.clock()))).fetchone()
         if row is None:
             raise ApiError(401, "unauthorized", "Oturum sona erdi. Yeniden giriş yapın.")
+        self.touch_parent(conn, row["id"])
         return row
+
+    def touch_parent(self, conn, parent_id):
+        conn.execute("INSERT INTO parent_activity VALUES(?,?) ON CONFLICT(parent_id) DO UPDATE SET "
+                     "last_active=excluded.last_active WHERE parent_activity.last_active<excluded.last_active",
+                     (parent_id, int(self.clock())))
 
     def child(self, conn, env):
         token = self.token(env, "d_")
@@ -255,14 +301,159 @@ class FamilyApplication:
             raise ApiError(401, "unauthorized", "Çocuk bağlantısı bulunamadı.")
         if row["revoked"]:
             raise ApiError(410, "sharing_stopped", "İlerleme paylaşımı kapalı.")
+        if not consents.permitted(conn, row["token_hash"], "progress"):
+            raise ApiError(403, "consent_required", "İlerleme paylaşımı için yeni veli izni gerekiyor.")
         return row
 
     def session(self, conn, parent):
+        self.touch_parent(conn, parent["id"])
         token = "p_" + secrets.token_urlsafe(32)
         expiry = int(self.clock()) + SESSION_TTL
         conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (int(self.clock()),))
         conn.execute("INSERT INTO sessions VALUES (?, ?, ?)", (digest(token), parent["id"], expiry))
-        return {"token": token, "email": parent["email"], "name": parent["name"], "expiresAt": stamp(expiry)}
+        verified = self.is_verified(conn, parent["id"])
+        return {"token": token, "email": parent["email"], "name": parent["name"], "verified": verified, "expiresAt": stamp(expiry)}
+
+    @staticmethod
+    def is_verified(conn, parent_id):
+        return conn.execute("SELECT 1 FROM verified_guardians WHERE parent_id=?", (parent_id,)).fetchone() is not None
+
+    @staticmethod
+    def browser_response(start_response, status, headers, payload):
+        headers += [("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(payload))),
+                    ("Cache-Control", "no-store"), ("Referrer-Policy", "no-referrer"), ("X-Content-Type-Options", "nosniff"),
+                    ("Content-Security-Policy", "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")]
+        start_response(f"{status} {HTTPStatus(status).phrase}", headers)
+        return [payload]
+
+    @staticmethod
+    def consent_page(message, token=None):
+        form = (f'<form method="post" action="/v1/parent/consent/withdraw"><input type="hidden" name="token" value="{escape(token)}">'
+                '<button type="submit">Bu izni geri al</button></form>') if token else ""
+        return (f'<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" '
+                f'content="width=device-width, initial-scale=1"><title>Veli izni</title>'
+                f'<link rel="stylesheet" href="/belgeler/belgeler.css"><main><h1>Veli izni</h1>'
+                f'<p>{escape(message)}</p>{form}</main></html>').encode()
+
+    def withdraw_browser(self, conn, env):
+        if env["PATH_INFO"] != "/v1/parent/consent/withdraw":
+            return 410, self.consent_page("Veli hesabınızı artık doğrudan oyunun Veli panelinden açabilirsiniz.")
+        method = env["REQUEST_METHOD"]
+        if method == "GET":
+            values = parse_qs(env.get("QUERY_STRING", ""))
+        elif method == "POST":
+            if env.get("CONTENT_TYPE", "").split(";")[0] != "application/x-www-form-urlencoded":
+                raise ApiError(400, "invalid_request", "İzin bağlantısını yeniden açın.")
+            try:
+                size = int(env.get("CONTENT_LENGTH") or 0)
+                if not 1 <= size <= 256:
+                    raise ValueError()
+                values = parse_qs(env["wsgi.input"].read(size).decode("ascii"))
+            except (ValueError, UnicodeError):
+                raise ApiError(400, "invalid_request", "İzin bağlantısını yeniden açın.") from None
+        else:
+            raise ApiError(405, "wrong_method", "İzin bağlantısını yeniden açın.")
+        token = values.get("token", [""])[0]
+        if not re.fullmatch(r"[a-f0-9]{64}", token):
+            raise ApiError(400, "invalid_token", "Geçerli bir izin bağlantısı kullanın.")
+        receipt = conn.execute("SELECT grant_hash,scope FROM consent_receipts WHERE revoke_hash=?", (digest(token),)).fetchone()
+        if not receipt:
+            return 200, self.consent_page("Bu bağlantıya ait etkin izin bulunmuyor.")
+        if method == "GET":
+            title = consent_mail.TITLES[receipt["scope"]]
+            return 200, self.consent_page(f"{title} iznini geri almak ve bu izne bağlı sunucu verilerini silmek istiyor musunuz?", token)
+        permission = conn.execute("SELECT * FROM permissions WHERE code_hash=?", (receipt["grant_hash"],)).fetchone()
+        if permission:
+            consents.withdraw(conn, permission)
+        conn.execute("DELETE FROM approval_codes WHERE hash=?", (receipt["grant_hash"],))
+        conn.execute("DELETE FROM consent_receipts WHERE grant_hash=?", (receipt["grant_hash"],))
+        return 200, self.consent_page("İzin geri alındı.")
+
+    @staticmethod
+    def consent_scope(body):
+        scope = body.get("scope")
+        if scope not in consents.SCOPES or type(body.get("noticeVersion")) is not int or body["noticeVersion"] != consents.VERSION:
+            raise ApiError(400, "notice_required", "Oyunun güncel sürümündeki izin açıklamasını inceleyin.")
+        return scope
+
+    def send_challenge(self, conn, env, body):
+        parent, scope = self.parent(conn, env), self.consent_scope(body)
+        now, pid = int(self.clock()), parent["id"]
+        self.limit(conn, "mail:ip:" + env.get("REMOTE_ADDR", ""), 30, 3600)
+        self.limit(conn, "mail:account:" + pid, 10, 3600)
+        row = conn.execute("SELECT issued FROM email_challenges WHERE parent_id=? AND scope=?", (pid, scope)).fetchone()
+        if row and now < row["issued"] + 60:
+            raise ApiError(429, "rate_limited", "Yeni kod için bir dakika bekleyin.")
+        code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(8))
+        hashed = digest(f"{pid}:{scope}:{consents.VERSION}:{code}")
+        conn.execute("INSERT OR REPLACE INTO email_challenges VALUES (?,?,?,?,?,?,0,0)",
+                     (pid, scope, consents.VERSION, hashed, now, now + consent_mail.CODE_TTL))
+        conn.commit()  # An SMTP timeout must not hold the database write lock.
+        try:
+            self.mailer.send_code(parent["email"], scope, code)
+        except consent_mail.MailUnavailable:
+            conn.execute("DELETE FROM email_challenges WHERE code_hash=?", (hashed,))
+            raise ApiError(503, "mail_unavailable", "Veli e-postası şu anda gönderilemedi. Biraz sonra tekrar deneyin.") from None
+        if not conn.execute("UPDATE email_challenges SET sent=1 WHERE code_hash=?", (hashed,)).rowcount:
+            raise ApiError(409, "superseded", "Bu istek artık geçerli değil. En son gönderilen kodu kullanın.")
+        return {"ok": True, "expiresAt": stamp(now + consent_mail.CODE_TTL)}
+
+    def approve_feature(self, conn, env, body):
+        parent, scope = self.parent(conn, env), self.consent_scope(body)
+        if body.get("confirmed") is not True:
+            raise ApiError(400, "confirmation_required", "Bu özellik için veli izninizi onaylayın.")
+        pid, now = parent["id"], int(self.clock())
+        self.limit(conn, "approve:" + pid, 20, 600)
+        entry = conn.execute("SELECT * FROM email_challenges WHERE parent_id=? AND scope=? AND notice_version=?",
+                             (pid, scope, consents.VERSION)).fetchone()
+        code = body.get("emailCode")
+        if entry and entry["sent"] and entry["expires"] > now and entry["attempts"] < 5:
+            conn.execute("UPDATE email_challenges SET attempts=attempts+1 WHERE parent_id=? AND scope=?", (pid, scope))
+            if isinstance(code, str) and len(code) <= 16 and hmac.compare_digest(entry["code_hash"], digest(f"{pid}:{scope}:{consents.VERSION}:{code.strip().upper()}")):
+                conn.execute("DELETE FROM email_challenges WHERE parent_id=? AND scope=?", (pid, scope))
+                grant = consents.issue(conn, pid, scope, now)
+                fingerprint = digest(grant)
+                conn.execute("INSERT INTO consent_receipts VALUES(?,?,?,?,?,?,NULL,?)",
+                             (fingerprint, pid, scope, consents.VERSION, now, now + consent_mail.FOLLOW_UP_DELAY,
+                              digest(self.withdraw_token(fingerprint))))
+                return {"code": grant, "expiresAt": stamp(now + consents.TTL)}
+        raise ApiError(403, "invalid_email_code", "Bu özelliğe ait e-posta kodunu kontrol edin veya yeni kod isteyin.")
+
+    def withdraw_token(self, fingerprint):
+        return hmac.new(self.link_key, ("withdraw:" + fingerprint).encode(), hashlib.sha256).hexdigest()
+
+    def send_due_receipts(self):
+        with closing(self.connect()) as db:
+            now = int(self.clock())
+            db.execute("DELETE FROM email_challenges WHERE expires<=?", (now,))
+            db.execute("DELETE FROM consent_receipts WHERE approved_at<=? AND NOT EXISTS "
+                       "(SELECT 1 FROM permissions WHERE code_hash=grant_hash)", (now - consents.TTL,))
+            db.commit()
+            for _ in range(25):
+                db.execute("BEGIN IMMEDIATE")
+                row = db.execute("SELECT r.*,p.email FROM consent_receipts r JOIN parents p ON p.id=r.parent_id "
+                                 "WHERE r.sent_at IS NULL AND r.next_send<=? ORDER BY r.next_send LIMIT 1", (now,)).fetchone()
+                if row is None:
+                    db.commit()
+                    break
+                db.execute("UPDATE consent_receipts SET next_send=? WHERE grant_hash=?", (now + 300, row["grant_hash"]))
+                db.commit()
+                url = self.public_origin.rstrip("/") + "/v1/parent/consent/withdraw?token=" + self.withdraw_token(row["grant_hash"])
+                try:
+                    self.mailer.send_receipt(row["email"], row["scope"], row["approved_at"], url)
+                except consent_mail.MailUnavailable:
+                    logging.warning("Guardian follow-up email deferred")
+                    break
+                db.execute("UPDATE consent_receipts SET sent_at=? WHERE grant_hash=?", (int(self.clock()), row["grant_hash"]))
+                db.commit()
+
+    def receipt_worker(self):
+        while True:
+            try:
+                self.send_due_receipts()
+            except Exception:
+                logging.exception("Guardian follow-up worker will retry")
+            time.sleep(60)
 
     def dispatch(self, conn, env, body):
         method, path = env["REQUEST_METHOD"], env.get("PATH_INFO", "")
@@ -270,42 +461,92 @@ class FamilyApplication:
         ip = env.get("REMOTE_ADDR", "unknown")
         if method == "GET" and path == "/health":
             return {"ok": True, "version": 1}
+        if method == "POST" and path == "/v1/parent/verification/start":
+            raise ApiError(410, "update_required", "Oyunu güncelleyip Veli paneli → Yeni veli hesabı oluştur seçeneğini açın.")
         if method == "POST" and path in ("/v1/parent/register", "/v1/parent/login"):
             self.limit(conn, "auth:ip:" + ip, 20, 900)
-            email, password = email_field(body), password_field(body)
+            email, password = email_field(body, registration=path.endswith("/register")), password_field(body)
             self.limit(conn, "auth:email:" + email, 10, 900)
             parent = conn.execute("SELECT * FROM parents WHERE email = ?", (email,)).fetchone()
             if path.endswith("/register"):
                 name = text_field(body, "name", 1, 48)
                 if parent is not None:
-                    raise ApiError(409, "account_exists", "Bu adresle bir hesap var. Giriş yapın.")
+                    raise ApiError(409, "account_exists", "Bu e-posta adresiyle kayıtlı bir hesap var. Veli panelinden giriş yapın.")
                 salt = secrets.token_bytes(16)
                 hashed = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PASSWORD_ITERATIONS)
                 parent_id = secrets.token_hex(16)
-                conn.execute("INSERT INTO parents VALUES (?, ?, ?, ?, ?)", (parent_id, email, name, salt, hashed))
-                parent = conn.execute("SELECT * FROM parents WHERE id = ?", (parent_id,)).fetchone()
-            else:
-                salt = parent["password_salt"] if parent else self.dummy_salt
-                hashed = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PASSWORD_ITERATIONS)
-                if parent is None or not hmac.compare_digest(hashed, parent["password_hash"]):
-                    raise ApiError(401, "invalid_credentials", "E-posta veya parola hatalı.")
+                conn.execute("INSERT INTO parents(id,email,name,password_salt,password_hash) VALUES(?,?,?,?,?)",
+                             (parent_id, email, name, salt, hashed))
+                parent = conn.execute("SELECT * FROM parents WHERE id=?", (parent_id,)).fetchone()
+                return self.session(conn, parent)
+            salt = parent["password_salt"] if parent else self.dummy_salt
+            hashed = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PASSWORD_ITERATIONS)
+            if parent is None or not hmac.compare_digest(hashed, parent["password_hash"]):
+                raise ApiError(401, "invalid_credentials", "E-posta veya parola hatalı.")
             return self.session(conn, parent)
         if method == "POST" and path == "/v1/parent/logout":
             self.parent(conn, env)
             conn.execute("DELETE FROM sessions WHERE token_hash = ?", (digest(self.token(env, "p_")),))
             return {"ok": True}
+        if method == "POST" and path == "/v1/parent/verification/check":
+            return {"verified": self.is_verified(conn, self.parent(conn, env)["id"])}
         if method == "GET" and path == "/v1/parent/children":
             parent = self.parent(conn, env)
-            rows = conn.execute("SELECT c.*, l.linked_at FROM children c JOIN links l ON l.child_id = c.id "
-                                "WHERE l.parent_id = ? AND c.revoked = 0 ORDER BY l.linked_at, c.id", (parent["id"],)).fetchall()
+            rows = conn.execute("""SELECT c.*, l.linked_at FROM children c JOIN links l ON l.child_id=c.id
+                JOIN permissions a ON a.subject=c.token_hash AND a.scope='progress'
+                WHERE l.parent_id=? AND (a.parent_id=l.parent_id OR (a.notice_version=1 AND EXISTS
+                (SELECT 1 FROM verified_guardians v WHERE v.parent_id=l.parent_id))) AND a.notice_version IN (1,?)
+                AND c.revoked=0 AND c.snapshot!='{}' ORDER BY l.linked_at,c.id""", (parent["id"], consents.VERSION)).fetchall()
+            has_racers = conn.execute("SELECT 1 FROM sqlite_master WHERE name='players' AND type='table'").fetchone()
+            race_join = "LEFT JOIN players p ON p.credential=a.subject AND a.scope='race'" if has_racers else ""
+            race_name = "p.name" if has_racers else "NULL"
+            permits = conn.execute(f"""SELECT a.id,a.scope,a.approved_at,c.snapshot,{race_name} AS racer
+                FROM permissions a LEFT JOIN children c ON c.token_hash=a.subject AND a.scope='progress'
+                AND EXISTS (SELECT 1 FROM links l WHERE l.child_id=c.id AND l.parent_id=a.parent_id)
+                {race_join} WHERE a.parent_id=? ORDER BY a.approved_at DESC,a.id""", (parent["id"],)).fetchall()
             return {"children": [{"id": c["id"], "linkedAt": stamp(c["linked_at"]), "updatedAt": stamp(c["updated_at"]),
-                                  "progress": json.loads(c["snapshot"])} for c in rows], "serverTime": stamp(now)}
+                                  "progress": json.loads(c["snapshot"])} for c in rows], "serverTime": stamp(now),
+                    "verified": self.is_verified(conn, parent["id"]),
+                    "permissions": [{"id": a["id"], "scope": a["scope"], "approvedAt": stamp(a["approved_at"]),
+                                     "label": a["racer"] or json.loads(a["snapshot"] or "{}").get("name", "")} for a in permits]}
+        if method == "POST" and path == "/v1/parent/consent/start":
+            return self.send_challenge(conn, env, body)
+        if method == "POST" and path == "/v1/parent/approval-code":
+            return self.approve_feature(conn, env, body)
+        if method == "DELETE" and path.startswith("/v1/parent/permissions/"):
+            parent = self.parent(conn, env)
+            permit = conn.execute("SELECT * FROM permissions WHERE id=? AND parent_id=?",
+                                  (path.rsplit("/", 1)[-1], parent["id"])).fetchone()
+            if permit:
+                consents.withdraw(conn, permit)
+            return {"ok": True}
+        if method == "POST" and path == "/v1/child/authorize":
+            subject = digest(self.token(env, "d_"))
+            self.limit(conn, "activate:ip:" + ip, 20)
+            self.limit(conn, "activate:" + subject, 5)
+            had_permission = consents.permitted(conn, subject, "progress")
+            permit = consents.redeem(conn, subject, "progress", body.get("code"), now)
+            if permit is None:
+                raise ApiError(403, "consent_required", "Geçerli bir ilerleme izin kodu girin.")
+            if not had_permission:
+                conn.execute("DELETE FROM children WHERE token_hash=?", (subject,))
+            child = conn.execute("SELECT id FROM children WHERE token_hash=?", (subject,)).fetchone()
+            child_id = child["id"] if child else secrets.token_hex(16)
+            conn.execute("INSERT INTO children(id,token_hash,snapshot,updated_at) VALUES(?,?,'{}',?) "
+                         "ON CONFLICT(token_hash) DO UPDATE SET revoked=0", (child_id, subject, now))
+            if not had_permission:
+                conn.execute("INSERT INTO links VALUES (?,?,?)", (permit["parent_id"], child_id, now))
+            return {"ok": True, "id": permit["id"], "noticeVersion": permit["notice_version"]}
         if method == "POST" and path == "/v1/parent/links":
             parent = self.parent(conn, env)
+            if not self.is_verified(conn, parent["id"]):
+                raise ApiError(403, "adult_verification_required", "Veli doğrulaması gerekli.")
             self.limit(conn, "redeem:ip:" + ip, 20)
             self.limit(conn, "redeem:parent:" + parent["id"], 5)
             code = re.sub(r"[\s-]", "", text_field(body, "code", 1, 24)).upper()
-            entry = conn.execute("SELECT * FROM pair_codes WHERE code_hash = ? AND expires_at > ?", (digest(code), now)).fetchone()
+            entry = conn.execute("SELECT p.* FROM pair_codes p JOIN children c ON c.id=p.child_id "
+                                 "JOIN permissions a ON a.subject=c.token_hash AND a.scope='progress' AND a.notice_version=1 "
+                                 "WHERE p.code_hash=? AND p.expires_at>? AND c.revoked=0", (digest(code), now)).fetchone()
             if entry is None:
                 raise ApiError(400, "invalid_code", "Kod hatalı, süresi dolmuş veya kullanılmış. Çocuk uygulamasından yeni kod alın.")
             child_id = entry["child_id"]
@@ -322,30 +563,37 @@ class FamilyApplication:
             cursor = conn.execute("DELETE FROM links WHERE parent_id = ? AND child_id = ?", (parent["id"], child_id))
             if not cursor.rowcount:
                 raise ApiError(404, "not_found", "Bağlantı bulunamadı.")
+            consent = conn.execute("SELECT a.* FROM permissions a JOIN children c ON c.token_hash=a.subject "
+                                   "WHERE c.id=? AND a.parent_id=? AND a.scope='progress' AND a.notice_version=?",
+                                   (child_id, parent["id"], consents.VERSION)).fetchone()
+            if consent:
+                consents.withdraw(conn, consent)
             return {"ok": True}
         if method == "DELETE" and path == "/v1/parent/account":
             parent = self.parent(conn, env)
-            conn.execute("DELETE FROM parents WHERE id = ?", (parent["id"],))
+            consents.erase_parent(conn, parent["id"])
+            return {"ok": True}
+        if method == "GET" and path == "/v1/child/permission":
+            if not consents.permitted(conn, digest(self.token(env, "d_")), "progress"):
+                raise ApiError(403, "consent_required", "İlerleme paylaşımı için veli izni gerekiyor.")
             return {"ok": True}
         if method == "PUT" and path == "/v1/child/progress":
             token = self.token(env, "d_")
-            snapshot = validate_snapshot(body)
             self.limit(conn, "progress:" + digest(token), 120)
             row = conn.execute("SELECT * FROM children WHERE token_hash = ?", (digest(token),)).fetchone()
             if row is not None and row["revoked"]:
                 raise ApiError(410, "sharing_stopped", "İlerleme paylaşımı kapalı.")
-            if row is None:
-                self.limit(conn, "enroll:ip:" + ip, 30, 3600)
-                child_id = secrets.token_hex(16)
-                conn.execute("INSERT INTO children (id, token_hash, snapshot, updated_at) VALUES (?, ?, ?, ?)",
-                             (child_id, digest(token), json.dumps(snapshot, ensure_ascii=False), now))
-            else:
-                child_id = row["id"]
-                conn.execute("UPDATE children SET snapshot = ?, updated_at = ? WHERE id = ?",
-                             (json.dumps(snapshot, ensure_ascii=False), now, child_id))
+            if row is None or not consents.permitted(conn, digest(token), "progress"):
+                raise ApiError(403, "consent_required", "İlerleme paylaşımı için veli izni gerekiyor.")
+            snapshot = validate_snapshot(body)
+            child_id = row["id"]
+            conn.execute("UPDATE children SET snapshot = ?, updated_at = ? WHERE id = ?",
+                         (json.dumps(snapshot, ensure_ascii=False), now, child_id))
             return {"id": child_id, "updatedAt": stamp(now)}
         if method == "POST" and path == "/v1/child/pair-code":
             child = self.child(conn, env)
+            if not conn.execute("SELECT 1 FROM permissions WHERE subject=? AND scope='progress' AND notice_version=1", (child["token_hash"],)).fetchone():
+                raise ApiError(403, "private_progress", "İlerleme yalnızca izin veren veli hesabına açıktır.")
             self.limit(conn, "code:" + child["id"], 5)
             conn.execute("DELETE FROM pair_codes WHERE expires_at <= ? OR child_id = ?", (now, child["id"]))
             code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(8))
@@ -363,6 +611,10 @@ class FamilyApplication:
             child = self.child(conn, env)
             parent_id = path.removeprefix("/v1/child/guardians/")
             conn.execute("DELETE FROM links WHERE child_id = ? AND parent_id = ?", (child["id"], parent_id))
+            consent = conn.execute("SELECT * FROM permissions WHERE subject=? AND parent_id=? AND scope='progress' AND notice_version=?",
+                                   (child["token_hash"], parent_id, consents.VERSION)).fetchone()
+            if consent:
+                consents.withdraw(conn, consent)
             # Also invalidate any unredeemed code during revocation.
             conn.execute("DELETE FROM pair_codes WHERE child_id = ?", (child["id"],))
             return {"ok": True}
@@ -374,7 +626,8 @@ class FamilyApplication:
                 child_id = row["id"]
                 conn.execute("DELETE FROM links WHERE child_id = ?", (child_id,))
                 conn.execute("DELETE FROM pair_codes WHERE child_id = ?", (child_id,))
-                conn.execute("UPDATE children SET snapshot = '{}', revoked = 1 WHERE id = ?", (child_id,))
+                conn.execute("UPDATE children SET snapshot = '{}', revoked = 1, updated_at=? WHERE id=? AND revoked=0", (now, child_id))
+            conn.execute("DELETE FROM permissions WHERE subject=? AND scope='progress'", (digest(token),))
             return {"ok": True}
         raise ApiError(404, "not_found", "İstek bulunamadı.")
 
@@ -388,7 +641,7 @@ class ThreadedServer(ThreadingMixIn, WSGIServer):
 
 
 class QuietHandler(WSGIRequestHandler):
-    # The API never puts passwords, pairing codes, or tokens in paths or logs.
+    # Browser returns contain a signed, single-use challenge. Never log request targets.
     def log_message(self, format, *args):
         pass
 
@@ -402,6 +655,7 @@ def main():
     parser.add_argument("--trusted-proxy", default=None, help="Only trust forwarded headers from this reverse proxy")
     args = parser.parse_args()
     app = FamilyApplication(args.database) if args.database else create_app()
+    threading.Thread(target=app.receipt_worker, daemon=True).start()
     if args.dev:
         if args.host not in ("127.0.0.1", "localhost", "::1"):
             parser.error("Development HTTP is restricted to loopback. Use Waitress behind HTTPS for devices.")

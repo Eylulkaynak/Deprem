@@ -19,9 +19,25 @@ namespace YanYana.Editor
     public static partial class YanYanaAdventureBuilder
     {
         const string QuakeGraphPrefix = "Deprem etkileşimi · ";
+        public static void KeepSiblingHandsTouchable()
+        {
+            var machine = QuakeAll<ScriptMachine>().Single(m => m.graph?.title == QuakeGraphPrefix + "bedenler, kadraj ve sarsıntı");
+            var g = new YanYanaGraphAuthor(machine);
+            if (g.Graph.variables.IsDefined("SiblingHandPicking")) return;
+            var actors = new[] { "Ada", "Efe" }.SelectMany(who => QuakeFind(who).GetComponents<Collider>()).ToArray();
+            var outside = g.Binary<NotEqual>(g.Var("Workspace", machine.gameObject), "sibling");
+            foreach (var pick in g.Graph.units.OfType<SetMember>().Where(s => s.member.name == "enabled" &&
+                actors.Contains(YanYanaActivityPresentation.Constant(s.target) as Collider)).ToArray())
+                g.Replace(pick.input, g.Binary<And>(pick.input.connection.source, outside));
+            g.Graph.variables.Set("SiblingHandPicking", true);
+            g.Dirty();
+        }
+
         static T[] QuakeAll<T>() where T : UnityEngine.Object => UnityEngine.Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         static Transform QuakeFind(string name) => QuakeAll<Transform>().First(t => t.name == name);
         static CinemachineCamera quakeWide, quakeHands;
+        static readonly Vector3 CoverHandCameraPosition = new Vector3(-.48f, .58f, -2.5f);
+        static readonly Vector3 CoverHandCameraFocus = new Vector3(.4f, .42f, .74f);
         static Transform quakeCameraRig;
         static Material quakeCueMaterial;
         static readonly Dictionary<TMP_Text, TMP_Text> quakeLabels = new Dictionary<TMP_Text, TMP_Text>();
@@ -85,6 +101,8 @@ namespace YanYana.Editor
             main = new YanYanaGraphAuthor(flow, QuakeGraphPrefix + "korunma akışı");
             AuthorQuakeSpeech();
             AuthorQuakeState();
+            StageAdultClearOfFurniture(main,movers["Derya"],anchors["Anchor_Derya"].position);
+            YanYanaPreparationExit.StageQuakeEntry(main,who=>anchors["Anchor_Cover"+who].position);
             AuthorCrouchInput();
             AuthorQuakeHandInput(true);
             AuthorQuakeHandInput(false);
@@ -227,22 +245,8 @@ namespace YanYana.Editor
         {
             quakeCameraRig = Group("Deprem kamera taşıyıcısı", presentation.transform).transform;
             quakeWide = QuakeCamera("Deprem · oda içinden başlangıç", new Vector3(.7f, 3.1f, -3.65f), new Vector3(.7f, .6f, -1.15f), 70);
-            quakeHands = QuakeCamera("Deprem · eller ve masa ayağı", new Vector3(.45f, .83f, -2.5f), new Vector3(.4f, .46f, .74f), 50);
-            // Preparation/exit framing looks down onto the authored room rather than at an empty horizon.
-            var follow = exploreCamera.GetComponent<CinemachineFollow>(); follow.FollowOffset = new Vector3(-.7f, 4.2f, -3.3f);
-            follow.TrackerSettings.PositionDamping = new Vector3(.38f, .45f, .38f);
-            exploreCamera.transform.SetPositionAndRotation(exploreCamera.Follow.position + follow.FollowOffset, Quaternion.LookRotation(-follow.FollowOffset, Vector3.up));
-            var lens = exploreCamera.Lens; lens.FieldOfView = 48; exploreCamera.Lens = lens;
-            // The previous shake graph restores its cached offset every frame; update its baseline too.
-            foreach (var machine in flow.GetComponents<ScriptMachine>().Where(m => m.graph.title == "İsteğe bağlı düşük genlikli kamera sarsıntısı"))
-            {
-                foreach (var unit in machine.graph.units)
-                {
-                    foreach (string key in unit.defaultValues.Keys.ToArray()) if (unit.defaultValues[key] is Vector3 v && v.magnitude > 3f && v.y > 1f && v.z < -.5f) unit.defaultValues[key] = follow.FollowOffset;
-                    if (unit is Literal literal && literal.value is Vector3 offset && offset.magnitude > 3f && offset.y > 1f && offset.z < -.5f) literal.value = follow.FollowOffset;
-                }
-                EditorUtility.SetDirty(machine);
-            }
+            quakeHands = QuakeCamera("Deprem · eller ve masa ayağı", CoverHandCameraPosition, CoverHandCameraFocus, 50);
+            YanYanaImmersionPresentation.ApplyWalkingCamera(exploreCamera,flow);
         }
 
         static void AuthorQuakeScenery()
@@ -327,7 +331,7 @@ namespace YanYana.Editor
             p = main.Send(p, flow, "ShakeFurniture");
             var dust = QuakeFind("Sarsıntıda kısa stilize toz").GetComponent<ParticleSystem>(); p = main.Do(p, typeof(ParticleSystem), "Play", dust, NoArgs);
             p = main.Set(p, typeof(Light), "intensity", sun, .58f);
-            p = QuakeText(main, p, chapterText, "DEPREM ANI"); p = QuakeText(main, p, goalText, "Ada’yı alçalt · masanın altına gir"); p = QuakeText(main, p, gestureText, "Ada’yı tut · aşağı sürükle · alçakta bırak"); p = QuakeText(main, p, lineText, "Ada: Efe, yanımda kal. Birlikte çökelim!");
+            p = QuakeText(main, p, chapterText, "DEPREM ANI"); p = QuakeText(main, p, goalText, "Ada’yı alçalt · masanın altına gir"); p = QuakeText(main, p, gestureText, "Ada veya Efe’yi aşağı kaydır"); p = QuakeText(main, p, lineText, "Ada: Efe, yanımda kal. Birlikte çökelim!");
             p = QuakeShotReady(main, p); p = Released(main, p); main.SetVar(p, "Busy", false);
             var crouched = main.Event("QuakeCrouched", true); p = main.SetVar(crouched.trigger, "Busy", true);
             p = main.SetVar(p, "QCrouchTarget", 1f); p = main.SetVar(p, "QPressed", false); p = main.SetVar(p, "QNearTime", 0f);
@@ -399,17 +403,33 @@ namespace YanYana.Editor
 
         static void AuthorCrouchInput()
         {
-            var ada = cast["Ada"]; var g = new YanYanaGraphAuthor(ada, QuakeGraphPrefix + "parmağın kadar çök");
-            var down = g.Add(new OnPointerDown()); g.Bind(down.target, ada); var allowed = g.Branch(down.trigger, And(g, QuakeInput(g, 1), Is(g, g.Var("QPressed", flow), false)));
+            foreach (string who in new[] { "Ada", "Efe" })
+                AuthorChildCrouchInput(cast[who]);
+        }
+
+        static ValueOutput CrouchSwipe(YanYanaGraphAuthor g, ValueOutput pointer)
+        {
+            var start = g.Get(typeof(Vector2), "y", g.Get(typeof(PointerEventData), "pressPosition", pointer));
+            var end = g.Get(typeof(Vector2), "y", g.Get(typeof(PointerEventData), "position", pointer));
+            var distance = g.Binary<ScalarSubtract>(start, end);
+            return g.Call(typeof(Mathf), "Clamp01", null, OneFloat,
+                g.Binary<ScalarDivide>(distance, g.Binary<ScalarMultiply>(g.Get(typeof(Screen), "height"), .17f))).result;
+        }
+
+        static void AuthorChildCrouchInput(GameObject child)
+        {
+            var g = new YanYanaGraphAuthor(child, QuakeGraphPrefix + "parmağın kadar çök");
+            var down = g.Add(new OnPointerDown()); g.Bind(down.target, child); var allowed = g.Branch(down.trigger, And(g, QuakeInput(g, 1), Is(g, g.Var("QPressed", flow), false)));
             var p = g.SetVar(allowed.ifTrue, "QPressed", true, flow); p = g.SetVar(p, "QNearTime", 0f, flow); p = g.SetVar(p, "QPointer", g.Get(typeof(PointerEventData), "pointerId", down.data), flow); g.SetVar(p, "QScreen", g.Get(typeof(PointerEventData), "position", down.data), flow);
-            var drag = g.Add(new OnDrag()); g.Bind(drag.target, ada); allowed = g.Branch(drag.trigger, And(g, QuakeInput(g, 1), And(g, g.Var("QPressed", flow), QuakeOwns(g, drag.data))));
-            var distance = g.Binary<ScalarSubtract>(g.Get(typeof(Vector2), "y", g.Get(typeof(PointerEventData), "pressPosition", drag.data)), g.Get(typeof(Vector2), "y", g.Get(typeof(PointerEventData), "position", drag.data)));
-            var progress = g.Call(typeof(Mathf), "Clamp01", null, OneFloat, g.Binary<ScalarDivide>(distance, g.Binary<ScalarMultiply>(g.Get(typeof(Screen), "height"), .17f))).result;
+            var drag = g.Add(new OnDrag()); g.Bind(drag.target, child); allowed = g.Branch(drag.trigger, And(g, QuakeInput(g, 1), And(g, g.Var("QPressed", flow), QuakeOwns(g, drag.data))));
+            var progress = CrouchSwipe(g, drag.data);
             p = g.SetVar(allowed.ifTrue, "QCrouchTarget", progress, flow); g.SetVar(p, "QScreen", g.Get(typeof(PointerEventData), "position", drag.data), flow);
-            var drop = g.Add(new OnEndDrag()); g.Bind(drop.target, ada); allowed = g.Branch(drop.trigger, And(g, QuakeInput(g, 1), And(g, g.Var("QPressed", flow), QuakeOwns(g, drop.data))));
-            var fit = g.Branch(allowed.ifTrue, And(g, g.Binary<GreaterOrEqual>(g.Var("QCrouch", flow), .97f), g.Binary<GreaterOrEqual>(g.Var("QNearTime", flow), .42f)));
-            g.Send(fit.ifTrue, flow, "QuakeCrouched"); p = g.SetVar(fit.ifFalse, "QPressed", false, flow); p = g.SetVar(p, "QCrouchTarget", 0f, flow); QuakeText(g, p, gestureText, "Aşağı sürükle · çökmüşken kısa süre tut · bırak");
-            var up = g.Add(new OnPointerUp()); g.Bind(up.target, ada); var tapped = g.Branch(up.trigger, And(g, QuakeOwns(g, up.data), Is(g, g.Get(typeof(PointerEventData), "dragging", up.data), false))); p = g.SetVar(tapped.ifTrue, "QPressed", false, flow); g.SetVar(p, "QCrouchTarget", 0f, flow);
+            var drop = g.Add(new OnEndDrag()); g.Bind(drop.target, child); allowed = g.Branch(drop.trigger, And(g, QuakeInput(g, 1), And(g, g.Var("QPressed", flow), QuakeOwns(g, drop.data))));
+            // A quick swipe can finish before the rendered pose catches up with the finger.
+            var fit = g.Branch(allowed.ifTrue, g.Binary<GreaterOrEqual>(CrouchSwipe(g, drop.data), .65f));
+            g.Send(fit.ifTrue, flow, "QuakeCrouched");
+            p = g.SetVar(fit.ifFalse, "QPressed", false, flow); g.SetVar(p, "QCrouchTarget", 0f, flow);
+            var up = g.Add(new OnPointerUp()); g.Bind(up.target, child); var tapped = g.Branch(up.trigger, And(g, QuakeOwns(g, up.data), Is(g, g.Get(typeof(PointerEventData), "dragging", up.data), false))); p = g.SetVar(tapped.ifTrue, "QPressed", false, flow); g.SetVar(p, "QCrouchTarget", 0f, flow);
             g.Dirty();
         }
 
@@ -473,6 +493,12 @@ namespace YanYana.Editor
             g.Dirty();
         }
 
+        static ValueOutput ShelterTravel(YanYanaGraphAuthor g, ValueOutput crouch)
+        {
+            // Lower heads clear of the tabletop before bringing either child under it.
+            return g.Call(typeof(Mathf), "InverseLerp", null, new[] { typeof(float), typeof(float), typeof(float) }, .6f, 1f, crouch).result;
+        }
+
         static void AuthorQuakeMotionAndAtmosphere()
         {
             var g = new YanYanaGraphAuthor(flow, QuakeGraphPrefix + "bedenler, kadraj ve sarsıntı");
@@ -480,7 +506,7 @@ namespace YanYana.Editor
             var dt = QuakeDelta(g); var crouchSpeed = g.Add(new SelectUnit()); g.Bind(crouchSpeed.condition, g.Var("QCompleting", flow)); g.Bind(crouchSpeed.ifTrue, .9f); g.Bind(crouchSpeed.ifFalse, 2.2f);
             var p = g.SetVar(moving.ifTrue, "QCrouch", g.Call(typeof(Mathf), "MoveTowards", null, new[] { typeof(float), typeof(float), typeof(float) }, g.Var("QCrouch", flow), g.Var("QCrouchTarget", flow), g.Binary<ScalarMultiply>(dt, crouchSpeed.selection)).result, flow);
             var lowered = g.Call(typeof(Mathf), "SmoothStep", null, new[] { typeof(float), typeof(float), typeof(float) }, 0f, 1f, g.Var("QCrouch", flow)).result;
-            var shelter = g.Call(typeof(Mathf), "Min", null, new[] { typeof(float), typeof(float) }, 1f, g.Binary<ScalarMultiply>(lowered, 1.35f)).result;
+            var shelter = ShelterTravel(g, lowered);
             p = g.SetVar(p, "QExitProgress", g.Call(typeof(Mathf), "MoveTowards", null, new[] { typeof(float), typeof(float), typeof(float) }, g.Var("QExitProgress", flow), g.Call(typeof(Convert), "ToSingle", null, OneBool, g.Var("QMovingOut", flow)).result, g.Binary<ScalarMultiply>(dt, .85f)).result, flow);
             foreach (string who in new[] { "Ada", "Efe" })
             {
@@ -537,7 +563,7 @@ namespace YanYana.Editor
             var supportDone = g.Add(new SelectUnit()); g.Bind(supportDone.condition, Is(g, g.Var("SiblingChecked", flow), 1));
             g.Bind(supportDone.ifTrue, "Efe: Birlikteyiz. Çıkış yoluna beraber bakalım."); g.Bind(supportDone.ifFalse, supportTalk.selection);
             g.Set(supportText, typeof(TMP_Text), "text", quakeLabels[lineText], supportDone.selection);
-            var texts = new[] { "Ada’yı tut · aşağı sürükle · alçakta bırak", "Elini başındaki halkaya sürükle · orada tut", "Diğer eli masa ayağına taşı · parmağını bırakma", "Parmağını bırakma · sarsıntı bitene kadar tutun" };
+            var texts = new[] { "Ada veya Efe’yi aşağı kaydır", "Elini başındaki halkaya sürükle · orada tut", "Diğer eli masa ayağına taşı · parmağını bırakma", "Parmağını bırakma · sarsıntı bitene kadar tutun" };
             for (int i = 0; i < 4; i++) QuakeText(g, stages.branches[i].Value, gestureText, texts[i]);
             // Hide only the old source label objects while these quake labels are shown.
             // Their generated icons/captions are children and therefore hide with them.
@@ -552,7 +578,11 @@ namespace YanYana.Editor
             // The standing capsule must not sit in front of the child's crouched hand targets.
             // Restore actor hit volumes immediately after the quake for sibling/exit interaction.
             foreach (string who in new[] { "Ada", "Efe" }) foreach (var collider in cast[who].GetComponents<Collider>())
-                p = g.Set(p, typeof(Collider), "enabled", collider, Is(g, And(g, quake, g.Binary<GreaterOrEqual>(g.Var("CoverStage", flow), 2)), false));
+            {
+                var picking=Is(g, And(g, quake, g.Binary<GreaterOrEqual>(g.Var("CoverStage", flow), 2)), false);
+                if(who=="Ada")picking=And(g,picking,Or(g,g.Binary<NotEqual>(g.Var("IntroStage",flow),2),Or(g,g.Binary<NotEqual>(g.Var("IntroDone",flow),0),g.Binary<NotEqual>(g.Var("Phase",flow),0))));
+                p = g.Set(p, typeof(Collider), "enabled", collider, And(g, picking, g.Binary<NotEqual>(g.Var("Workspace", flow), "sibling")));
+            }
             var aspect = g.Call(typeof(Mathf), "Max", null, new[] { typeof(float), typeof(float) }, 1f, g.Binary<ScalarMultiply>(g.Binary<ScalarDivide>(g.Get(typeof(Screen), "height"), g.Get(typeof(Screen), "width")), 9f / 16f)).result;
             foreach (var view in new[] { quakeWide, quakeHands })
             {

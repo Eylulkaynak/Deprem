@@ -1,13 +1,15 @@
-# Gündelik başlangıç: Efe'nin oyun kutusu
+# Efe’nin oyuncak çantası (arşiv)
 
-Yeni oyunda Ada önce Efe'nin yanına yürür. Efe, hafif oyun kutusunun oyun yerine getirilmesini ister. Oyuncu kutuyu alçak raftan kendine çekerek alır; kutuyla yürürken dar aralığa takılabilir, kutuyu çevirebilir veya geniş taraftan dolaşabilir. Oyun yerinde geniş yönde hizalayıp bırakır. Sonra serbest deprem hazırlığı açılır. Hazırlık bittiğinde aynı kitin köprü parçaları Efe'nin oyununda kullanılır.
+Güncel macerada **Başla** aile hazırlığını açar. Eski bir kayıt oyuncak çantasının başında veya masada bırakılmışsa hazırlık odasında devam eder. Aşağıdaki tasarım, eski taşıma prototipini ve karakterlerin el temasını incelemek için saklanmıştır.
+
+Ada, Efe’nin yanına yürür ve oyuncak çantasını sehpada bulur. Oyuncu çantayı sapından kendine çeker. Minderlerin arasında çantayı yan çevirebilir veya geniş taraftan dolaşabilir. Ada çantayı oyun masasındaki ağaç işaretine bırakınca ev hazırlığı açılır. Çantadaki tahta parçaları daha sonra Efe’nin köprü oyununda kullanılır.
 
 Bu başlangıç aile planını kendiliğinden öğrenilmiş saymaz. Seçimler sonraki hazırlıkları tamamlamaz. Önceki macera sürümünün kaydında intro anahtarları yoksa var olan ilerleme korunarak bu giriş atlanır; Yeni Oyun girişi baştan oynatır.
 
 - Sahne dışında runtime C# yazılmaz: native Visual Scripting, mevcut hareket bileşenleri, NavMeshObstacle ve fizik sorguları kullanılır.
-- Kutu yaklaşık 72 × 20 cm hafif oyuncak tepsisidir. Taşıma halkaları iki yönde tutuşa uygundur. Kaynak raf ve minderler de yeni Blender üretimidir.
-- Minder aralığı gövdeye yeterli, geniş kutuya yetersizdir. Öngörülü hacim kontrolü karakteri çarpmadan durdurur; başka yöne yürümek veya döndürmek serbesttir. Işınlanma ve görünmez süre kilidi kullanılmaz.
-- Kaynak konum: (-2.5, .64, -2.9). Dar geçiş x=-.1, z=-2.72 civarı. Masadaki kutu merkezi x=1.88, z=-3.2; y gerçek masa yüzeyi ve kutu tabanından hesaplanır (yaklaşık .721 m). Yürünebilir yaklaşma (1.4, 0, -3.2). Bırakma kamerasında kutu masa kenarının üzerine kaldırılır. Depremdeki korunma yaklaşımı açık kalır.
+- Çanta yaklaşık 55 cm genişliğinde ve 24 cm derinliğinde. Yuvarlatılmış kanvas gövdesi, dikili ön cebi, üst fermuarı ve iki dokuma sapı var. Ön cepteki ağaç arması masadaki işaretle eşleşir.
+- Ada’nın elleri yürürken ve çantayı döndürürken kendi sapını tutar. İki minder arasında 46 cm boşluk vardır. Oyuncu geniş yüzle takıldığında çantayı yan çevirebilir.
+- Başlangıçtaki sehpa çantanın tabanına temas eder. Masaya yürünebilir yaklaşma noktası (1.4, 0, -3.2). Bırakma yüksekliği masa yüzeyi ve modelin tabanından hesaplanır.
 - İlk sefer için içerik hedefi 1–2 dakikadır; gerçek çocuk süresi ayrıca ölçülmelidir. Otomatik çözüm süre kanıtı değildir.
 - Kalıcı durum: IntroDone, IntroStage, IntroOrientation, IntroRoute, IntroCourseCleared, IntroEfeWaiting. Yarım alma/bırakma güvenli küçük eylemin başına döner.
 

@@ -2,21 +2,21 @@
 
 Başlangıç sahnesi: `Assets/LearningApp/Scenes/Deprem_App.unity`.
 
-Uygulama artık Unity UI Toolkit ve C# ile çalışır. Açılışta eğitim yolu görünür; Oyunlar sekmesinden hem yerel kısa oyunlara hem de mevcut 3D sahnelere geçilir. Dersler ve tek oyunculu oyunlar internet bağlantısı gerektirmez. Arkadaşlar, çevrimiçi yarışlar ve sıralama ortak sunucuya bağlanır; WebView veya tarayıcı kullanılmaz.
+Uygulama Unity UI Toolkit ve C# ile çalışır. Açılışta eğitim yolu görünür. Oyunlar sekmesinden kısa oyunlara ve mevcut 3D sahnelere geçilir. Dersler, tek oyunculu oyunlar ve cihaz içi arkadaş hedefleri çevrimdışı çalışır. İki kişilik canlı yarışlar ve sunucu sıralaması için internet bağlantısı gerekir.
 
 ## Kullanım
 
 1. Unity 6000.0.58f2 ile projeyi aç.
 2. `Tools > Deprem App > Open Native App` menüsünü seç ve Play'e bas.
 3. Eğitim yolundan ders aç; üstteki Çocuk/Yetişkin düğmesiyle modu değiştir.
-4. Oyunlar içinden Yan Yana, Deprem Hikâyesi veya 3D Pratik Alanı'nı aç.
+4. Oyunlar içinden Yan Yana, Acil Rota veya Yardım Masası'nı aç.
 5. 3D sahnenin sağ altındaki **Eğitime dön** düğmesi uygulamaya geri getirir.
 
 `Deprem_App` Build Settings'te ilk sahnedir. Mevcut hikâye ve mini oyun sahneleri korunmuştur; `YanYana_Adventure` da listeye eklenmiştir.
 
 ## Aktarılan içerik ve davranış
 
-- Kaynak uygulamadaki 21 çocuk eğitim ünitesi ve 28 yetişkin ders/test kartı.
+- 63 çocuk dersi ve 28 yetişkin ders/test kartı. Çocuk yolundaki ilk 21 dersten sonra 42 senaryo dersi açılır.
 - Bilgi kartı, doğru/yanlış geri bildirimi, üç can, tekrar deneme, sıralı ünite açma ve dersin kaldığı adımdan devam etmesi.
 - Çantayı Hazırla, Eşyaları Ayır, Eşleri Bul, Doğru Davranışı Seç, Tehlikeleri Bul, Çanta Yakala, Doğru Sırala ve Sırayı Hatırla; iki yaş modunun içeriği.
 - Çanta hazırlama ve ayırmada dokunma veya sürükleme; eşleştirme ve sıralamada sırayla dokunma; hafıza oyununda animasyonlu gösterim; yakalama oyununda parmakla hareket eden çanta.
@@ -25,7 +25,9 @@ Uygulama artık Unity UI Toolkit ve C# ile çalışır. Açılışta eğitim yol
 - Müzik, efekt ve ses seviyesi ayarları; Türkçe font; dikey ekran ve güvenli alan düzeni.
 - Türkçe kadın sesiyle çevrimdışı anlatım: çocuk dersleri, sorular, geri bildirimler ve oyun yönergeleri; yetişkin dersleri ve rehber kartlarında isteğe bağlı dinleme. Profil başına aç/kapat, otomatik okuma ve anlatıcı ses düzeyi. Ayrıntılar: `Learning_App_Narration.md`.
 
-Bu, kaynak uygulamanın içeriklerini kullanan **yerel yeniden uygulamadır**. Phaser'ın piksel düzeni ve bütün geçiş animasyonları bire bir kopyalanmamıştır. Dersler ve tek oyunculu oyunlar çevrimdışı çalışır; Arkadaşlar, çevrimiçi yarışlar ve sıralama ortak bir sunucuya bağlanır. Aile profilleri Arkadaşlar içindeki ayrı düğmeden seçilir. Capacitor'ın işletim sistemi bildirim zamanlayıcısı taşınmamıştır; günlük seri uygulama içinde çalışır. Eski tarayıcı/Capacitor localStorage kayıtları Unity'ye otomatik aktarılmaz.
+Ana uygulama, Phaser kaynağının ders ve oyunlarını Unity'de çalıştırır. Çocuk eğitiminde ders listesi ve 21 duraklı harita arasında geçiş yapılabilir. Sekiz kısa oyun her yaş modu için sırayla açılır. Sonuç ekranı tur puanını, süreyi, bonusları ve kazanılan rozetleri gösterir. Dersler, cihaz sıralaması ve cihaz içi meydan okumalar çevrimdışı çalışır. Canlı yarışlar, veli bağlantısı ve sunucu sıralaması kendi çevrimiçi servislerini kullanır. Ayarlarda Android ve iOS için günlük yerel hatırlatma açılabilir. Önceki Unity kayıtları aynı dosyadan okunur. Orijinal Capacitor ve Unity uygulamalarının paket kimlikleri ve kayıt alanları ayrıdır.
+
+Kaynak ekranlarıyla karşılaştırma ve doğrulama kapsamı [Ana uygulama karşılaştırması](Learning_App_Source_Parity.md) belgesindedir.
 
 ## Kayıt ve 3D oyunlar
 

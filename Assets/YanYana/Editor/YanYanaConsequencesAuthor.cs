@@ -168,7 +168,7 @@ namespace YanYana.Editor
             foreach (var collider in world.GetComponentsInChildren<BoxCollider>())
             {
                 if (!collider.name.Contains("zemin") && !collider.name.Contains("zemini") && !collider.name.Contains("açık yol")) continue;
-                var g = new YanYanaGraphAuthor(collider.gameObject, "Zemine dokunarak yürüme"); var click = g.Add(new OnPointerClick()); g.Bind(click.target, collider.gameObject);
+                var g = new YanYanaGraphAuthor(collider.gameObject, "Zemine dokunarak yürüme"); var click = YanYanaTapNavigationAuthoring.FloorPress(g);
                 var allowed = g.Branch(click.trigger, And(g, Available(g), Is(g, g.Var("ActiveGesture", flow), "approach")));
                 var hit = g.Get(typeof(PointerEventData), "pointerCurrentRaycast", click.data); var point = g.Get(typeof(RaycastResult), "worldPosition", hit);
                 g.Do(allowed.ifTrue, typeof(StoryPlayerMovement), "TrySetDestination", g.Var("ActiveMover", flow), new[] { typeof(Vector3) }, point); g.Dirty();

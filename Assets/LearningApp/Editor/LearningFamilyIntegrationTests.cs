@@ -77,15 +77,21 @@ namespace Deprem.Learning.Tests
                 string email = Environment.GetEnvironmentVariable("DEPREM_TEST_PARENT");
                 string password = Environment.GetEnvironmentVariable("DEPREM_TEST_PASSWORD");
                 App.ShowTab("family"); Press("OpenParentPanel"); Press("ParentToggleRegister");
-                UI.Q<TextField>("VerificationEmail").value = email;
-                Press("SendVerificationEmail");
-                Assert.That(UI.Q<Label>("VerificationError").text, Does.Contain("ülkeyi"));
-                UI.Q<DropdownField>("VerificationCountry").index = 2;
-                Press("SendVerificationEmail");
-                yield return WaitFor(() => UI.Q<Button>("VerificationSignIn") != null && !App.FamilyService.Busy,
-                    "Parent e-mail request did not reach the local test mailbox");
-                Press("VerificationSignIn");
-                Assert.That(UI.Q<TextField>("ParentPassword"), Is.Not.Null);
+                string mailbox = Environment.GetEnvironmentVariable("DEPREM_TEST_MAILBOX");
+                Assert.That(UI.Q<TextField>("ParentPassword").isPasswordField, Is.True);
+                UI.Q<TextField>("ParentName").value = "Derya";
+                UI.Q<TextField>("ParentEmail").value = email;
+                UI.Q<TextField>("ParentPassword").value = password;
+                Press("ParentRegister");
+                yield return WaitFor(() => !App.FamilyService.Busy && UI.Q<Button>("ApproveProgress") != null, "Direct registration failed");
+                Assert.That(App.FamilyService.Permissions, Is.Empty);
+                Press("ApproveProgress"); Press("SendConsentCode");
+                yield return WaitFor(() => !App.FamilyService.Busy && File.Exists(Path.Combine(mailbox, "progress")), "Progress code was not delivered");
+                UI.Q<TextField>("ConsentEmailCode").value = File.ReadAllText(Path.Combine(mailbox, "progress"));
+                Press("ConfirmFeatureConsent");
+                yield return WaitFor(() => !App.FamilyService.Busy && UI.Q<Label>("ParentApprovalCode") != null, "Progress approval failed");
+                string grantCode = UI.Q<Label>("ParentApprovalCode").text;
+                Press("Kapat"); Press("ParentLogout");
                 App.ActiveProfile.name = "Ada";
                 App.ActiveProfile.CompleteCourse("child-0", DateTime.Now);
                 App.ActiveProfile.CompleteGame("child:bag-packing", 3, 900, DateTime.Now);
@@ -100,39 +106,23 @@ namespace Deprem.Learning.Tests
                 parentPhone = new GameObject("Family verification parent phone");
                 var parentService = parentPhone.AddComponent<LearningFamilyService>();
                 parentService.Initialize(new LearningProgress(Path.Combine(temporary, "parent.json")), App.Catalog);
-                bool completed = false; string error = null; FamilyPairCode permission = null;
+                bool completed = false; string error = null;
                 parentService.SignIn(email, password, message => { error = message; completed = true; });
                 yield return WaitFor(() => completed && !parentService.Busy, "Parent login timed out");
-                Assert.That(parentService.ParentVerified, Is.True, error);
-                parentService.IssueApproval("progress", (grant, message) => { permission = grant; error = message; });
-                yield return WaitFor(() => !parentService.Busy, "Parent approval timed out");
-                Assert.That(permission, Is.Not.Null, error);
+                Assert.That(parentService.ParentSignedIn, Is.True, error);
                 Assert.That(UI.Q<TextField>("ProgressApprovalCode"), Is.Not.Null, "Child screen before redeem: " +
                     string.Join(", ", UI.Query<Button>().ToList().Select(b => b.name)));
-                UI.Q<TextField>("ProgressApprovalCode").value = permission.code; Press("AuthorizeProgress");
-                yield return WaitFor(() => !App.FamilyService.Busy && (UI.Q<Button>("ChildCreateCode") != null ||
-                    !string.IsNullOrEmpty(UI.Q<Label>("ChildConnectionError")?.text)), "Progress approval did not update the child screen");
-                Assert.That(UI.Q<Button>("ChildCreateCode"), Is.Not.Null, UI.Q<Label>("ChildConnectionError")?.text);
-                Press("ChildCreateCode");
-                yield return WaitFor(() => !App.FamilyService.Busy, "Child code creation timed out");
-                Assert.That(UI.Q<Label>("ChildPairCode"), Is.Not.Null, UI.Q<Label>("ChildConnectionError")?.text);
-                string code = UI.Q<Label>("ChildPairCode").text.Replace(" ", "");
-                Assert.That(code.Length, Is.EqualTo(8));
+                UI.Q<TextField>("ProgressApprovalCode").value = grantCode; Press("AuthorizeProgress");
+                yield return WaitFor(() => !App.FamilyService.Busy && UI.Q("LinkedGuardians") != null, "Progress sharing did not activate");
+                Assert.That(UI.Q<Button>("ChildCreateCode"), Is.Null);
                 yield return new WaitForSecondsRealtime(.3f); Layout("child connection"); Capture("child-connection");
-                yield return new WaitForSecondsRealtime(.2f);
-
                 completed = false;
-                parentService.LinkChild(code, message => { error = message; completed = true; });
-                yield return WaitFor(() => completed && !parentService.Busy, "Two phones did not link");
+                parentService.RefreshChildren(message => { error = message; completed = true; });
+                yield return WaitFor(() => completed && !parentService.Busy, "Parent could not read progress");
                 Assert.That(error, Is.Null); Assert.That(parentService.Children.Length, Is.EqualTo(1));
                 string childId = parentService.Children[0].id;
                 Assert.That(parentService.Children[0].progress.xp, Is.EqualTo(50));
                 Assert.That(JsonUtility.ToJson(parentService.Children[0]), Does.Not.Contain("PRIVATE-TEST-ADDRESS").And.Not.Contain("private-answer"));
-                completed = false;
-                parentService.LinkChild(code, message => { error = message; completed = true; });
-                yield return WaitFor(() => completed && !parentService.Busy, "Reused code request timed out");
-                Assert.That(error, Is.Not.Null, "A consumed code must not be reusable");
-
                 App.ActiveProfile.adult = true; App.ShowTab("profile"); Press("Veli bağlantısı");
                 UI.Q<TextField>("ParentEmail").value = email; UI.Q<TextField>("ParentPassword").value = password;
                 Press("ParentSubmit"); yield return WaitFor(() => !App.FamilyService.Busy, "Parent UI login timed out");
@@ -207,20 +197,23 @@ namespace Deprem.Learning.Tests
                 UI.Q<TextField>("ParentEmail").value = email; UI.Q<TextField>("ParentPassword").value = password;
                 Press("ParentSubmit");
                 yield return WaitFor(() => !App.FamilyService.Busy && UI.Q<Button>("ApproveRace") != null, "Guardian dashboard did not open");
-                Press("ApproveRace"); Press("İzin ver");
+                Press("ApproveRace"); Press("SendConsentCode");
+                yield return WaitFor(() => !App.FamilyService.Busy && File.Exists(Path.Combine(mailbox, "race")), "Race code was not delivered");
+                UI.Q<TextField>("ConsentEmailCode").value = File.ReadAllText(Path.Combine(mailbox, "race"));
+                Press("ConfirmFeatureConsent");
                 yield return WaitFor(() => UI.Q<Button>("ApplyApprovalHere") != null && !App.FamilyService.Busy, "Race approval did not appear");
                 Press("ApplyApprovalHere");
                 yield return WaitFor(() => client.Connected && !client.Busy, "Approved racer did not connect");
-                Assert.That(client.State.me.name, Does.StartWith("Oyuncu "));
+                Assert.That(client.State.me.name, Is.EqualTo("Sen"));
                 App.ShowTab("profile"); Press("Ses ve profil ayarları"); Press("DeleteRaceAccount"); Press("Yarış hesabımı sil");
                 yield return WaitFor(() => !client.HasSavedAccount && !client.Busy, "Race deletion did not complete");
                 Assert.That(App.ActiveProfile.TotalStars, Is.EqualTo(3));
                 Press("Tamam"); Press("PrivacyPolicy");
-                Assert.That(UI.Q<ScrollView>("Body").Query<Label>().ToList().Any(l => l.text.Contains("Kids Web Services")), Is.True);
+                Assert.That(UI.Q<ScrollView>("Body").Query<Label>().ToList().Any(l => l.text.Contains("e-posta")), Is.True);
                 File.WriteAllText(ReportDirectory + "/runtime-verification.txt",
-                    "Unity requested a verification email for Cyprus and then signed in. A local simulated KWS mailbox supplied the signed browser return and submitted the guardian's password through the normal activation form. No external mail was sent.\n" +
+                    "Direct registration and both guardian approvals completed through the Unity UI using an isolated test mailbox.\n" +
                     "Two independent Unity clients shared learning progress, revoked sharing, retained local progress offline and queued an offline stop.\n" +
-                    "The Friends screen waited for race permission. The approved player received a generated alias and deleted the account through Profile settings. Local stars were preserved.\n" +
+                    "The Friends screen waited for race permission. The approved player connected to its private race account and deleted the account through Profile settings. Local stars were preserved.\n" +
                     "Portrait layouts checked at 1080x1920, 750x1334 and 1080x2340.\n");
             }
             finally

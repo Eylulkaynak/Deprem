@@ -3,11 +3,25 @@ using UnityEngine;
 using System.Linq;
 using UnityEngine.Playables;
 using Unity.VisualScripting;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 
 namespace YanYana.Editor
 {
     public static partial class YanYanaAdventureBuilder
     {
+        [MenuItem("Tools/Yan Yana/Navigation/Refresh Pause Bindings And Save")]
+        public static void RefreshPresentationPauseAndSave()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlaying || scene.path != ScenePath)
+                throw new System.InvalidOperationException("Open YanYana_Adventure in Edit mode first.");
+            RefreshPresentationPause();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene)) throw new System.InvalidOperationException("Adventure scene save failed.");
+        }
+
         public static void RefreshPresentationPause()
         {
             flow=UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects().First(x=>x.name.StartsWith("01 Akış"));

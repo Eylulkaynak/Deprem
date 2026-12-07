@@ -16,7 +16,7 @@ using Object = UnityEngine.Object;
 [InitializeOnLoad]
 public static class FiretruckRunnerQA
 {
-    private const string Out = "ClientExports/InfiniteRunner";
+    private static string Out => Environment.GetEnvironmentVariable("DEPREM_RUNNER_QA_OUTPUT") ?? "ClientExports/InfiniteRunner";
     private const string Key = "Deprem.FiretruckRunner.Garage.v2";
     private const string Pending = "RunnerQA.Active";
     private static readonly BindingFlags Flags = BindingFlags.NonPublic | BindingFlags.Instance;
@@ -52,6 +52,8 @@ public static class FiretruckRunnerQA
             else PlayerPrefs.DeleteKey(Key);
             PlayerPrefs.Save();SessionState.SetBool(Pending,false);
             File.AppendAllText(Out+"/acceptance.txt","\nPlayer garage save restored after Play mode.\n");
+            if (Application.isBatchMode)
+                EditorApplication.Exit(File.ReadLines(Out+"/acceptance.txt").Any(line => line.StartsWith("FAIL:")) ? 1 : 0);
         }
     }
     private static void Tick()
@@ -77,9 +79,16 @@ public static class FiretruckRunnerQA
         Need(m!=null,"Scene contains existing runner manager",r);
         // Keep test runs out of the shared minigame profile.
         m.resultReporter=null;
-        Need(!m.guidePanel.activeSelf,"Garage has no unsolicited guide speech",r);
+        var garageGuide = m.garagePanel.transform.Find("SafeArea/GarageCard/ApoGuide");
+        Need(garageGuide != null && garageGuide.gameObject.activeInHierarchy &&
+            garageGuide.Find("GuideMessage").GetComponent<TMP_Text>().text.Contains("kaydır"), "Garage teaches the steering gesture",r);
+        Need(new[] {m.redBeacon, m.blueBeacon}.All(light => light != null && light.GetComponent<Renderer>() == null
+            && light.GetComponent<MeshFilter>() == null && light.GetComponent<Collider>() == null),"Both roof lamps are light sources without bead geometry",r);
+        Need(m.missionText.transform.IsChildOf(m.pausePanel.transform) && m.scoreText.transform.IsChildOf(m.pausePanel.transform),
+            "Score and mission details belong to the pause panel",r);
         Need(m.missionFill.sprite!=null,"Mission progress has an imported sprite",r);
-        Need(m.guidePanel.transform.Find("ApoName")==null,"Guide has no name or nickname label",r);
+        Need(m.guidePanel.transform.Find("GuideName").GetComponent<TMP_Text>().text == "Abdullah Hoca" &&
+            m.guidePanel.transform.Find("PortraitWindow/AbdullahHoca").GetComponent<Image>().sprite != null,"Driving guide has a named, imported Android portrait",r);
         Need(m.guidePanel.GetComponentInChildren<UnityEngine.UI.Mask>(true)!=null,"3D guide portrait is clipped to its frame",r);
         Need(m.shieldVisual.GetComponentsInChildren<LineRenderer>(true).Length==3&&m.turboVisual.GetComponentsInChildren<LineRenderer>(true).Length==2,"Shield and turbo use authored transparent ribbons",r);
         Capture("garage",1920,1080);
@@ -103,11 +112,33 @@ public static class FiretruckRunnerQA
         Need(m.Wallet==365,"Three upgrade purchases saved",r);
         string saved=PlayerPrefs.GetString(Key);
         Need(saved.Contains("\"shield\":1")&&saved.Contains("\"magnet\":1")&&saved.Contains("\"turbo\":1"),"Upgrade levels persisted to storage",r);
-        m.StartRun();Set(m,"state",FiretruckRunnerManager.RunState.Driving);m.countdownText.gameObject.SetActive(false);
+        m.StartRun();
+        Need(m.guidePanel.activeInHierarchy && m.guideText.text.Contains("kaydır"),"Guide visible during countdown",r);
+        Call(m,"SetState",FiretruckRunnerManager.RunState.Driving);
+        var blocked = m.sections[0].hazards[0];
+        var hazardBefore = blocked.root.position;
+        blocked.root.position = m.truck.position + new Vector3(0,0,12);
+        Call(m,"UpdateGuide");
+        Need(m.guideText.text == m.guideTips[0] && Mathf.Abs(m.guideArrow.rectTransform.localEulerAngles.z - 90) < 1,
+            "Blocked center prompts the open left lane",r);
+        blocked.root.position = hazardBefore;
         m.MoveRight();Call(m,"MoveTruck",1f);
         Need(Mathf.Abs(m.truck.position.x-3.1f)<.01f,"Right control reaches right lane",r);
         m.MoveLeft();m.MoveLeft();Call(m,"MoveTruck",1f);
         Need(Mathf.Abs(m.truck.position.x+3.1f)<.01f,"Left control reaches left lane",r);
+        foreach (int direction in new[] { 1, -1 })
+        {
+            Set(m,"lane",-direction);
+            Vector2 step = Vector2.right * direction * Mathf.Max(35f, Screen.width * .06f);
+            Call(m,"BeginSwipe",Vector2.zero);
+            Call(m,"TrackSwipe",step);
+            Need(Get<int>(m,"lane")==0,"First swipe crosses one lane, direction " + direction,r);
+            Call(m,"TrackSwipe",step*3); Call(m,"TrackSwipe",-step);
+            Need(Get<int>(m,"lane")==0,"Holding or reversing the same swipe cannot cross again",r);
+            Call(m,"BeginSwipe",Vector2.zero); Call(m,"TrackSwipe",step);
+            Need(Get<int>(m,"lane")==direction,"A fresh contact can take the next lane",r);
+        }
+        Set(m,"lane",-1);
         float clock=Get<float>(m,"clock");
         m.Pause();float before=m.Distance;
         Call(m,"Update");
@@ -154,20 +185,21 @@ public static class FiretruckRunnerQA
         m.Restart();Need(m.Health==3&&m.Distance==0&&m.CollectedCoinCount==0,"Retry resets gameplay state",r);
         Need(m.missionFill.fillAmount==0,"Retry resets mission progress display",r);
         Need(m.sections.All(s=>s.coins.All(c=>c.gameObject.activeSelf)),"Retry restores every collectible",r);
-        Set(m,"state",FiretruckRunnerManager.RunState.Driving);m.countdownText.gameObject.SetActive(false);
+        Call(m,"SetState",FiretruckRunnerManager.RunState.Driving);
         Set(m,"distance",220f);Set(m,"score",760);Set(m,"coinCount",24);
         Call(m,"MoveTrack",32f);Call(m,"UpdateChallenge");Call(m,"UpdateHud");
-        m.guidePanel.SetActive(false);
         Capture("gameplay",1920,1080);Capture("gameplay-portrait",1080,1920);
-        Call(m,"Say","Kalkan açık. Bir darbeyi karşılar.",2.5f);
-        Capture("apo-guide",1920,1080);Capture("guide-portrait",1080,1920);
         Call(m,"ApplyPower",FiretruckRunnerManager.PowerKind.Shield);
         Call(m,"ApplyPower",FiretruckRunnerManager.PowerKind.Turbo);
         Call(m,"AnimateScene",.016f);
         Capture("power-effects",1920,1080);Capture("power-effects-portrait",1080,1920);
         Set(m,"clock",Get<float>(m,"clock")+3f);Call(m,"Update");
-        Need(!m.guidePanel.activeSelf,"Contextual guide closes after its short duration",r);
-        m.Pause();Capture("pause",1920,1080);
+        Need(m.guidePanel.activeInHierarchy && m.guidePanel.transform.IsChildOf(m.drivingHud.transform),
+            "Abdullah Hoca stays on the driving HUD after pickups",r);
+        m.Pause();
+        Need(m.pausePanel.transform.Find("SafeArea/PauseOverlayCard/ApoGuide/PortraitWindow/AbdullahHoca").GetComponent<Image>().sprite != null && !m.drivingHud.activeInHierarchy,
+            "Pause shows Apo and clears the driving controls",r);
+        Capture("pause",1920,1080);Capture("pause-portrait",1080,1920);
         r.Add("QA completed; screenshots exported in "+Out);
     }
 
