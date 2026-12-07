@@ -191,12 +191,13 @@ namespace Deprem.Learning.Editor
                     PlayerSettings.Android.keyaliasName = uploadAlias;
                     PlayerSettings.Android.keyaliasPass = uploadAliasPassword;
                 }
-                PlayerSettings.Android.targetArchitectures = googlePlay ? AndroidArchitecture.ARM64 : AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
+                PlayerSettings.Android.targetArchitectures = googlePlay ? AndroidArchitecture.ARM64 :
+                    AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
                 PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)23;
                 PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
                 PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
-                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
+                PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { UnityEngine.Rendering.GraphicsDeviceType.Vulkan, UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3 });
                 var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                     scenes = scenes, locationPathName = output, target = BuildTarget.Android, options = BuildOptions.None
@@ -206,7 +207,7 @@ namespace Deprem.Learning.Editor
                 File.WriteAllText(Path.Combine(Path.GetDirectoryName(output), "android-build-info.txt"),
                     $"Result: {report.summary.result}\nTarget: Android {(googlePlay ? "AAB (Google Play internal)" : "APK")}\n" +
                     $"Package: {PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)}\nVersion: {PlayerSettings.bundleVersion} ({PlayerSettings.Android.bundleVersionCode})\n" +
-                    $"Architectures: {(googlePlay ? "ARM64" : "ARMv7, ARM64")}\nMinimum API: 23\nTarget API: {(int)PlayerSettings.Android.targetSdkVersion}\n" +
+                    $"Architectures: {PlayerSettings.Android.targetArchitectures}\nMinimum API: 23\nTarget API: {(int)PlayerSettings.Android.targetSdkVersion}\n" +
                     $"Signing: {(googlePlay ? "Upload key" : "Android debug key")}\nDevelopment build: false\n" +
                     $"Scenes: {scenes.Length}\nBytes: {new FileInfo(output).Length}\n\n" + string.Join("\n", scenes) + "\n");
                 Debug.Log($"[Deprem App] ANDROID BUILD SUCCEEDED: {output}; {scenes.Length} scenes.");

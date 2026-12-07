@@ -205,6 +205,7 @@ namespace YanYana.Editor
                 AssetDatabase.AddObjectToAsset(ink,data);
             }
             ink.SetFloat("_Width",3.8f);ink.SetFloat("_Crease",.76f);
+            pass.requirements=ScriptableRenderPassInput.Depth;
             pass.passMaterial=ink;pass.SetActive(true);
             EditorUtility.SetDirty(ink);EditorUtility.SetDirty(pass);data.SetDirty();EditorUtility.SetDirty(data);
             int Index(string name)

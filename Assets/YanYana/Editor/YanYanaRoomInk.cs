@@ -33,6 +33,7 @@ namespace YanYana.Editor
             var ink=AssetDatabase.LoadAssetAtPath<Material>(inkPath);
             if(!ink){ink=new Material(contour.passMaterial);AssetDatabase.CreateAsset(ink,inkPath);}
             ink.SetColor("_InkColor",new Color(.16f,.115f,.095f,.49f));ink.SetFloat("_Width",2.65f);ink.SetFloat("_Crease",.35f);
+            contour.requirements=ScriptableRenderPassInput.Depth;
             contour.passMaterial=ink;
             EditorUtility.SetDirty(ink);EditorUtility.SetDirty(contour);EditorUtility.SetDirty(render);
             int roomSlot=-1;

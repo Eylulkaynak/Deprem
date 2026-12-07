@@ -222,7 +222,8 @@ namespace YanYana.Editor
             {
                 var profile=volume.sharedProfile;if(!profile||!AssetDatabase.GetAssetPath(profile).StartsWith("Assets/YanYana/"))continue;
                 if(!profile.TryGet<Bloom>(out var bloom)){bloom=profile.Add<Bloom>(true);AssetDatabase.AddObjectToAsset(bloom,profile);}
-                bloom.threshold.Override(1.25f);bloom.intensity.Override(.12f);bloom.scatter.Override(.55f);EditorUtility.SetDirty(profile);
+                bloom.threshold.Override(1.25f);bloom.intensity.Override(.12f);bloom.scatter.Override(.55f);
+                bloom.downscale.Override(BloomDownscaleMode.Quarter);bloom.maxIterations.Override(3);EditorUtility.SetDirty(profile);
             }
         }
         static void AuthorFireContinuity()

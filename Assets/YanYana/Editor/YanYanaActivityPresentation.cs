@@ -112,7 +112,7 @@ namespace YanYana.Editor
             ink.SetFloat("_Crease", .90f);
             contour.passMaterial = ink;
             contour.fetchColorBuffer = false;
-            contour.requirements = ScriptableRenderPassInput.Depth | ScriptableRenderPassInput.Normal;
+            contour.requirements = ScriptableRenderPassInput.Depth;
             contour.SetActive(true);
             EditorUtility.SetDirty(ink);
             EditorUtility.SetDirty(contour);
