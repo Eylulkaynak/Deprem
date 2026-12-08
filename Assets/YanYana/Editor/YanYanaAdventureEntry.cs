@@ -108,6 +108,7 @@ namespace YanYana.Editor
 
         static void StyleSceneMenu(Transform menu)
         {
+            if (menu.Find("KKTC_YanYanaSubtitle") is Transform subtitle) subtitle.gameObject.SetActive(false);
             var art = menu.Find("Mahalle haritası · kapak") as RectTransform;
             if (!art)
             {

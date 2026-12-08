@@ -202,7 +202,7 @@ namespace YanYana.Editor
             }
             var label=find("Kalan odak").GetComponent<TMP_Text>();
             if(label)label.text="Rampa";
-            var chapters=new[]{("palet","İdil: Yükleme paleti tutuşmuş. Suyu paletin üzerinde tut."),("raf","İdil: Alevler rafın iki ucunda. Suyu bir uçtan diğerine gezdir."),("kor","İdil: Kasada köz kalmış. Sönünceye kadar suyu üzerinde tut.")};
+            var chapters=new[]{("palet","İdil: Yükleme paleti tutuşmuş. Suyu paletin üzerinde tut."),("raf","İdil: Rafın iki ucu da yanıyor. Suyu bir uçtan öbürüne doğru tut."),("kor","İdil: Kasada köz kalmış. Sönünceye kadar suyu üzerinde tut.")};
             foreach(var line in g.Graph.units.OfType<SetMember>())
             {
                 var previous=YanYanaActivityPresentation.Constant(line.input) as string;
@@ -237,15 +237,15 @@ namespace YanYana.Editor
         static void UpdateGraphConstants(GameObject[] roots,Dictionary<Vector3Int,Vector3> moved)
         {
             var strings=new Dictionary<string,string>{
-                {"İdil: Siz güvenli noktada kalın. Müdahaleyi ekibimiz yapacak.","İdil: Atölyenin yükleme avlusundan ihbar geldi. Siz Eren’le meydanda kalın. Ben araçtaki ekibe geçiyorum."},
+                {"İdil: Siz burada bekleyin. Ekibimle biz ilgileniriz.","İdil: Atölyenin yükleme avlusundan ihbar geldi. Siz Eren’le meydanda kalın. Ben araçtaki ekibe geçiyorum."},
                 {"İdil ile yeni konuma ilerle","İdil yükleme avlusunda konum alıyor"},
                 {"Soldaki yangın odaklarını kontrol et","Yanan paleti söndür"},{"Rampadaki paleti söndür","Yanan paleti söndür"},
                 {"Yeni konumdan kalan alevlere ulaş","Kereste rafını söndür"},{"Suyu rafın iki ucuna gezdir","Kereste rafını söndür"},
                 {"Arka bölümü son kez kontrol et","Son koru soğut"},{"Artık kasasındaki son koru soğut","Son koru soğut"},
                 {"Suyu alevin tabanına yönlendir","Basılı tut ve suyu yanan malzemenin üzerinde gezdir"},
-                {"İdil: Yeni konumdayız. Her odağı dikkatle kontrol edelim.","İdil: Avlu boşaltıldı. Hortum bende."},
-                {"İdil: Önce bağlantıyı oturtalım. Sonra vanayı çevirelim.","İdil: Aracın pompasındayız. Hortumu çıkışa tak, sonra vanayı çevir."},
-                {"İdil: Kontrol tamam. Yardım noktasına güvenli geçişi izleyin.","İdil: Avlu ekibimizin kontrolünde. Ada, meydandaki Bora sizi bekliyor."},
+                {"İdil: Geldik. Önce alevlerin nerede olduğuna bakalım.","İdil: Avlu boşaltıldı. Hortum bende."},
+                {"İdil: Önce hortumu bağlayalım. Sonra vanayı açarız.","İdil: Aracın pompasındayız. Hortumu çıkışa tak, sonra vanayı çevir."},
+                {"İdil: Buradaki işimiz tamam. Şu açık yoldan yardım noktasına gidebilirsiniz.","İdil: Avlu ekibimizin kontrolünde. Ada, meydandaki Bora sizi bekliyor."},
                 {"1/3 · ","Rampa · "},{"2/3 · ","Kereste · "},{"3/3 · ","Soğutma · "}
             };
             foreach(var machine in roots.SelectMany(r=>r.GetComponentsInChildren<ScriptMachine>(true)).Where(m=>m.graph!=null))

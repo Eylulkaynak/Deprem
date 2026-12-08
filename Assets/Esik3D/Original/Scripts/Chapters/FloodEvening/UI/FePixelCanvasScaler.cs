@@ -40,8 +40,9 @@ namespace AfetUyanisi.Chapters.FloodEvening
         {
             lastW = Screen.width;
             lastH = Screen.height;
-            Scale = Mathf.Max(1, Mathf.FloorToInt(Mathf.Min(lastW / reference.x, lastH / reference.y) + 0.001f));
-            scaler.scaleFactor = Scale;
+            float fit = Mathf.Min(lastW / reference.x, lastH / reference.y);
+            Scale = Mathf.Max(1, Mathf.FloorToInt(fit + 0.001f));
+            scaler.scaleFactor = Mathf.Min(Scale, Mathf.Max(0.01f, fit));
         }
     }
 }

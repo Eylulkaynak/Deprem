@@ -55,7 +55,7 @@ namespace YanYana.Editor
             roleText = Label("Ada", top.transform, Vector2.zero, new Vector2(0, .2f), new Vector2(14, 0), new Vector2(92, 3), 17, Ink, TextAlignmentOptions.Center);
             Button("Pause", "Dur", top.transform, new Vector2(1, 1), Vector2.one, new Vector2(-78, -79), new Vector2(-4, -5), Hex("#5C8580"));
             var dialog = Panel("Kısa konuşma", safeRect, Vector2.zero, new Vector2(1, 0), new Vector2(18, 22), new Vector2(-18, 146), Paper);
-            lineText = Label("Efe: Uçurtmamızın kuyruğu nerede?", dialog.transform, Vector2.zero, Vector2.one, new Vector2(22, 15), new Vector2(-22, -15), 26);
+            lineText = Label("Efe: Ada, uçurtmanın kuyruğunu gördün mü?", dialog.transform, Vector2.zero, Vector2.one, new Vector2(22, 15), new Vector2(-22, -15), 26);
             var instruction = Panel("Hareket ipucu", safeRect, Vector2.zero, new Vector2(1, 0), new Vector2(24, 154), new Vector2(-24, 204), new Color(.14f, .3f, .31f, .94f));
             gestureText = Label("Zemine dokun · birlikte yürü", instruction.transform, Vector2.zero, Vector2.one, new Vector2(10, 3), new Vector2(-10, -3), 21, Paper, TextAlignmentOptions.Center);
             hintPanel = Panel("İsteğe bağlı destek", safeRect, new Vector2(.08f, 0), new Vector2(.92f, 0), new Vector2(0, 306), new Vector2(0, 382), Hex("#E6AE5A")).gameObject;

@@ -705,8 +705,8 @@ namespace YanYana.Editor
                 }
                 foreach(var unit in existing.Graph.units.ToArray())
                 {
-                    const string old="Efe: Çevirerek deneyelim. Üst üste gelmesinler.";
-                    const string update="Efe: Odada topladıkların bu beze gelir.";
+                    const string old="Efe: Birini yana çevirsek ikisi de sığar, değil mi?";
+                    const string update="Efe: Bulduklarımızı şu bezin üstüne koyalım.";
                     if(unit is Literal literal && Equals(literal.value,old)) { literal.value=update; EditorUtility.SetDirty(machine); }
                     foreach(var key in unit.defaultValues.Keys.Where(k=>Equals(unit.defaultValues[k],old)).ToArray())
                     { unit.defaultValues[key]=update; EditorUtility.SetDirty(machine); }

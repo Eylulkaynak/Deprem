@@ -100,23 +100,23 @@ namespace YanYana.Editor
                 string hint;
                 switch(branch.Key)
                 {
-                    case "flashlight":hint="Efe: Pillerin artı uçlarını yuvadaki işaretlerle karşılaştıralım.";break;
-                    case "bag":hint="Ada: Eşyayı seçip çevirelim. Boş bölmelere yerleştirelim.";break;
-                    case "bagfit":hint="Derya: Fermuarın izini takip et. Askıları çizgili yere getir.";break;
-                    case "radio":hint="Efe: Düğmeyi yavaş döndür. Cızırtının azaldığı yeri bul.";break;
-                    case "map":hint="Emre: Aile taşını yan yana açık karelerden geçir.";break;
-                    case "bridge":hint="Efe: Tahtaları suyun iki kıyısı arasına yerleştirelim.";break;
-                    case "hose":hint="İdil: Bağlantıyı oturt. Sonra kırmızı vanayı çevir.";break;
-                    case "aid":hint="Bora: Kişinin ihtiyacıyla masa simgesi aynı olmalı.";break;
-                    case "supplyWater":case "supplyFood":hint="Derya: Ambalajı çevir. Tarihi ve açık olup olmadığını karşılaştır.";break;
-                    case "relief":hint="Bora: Suyu mindere, yiyeceği tabağa ulaştır.";break;
-                    case "broadcast":hint="Bora: Resmî yayını bul. Sonra dinleme düğmesini kullan.";break;
-                    case "sibling":hint="Ada: İşaretli elimizi Efe’nin uzattığı ele götürelim.";break;
-                    default:hint="Bora: Kartı aç. Aileyi ve ağaç işaretini eşleştir.";break;
+                    case "flashlight":hint="Efe: Pildeki artı işareti, yuvadaki artıyla aynı tarafta olmalı.";break;
+                    case "bag":hint="Ada: Bunu çevirirsek sığar. Boş yere koyalım.";break;
+                    case "bagfit":hint="Derya: Fermuarı tamamen kapat. Askıları ayarlamayı da unutma.";break;
+                    case "radio":hint="Efe: Düğmeyi yavaşça çevir. Ses netleşince dur.";break;
+                    case "map":hint="Emre: Aile taşını boş karelerden ilerlet. Kapalı yola girme.";break;
+                    case "bridge":hint="Efe: Bir ucu bu kıyıya, öbürü karşıya gelsin.";break;
+                    case "hose":hint="İdil: Hortumu yerine tak. Şimdi kırmızı vanayı aç.";break;
+                    case "aid":hint="Bora: Ne istediklerini dinle. Masaların üstündeki işaretler sana yardım eder.";break;
+                    case "supplyWater":case "supplyFood":hint="Derya: Ambalajı çevir. Tarihi geçmiş mi, daha önce açılmış mı bak.";break;
+                    case "relief":hint="Bora: Suyu minderde bekleyene, yiyeceği de tabağın olduğu yere götür.";break;
+                    case "broadcast":hint="Bora: Önce resmî anonsu bulalım. Netleşince dinle.";break;
+                    case "sibling":hint="Ada: Efe, ver elini. Birlikte gidelim.";break;
+                    default:hint="Bora: Kartı açalım. Ailenizin fotoğrafına ve ağaç işaretine bakalım.";break;
                 }
                 Text(main,branch.Value,lineText,hint);
             }
-            var introHint=main.Branch(selector.@default,IntroActive(main));main.Send(introHint.ifTrue,flow,"IntroHint");Text(main,introHint.ifFalse,lineText,"Efe: Etrafımıza bakalım. Bir nesneye yaklaşarak başlayabiliriz.");
+            var introHint=main.Branch(selector.@default,IntroActive(main));main.Send(introHint.ifTrue,flow,"IntroHint");Text(main,introHint.ifFalse,lineText,"Efe: Hangisine önce bakalım? Hadi yanına gidelim.");
             CreatePhysicalGestureCue();
             // Keep overlays above subsequently authored transparent pointer surfaces.
             hintPanel.transform.SetAsLastSibling();rolePanel.transform.SetAsLastSibling();titlePanel.transform.SetAsLastSibling();endingPanel.transform.SetAsLastSibling();pausePanel.transform.SetAsLastSibling();

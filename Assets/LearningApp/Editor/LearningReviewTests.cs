@@ -538,8 +538,9 @@ namespace Deprem.Learning.Tests
             Assert.That(scenes, Is.Not.Empty);
             foreach (var (q, scene) in scenes)
                 Assert.That(catalog.ReviewSceneFor(q.ForDaily(scene, 1)), Is.EqualTo("scene-rescue"), scene);
-            var gear = bank.First(q => q.skill == "Yerini sesle duyurma" && q.DailyScenarios().Contains("Haydi, çantamızı birlikte hazırlayalım."));
-            Assert.That(catalog.ReviewSceneFor(gear.ForDaily("Haydi, çantamızı birlikte hazırlayalım.", 1)), Is.EqualTo("scene-bag"));
+            const string packing = "Ailece acil durum çantası hazırlıyorsunuz.";
+            var gear = bank.First(q => q.skill == "Yerini sesle duyurma" && q.DailyScenarios().Contains(packing));
+            Assert.That(catalog.ReviewSceneFor(gear.ForDaily(packing, 1)), Is.EqualTo("scene-bag"));
             Assert.That(Resources.Load<Texture2D>("LearningApp/ReviewScenes/Enkaz"), Is.Not.Null);
             var rescue = bank.Single(q => q.id == "safe-choice/signal-safety-shout");
             var solution = rescue.choices.Single(c => c.correct).label;

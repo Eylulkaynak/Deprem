@@ -127,6 +127,12 @@ namespace Deprem.Learning.Editor
             Check(App != null, "App did not start");
             // The institutional Timeline also fades the camera after enabling the document.
             yield return new EditorWaitForSeconds(1.6f);
+            if (Environment.GetCommandLineArgs().Contains("-quizRoomReview"))
+            {
+                var review = VerifyQuizRoom();
+                while (review.MoveNext()) yield return review.Current;
+                results.Add("COMPLETE"); yield break;
+            }
             if (Environment.GetCommandLineArgs().Contains("-choiceReviewOnly"))
             {
                 var review = VerifyChoiceReview();
@@ -171,6 +177,9 @@ namespace Deprem.Learning.Editor
                 {
                     App.ShowTab("games"); Press("Play_Eşik"); yield return null;
                     while (LearningGameBridge.Instance.IsLoading) yield return null;
+                    typeof(MobilePortraitGameView).GetMethod("ConfigureAndSelect", BindingFlags.NonPublic | BindingFlags.Static)
+                        .Invoke(null, new object[] { 1920, 1080, "Jam review 1920x1080", false });
+                    yield return null;
                     var play = EsikIntegrationQA.StartChapter(chapter);
                     while (play.MoveNext()) yield return play.Current;
                     LearningGameBridge.Instance.ReturnToLearning(); yield return null;
@@ -499,10 +508,10 @@ namespace Deprem.Learning.Editor
             App.ActiveProfile.adult = false;
             var parity = ProfileParity();
             while (parity.MoveNext()) yield return parity.Current;
-            foreach (string route in new[] { "minigames", "adventure", "aid-desk" })
+            foreach (string route in new[] { "minigames", "adventure" })
             {
                 App.ShowTab("games");
-                Press("Play_" + (route == "minigames" ? "Acil Rota" : route == "aid-desk" ? "Yardım Masası" : "Yan Yana"));
+                Press("Play_" + (route == "minigames" ? "Acil Rota" : "Yan Yana"));
                 if (route == "adventure") StartAdventureFromCover();
                 Check(LearningGameBridge.Instance.IsLoading, "Scene transition did not start");
                 yield return new EditorWaitForSeconds(1);
@@ -523,6 +532,63 @@ namespace Deprem.Learning.Editor
                 results.Add("PASS: " + route + " scene launches and returns with learning progress preserved.");
             }
             App.ShowTab("education"); results.Add("COMPLETE");
+        }
+
+        private static IEnumerator VerifyQuizRoom()
+        {
+            string endpoint = Environment.GetEnvironmentVariable("DEPREM_QUIZ_REVIEW_URL");
+            Check(((LearningOnlineClient)Field("online")).SetEndpoint(endpoint), "Invalid quiz test endpoint");
+            App.ShowTab("games");
+            Press("OpenOnlinePlay");
+            Check(UI.Q<Button>("QuizOpenRoom") != null && UI.Q<Button>("QuizJoinCode") != null &&
+                UI.Q("RaceApprovalCode") == null, "The quiz entry must open directly");
+            Press("QuizJoinCode");
+            UI.Q<TextField>("QuizCode").value = "bad";
+            Press("QuizJoin");
+            Check(UI.Q<Label>("QuizStatus").text.Contains("Sekiz"), "The room code is not validated");
+            Press("QuizBack");
+            Press("QuizOpenRoom");
+            double deadline = EditorApplication.timeSinceStartup + 8;
+            while (UI.Q<DropdownField>("QuizCategory") == null && EditorApplication.timeSinceStartup < deadline) yield return null;
+            Check(UI.Q<DropdownField>("QuizCategory")?.choices.Count == 4, "The server categories did not load");
+            Press("QuizModeHosted");
+            Press("QuizCreate");
+            deadline = EditorApplication.timeSinceStartup + 8;
+            while (UI.Q<Label>("QuizRoomCode") == null && EditorApplication.timeSinceStartup < deadline) yield return null;
+            string code = UI.Q<Label>("QuizRoomCode")?.text.Replace("-", "");
+            Check(code?.Length == 8 && !UI.Q<Button>("QuizStart").enabledSelf, "No hosted lobby or quorum guard");
+            ScreenCapture.CaptureScreenshot(Folder + "/quiz-hosted-lobby.png");
+            string path = endpoint + "/v1/quiz/rooms/" + code;
+            var peers = new[] { Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N"),
+                                Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N") };
+            foreach (string member in peers)
+            {
+                foreach (string action in new[] { "join", "ready" })
+                {
+                    using var request = new UnityEngine.Networking.UnityWebRequest(path + "/" + action, "POST")
+                    {
+                        downloadHandler = new UnityEngine.Networking.DownloadHandlerBuffer(),
+                        uploadHandler = new UnityEngine.Networking.UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(
+                            action == "ready" ? "{\"ready\":true}" : "{}")),
+                        timeout = 8
+                    };
+                    request.SetRequestHeader("Authorization", "Bearer " + member);
+                    request.SetRequestHeader("Content-Type", "application/json");
+                    var sending = request.SendWebRequest();
+                    while (!sending.isDone) yield return null;
+                    Check(request.result == UnityEngine.Networking.UnityWebRequest.Result.Success, "Quiz test player could not " + action);
+                }
+            }
+            deadline = EditorApplication.timeSinceStartup + 8;
+            while (!UI.Q<Button>("QuizStart").enabledSelf && EditorApplication.timeSinceStartup < deadline) yield return null;
+            Check(UI.Q<Label>("QuizVotes").text.Contains("2 / 2"), "Both players did not count toward quorum");
+            Press("QuizStart");
+            deadline = EditorApplication.timeSinceStartup + 10;
+            while (UI.Q<Label>("QuizPrompt") == null && EditorApplication.timeSinceStartup < deadline) yield return null;
+            Check(UI.Q<Label>("QuizPrompt") != null && UI.Q<Button>("QuizAnswer_2") != null, "The question and its three options did not appear");
+            ScreenCapture.CaptureScreenshot(Folder + "/quiz-hosted-question.png");
+            yield return new EditorWaitForSeconds(.5f);
+            results.Add("PASS: direct quiz room entry, code validation, four server categories, hosted lobby, two-player quorum, and three-choice question.");
         }
 
         private static IEnumerator VerifyAppPages()
@@ -550,8 +616,10 @@ namespace Deprem.Learning.Editor
                 }
                 ScreenCapture.CaptureScreenshot(captures + mode + "-oyunlar.png");
                 yield return new EditorWaitForSeconds(.2f);
-                foreach (var title in new[]{"Yan Yana", "Eşik", "Acil Rota", "Yardım Masası"})
+                foreach (var title in new[]{"Yan Yana", "Eşik", "Acil Rota", "Sonraki Dalga", "Kâğıt Üstünde", "Sel Nöbeti", "Yeniden Yaz"})
                     Check(UI.Q<Button>("Play_" + title) != null, "Missing adventure in the game list: " + title);
+                foreach (var title in new[]{"Yardım Masası", "Sarsıntı Atölyesi"})
+                    Check(UI.Q<Button>("Play_" + title) == null, "Removed game is still in the game list: " + title);
                 App.ShowTab("profile"); Invoke("ShowSettings");
                 yield return new EditorWaitForSeconds(.45f);
                 var reminder = UI.Q<Toggle>("DailyReminder");

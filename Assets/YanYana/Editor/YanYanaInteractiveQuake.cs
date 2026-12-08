@@ -354,7 +354,7 @@ namespace YanYana.Editor
             p = main.Send(p, flow, "ShakeFurniture");
             var dust = QuakeFind("Sarsıntıda kısa stilize toz").GetComponent<ParticleSystem>(); p = main.Do(p, typeof(ParticleSystem), "Play", dust, NoArgs);
             p = main.Set(p, typeof(Light), "intensity", sun, .58f);
-            p = QuakeText(main, p, chapterText, "DEPREM ANI"); p = QuakeText(main, p, goalText, "Ada’yı alçalt · masanın altına gir"); p = QuakeText(main, p, gestureText, "Ada veya Efe’yi aşağı kaydır"); p = QuakeText(main, p, lineText, "Ada: Efe, yanımda kal. Birlikte çökelim!");
+            p = QuakeText(main, p, chapterText, "DEPREM ANI"); p = QuakeText(main, p, goalText, "Ada’yı alçalt · masanın altına gir"); p = QuakeText(main, p, gestureText, "Ada veya Efe’yi aşağı kaydır"); p = QuakeText(main, p, lineText, "Ada: Efe, yanıma gel! Çökelim.");
             p = QuakeShotReady(main, p); p = Released(main, p); main.SetVar(p, "Busy", false);
             var crouched = main.Event("QuakeCrouched", true); p = main.SetVar(crouched.trigger, "Busy", true);
             p = main.SetVar(p, "QCrouchTarget", 1f); p = main.SetVar(p, "QPressed", false); p = main.SetVar(p, "QNearTime", 0f);
@@ -366,12 +366,12 @@ namespace YanYana.Editor
                 p = main.SetVar(p, "QHandTarget" + side, palm);
             }
             p = main.Active(p, quakeWide.gameObject, false); p = main.Active(p, quakeHands.gameObject, true); p = main.SetVar(p, "CoverStage", 2);
-            p = QuakeText(main, p, goalText, "Başını ve enseni kendi elinle koru"); p = QuakeText(main, p, gestureText, "Elini başındaki halkaya sürükle · orada tut"); p = QuakeText(main, p, lineText, "Ada: Bir elimle başımı ve ensemi koruyorum.");
+            p = QuakeText(main, p, goalText, "Başını ve enseni kendi elinle koru"); p = QuakeText(main, p, gestureText, "Elini başındaki halkaya sürükle · orada tut"); p = QuakeText(main, p, lineText, "Ada: Efe, böyle yap. Elinle başını ve enseni koru.");
             p = QuakeShotReady(main, p); p = Released(main, p); p = main.SetVar(p, "Busy", false); main.Send(p, flow, "CommitCheckpoint");
             var finish = main.Event("QuakeFinish", true);
             p = main.SetVar(finish.trigger, RiseTap, false);
             p = main.SetVar(p, "Busy", true); p = main.SetVar(p, "QCompleting", true); p = main.SetVar(p, "QPressed", false); p = main.SetVar(p, "Protected", 1); p = main.SetVar(p, "Quake", false); p = main.SetVar(p, "CoverStage", 5);
-            p = QuakeText(main, p, goalText, "Sarsıntı durdu · yavaşça doğrul"); p = QuakeText(main, p, gestureText, "Doğrulurken Efe’ye dokun"); p = QuakeText(main, p, lineText, "Ada: Sarsıntı durdu. Efe, iyi misin?");
+            p = QuakeText(main, p, goalText, "Sarsıntı durdu · yavaşça doğrul"); p = QuakeText(main, p, gestureText, "Doğrulurken Efe’ye dokun"); p = QuakeText(main, p, lineText, "Ada: Durdu galiba. Efe, iyi misin?");
             p = main.Wait(p, .45f); p = main.Active(p, quakeHands.gameObject, false); p = main.Active(p, quakeWide.gameObject, true); p = main.SetVar(p, "QMovingOut", true); p = main.Wait(p, 1.4f); p = main.SetVar(p, "QCrouchTarget", 0f); p = main.Wait(p, 1.2f);
             foreach (string who in new[] { "Ada", "Efe", "Derya", "Emre" }) p = main.Do(p, typeof(Animator), "SetInteger", cast[who].GetComponentInChildren<Animator>(), new[] { typeof(string), typeof(int) }, "Pose", 0);
             foreach (string who in new[] { "Ada", "Efe" }) p = main.Do(p, who == "Ada" ? typeof(StoryPlayerMovement) : typeof(StorySiblingFollower), "ReleaseAuthoredPose", who == "Ada" ? (object)movers["Ada"] : follower, new[] { typeof(Vector3) }, main.Get(typeof(Transform), "position", cast[who].transform));
@@ -404,7 +404,7 @@ namespace YanYana.Editor
 
         static void AuthorQuakeSpeech()
         {
-            var texts = new[] { "Ada: Efe, yanımda kal. Birlikte çökelim!", "Ada: Bir elimle başımı ve ensemi koruyorum.", "Ada: Başım korunuyor. Şimdi sağlamca tutunacağım.", "Ada: Efe, yanımdayız. Sarsıntı bitene kadar tutunalım.", "Ada: Sarsıntı durdu. Efe, iyi misin?" };
+            var texts = new[] { "Ada: Efe, yanıma gel! Çökelim.", "Ada: Efe, böyle yap. Elinle başını ve enseni koru.", "Ada: Şimdi boşta kalan elimle masaya tutunuyorum.", "Ada: Buradayım Efe. Sallantı geçene kadar masayı bırakma.", "Ada: Durdu galiba. Efe, iyi misin?" };
             var manifest = JsonUtility.FromJson<YYPhysicalVoiceList>("{\"lines\":" + File.ReadAllText("ArtDirection/YanYana/Audio/Physical/manifest.json") + "}");
             var lines = manifest.lines.Where(v => v.ready && texts.Contains(v.line)).ToArray();
             var speak = main.Event("SpeakQuakeLine", arguments: 1);
@@ -497,12 +497,12 @@ namespace YanYana.Editor
                 p = g.SetVar(seated.ifTrue, "CoverStage", 4, flow); p = g.SetVar(p, "QGripPressed", true, flow); p = g.SetVar(p, "QHeldTime", 0f, flow);
                 p = g.SetVar(p, "QHandTargetLeft", goal, flow); p = g.SetVar(p, "CoverLeftAim", goal, flow);
                 p = QuakeText(g, p, goalText, "Masa ayağını tut · sarsıntı boyunca bırakma"); p = QuakeText(g, p, gestureText, "Parmağını bırakma · masa ayağını tutmayı sürdür");
-                QuakeText(g, p, lineText, "Ada: Efe, yanımdayız. Sarsıntı bitene kadar tutunalım.");
+                QuakeText(g, p, lineText, "Ada: Buradayım Efe. Sallantı geçene kadar masayı bırakma.");
             }
             var drop = g.Add(new OnEndDrag()); g.Bind(drop.target, token); allowed = g.Branch(drop.trigger, And(g, And(g, owns, QuakeOwns(g, drop.data)), Is(g, g.Var("CoverStage", flow), stage)));
             var fit = g.Branch(allowed.ifTrue, And(g, near, g.Binary<GreaterOrEqual>(g.Var("QNearTime", flow), .48f)));
             p = g.SetVar(fit.ifTrue, "QPressed", false, flow); p = g.SetVar(p, "QNearTime", 0f, flow); p = g.SetVar(p, "CoverStage", stage + 1, flow); p = g.SetVar(p, "QHandTarget" + side, goal, flow); p = g.SetVar(p, "Cover" + side + "Aim", goal, flow);
-            p = QuakeText(g, p, goalText, head ? "Diğer elinle masa ayağını kavra" : "Masa ayağını tut · sarsıntı boyunca bırakma"); p = QuakeText(g, p, gestureText, head ? "Diğer eli masa ayağındaki halkaya taşı · tut · bırak" : "Tutunan eline basılı tut · kayarsa halkaya getir"); QuakeText(g, p, lineText, head ? "Ada: Başım korunuyor. Şimdi sağlamca tutunacağım." : "Ada: Efe, yanımdayız. Sarsıntı bitene kadar tutunalım.");
+            p = QuakeText(g, p, goalText, head ? "Diğer elinle masa ayağını kavra" : "Masa ayağını tut · sarsıntı boyunca bırakma"); p = QuakeText(g, p, gestureText, head ? "Diğer eli masa ayağındaki halkaya taşı · tut · bırak" : "Tutunan eline basılı tut · kayarsa halkaya getir"); QuakeText(g, p, lineText, head ? "Ada: Şimdi boşta kalan elimle masaya tutunuyorum." : "Ada: Buradayım Efe. Sallantı geçene kadar masayı bırakma.");
             p = g.SetVar(fit.ifFalse, "QPressed", false, flow); g.SetVar(p, "QHandTarget" + side, g.Var("Cover" + side + "Rest", flow), flow);
             var up = g.Add(new OnPointerUp()); g.Bind(up.target, token); var release = g.Branch(up.trigger, QuakeOwns(g, up.data)); p = g.SetVar(release.ifTrue, "QGripPressed", false, flow);
             var noDrag = g.Branch(p, Is(g, g.Get(typeof(PointerEventData), "dragging", up.data), false)); g.SetVar(noDrag.ifTrue, "QPressed", false, flow);
@@ -587,9 +587,9 @@ namespace YanYana.Editor
             g.Bind(supportGesture.ifTrue, "Elini Efe’nin eline sürükle · temas edince bırak"); g.Bind(supportGesture.ifFalse, "Efe’nin yanına git · onu kontrol et");
             supportText = g.Set(supportText, typeof(TMP_Text), "text", quakeLabels[gestureText], supportGesture.selection);
             var supportTalk = g.Add(new SelectUnit()); g.Bind(supportTalk.condition, siblingWork);
-            g.Bind(supportTalk.ifTrue, "Efe: İyiyim. Biraz korktum. Elimi tutar mısın?"); g.Bind(supportTalk.ifFalse, "Ada: Sarsıntı durdu. Efe, iyi misin?");
+            g.Bind(supportTalk.ifTrue, "Efe: İyiyim. Biraz korktum. Elimi tutar mısın?"); g.Bind(supportTalk.ifFalse, "Ada: Durdu galiba. Efe, iyi misin?");
             var supportDone = g.Add(new SelectUnit()); g.Bind(supportDone.condition, Is(g, g.Var("SiblingChecked", flow), 1));
-            g.Bind(supportDone.ifTrue, "Efe: Birlikteyiz. Çıkış yoluna beraber bakalım."); g.Bind(supportDone.ifFalse, supportTalk.selection);
+            g.Bind(supportDone.ifTrue, "Efe: Tamam, yanındayım. Çıkışı birlikte bulalım."); g.Bind(supportDone.ifFalse, supportTalk.selection);
             g.Set(supportText, typeof(TMP_Text), "text", quakeLabels[lineText], supportDone.selection);
             var texts = new[] { "Ada veya Efe’yi aşağı kaydır", "Elini başındaki halkaya sürükle · orada tut", "Diğer eli masa ayağına taşı · parmağını bırakma", "Parmağını bırakma · sarsıntı bitene kadar tutun" };
             for (int i = 0; i < 4; i++) QuakeText(g, stages.branches[i].Value, gestureText, texts[i]);

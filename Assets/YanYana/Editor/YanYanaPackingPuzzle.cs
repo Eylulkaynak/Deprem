@@ -51,7 +51,7 @@ namespace YanYana.Editor
             var global=main.Event("RestorePhysicalObjects");main.Send(global.trigger,flow,"RestorePacking");
             var open=main.Event("OpenWork",arguments:3);var entering=main.Branch(open.trigger,Is(main,open.argumentPorts[0],"bag"));main.Send(entering.ifTrue,flow,"RestorePacking");
             WorkCamera("bag",center+new Vector3(0,.05f,-.55f),1.48f);
-            ApproachWorkspace(physicalBag,"bag",anchors["Approach_Bag"].position,"Eşyalarını çantaya sığdır","Efe: Çevirerek deneyelim. Üst üste gelmesinler.");
+            ApproachWorkspace(physicalBag,"bag",anchors["Approach_Bag"].position,"Eşyalarını çantaya sığdır","Efe: Birini yana çevirsek ikisi de sığar, değil mi?");
             // Leaving a device bench transfers that inspected device to the packing cloth.
             var back=main.Event("LeaveWorkspace",arguments:1);var fromFlashlight=main.Branch(back.trigger,Is(main,back.argumentPorts[0],"flashlight"));
             p=main.SetVar(fromFlashlight.ifTrue,"Found.Flashlight",1);main.Send(p,flow,"RestorePacking");
@@ -153,7 +153,7 @@ namespace YanYana.Editor
                 var fits=g.Branch(branch.Value,clear);p=ClearCells(g,fits.ifTrue,id);
                 for(int yy=0;yy<height;yy++)for(int xx=0;xx<width;xx++)p=g.SetVar(p,"BagCell"+((y+yy)*BagColumns+x+xx),id,flow);
                 p=g.SetVar(p,px,x,flow);p=g.SetVar(p,py,y,flow);p=g.SetVar(p,rot,rotation,flow);p=g.Set(p,typeof(Transform),"position",item.transform,PackedPosition(x,y,width,height));g.Send(p,flow,"CommitCheckpoint");
-                p=Text(g,fits.ifFalse,lineText,"Efe: Burada başka eşya var. Çevirip deneyelim.");g.Send(p,item,"Restore");
+                p=Text(g,fits.ifFalse,lineText,"Efe: Burada bir şey var. Eşyayı biraz çevirelim.");g.Send(p,item,"Restore");
             }
         }
     }

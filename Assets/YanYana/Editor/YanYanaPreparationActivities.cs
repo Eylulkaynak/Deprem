@@ -41,11 +41,11 @@ namespace YanYana.Editor
             p=main.Set(tune.trigger,typeof(Transform),"eulerAngles",dial.transform,V3(main,0f,main.Var("RadioDial"),0f));
             p=main.Set(p,typeof(Transform),"position",needle.transform,Add(main,center+new Vector3(-.14f,.092f,.093f),Mul(main,Vector3.right,main.Binary<ScalarMultiply>(main.Var("RadioDial"),.28f/180f))));
             p=main.Active(p,lamp,good);var clear=main.Branch(p,good);
-            p=main.SetVar(clear.ifTrue,"RadioReady",1);var hear=main.Branch(p,AtWork(main,"radio"));Text(main,hear.ifTrue,lineText,"Radyo: Resmî duyuruları dinleyin. Toplanma alanına güvenle ilerleyin.");
-            p=main.SetVar(clear.ifFalse,"RadioReady",0);var noise=main.Branch(p,AtWork(main,"radio"));Text(main,noise.ifTrue,lineText,"Efe: Cızırtı var. Düğmeyi yavaşça döndür.");
+            p=main.SetVar(clear.ifTrue,"RadioReady",1);var hear=main.Branch(p,AtWork(main,"radio"));Text(main,hear.ifTrue,lineText,"Radyo: Resmî duyuruları takip edin. Güvenli yollardan toplanma alanına gidin.");
+            p=main.SetVar(clear.ifFalse,"RadioReady",0);var noise=main.Branch(p,AtWork(main,"radio"));Text(main,noise.ifTrue,lineText,"Efe: Cızırdıyor. Düğmeyi biraz daha çevir.");
             var restore=main.Event("RestorePhysicalObjects");main.Send(restore.trigger,flow,"TuneRadio");
             WorkCamera("radio",center+new Vector3(0,.08f,0),.45f);
-            ApproachWorkspace(physicalRadio,"radio",anchors["Approach_Radio"].position,"Resmî yayını bul","Efe: Düğmeyi döndür. Göstergeyi ve yayını izle.");
+            ApproachWorkspace(physicalRadio,"radio",anchors["Approach_Radio"].position,"Resmî yayını bul","Efe: Düğmeyi çevir. Cızırtı azalınca dur.");
             var mechanism=Group("Radyonun bütün çalışma parçaları",world.transform);physicalItems["RadioMechanism"]=mechanism;
             var newParts=new List<Transform>();foreach(Transform part in world.transform)if(part!=mechanism.transform&&!existingParts.Contains(part))newParts.Add(part);
             foreach(var part in newParts)part.SetParent(mechanism.transform,true);physicalRadio.transform.SetParent(mechanism.transform,true);
@@ -87,16 +87,16 @@ namespace YanYana.Editor
             foreach(var branch in select.branches)
             {
                 int cell=branch.Key;
-                if(blocked.Contains(cell)){Text(g,branch.Value,lineText,"Emre: Binalardan uzak, açık geçişi deneyelim.");continue;}
+                if(blocked.Contains(cell)){Text(g,branch.Value,lineText,"Emre: Binaların dibinden gitmeyelim. Şu açık yoldan yürüyelim.");continue;}
                 object neighbour=false;
                 for(int previous=0;previous<12;previous++)if(Mathf.Abs(previous%3-cell%3)+Mathf.Abs(previous/3-cell/3)==1)neighbour=Or(g,neighbour,Is(g,g.Var("MapCell",flow),previous));
                 var connected=g.Branch(branch.Value,neighbour);var p=g.SetVar(connected.ifTrue,"MapCell",cell,flow);
                 p=g.Set(p,typeof(Transform),"position",token.transform,origin+new Vector3(cell%3*size,.065f,cell/3*size));
-                if(cell==11){p=g.SetVar(p,"FamilyPlan",1,flow);p=Text(g,p,lineText,"Efe: Büyük ağacın yanında buluşacağız. Yolu öğrendim!");p=g.Send(p,flow,"CommitCheckpoint");}
+                if(cell==11){p=g.SetVar(p,"FamilyPlan",1,flow);p=Text(g,p,lineText,"Efe: Buluşma yerimiz büyük ağacın yanı. Tamam, aklımda!");p=g.Send(p,flow,"CommitCheckpoint");}
             }
             var restore=main.Event("RestorePhysicalObjects");main.Set(restore.trigger,typeof(Transform),"position",token.transform,Add(main,origin+Vector3.up*.065f,V3(main,main.Binary<ScalarMultiply>(main.Binary<ScalarModulo>(main.Var("MapCell"),3f),size),0f,main.Binary<ScalarMultiply>(main.Call(typeof(Mathf),"Floor",null,OneFloat,main.Binary<ScalarDivide>(main.Var("MapCell"),3f)).result,size))));
             WorkCamera("map",origin+new Vector3(.22f,0,.33f),1.0f);
-            ApproachWorkspace(board,"map",YanYanaSalonLayout.MapApproach,"Ailece buluşma yolunu dene","Derya: Aile taşını açık yoldan büyük ağaca götür.");g.Dirty();
+            ApproachWorkspace(board,"map",YanYanaSalonLayout.MapApproach,"Ailece buluşma yolunu dene","Derya: Taşı açık yoldan ağaca götür. Ailece orada buluşacağız.");g.Dirty();
         }
 
         static void CreatePhysicalHomeSafety()
@@ -109,7 +109,7 @@ namespace YanYana.Editor
                 var g=new YanYanaGraphAuthor(item,"Yetişkine haber ver; sabitleme sırasında keşfe devam et");g.Initial("Working",false);
                 var click=g.Add(new OnPointerClick());g.Bind(click.target,item);
                 var can=g.Branch(click.trigger,And(g,CanExplore(g),And(g,Is(g,g.Var(flag,flow),0),Is(g,g.Var("Working"),false))));
-                var p=g.SetVar(can.ifTrue,"Working",true);p=Text(g,p,lineText,"Ada: Bunu birlikte sabitleyelim mi? Derya: Ben hallederim.");g.Send(p,item,"AdultSecure");
+                var p=g.SetVar(can.ifTrue,"Working",true);p=Text(g,p,lineText,"Ada: Bunu duvara sabitleyelim mi?\nDerya: Olur. Aletleri ben kullanırım.");g.Send(p,item,"AdultSecure");
                 var action=g.Event("AdultSecure",true);var adult=cast["Derya"];g.Initial("AtFurniture",false);
                 var queue=g.Add(new WaitUntilUnit());g.Bind(queue.condition,Or(g,Is(g,g.Var("AdultWorking",flow),false),Is(g,Is(g,g.Var("Phase",flow),0),false)));g.Link(action.trigger,queue.enter);
                 var preparation=g.Branch(queue.exit,Is(g,g.Var("Phase",flow),0));g.SetVar(preparation.ifFalse,"Working",false);
@@ -121,7 +121,7 @@ namespace YanYana.Editor
                 var safeToWork=g.Branch(arrived.exit,Is(g,g.Var("Phase",flow),0));p=g.SetVar(safeToWork.ifFalse,"AdultWorking",false,flow);g.SetVar(p,"Working",false);
                 p=g.Do(safeToWork.ifTrue,typeof(StoryPlayerMovement),"Stop",movers["Derya"],NoArgs);p=g.Do(p,typeof(Transform),"LookAt",adult.transform,new[]{typeof(Vector3)},item.transform.position);p=g.SetVar(p,"AtFurniture",true);p=g.Wait(p,2.5f);p=g.SetVar(p,"AtFurniture",false);p=g.SetVar(p,"AdultWorking",false,flow);
                 var stillPreparing=g.Branch(p,Is(g,g.Var("Phase",flow),0));p=stillPreparing.ifTrue;
-                p=g.Active(p,strap,true);p=g.SetVar(p,flag,1,flow);p=g.SetVar(p,"Working",false);p=Text(g,p,lineText,"Derya: Sabitlendi. Sen hafif eşyaları düzenleyebilirsin.");g.Send(p,flow,"CommitCheckpoint");
+                p=g.Active(p,strap,true);p=g.SetVar(p,flag,1,flow);p=g.SetVar(p,"Working",false);p=Text(g,p,lineText,"Derya: Tamam, artık sabit. Sen hafif eşyaları düzeltebilirsin.");g.Send(p,flow,"CommitCheckpoint");
                 var late=g.Add(new Unity.VisualScripting.LateUpdate());var contact=g.Branch(late.trigger,And(g,g.Var("AtFurniture"),Is(g,g.Var("Phase",flow),0)));p=contact.ifTrue;var animator=adult.GetComponentInChildren<Animator>();
                 foreach(bool left in new[]{true,false})p=g.Do(p,typeof(Deprem.Minigames.FirefighterExtinguishManager),"SolveArm",null,new[]{typeof(Transform),typeof(Transform),typeof(Transform),typeof(Vector3),typeof(Vector3)},animator.GetBoneTransform(left?HumanBodyBones.LeftUpperArm:HumanBodyBones.RightUpperArm),animator.GetBoneTransform(left?HumanBodyBones.LeftLowerArm:HumanBodyBones.RightLowerArm),animator.GetBoneTransform(left?HumanBodyBones.LeftHand:HumanBodyBones.RightHand),Add(g,g.Get(typeof(Transform),"position",strap.transform),new Vector3(left?-.10f:.10f,0,0)),new Vector3(left?-.5f:.5f,-1,0));
                 var restore=main.Event("RestorePhysicalObjects");main.Active(restore.trigger,strap,Is(main,main.Var(flag),1));g.Dirty();
@@ -139,7 +139,7 @@ namespace YanYana.Editor
             graph.Set(projected.path,typeof(Transform),"position",box.transform,projected.point);
             var drop=graph.Add(new OnEndDrag());graph.Bind(drop.target,box);permitted=graph.Branch(drop.trigger,And(graph,CanExplore(graph),near));
             var distance=graph.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},graph.Get(typeof(Transform),"position",box.transform),park).result;
-            var fits=graph.Branch(permitted.ifTrue,graph.Binary<Less>(distance,.50f));var path=graph.Set(fits.ifTrue,typeof(Transform),"position",box.transform,park);path=graph.SetVar(path,"ExitBoxMoved",1,flow);path=graph.SetVar(path,"ExitCleared",1,flow);path=Text(graph,path,lineText,"Efe: Şimdi kapıya kadar yol açık!");graph.Send(path,flow,"CommitCheckpoint");
+            var fits=graph.Branch(permitted.ifTrue,graph.Binary<Less>(distance,.50f));var path=graph.Set(fits.ifTrue,typeof(Transform),"position",box.transform,park);path=graph.SetVar(path,"ExitBoxMoved",1,flow);path=graph.SetVar(path,"ExitCleared",1,flow);path=Text(graph,path,lineText,"Efe: Tamam! Kapının önü artık açık.");graph.Send(path,flow,"CommitCheckpoint");
             graph.Set(fits.ifFalse,typeof(Transform),"position",box.transform,start);
             var reset=main.Event("RestorePhysicalObjects");var moved=main.Branch(reset.trigger,Is(main,main.Var("ExitBoxMoved"),1));main.Set(moved.ifTrue,typeof(Transform),"position",box.transform,park);main.Set(moved.ifFalse,typeof(Transform),"position",box.transform,start);graph.Dirty();
         }

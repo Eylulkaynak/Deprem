@@ -214,7 +214,7 @@ namespace YanYana.Editor
             InitialPhysical("Phase");
             activityBack = Button("ActivityBack", "Odaya dön", safeRect, Vector2.zero, new Vector2(0,0), new Vector2(20,214),new Vector2(184,286)).gameObject; activityBack.SetActive(false);
             rotateControl = Button("RotateItem", "Çevir", safeRect, new Vector2(1,0),new Vector2(1,0),new Vector2(-164,214),new Vector2(-20,286)).gameObject; rotateControl.SetActive(false);
-            goalText.text = "Çantanı işe yarar hâle getir"; lineText.text = "Efe: Eşyaları deneyelim. Sonra çantaya sığdıralım."; gestureText.text = "Zemine dokunarak odada dolaş";
+            goalText.text = "Çantanı işe yarar hâle getir"; lineText.text = "Efe: Önce işe yarıyorlar mı bakalım. Sonra çantaya koyarız."; gestureText.text = "Zemine dokunarak odada dolaş";
             chapterText.text = "BİZİM MAHALLE";
         }
 
@@ -290,17 +290,23 @@ namespace YanYana.Editor
                 if(branch.Key=="introDrop")gesture="Yana sürükle: çevir · aşağı sürükle: bırak";
                 var q=Text(main,branch.Value,gestureText,gesture);q=main.Active(q,workCameras[branch.Key].gameObject,true); q=main.Wait(q,.75f); q=Released(main,q); main.SetVar(q,"Busy",false);
             }
-            p=ButtonEvent(main,"ActivityBack","BackPhysical");p=main.Send(p,flow,"LeaveWorkspace",main.Var("Workspace")); main.Send(p,flow,"Explore");
+            p=ButtonEvent(main,"ActivityBack","BackPhysical");
+            p=main.SetVar(p,"ReturningFromWorkspace",true);
+            p=main.Do(p,typeof(AudioSource),"Stop",speech,NoArgs);
+            p=main.Set(p,typeof(TMP_Text),"text",lineText,"");
+            p=main.Send(p,flow,"LeaveWorkspace",main.Var("Workspace"));
+            p=main.Send(p,flow,"Explore");
+            main.SetVar(p,"ReturningFromWorkspace",false);
             var explore=main.Event("Explore",true); p=main.SetVar(explore.trigger,"Busy",true); p=main.SetVar(p,"Dragging",false);p=main.SetVar(p,"HandContact",false);
             p=main.SetVar(p,"Workspace","");p=main.Send(p,flow,"RestorePhysicalObjects");foreach(var view in workCameras.Values) p=main.Active(p,view.gameObject,false);
-            p=main.Active(p,activityBack,false); p=main.Active(p,rotateControl,false);p=Text(main,p,goalText,"Çantanı işe yarar hâle getir");p=Text(main,p,gestureText,"Zemine dokunarak odada dolaş");p=Text(main,p,lineText,"Efe: Eşyaları deneyelim. Sonra çantaya sığdıralım.");
+            p=main.Active(p,activityBack,false); p=main.Active(p,rotateControl,false);p=Text(main,p,goalText,"Çantanı işe yarar hâle getir");p=Text(main,p,gestureText,"Zemine dokunarak odada dolaş");
             p=main.Send(p,flow,"RefreshCarryGoal");p=main.Do(p,typeof(StoryPlayerMovement),"SetStoryInputLocked",movers["Ada"],OneBool,false);p=main.Do(p,typeof(StorySiblingFollower),"SetFollowing",follower,OneBool,true);
             p=main.Send(p,flow,"CommitCheckpoint"); p=main.Wait(p,.5f);p=Released(main,p);main.SetVar(p,"Busy",false);
             var phaseText=main.Event("Explore");var which=main.Add(new SwitchOnInteger{options=new List<int>{2,3,4,6}});main.Bind(which.selector,main.Var("Phase"));main.Link(phaseText.trigger,which.enter);
             foreach(var branch in which.branches)
             {
                 string goal=branch.Key==2?"Efe’yi ve çıkışı kontrol et":branch.Key==3?"Merdivenden birlikte dışarı ilerle":branch.Key==4?"Güvenli taraftaki İdil’e ulaş":"Bora’nın yardım noktasına ulaş";
-                var q=Text(main,branch.Value,goalText,goal);q=Text(main,q,lineText,branch.Key==2?"Ada: Önce birbirimizi ve güvenli çıkışı kontrol edelim.":branch.Key==3?"Efe: Açık geçişleri izleyerek birlikte yürüyelim.":branch.Key==4?"Efe: İtfaiye ekibi burada. Güvenli taraftan yaklaşalım.":"Ada: Yardım noktası ileride. Bora’yla konuşalım.");
+                var q=Text(main,branch.Value,goalText,goal);
                 if(branch.Key==2)q=main.Send(q,flow,"RefreshSiblingGoal");
                 if(branch.Key>=4)q=main.Set(q,typeof(Light),"intensity",sun,1.05f);
             }

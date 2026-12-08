@@ -95,7 +95,7 @@ namespace YanYana.Editor
             p=g.Do(p,typeof(StoryPlayerMovement),"SetStoryInputLocked",movers["Ada"],OneBool,true);
             p=g.Do(p,typeof(StoryPlayerMovement),"FaceTowards",movers["Ada"],new[]{typeof(Vector3)},cast["Yusuf"].transform.position);
             p=Text(g,p,goalText,"1/4 · Yusuf’un ihtiyacını dinle");p=Text(g,p,gestureText,"Birlikte yer açabilir veya görevli çağırabilirsin");
-            Text(g,p,lineText,"Yusuf: Kendim yürüyebilirim. Bastonum kutuya takılıyor. Merdiveni kapatmadan yer açabilir misin?");
+            Text(g,p,lineText,"Yusuf: Kendim yürüyebilirim. Şu kutuyu kenara alır mısın? Merdivenin önü de açık kalsın.");
             var test=g.Branch(initial.ifFalse,And(g,Is(g,g.Var(YusufStage,flow),3),Is(g,g.Var("NeighborBoxClear",flow),1)));g.Send(test.ifTrue,flow,"YusufTestPassage");
             var choice=EvacChoice(g,"NeighborWalk","Geçişi birlikte açalım");var choose=g.Branch(choice,And(g,EvacPhase(g,3),And(g,Is(g,g.Var(YusufStage,flow),0),Is(g,g.Var("NeighborAsked",flow),1))));
             p=g.SetVar(choose.ifTrue,YusufStage,1);p=g.SetVar(p,"NeighborAsked",2);p=g.Active(p,neighborChoices,false);p=YusufPlanPrompt(g,p);g.Send(p,flow,"CommitCheckpoint");
@@ -105,7 +105,7 @@ namespace YanYana.Editor
             var pick=g.Event("YusufChooseParking");var pickAllowed=g.Branch(pick.trigger,And(g,plan,EvacUnpaused(g)));
             p=g.SetVar(pickAllowed.ifTrue,YusufStage,2);p=g.Send(p,flow,"EvacPrepareBox");p=Text(g,p,goalText,"3/4 · Kutuyu seçtiğin yere kaydır");g.Send(p,flow,"CommitCheckpoint");
             var bad=g.Event("YusufRejectParking");var badAllowed=g.Branch(bad.trigger,And(g,plan,EvacUnpaused(g)));
-            p=Text(g,badAllowed.ifTrue,goalText,"Merdiven önü açık kalmalı");Text(g,p,lineText,"Yusuf: Orası merdivenden inenlerin yolu. Kutu için geçişin dışındaki boş girintiyi seçelim.");
+            p=Text(g,badAllowed.ifTrue,goalText,"Merdiven önü açık kalmalı");Text(g,p,lineText,"Yusuf: Oradan insanlar iniyor. Kutuyu şu boş köşeye koyalım.");
 
             var box=QuakeFind("Yusuf’un önündeki hafif boş kutu").gameObject;
             var complete=g.Event("EvacBoxComplete",true);var valid=g.Branch(complete.trigger,And(g,Is(g,g.Var(YusufStage,flow),2),g.Binary<Less>(g.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},g.Get(typeof(Transform),"position",box.transform),EvacBoxPark).result,.015f)));
@@ -150,13 +150,13 @@ namespace YanYana.Editor
         {
             p=g.Do(p,typeof(StoryPlayerMovement),"SetStoryInputLocked",movers["Ada"],OneBool,true);
             p=Text(g,p,goalText,"2/4 · Kutunun yerini seç");p=Text(g,p,gestureText,"Yerdeki iki alandan uygun olana dokun");
-            return Text(g,p,lineText,"Ada: Kutuyu çekmeden önce yerini seçelim. Hem Yusuf’un geçidi hem merdiven önü açık kalmalı.");
+            return Text(g,p,lineText,"Ada: Kutuyu nereye koysak? Hem yol hem merdivenin önü açık kalsın.");
         }
         static ControlOutput YusufCheckPrompt(YanYanaGraphAuthor g,ControlOutput p)
         {
             p=g.Do(p,typeof(StoryPlayerMovement),"SetStoryInputLocked",movers["Ada"],OneBool,false);
             p=Text(g,p,goalText,"4/4 · Yusuf’a geçişi sor");p=Text(g,p,gestureText,"Yusuf’a dokun · geçebildiğini birlikte görelim");
-            return Text(g,p,lineText,"Ada: Kutu kenarda. Yusuf, bastonun için yeterli yer açıldı mı? Hazırsan geçişi deneyelim.");
+            return Text(g,p,lineText,"Ada: Kutuyu kenara çektim Yusuf amca. Geçecek kadar yer var mı?");
         }
         static void AuthorYusufPassageCheck(YanYanaGraphAuthor g)
         {
@@ -169,7 +169,7 @@ namespace YanYana.Editor
             p=g.SetVar(p,"YusufCrossDeadline",Sum(g,g.Get(typeof(Time),"time"),12f));
             var move=g.Call(typeof(NavMeshAgent),"SetDestination",agent,new[]{typeof(Vector3)},YusufCrossEnd);g.Link(p,move.enter);
             var accepted=g.Branch(move.exit,move.result);g.Send(accepted.ifFalse,flow,"YusufPassageRetry");
-            p=Text(g,accepted.ifTrue,goalText,"Yusuf geçişi deniyor");p=Text(g,p,gestureText,"Bastonuyla birlikte geçişten çıkmasını bekle");Text(g,p,lineText,"Yusuf: Şimdi kendim deneyebilirim. Geçene kadar yanımda kalın.");
+            p=Text(g,accepted.ifTrue,goalText,"Yusuf geçişi deniyor");p=Text(g,p,gestureText,"Bastonuyla birlikte geçişten çıkmasını bekle");Text(g,p,lineText,"Yusuf: Şimdi bir deneyeyim. Geçene kadar yanımda durur musunuz?");
             var checking=g.Branch(g.Add(new Unity.VisualScripting.Update()).trigger,And(g,EvacUnpaused(g),Is(g,g.Var(YusufStage,flow),4)));
             var reached=g.Branch(checking.ifTrue,g.Binary<Less>(g.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},g.Get(typeof(Transform),"position",actor.transform),YusufCrossEnd).result,.20f));g.Send(reached.ifTrue,flow,"YusufPassageConfirmed");
             var timeout=g.Branch(reached.ifFalse,g.Binary<Greater>(g.Get(typeof(Time),"time"),g.Var("YusufCrossDeadline",flow)));g.Send(timeout.ifTrue,flow,"YusufPassageRetry");
@@ -177,9 +177,9 @@ namespace YanYana.Editor
             p=g.Do(once.ifTrue,typeof(NavMeshAgent),"ResetPath",agent,NoArgs);p=g.Set(p,typeof(NavMeshAgent),"stoppingDistance",agent,1.25f);
             p=g.SetVar(p,YusufStage,5);p=g.SetVar(p,"NeighborTogether",1);p=g.SetVar(p,"NeighborAsked",4);p=g.SetVar(p,"Busy",false);
             p=g.Do(p,typeof(StoryPlayerMovement),"SetStoryInputLocked",movers["Ada"],OneBool,false);p=g.Do(p,typeof(StorySiblingFollower),"SetFollowing",follower,OneBool,true);p=g.Do(p,typeof(StorySiblingFollower),"SetFollowing",neighborFollower,OneBool,true);
-            p=Text(g,p,goalText,"Geçiş denendi · birlikte ilerleyin");p=Text(g,p,lineText,"Yusuf: Bastonum takılmadan geçebildim. Bana sorup yolu açık tuttuğunuz için teşekkür ederim.");g.Send(p,flow,"CommitCheckpoint");
+            p=Text(g,p,goalText,"Geçiş denendi · birlikte ilerleyin");p=Text(g,p,lineText,"Yusuf: Geçtim, bastonum da takılmadı. Yardım etmeden önce sorduğunuz için sağ olun.");g.Send(p,flow,"CommitCheckpoint");
             var retry=g.Event("YusufPassageRetry");p=g.Do(retry.trigger,typeof(NavMeshAgent),"ResetPath",agent,NoArgs);p=g.Set(p,typeof(NavMeshAgent),"stoppingDistance",agent,1.25f);p=g.SetVar(p,YusufStage,3);p=g.SetVar(p,"Busy",false);p=g.Do(p,typeof(StoryPlayerMovement),"SetStoryInputLocked",movers["Ada"],OneBool,false);
-            p=YusufCheckPrompt(g,p);Text(g,p,lineText,"Yusuf: Henüz geçişten çıkamadım. Biraz yer açıp yeniden deneyelim.");
+            p=YusufCheckPrompt(g,p);Text(g,p,lineText,"Yusuf: Hâlâ geçemiyorum. Biraz daha yer açabilir miyiz?");
         }
     }
 }

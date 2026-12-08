@@ -18,8 +18,6 @@ public static class MinigameSceneCatalog
     public const string EmergencyBagRushPath = "Assets/Scenes/Minigame_EmergencyBagRush.unity";
     public const string EmergencyCorridorPath = "Assets/Scenes/Minigame_EmergencyCorridor.unity";
     public const string RubbleSignalPath = "Assets/Scenes/Minigame_RubbleSignal.unity";
-    public const string AidDeskPath = "Assets/Scenes/Minigame_AidDesk.unity";
-
     public const string QuakeWorkshopPath = "Assets/Scenes/Minigame_QuakeWorkshop.unity";
 
     public static readonly string[] OrderedScenePaths =
@@ -27,13 +25,14 @@ public static class MinigameSceneCatalog
         AppPath,
         AdventurePath,
         FiretruckPath,
-        AidDeskPath,
-        "Assets/Esik3D/Scenes/MainMenu.unity",
-        "Assets/Esik3D/Scenes/EarthquakeHome.unity",
-        "Assets/Esik3D/Scenes/FloodSchool.unity",
-        "Assets/Esik3D/Scenes/FloodEvening.unity",
-        "Assets/Esik3D/Scenes/GameEnd.unity",
-        QuakeWorkshopPath
+        "Assets/Esik/Scenes/MainMenu.unity",
+        "Assets/Esik/Scenes/EarthquakeHome.unity",
+        "Assets/Esik/Scenes/FloodSchool.unity",
+        "Assets/Esik/Scenes/FloodEvening.unity",
+        "Assets/Esik/Scenes/GameEnd.unity",
+        "Assets/JamGames/NextWave/Scenes/NextWaveMenu.unity",
+        "Assets/JamGames/NextWave/Scenes/NextWaveCards.unity",
+        "Assets/JamGames/SeweriouslyFlooded/Scenes/SeweriouslyFlooded.unity"
     };
 
     public static void PublishBuildSettings()

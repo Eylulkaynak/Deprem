@@ -292,7 +292,7 @@ namespace YanYana.Editor
                     foreach (var set in g.Graph.units.OfType<SetVariable>().Where(u => (string)Constant(u.name) == "Found." + item && Equals(Constant(u.input), 1)).ToArray())
                     {
                         var gate = GateBefore(g, set.assign, Is(g, g.Var(item + "Ready", Flow), 1));
-                        Say(g, gate.ifFalse, item == "Flashlight" ? "Derya: Feneri çantaya koymadan önce pilleriyle çalıştırıp ışığını deneyelim." : "Derya: Radyoyu çantaya koymadan önce düğmesini çevirip net yayını bulalım.");
+                        Say(g, gate.ifFalse, item == "Flashlight" ? "Derya: Feneri koymadan önce pilleri tak. Işığı yanıyor mu bakalım." : "Derya: Radyoyu bir deneyelim. Düğmeyi çevirip sesi netleştirelim.");
                     }
                     var open = g.Graph.units.OfType<CustomEvent>().First(u => (string)Constant(u.name) == "OpenBagFit");
                     var connection = g.Graph.controlConnections.First(c => c.source == open.trigger); var target = connection.destination;
@@ -305,7 +305,7 @@ namespace YanYana.Editor
                     foreach (string key in new[]{"FlashlightReady", "RadioReady", "WaterReady", "FoodReady"})
                     {
                         var gate = g.Branch(p, Is(g, g.Var(key, Flow), 1));
-                        Say(g, gate.ifFalse, "Derya: Ekipmanı çalıştırıp su ve gıdanın ambalajını kontrol edelim."); p = gate.ifTrue;
+                        Say(g, gate.ifFalse, "Derya: Fenerle radyoyu deneyelim. Suya ve yiyeceğe de bir bakalım."); p = gate.ifTrue;
                     }
                     g.Link(p, target); changed = true;
                 }
@@ -316,7 +316,7 @@ namespace YanYana.Editor
                     var set = g.Graph.units.OfType<SetVariable>().First(u => (string)Constant(u.name) == "Found." + key);
                     var viewed = GateBefore(g, set.assign, g.Binary<And>(intact, Is(g, g.Var("SupplyViewed" + key, Flow), 1)));
                     var p = g.Set(viewed.ifFalse, typeof(Transform), "position", machine.transform, machine.transform.position);
-                    Say(g, p, !intact ? (key == "Water" ? "Derya: Kapak açılmış ve tarih geçmiş. Bunu çantaya koymayalım; kapalı şişeyi incele." : "Derya: Paket yırtık ve tarih geçmiş. Bunu çantaya koymayalım; sağlam paketi incele.") : "Derya: Önce ambalajı çevir. Kapağı veya paketi ve üzerindeki tarihi kontrol et."); changed = true;
+                    Say(g, p, !intact ? (key == "Water" ? "Derya: Bu şişe açılmış, tarihi de geçmiş. Diğer şişeye bakalım." : "Derya: Bu paket yırtık, tarihi de geçmiş. Sağlam olanı seçelim.") : "Derya: Bir de arkasını çevir. Tarihine bak. Kapak ya da paket açılmış mı?"); changed = true;
                 }
                 if (title.StartsWith("Çantada alan, yön ve çakışma · "))
                 {
@@ -370,9 +370,9 @@ namespace YanYana.Editor
             // captions of at most four words; longer unvoiced feedback becomes generic.
             var cues = new Dictionary<string, (string caption, string voice)>();
             void Cue(string full, string brief, string voice = null) => cues.Add(full, (brief, voice));
-            const string packVoice = "Ada: Eşyayı seçip çevirelim. Boş bölmelere yerleştirelim.";
-            const string batteryVoice = "Efe: Kapağı aç. Pillerin yönünü incele.";
-            const string radioVoice = "Ada: Denediğimiz radyo yanımızda. Resmî duyuruyu birlikte dinleyelim.";
+            const string packVoice = "Ada: Bunu çevirirsek sığar. Boş yere koyalım.";
+            const string batteryVoice = "Efe: Kapağı açalım. Pilin hangi ucu nereye geliyor, bakalım.";
+            const string radioVoice = "Ada: Radyoyu çantaya koymuştuk. Açıp anonsu dinleyelim.";
             foreach (var entry in new[]{
                 ("Water", "Su: herkese yeterli olmalı.", "Su"), ("Food", "Gıda: ambalajı kontrol et.", "Gıda"),
                 ("Flashlight", "Fener: pil yönünü dene.", "Fener"), ("Radio", "Radyo: resmî haberleri dinle.", "Radyo"),
@@ -384,12 +384,12 @@ namespace YanYana.Editor
                 Cue(ItemLabel(entry.Item1) + ": " + Purpose(entry.Item1), entry.Item2, voice);
                 Cue("Derya: Önce " + ItemLabel(entry.Item1) + " çantaya yerleştir. " + Purpose(entry.Item1), entry.Item3 + " eksik. Yerleştirelim.", packVoice);
             }
-            Cue("Derya: Feneri çantaya koymadan önce pilleriyle çalıştırıp ışığını deneyelim.", "Önce feneri çalıştır.", batteryVoice);
-            Cue("Derya: Radyoyu çantaya koymadan önce düğmesini çevirip net yayını bulalım.", "Önce net yayını bul.", radioVoice);
-            Cue("Derya: Ekipmanı çalıştırıp su ve gıdanın ambalajını kontrol edelim.", "Ekipmanı ve ambalajı denetle.");
-            Cue("Derya: Kapak açılmış ve tarih geçmiş. Bunu çantaya koymayalım; kapalı şişeyi incele.", "Kapak açık. Yeniden seç.", "Derya: Kapağı ve tarihi kontrol et. Kapalı şişeyi seçelim.");
-            Cue("Derya: Paket yırtık ve tarih geçmiş. Bunu çantaya koymayalım; sağlam paketi incele.", "Paket yırtık. Yeniden seç.", "Derya: Paketi ve tarihi kontrol et. Yırtık paketi kullanmayalım.");
-            Cue("Derya: Önce ambalajı çevir. Kapağı veya paketi ve üzerindeki tarihi kontrol et.", "Önce ambalajı çevir.", "Derya: Ambalajı çevir. Tarihi ve açık olup olmadığını karşılaştır.");
+            Cue("Derya: Feneri koymadan önce pilleri tak. Işığı yanıyor mu bakalım.", "Önce feneri çalıştır.", batteryVoice);
+            Cue("Derya: Radyoyu bir deneyelim. Düğmeyi çevirip sesi netleştirelim.", "Önce net yayını bul.", radioVoice);
+            Cue("Derya: Fenerle radyoyu deneyelim. Suya ve yiyeceğe de bir bakalım.", "Ekipmanı ve ambalajı denetle.");
+            Cue("Derya: Bu şişe açılmış, tarihi de geçmiş. Diğer şişeye bakalım.", "Kapak açık. Yeniden seç.", "Derya: Tarihine ve kapağına bak. Açılmamış şişeyi koyalım.");
+            Cue("Derya: Bu paket yırtık, tarihi de geçmiş. Sağlam olanı seçelim.", "Paket yırtık. Yeniden seç.", "Derya: Tarihine bak. Paketi yırtıksa çantaya koymayalım.");
+            Cue("Derya: Bir de arkasını çevir. Tarihine bak. Kapak ya da paket açılmış mı?", "Önce ambalajı çevir.", "Derya: Ambalajı çevir. Tarihi geçmiş mi, daha önce açılmış mı bak.");
             foreach (var machine in All<ScriptMachine>().Where(m => m.graph != null && !m.graph.variables.IsDefined("PreparationFeedbackV1")).ToArray())
             {
                 var setters = machine.graph.units.OfType<SetMember>().Where(s => Constant(s.input) is string text && cues.ContainsKey(text)).ToArray();

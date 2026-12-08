@@ -76,6 +76,19 @@ namespace AfetUyanisi.Menu
             ("Sol tık + daire  /  D", "Bahçe kapısının kolunu çevir"),
         };
 
+        private static readonly (string keys, string action)[] TouchControls =
+        {
+            ("Yön okları", "Yürümek için basılı tut."),
+            ("Etkileş", "Yakındaki nesneyi incele veya kullan."),
+            ("Konuşma", "İlerlemek için ekrana dokun."),
+            ("Kararlar", "Yanıtı seçmek için seçeneğe dokun."),
+            ("Duraklat", "Sağ üstteki iki çizgiye dokun."),
+            ("Tutun", "Önce iki kez dokun, sonra basılı tut."),
+            ("Sol ve sağ ok", "Tutunurken dengeni düzelt."),
+            ("Kapı şifresi", "Rakamları ekrandaki tuşlarla gir."),
+            ("Kapı kolu", "Parmağınla kolu tutup çevir."),
+        };
+
         private bool built;
         private CanvasGroup group;
         private RectTransform window;
@@ -223,7 +236,7 @@ namespace AfetUyanisi.Menu
         {
             bool showMessage = message != null && Time.unscaledTime < messageUntil;
             hint.color = showMessage ? titleColor : mutedColor;
-            hint.text = showMessage ? message : focusables.Count > 0 ? focusables[focus].Hint : "";
+            hint.text = showMessage ? message : Application.isMobilePlatform ? "" : focusables.Count > 0 ? focusables[focus].Hint : "";
         }
 
         private void ShowMessage(string text)
@@ -287,6 +300,7 @@ namespace AfetUyanisi.Menu
 
         private void ApplyDisplay(bool announce)
         {
+            if (Application.isMobilePlatform) return;
             GameSettings.ApplyDisplay(PendingResolution, pendingFullscreen);
             appliedResolution = PendingResolution;
             appliedFullscreen = pendingFullscreen;
@@ -405,6 +419,12 @@ namespace AfetUyanisi.Menu
 
         private void BuildDisplayPage(RectTransform page, List<Row> rows)
         {
+            if (Application.isMobilePlatform)
+            {
+                var note = BodyTxt("PhoneDisplay", page, "Ekran boyutu telefona göre ayarlanır.", textColor, TextAnchor.MiddleCenter);
+                TL(note.rectTransform, RowX, 16f, RowW, 40f);
+                return;
+            }
             rows.Add(new ChoiceRow(this, page, "Tam Ekran", 10f,
                 () => pendingFullscreen ? "Açık" : "Kapalı",
                 d => { pendingFullscreen = !pendingFullscreen; RefreshDisplayStatus(); }));
@@ -425,14 +445,16 @@ namespace AfetUyanisi.Menu
 
         private void BuildControlsPage(RectTransform page)
         {
-            const float lineH = 11f, top = 70f;
-            BuildMovementKeys(page, 6f);
+            bool touch = Application.isMobilePlatform;
+            float lineH = touch ? 19f : 11f;
+            float top = touch ? 12f : 70f;
+            if (!touch) BuildMovementKeys(page, 6f);
             var line = Img("Divider", page, null, new Color(1f, 1f, 1f, 0.08f));
             TL(line.rectTransform, RowX, top - 4f, RowW, 1f);
 
             float y = top;
             bool stripe = false;
-            foreach (var (keys, action) in ControlLines)
+            foreach (var (keys, action) in touch ? TouchControls : ControlLines)
             {
                 if (action == null)
                 {

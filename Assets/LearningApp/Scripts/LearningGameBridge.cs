@@ -38,7 +38,10 @@ namespace Deprem.Learning
             return choice;
         }
         private bool Child => !LearningProgress.Current.Data.Active.adult;
-        private bool loading, dialogOpen, esikScene;
+        private bool loading, dialogOpen, landscapeGame;
+        private bool returnButtonAtTop;
+        private ScreenOrientation previousOrientation;
+        private Vector2Int defaultOverlayResolution;
         private float previousTimeScale;
         private bool previousAudioPause;
         public bool IsLoading => loading;
@@ -47,10 +50,10 @@ namespace Deprem.Learning
             switch (route)
             {
                 case "esik": return "MainMenu";
+                case "next-wave": return "NextWaveMenu";
+                case "seweriously-flooded": return "SeweriouslyFlooded";
                 case "adventure": return "YanYana_Adventure";
                 case "minigames": return "Story_04_FiretruckRunner";
-                case "aid-desk": return "Minigame_AidDesk";
-                case "quake-workshop": return "Minigame_QuakeWorkshop";
                 default: return null;
             }
         }
@@ -62,6 +65,7 @@ namespace Deprem.Learning
             var host = new GameObject("Learning Game Navigation");
             var bridge = host.AddComponent<LearningGameBridge>();
             bridge.overlaySettings = Instantiate(settings); bridge.overlaySettings.name = "Learning Game Overlay";
+            bridge.defaultOverlayResolution = settings.referenceResolution;
             // UIDocument sorting only orders documents inside one panel. The panel itself
             // must render above the legacy UGUI canvases of the 3D scenes.
             bridge.overlaySettings.sortingOrder = 20000;
@@ -111,21 +115,43 @@ namespace Deprem.Learning
         {
             if (returnButton == null) return;
             var scene = SceneManager.GetActiveScene();
-            bool hasOwnNavigation = scene.name == SceneName || scene.name == RouteScene("quake-workshop") || scene.name == RouteScene("minigames");
-            esikScene = AfetUyanisi.Core.GameSceneRouter.IsGameScene(scene);
-            returnButton.text = Child ? "" : "‹  Eğitime dön";
-            returnPicture.style.display = Child ? DisplayStyle.Flex : DisplayStyle.None;
-            returnButton.style.width = Child ? 76 : 164;
-            returnButton.style.right = esikScene ? new StyleLength(Length.Percent(17)) : new StyleLength(14);
+            bool esikScene = AfetUyanisi.Core.GameSceneRouter.IsGameScene(scene);
+            bool nextWave = scene.path.StartsWith("Assets/JamGames/NextWave/", StringComparison.Ordinal);
+            bool hasOwnNavigation = scene.name == SceneName || scene.name == RouteScene("minigames") || nextWave;
+            SetGameOrientation(esikScene || scene.path.StartsWith("Assets/JamGames/", StringComparison.Ordinal));
+            bool showHomeIcon = Child || landscapeGame;
+            returnButton.text = showHomeIcon ? "" : "‹  Eğitime dön";
+            returnButton.tooltip = "Oyunlara dön";
+            returnPicture.style.display = showHomeIcon ? DisplayStyle.Flex : DisplayStyle.None;
+            returnButton.style.width = landscapeGame ? 64 : Child ? 76 : 164;
+            returnButtonAtTop = esikScene;
             PositionReturnButton();
             returnButton.style.display = hasOwnNavigation ? DisplayStyle.None : DisplayStyle.Flex;
         }
+        private void SetGameOrientation(bool landscape)
+        {
+            if (landscapeGame == landscape) return;
+            landscapeGame = landscape;
+            overlaySettings.referenceResolution = landscape ? new Vector2Int(defaultOverlayResolution.y, defaultOverlayResolution.x) : defaultOverlayResolution;
+            if (!Application.isMobilePlatform) return;
+            if (landscape)
+            {
+                previousOrientation = Screen.orientation;
+                Screen.orientation = ScreenOrientation.LandscapeLeft;
+            }
+            else
+            {
+                Screen.orientation = previousOrientation;
+            }
+        }
         private void PositionReturnButton()
         {
-            if (returnButton == null || Screen.height <= 0) return;
-            // Leave the native Eşik interaction button and the adjacent pause control accessible.
-            returnButton.style.top = esikScene ? new StyleLength(Length.Percent(100f * (Screen.height - Screen.safeArea.yMax) / Screen.height + 1.5f)) : new StyleLength(StyleKeyword.Auto);
-            returnButton.style.bottom = esikScene ? new StyleLength(StyleKeyword.Auto) : new StyleLength(Length.Percent(100f * Screen.safeArea.yMin / Screen.height + 1.5f));
+            if (returnButton == null || Screen.height <= 0 || Screen.width <= 0) return;
+            var safe = Screen.safeArea;
+            float safeRight = 100f * (Screen.width - safe.xMax) / Screen.width;
+            returnButton.style.right = Length.Percent(safeRight + (returnButtonAtTop ? 17f : 2f));
+            returnButton.style.top = returnButtonAtTop ? new StyleLength(Length.Percent(100f * (Screen.height - safe.yMax) / Screen.height + 1.5f)) : new StyleLength(StyleKeyword.Auto);
+            returnButton.style.bottom = returnButtonAtTop ? new StyleLength(StyleKeyword.Auto) : new StyleLength(Length.Percent(100f * safe.yMin / Screen.height + 1.5f));
         }
         private void Update()
         {
@@ -141,16 +167,74 @@ namespace Deprem.Learning
         }
         public void Launch(string route, Action<string> error = null)
         {
+            if (loading || AdventureEntryOpen || webGameOpen) return;
+            string webResource = route switch {
+                "kagit-ustunde" => "KagitUstunde",
+                "rewrite-it" => "RewriteIt",
+                _ => null
+            };
             string scene = RouteScene(route);
-            if (loading || AdventureEntryOpen) return;
-            if (scene == null || !Application.CanStreamedLevelBeLoaded(scene)) { error?.Invoke("Bu oyun sahnesi derlemeye eklenmemiş: " + (scene ?? route)); return; }
+            if (webResource == null && (scene == null || !Application.CanStreamedLevelBeLoaded(scene)))
+            {
+                error?.Invoke("Bu oyun sahnesi derlemeye eklenmemiş: " + (scene ?? route));
+                return;
+            }
             if (route == "adventure")
             {
                 ShowAdventureEntry(error);
                 return;
             }
             if (!LearningProgress.Current.Save()) { error?.Invoke("İlerleme kaydedilemedi. Cihazdaki boş alanı kontrol et."); return; }
-            StartCoroutine(Load(scene, error));
+            if (webResource != null) OpenWebGame(webResource, error);
+            else StartCoroutine(Load(scene, error));
+        }
+        private bool webGameOpen;
+        private Action<string> webGameError;
+
+        private void OpenWebGame(string resourceName, Action<string> error)
+        {
+            var page = Resources.Load<TextAsset>("JamGames/" + resourceName);
+            if (page == null) { error?.Invoke("Oyun dosyası bulunamadı."); return; }
+            try
+            {
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+                webGameOpen = true;
+                webGameError = error;
+                SetGameOrientation(true);
+#if UNITY_ANDROID
+                using var host = new AndroidJavaClass("com.deprem.jam.OfflineGame");
+                host.CallStatic("open", gameObject.name, page.text);
+#else
+                DepremOpenJamPage(gameObject.name, page.text);
+#endif
+#else
+                var path = System.IO.Path.Combine(Application.temporaryCachePath, resourceName + ".html");
+                System.IO.File.WriteAllBytes(path, page.bytes);
+                Application.OpenURL(new Uri(path).AbsoluteUri);
+#endif
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                if (webGameOpen) OnJamPageClosed("Oyun penceresi açılamadı.");
+                else error?.Invoke("Oyun penceresi açılamadı.");
+            }
+            finally { Resources.UnloadAsset(page); }
+        }
+
+#if UNITY_IOS && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern void DepremOpenJamPage(string receiver, string html);
+#endif
+        [UnityEngine.Scripting.Preserve]
+        public void OnJamPageClosed(string failure)
+        {
+            if (!webGameOpen) return;
+            webGameOpen = false;
+            SetGameOrientation(false);
+            var report = webGameError;
+            webGameError = null;
+            if (!string.IsNullOrEmpty(failure)) report?.Invoke(failure);
         }
         public void ReturnToLearning()
         {
@@ -286,7 +370,7 @@ namespace Deprem.Learning
                 return;
             }
             var title = new Label("Eğitime dönelim mi?"); title.AddToClassList("title"); panel.Add(title);
-            var message = new Label("Eğitim ilerlemen korunur. 3D oyundaki devam noktası oyunun kendi kayıt sistemine bağlıdır."); message.AddToClassList("paragraph"); panel.Add(message);
+            var message = new Label("Eğitim ilerlemen kaydedildi. Oyundan çıkmak istiyor musun?"); message.AddToClassList("paragraph"); panel.Add(message);
             panel.Add(new Button(ReturnToLearning) { text = "Eğitime dön" });
             var stay = new Button(CloseDialog) { text = "Oyuna devam et" }; stay.AddToClassList("secondary"); panel.Add(stay);
         }

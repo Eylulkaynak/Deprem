@@ -22,7 +22,7 @@ Acil durum çantana ne koyarsın? Ailenle nerede buluşursun? Deprem Kahramanlar
 
 Aile planında toplanma alanını, irtibat kişilerini ve evinin ihtiyaçlarını bir arada tut. Planı cihazında düzenle. İstersen günlük öğrenme hatırlatmasını aç.
 
-Velin ilerleme paylaşımına izin verirse derslerini ve yıldızlarını kendi telefonunda görebilir. Arkadaş yarışlarını ayrıca açabilir. Özel oda koduyla arkadaşına katıl, aynı oyunda yarış ve kendi sıralamanı gör. Bu özellikler internet bağlantısı kullanır.
+Arkadaşlarınla bir kategori seç, oda koduyla buluş ve aynı soruları cevapla. Oda yöneticili veya yöneticisiz çalışabilir. Bilgi yarışmasında puanlar oda içinde görünür. Velin ilerleme paylaşımına izin verirse derslerini ve yıldızlarını kendi telefonunda görebilir. Sıralamalı mini oyunlar için ayrıca izin verilebilir. Bu özellikler internet bağlantısı kullanır.
 
 Deprem Kahramanları eğitim amaçlıdır. Gerçek bir acil durumda bulunduğun yerdeki yetkili makamların yönlendirmelerini izle.
 
@@ -36,9 +36,9 @@ afet,hazırlık,deprem çantası,aile planı,tahliye,güvenlik,eğitim,mini oyun
 
 > Velin izin verip bu profili bağladığında adın ve ders özetin onunla paylaşılır. Hazırlık planın cihazında kalır. Paylaşımı Profilim’den kapatabilirsin.
 
-**Arkadaşlar ve yarış** için önerilen metin, ilk bağlantıdan önce gösterilmelidir.
+**Kodlu bilgi yarışmasının** giriş ekranı
 
-> Geçici oda koduyla yarışa katılabilirsin. Rakibin yalnızca bu maçtaki durumunu ve puanını görür. Kişisel sıralaman kendi ekranındadır.
+> Odada yalnızca oyuncu numarası, hazır durumu ve maç puanı görünür. Oda kodunu yalnızca birlikte oynamak istediğin kişilerle paylaş.
 
 Veli her özelliğin iznini aynı cihazdaki profile uygulayabilir veya çocuk cihazında kullanılmak üzere kod oluşturabilir. [Yayın durumu](README.md)
 
@@ -50,4 +50,6 @@ Veli her özelliğin iznini aynı cihazdaki profile uygulayabilir veya çocuk ci
 >
 > For the guardian feature, open “Arkadaşlar” → “Veli panelini aç” and sign in with the guardian credentials supplied in the private review fields. Open the linked demo child to see lesson and game progress. The guardian can delete their account with “Veli hesabını sil” at the bottom of the dashboard.
 >
-> To review multiplayer, sign in to the review guardian account. Tap “Arkadaş yarışlarına izin ver” and select “E-postama kod gönder”. Retrieve the email from the review mailbox using the access provided in the private review notes, enter its eight-character code, and tap “Velisi olarak izin ver”. Apply the permission to the current profile. For a second device, issue a separate permission and enter its ten-character code under “Arkadaşlar” → “Yarış”. Create a room on one device, enter the room code on the other and tap “Hazırım” on both. The two devices show the match scores. Each device shows only its own personal ranking. The guardian can withdraw either feature permission in the dashboard. The player can delete the race account from “Profilim” → “Ses ve profil ayarları” → “Yarış hesabımı sil”.
+> To review the private quiz, open “Oyunlar” → “Arkadaşınla yarış”. Choose “Oda aç”, select a category, and use “Yöneticisiz” for two devices. On the second device choose “Koda katıl” and enter the room code. Tap “Hazırım” on both devices. After the countdown both see the same question. Choose “Yöneticiyle” to review the host mode with one host and at least two players. Once the ready threshold is met, the host can tap “Başlat” and advance questions. Players appear as numbered labels. Room data stays in memory and expires when the room closes.
+>
+> To review ranked minigames, use “Arkadaşlar” → “Sıralamalı yarış” on two devices. Enable the separate ranked-race permission for both profiles using the guardian account supplied in the private review fields. The player can delete the ranked account in “Profilim” → “Ses ve profil ayarları” → “Yarış hesabımı sil”.

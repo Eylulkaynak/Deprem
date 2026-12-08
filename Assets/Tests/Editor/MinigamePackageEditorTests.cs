@@ -25,15 +25,15 @@ public sealed class MinigamePackageEditorTests
     };
 
     [Test]
-    public void BuildCatalog_HasMainStoryHubAndEightOpenMinigamesInExactOrder()
+    public void BuildCatalog_UsesPublishedLearningAppSceneOrder()
     {
         string[] enabled = EditorBuildSettings.scenes
             .Where(scene => scene.enabled)
             .Select(scene => scene.path)
             .ToArray();
         Assert.That(enabled, Is.EqualTo(MinigameSceneCatalog.OrderedScenePaths));
-        Assert.That(enabled, Has.Length.EqualTo(14));
-        Assert.That(MinigameSceneCatalog.OrderedScenePaths.Skip(6).ToArray(), Has.Length.EqualTo(8));
+        Assert.That(enabled, Has.Length.EqualTo(11));
+        Assert.That(enabled[0], Is.EqualTo(MinigameSceneCatalog.AppPath));
         foreach (string path in enabled)
             Assert.That(AssetDatabase.LoadAssetAtPath<SceneAsset>(path), Is.Not.Null, path);
     }

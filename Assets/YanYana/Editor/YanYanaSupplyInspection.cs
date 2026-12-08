@@ -64,9 +64,9 @@ namespace YanYana.Editor
                 var delta=dg.Get(typeof(Vector2),"x",dg.Get(typeof(PointerEventData),"delta",turn.data));var q=dg.SetVar(allowed.ifTrue,"Angle",Sum(dg,dg.Var("Angle"),delta));
                 q=dg.Set(q,typeof(Transform),"localEulerAngles",dial.transform,V3(dg,0f,dg.Var("Angle"),0f));
                 foreach(var t in root.GetComponentsInChildren<Transform>())if(t.name.StartsWith("İncelenen "+key+" "))q=dg.Set(q,typeof(Transform),"eulerAngles",t,V3(dg,0f,dg.Var("Angle"),0f));
-                q=dg.SetVar(q,"SupplyViewed"+key,1,flow);Text(dg,q,lineText,key=="Water"?"Derya: Kapağı ve tarihi kontrol et. Kapalı şişeyi seçelim.":"Derya: Paketi ve tarihi kontrol et. Yırtık paketi kullanmayalım.");dg.Dirty();
+                q=dg.SetVar(q,"SupplyViewed"+key,1,flow);Text(dg,q,lineText,key=="Water"?"Derya: Tarihine ve kapağına bak. Açılmamış şişeyi koyalım.":"Derya: Tarihine bak. Paketi yırtıksa çantaya koymayalım.");dg.Dirty();
                 var cameraView=WorkCamera(workspace,center+new Vector3(0,.10f,0),.88f,false);cameraView.transform.position=center+new Vector3(0,1.9f,-1.4f);cameraView.transform.LookAt(center+Vector3.up*.10f);
-                var open=main.Event("OpenSupply",arguments:1);var match=main.Branch(open.trigger,Is(main,open.argumentPorts[0],key));q=main.Send(match.ifTrue,flow,"CapturePhysicalSnapshot",workspace);q=main.Active(q,root,true);main.Send(q,flow,"OpenWork",workspace,key=="Water"?"Su şişelerini incele ve seç":"Yiyecek paketlerini incele ve seç","Derya: Malzemeleri düzenli kontrol edelim. Beraber karşılaştırabiliriz.");
+                var open=main.Event("OpenSupply",arguments:1);var match=main.Branch(open.trigger,Is(main,open.argumentPorts[0],key));q=main.Send(match.ifTrue,flow,"CapturePhysicalSnapshot",workspace);q=main.Active(q,root,true);main.Send(q,flow,"OpenWork",workspace,key=="Water"?"Su şişelerini incele ve seç":"Yiyecek paketlerini incele ve seç","Derya: Çantaya koymadan önce tek tek bakalım. Hangisi sağlam?");
                 var leave=main.Event("LeaveWorkspace",arguments:1);match=main.Branch(leave.trigger,Is(main,leave.argumentPorts[0],workspace));main.Active(match.ifTrue,root,false);
                 var restore=main.Event("RestorePhysicalObjects");main.Active(restore.trigger,root,And(main,Is(main,main.Var("Workspace"),workspace),Is(main,main.Var("Phase"),0)));
             }

@@ -11,6 +11,7 @@ from wsgiref.simple_server import make_server
 
 from Services.Family.server import FamilyApplication, QuietHandler, ThreadedServer
 from Services.Family import consents
+from Services.Mobile.quiz import QuizService
 from Tools.LearningApp.Online.server import OnlineService, WsgiApplication
 
 
@@ -27,6 +28,7 @@ class MobileApplication:
         self.stage = stage
         self.family = FamilyApplication(database)
         self.races = WsgiApplication(OnlineService(database))
+        self.quiz_rooms = WsgiApplication(QuizService())
 
     def __call__(self, environ, start_response):
         path = environ.get("PATH_INFO", "")
@@ -47,13 +49,16 @@ class MobileApplication:
             return [page if method == "GET" else b""]
         if path == "/health" and environ.get("REQUEST_METHOD") == "GET":
             payload = json.dumps({"ok": True, "service": "deprem-mobile", "version": 3,
-                                  "stage": self.stage, "consentMailConfigured": self.family.mailer.configured}).encode()
+                                  "stage": self.stage, "consentMailConfigured": self.family.mailer.configured,
+                                  "quizRooms": True}).encode()
             start_response("200 OK",
                            [("Content-Type", "application/json"), ("Content-Length", str(len(payload))),
                             ("Cache-Control", "no-store")])
             return [payload]
         if path.startswith(("/v1/parent/", "/v1/child/")) or path == "/v1/child":
             return self.family(environ, start_response)
+        if path.startswith("/v1/quiz/"):
+            return self.quiz_rooms(environ, start_response)
         return self.races(environ, start_response)
 
     def cleanup(self):
@@ -90,6 +95,12 @@ class MobileApplication:
             else:
                 time.sleep(3600)
 
+    def quiz_housekeeping(self):
+        quiz = self.quiz_rooms.service
+        while True:
+            quiz.purge(quiz.clock())
+            time.sleep(30)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -101,6 +112,7 @@ def main():
     app = MobileApplication(args.database, stage=args.stage)
     threading.Thread(target=app.family.receipt_worker, daemon=True).start()
     threading.Thread(target=app.housekeeping, daemon=True).start()
+    threading.Thread(target=app.quiz_housekeeping, daemon=True).start()
     if args.dev:
         with make_server("127.0.0.1", args.port, app, ThreadedServer, QuietHandler) as server:
             server.serve_forever()

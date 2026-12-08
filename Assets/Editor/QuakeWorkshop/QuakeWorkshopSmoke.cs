@@ -23,7 +23,7 @@ using Object = UnityEngine.Object;
 public static class QuakeWorkshopSmoke
 {
     const string SessionKey = "Deprem.QuakeWorkshop.BatchVerification";
-    const string ScenePath = "Assets/Scenes/Minigame_QuakeWorkshop.unity";
+    const string ScenePath = MinigameSceneCatalog.QuakeWorkshopPath;
     static string Output => Path.Combine(Path.GetTempPath(), "Deprem-Workshop-QA");
     static string Report => Path.Combine(Output, "verification.txt");
     static readonly List<string> Errors = new List<string>();
@@ -212,53 +212,6 @@ public static class QuakeWorkshopSmoke
                 b.onClick.GetPersistentMethodName(i) == nameof(QuakeWorkshopManager.ExitWorkshop)));
     }
 
-    static IEnumerator ClickAppButton(AppButton button)
-    {
-        Require(button != null && button.enabledInHierarchy, "Missing or disabled app button");
-        yield return Until(() => button.worldBound.height > 0, button.name + " layout");
-        button.GetFirstAncestorOfType<ScrollView>()?.ScrollTo(button);
-        yield return Until(() =>
-        {
-            var hit = button.panel.Pick(button.worldBound.center);
-            return hit != null && (hit == button || button.Contains(hit));
-        }, button.name + " is reachable at its center");
-        typeof(Clickable).GetMethod("SimulateSingleClick", BindingFlags.NonPublic | BindingFlags.Instance)
-            .Invoke(button.clickable, new object[] { null, 0 });
-    }
-
-    static IEnumerator VerifyCardRoute()
-    {
-        yield return Deprem.Learning.Editor.LearningAppRuntimeVerification.WaitForApp();
-        var app = Object.FindFirstObjectByType<LearningAppController>();
-        Require(!app.ActiveProfile.adult, "The verification profile must start in child mode");
-        var root = app.GetComponent<UIDocument>().rootVisualElement;
-        yield return ClickAppButton(root.Q<AppButton>("Nav_games"));
-        yield return ClickAppButton(root.Q<AppButton>("Play_Sarsıntı Atölyesi"));
-        var bridge = LearningGameBridge.Instance;
-        Require(bridge && bridge.IsLoading, "The child game card did not start its scene transition");
-        yield return Until(() => !bridge.IsLoading && SceneManager.GetActiveScene().path == ScenePath,
-            "workshop arrival from the child menu");
-        var overlay = bridge.GetComponent<UIDocument>().rootVisualElement;
-        yield return Until(() => overlay.Q("SceneTransition").resolvedStyle.display == DisplayStyle.None &&
-            overlay.Q("ReturnToLearning").resolvedStyle.display == DisplayStyle.None, "transition layer dismissal");
-        game = Object.FindFirstObjectByType<QuakeWorkshopManager>();
-        CheckLevel(1);
-        Canvas.ForceUpdateCanvases();
-        Press(game.lightButton);
-        Require(game.lightFloors[0].activeInHierarchy && game.testButton.IsInteractable(),
-            "The workshop did not accept a build action with the navigation overlay present");
-        Press(ExitButton());
-        Require(bridge.IsLoading, "Workshop exit did not start the bridge's return transition");
-        yield return Until(() => !bridge.IsLoading && SceneManager.GetActiveScene().name == LearningGameBridge.SceneName,
-            "return through the game bridge");
-        yield return Deprem.Learning.Editor.LearningAppRuntimeVerification.WaitForApp();
-        var returnedApp = Object.FindFirstObjectByType<LearningAppController>();
-        yield return Until(() => returnedApp.CurrentTab == "games" &&
-            returnedApp.GetComponent<UIDocument>().rootVisualElement?.Q<AppButton>("Play_Sarsıntı Atölyesi") != null,
-            "the child games tab and workshop card to reopen (current tab: " + returnedApp.CurrentTab + ")");
-        Line("Child games tab, workshop card, raycast to build while the bridge is present, return to the games tab passed.");
-    }
-
     static IEnumerator Play()
     {
         LearningProgress.UseVerificationStore(Path.Combine(Output, "test-profile-" + Guid.NewGuid().ToString("N") + ".json"));
@@ -314,7 +267,11 @@ public static class QuakeWorkshopSmoke
         Require(!game.undoButton.IsInteractable(), "Replay retained the last run's construction");
         Press(ExitButton());
         yield return Until(() => SceneManager.GetActiveScene().name == LearningGameBridge.SceneName, "return to the app");
+        yield return Deprem.Learning.Editor.LearningAppRuntimeVerification.WaitForApp();
+        var app = Object.FindFirstObjectByType<LearningAppController>();
+        app.ShowTab("games");
+        var root = app.GetComponent<UIDocument>().rootVisualElement;
+        Require(root.Q<AppButton>("Play_Sarsıntı Atölyesi") == null, "The workshop must stay out of the published games menu");
         Line("Four stages, failed test, repair, undo, replay and return passed.");
-        yield return VerifyCardRoute();
     }
 }

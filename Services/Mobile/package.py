@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[2]
 FILES = (
     "Services/Mobile/README.md", "Services/Mobile/Caddyfile", "Services/Mobile/compose.yaml",
-    "Services/Mobile/Dockerfile", "Services/Mobile/Dockerfile.dockerignore", "Services/Mobile/server.py",
+    "Services/Mobile/Dockerfile", "Services/Mobile/Dockerfile.dockerignore", "Services/Mobile/server.py", "Services/Mobile/quiz.py",
     "Services/Family/server.py", "Services/Family/consents.py", "Services/Family/consent_mail.py",
     "Services/Family/requirements.txt", "Tools/LearningApp/Online/server.py",
     "Assets/LearningApp/Resources/LearningApp/catalog.json",

@@ -186,7 +186,7 @@ namespace Deprem.Learning
                 if (practice == null) ShowTab("games"); else ShowPracticeFriends();
             }, lastGame ? "kit-primary" : "kit-link", "FinishMiniGame");
             if (lastGame) finish.SendToBack();
-            Text(extras, (first ? "+20 XP   ·   " : "") + Profile.streak + " günlük seri", "result-note");
+            Text(extras, (first ? "+20 DP   ·   " : "") + Profile.streak + " günlük seri", "result-note");
             if (practice != null) Text(extras, (result.score >= practice.target ? "Hedefi geçtin" : "Bu turun hedefi") + " · " + result.score + " / " + practice.target + " puan", "path-name");
             NarrationControls(extras);
             if (finished.type == "quiz" && !finished.adult)

@@ -437,7 +437,7 @@ namespace AfetUyanisi.UI
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(640f, 360f);
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             canvasGo.AddComponent<GraphicRaycaster>();
             group = canvasGo.AddComponent<CanvasGroup>();
             var root = (RectTransform)canvasGo.transform;
@@ -456,7 +456,7 @@ namespace AfetUyanisi.UI
                 MakeButton(pausePanel, "MenuButton", "Ana Menüye Dön", 28f, 64f, 184f, () => FocusPause(1), () => ActivatePause(1)),
             };
             // Press Start 2P her harfe 8 px verir: ipucu iki satır (satır 8 px).
-            var hint = Txt("Hint", pausePanel, "W/S: seç · Enter: onayla\nEsc: devam et", 8, mutedColor, TextAnchor.MiddleCenter);
+            var hint = Txt("Hint", pausePanel, Application.isMobilePlatform ? "Sürdürmek için Devam Et’e dokun." : "W/S: seç · Enter: onayla\nEsc: devam et", 8, mutedColor, TextAnchor.MiddleCenter);
             TL(hint.rectTransform, 0f, 93f, 240f, 20f);
             hint.lineSpacing = 1.25f;
 
@@ -471,7 +471,7 @@ namespace AfetUyanisi.UI
                 MakeButton(confirmPanel, "YesButton", "Evet", 26f, 56f, 104f, () => FocusConfirm(0), () => ActivateConfirm(0), GreenAccent),
                 MakeButton(confirmPanel, "CancelButton", "Vazgeç", 142f, 56f, 104f, () => FocusConfirm(1), () => ActivateConfirm(1), RedAccent),
             };
-            var confirmHint = Txt("Hint", confirmPanel, "A/D: seç · Enter: onayla\nEsc: vazgeç", 8, mutedColor, TextAnchor.MiddleCenter);
+            var confirmHint = Txt("Hint", confirmPanel, Application.isMobilePlatform ? "Bir seçenek seç." : "A/D: seç · Enter: onayla\nEsc: vazgeç", 8, mutedColor, TextAnchor.MiddleCenter);
             TL(confirmHint.rectTransform, 0f, 87f, 272f, 20f);
             confirmHint.lineSpacing = 1.25f;
 

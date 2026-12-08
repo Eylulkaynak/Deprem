@@ -161,15 +161,6 @@ public static class AidDeskSceneBuilder
         EditorSceneManager.SaveScene(scene, ScenePath);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-        // Append in place, preserving any extra scenes configured by the user.
-        var buildScenes = EditorBuildSettings.scenes.ToList();
-        var existing = buildScenes.Find(s => s.path == ScenePath);
-        if (existing == null || !existing.enabled)
-        {
-            if (existing == null) buildScenes.Add(new EditorBuildSettingsScene(ScenePath, true));
-            else existing.enabled = true;
-            EditorBuildSettings.scenes = buildScenes.ToArray();
-        }
         Selection.activeGameObject = session.gameObject;
         SceneView.lastActiveSceneView?.LookAt(new Vector3(0, 1.4f, 1), Quaternion.Euler(25, 0, 0), 11);
         Debug.Log("AID_DESK_BUILT: 6 visitors, 4 supply types, 8 deliveries. Existing managers and scene UnityEvents only.");
@@ -657,7 +648,7 @@ public static class AidDeskSceneBuilder
             testNames = new[]
             {
                 "MinigamePackagePlayModeTests.AidDesk_SixVisitorsWithRealInputCorrectionAndTwoItemRequests",
-                "MinigamePackagePlayModeTests.AidDesk_MenuRouteAndReturnAreAvailable"
+                "MinigamePackagePlayModeTests.AidDesk_IsExcludedFromThePublishedGame"
             }
         }));
     }

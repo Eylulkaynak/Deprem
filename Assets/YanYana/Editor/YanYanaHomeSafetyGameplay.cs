@@ -87,7 +87,7 @@ namespace YanYana.Editor
             var primary=new YanYanaGraphAuthor(flow.GetComponents<ScriptMachine>().Single(m=>m.graph.title=="Kesintisiz macera · gerçek nesne durumları"));
             var labels=primary.Graph.units.OfType<SetMember>().Where(u=>u.member.targetType==typeof(TMP_Text)&&u.member.name=="text").ToArray();
             TMP_Text Label(string value)=>labels.Where(u=>Read(primary,u.input) as string==value).Select(u=>Read(primary,u.target) as TMP_Text).First(t=>t);
-            goal=Label("Çantanı işe yarar hâle getir");gesture=Label("Zemine dokunarak odada dolaş");line=Label("Efe: Eşyaları deneyelim. Sonra çantaya sığdıralım.");
+            goal=Label("Çantanı işe yarar hâle getir");gesture=Label("Zemine dokunarak odada dolaş");line=Label("Efe: Önce işe yarıyorlar mı bakalım. Sonra çantaya koyarız.");
             foreach(var m in All<ScriptMachine>().Where(m=>m.graph.title.StartsWith(Prefix)).ToArray())UnityEngine.Object.DestroyImmediate(m);
             foreach(var t in All<Transform>().Where(t=>t.name=="Safety_Gameplay").ToArray())UnityEngine.Object.DestroyImmediate(t.gameObject);
             rig=Group("Safety_Gameplay",SceneManager.GetActiveScene().GetRootGameObjects().First(o=>o.name.StartsWith("04 ")).transform,Vector3.zero);
@@ -184,7 +184,7 @@ namespace YanYana.Editor
             var helpGraph=new YanYanaGraphAuthor(flow,Prefix+key+" görünür yardım çağrısı");var helpClick=helpGraph.Add(new OnPointerClick());helpGraph.Bind(helpClick.target,help);helpGraph.Send(helpClick.trigger,furniture,"SafetyRequest");
             var helpUpdate=helpGraph.Add(new Unity.VisualScripting.Update());helpGraph.Active(helpUpdate.trigger,help,And(helpGraph,Eq(helpGraph,helpGraph.Var(flag,flow),0),And(helpGraph,Eq(helpGraph,helpGraph.Var("Phase",flow),0),Eq(helpGraph,helpGraph.Var("Workspace",flow),""))));helpGraph.Dirty();
             var p=g.SetVar(allowed.ifTrue,"AdultWorking",true,flow);p=g.SetVar(p,"Working",true);p=g.SetVar(p,"Busy",true,flow);
-            p=Text(g,p,goal,"Derya’dan yardım iste");p=Text(g,p,line,"Derya: Birlikte sabitleyelim.");g.Send(p,furniture,"SafetyBegin");
+            p=Text(g,p,goal,"Derya’dan yardım iste");p=Text(g,p,line,"Derya: Gel, ben aletleri tutayım. Sen malzemeyi uzat.");g.Send(p,furniture,"SafetyBegin");
             // Make room through the existing navigation managers before the adult enters the work area.
             // The player never has to discover an artificial detour around their companion.
             var observer=key=="shelf"?new Vector3(1.50f,0,1.20f):new Vector3(-1.70f,0,.65f);
@@ -204,7 +204,7 @@ namespace YanYana.Editor
             p=Lock(g,p,adultMover,true);p=Lock(g,p,adaMover,true);p=g.Do(p,typeof(StorySiblingFollower),"SetFollowing",efe,Bool,false);
             p=g.SetVar(p,"Workspace","homesafety"+key,flow);p=g.SetVar(p,"Role","Derya",flow);p=g.SetVar(p,"SafetyProgress",0f,flow);p=g.SetVar(p,"SafetyPressed",false,flow);
             p=g.Active(p,view.gameObject,true);p=g.Active(p,control,true);p=g.Active(p,Find("ActivityBack"),true);p=g.SetVar(p,"AtFurniture",true);
-            p=Text(g,p,goal,key=="shelf"?"Rafı duvara sabitle":"Dolabı duvara sabitle");p=Text(g,p,gesture,"Sarı bağlantıyı basılı tut");p=Text(g,p,line,"Derya: Sabitlemeyi ben yapıyorum.");p=g.Wait(p,.5f);g.SetVar(p,"Busy",false,flow);
+            p=Text(g,p,goal,key=="shelf"?"Rafı duvara sabitle":"Dolabı duvara sabitle");p=Text(g,p,gesture,"Sarı bağlantıyı basılı tut");p=Text(g,p,line,"Derya: Sabitlemeyi ben yaparım. Sen biraz geri çekil.");p=g.Wait(p,.5f);g.SetVar(p,"Busy",false,flow);
             var input=new YanYanaGraphAuthor(control,Prefix+key+" bağlantı girişi");
             var down=input.Add(new OnPointerDown());input.Bind(down.target,control);var gate=input.Branch(down.trigger,And(input,Work(input,"homesafety"+key),Eq(input,input.Var("SafetyPressed",flow),false)));
             p=input.SetVar(gate.ifTrue,"SafetyPressed",true,flow);input.SetVar(p,"SafetyPointer",input.Get(typeof(PointerEventData),"pointerId",down.data),flow);
@@ -214,7 +214,7 @@ namespace YanYana.Editor
             p=input.SetVar(gate.ifTrue,"SafetyProgress",progress,flow);p=input.Set(p,typeof(Transform),"eulerAngles",control.transform,input.Call(typeof(Vector3),"op_Multiply",null,new[]{typeof(Vector3),typeof(float)},Vector3.forward,input.Binary<ScalarMultiply>(progress,540f)).result);
             var done=input.Branch(p,input.Binary<GreaterOrEqual>(input.Var("SafetyProgress",flow),.999f));p=input.SetVar(done.ifTrue,"Busy",true,flow);p=input.SetVar(p,"SafetyPressed",false,flow);input.Send(p,furniture,"SafetyComplete");
             var complete=g.Event("SafetyComplete",true);p=g.Active(complete.trigger,strap,true);p=g.Active(p,control,false);p=g.SetVar(p,flag,1,flow);
-            p=Text(g,p,line,"Derya: Bağlantı sağlam. Şimdi sabit.");p=Text(g,p,gesture,"Duvar bağlantısı tamamlandı");p=g.Wait(p,1f);p=g.SetVar(p,"AtFurniture",false);p=g.SetVar(p,"Working",false);p=g.SetVar(p,"AdultWorking",false,flow);p=g.SetVar(p,"Role","Ada",flow);p=g.Active(p,view.gameObject,false);p=Lock(g,p,adultMover,false);p=g.Send(p,flow,"Explore");
+            p=Text(g,p,line,"Derya: Tamamdır, artık oynamıyor.");p=Text(g,p,gesture,"Duvar bağlantısı tamamlandı");p=g.Wait(p,1f);p=g.SetVar(p,"AtFurniture",false);p=g.SetVar(p,"Working",false);p=g.SetVar(p,"AdultWorking",false,flow);p=g.SetVar(p,"Role","Ada",flow);p=g.Active(p,view.gameObject,false);p=Lock(g,p,adultMover,false);p=g.Send(p,flow,"Explore");
             var late=g.Add(new Unity.VisualScripting.LateUpdate());var contact=g.Branch(late.trigger,And(g,g.Var("AtFurniture"),Eq(g,g.Var("Workspace",flow),"homesafety"+key)));
             var rightContact=Group("Safety_"+key+"_hand_right",rig.transform,work+(key=="shelf"?new Vector3(-.085f,-.07f,.010f):new Vector3(.48f,-.17f,.010f)));
             var leftContact=Group("Safety_"+key+"_hand_left",rig.transform,work+(key=="shelf"?new Vector3(-.72f,-.17f,.010f):new Vector3(.085f,-.07f,.010f)));
@@ -304,7 +304,7 @@ namespace YanYana.Editor
             p=g.SetVar(gate.ifTrue,"Approaching",false);p=g.SetVar(p,"Busy",true,flow);g.Send(p,box,"SafetyBoxOpen");
             var open=g.Event("SafetyBoxOpen",true);p=Lock(g,open.trigger,adaMover,true);p=g.Do(p,typeof(StoryPlayerMovement),"FaceTowards",adaMover,Vec,BoxStart);
             p=g.Do(p,typeof(StorySiblingFollower),"SetFollowing",efe,Bool,false);p=g.SetVar(p,"Workspace","homesafetybox",flow);p=g.SetVar(p,"SafetyStage",0,flow);p=g.SetVar(p,"SafetyLift",0f,flow);p=g.SetVar(p,"SafetyPressed",false,flow);
-            p=g.Active(p,view.gameObject,true);p=g.Active(p,Find("ActivityBack"),true);p=Text(g,p,goal,"Hafif kutuyu kaldır");p=Text(g,p,gesture,"Kutuyu yukarı sürükle");p=Text(g,p,line,"Ada: Bu hafif kutuyu boş köşeye taşıyabilirim.");p=g.Wait(p,.65f);p=g.SetVar(p,"SafetyPose",true,flow);g.SetVar(p,"Busy",false,flow);
+            p=g.Active(p,view.gameObject,true);p=g.Active(p,Find("ActivityBack"),true);p=Text(g,p,goal,"Hafif kutuyu kaldır");p=Text(g,p,gesture,"Kutuyu yukarı sürükle");p=Text(g,p,line,"Ada: Kutu hafif. Şu boş köşeye koysam yol açılır.");p=g.Wait(p,.65f);p=g.SetVar(p,"SafetyPose",true,flow);g.SetVar(p,"Busy",false,flow);
             var down=g.Add(new OnPointerDown());g.Bind(down.target,box);gate=g.Branch(down.trigger,And(g,Work(g,"homesafetybox"),Eq(g,g.Var("SafetyPressed",flow),false)));p=g.SetVar(gate.ifTrue,"SafetyPointer",g.Get(typeof(PointerEventData),"pointerId",down.data),flow);p=g.SetVar(p,"SafetyStartScreen",g.Get(typeof(PointerEventData),"position",down.data),flow);g.SetVar(p,"SafetyPressed",true,flow);
             var drag=g.Add(new OnDrag());g.Bind(drag.target,box);gate=g.Branch(drag.trigger,And(g,Work(g,"homesafetybox"),And(g,g.Var("SafetyPressed",flow),Eq(g,g.Var("SafetyPointer",flow),g.Get(typeof(PointerEventData),"pointerId",drag.data)))));
             var delta=g.Binary<ScalarSubtract>(g.Get(typeof(Vector2),"y",g.Get(typeof(PointerEventData),"position",drag.data)),g.Get(typeof(Vector2),"y",g.Var("SafetyStartScreen",flow)));
@@ -319,9 +319,9 @@ namespace YanYana.Editor
             var up=g.Add(new OnPointerUp());g.Bind(up.target,box);gate=g.Branch(up.trigger,And(g,Eq(g,g.Get(typeof(PointerEventData),"dragging",up.data),false),Eq(g,g.Var("SafetyPointer",flow),g.Get(typeof(PointerEventData),"pointerId",up.data))));g.SetVar(gate.ifTrue,"SafetyPressed",false,flow);
             var carry=g.Event("SafetyBoxCarry",true);p=g.SetVar(carry.trigger,"Busy",true,flow);p=g.SetVar(p,"SafetyStage",1,flow);p=g.SetVar(p,"SafetyLift",1f,flow);p=g.Set(p,typeof(Behaviour),"enabled",obstacle,false);p=Text(g,p,goal,"Kutuyu boş köşeye taşı");p=Text(g,p,gesture,"Ada kutuyu taşıyor");
             p=g.Do(p,typeof(Animator),"SetInteger",ada.GetComponentInChildren<Animator>(),new[]{typeof(string),typeof(int)},"Pose",0);p=Lock(g,p,adaMover,false);p=Move(g,p,adaMover,BoxDestination);p=Arrive(g,p,Near(g,ada,BoxDestination,.065f));p=Lock(g,p,adaMover,true);p=g.Do(p,typeof(StoryPlayerMovement),"FaceTowards",adaMover,Vec,BoxPark);p=g.Wait(p,.7f);
-            p=g.SetVar(p,"SafetyStage",2,flow);p=g.Active(p,view.gameObject,false);p=g.Active(p,placeView.gameObject,true);p=Text(g,p,goal,"Kutuyu köşeye bırak");p=Text(g,p,gesture,"Kutuyu aşağı sürükle");p=Text(g,p,line,"Ada: Burada geçişi kapatmıyor.");g.SetVar(p,"Busy",false,flow);
+            p=g.SetVar(p,"SafetyStage",2,flow);p=g.Active(p,view.gameObject,false);p=g.Active(p,placeView.gameObject,true);p=Text(g,p,goal,"Kutuyu köşeye bırak");p=Text(g,p,gesture,"Kutuyu aşağı sürükle");p=Text(g,p,line,"Ada: Tamam, artık yolun üstünde değil.");g.SetVar(p,"Busy",false,flow);
             var finish=g.Event("SafetyBoxPlaced",true);p=g.SetVar(finish.trigger,"Busy",true,flow);p=g.SetVar(p,"SafetyPose",false,flow);p=g.SetVar(p,"SafetyStage",3,flow);p=g.Set(p,typeof(Transform),"position",box.transform,BoxPark);p=g.Set(p,typeof(Transform),"rotation",box.transform,Quaternion.Euler(0,270,0));p=g.Set(p,typeof(Behaviour),"enabled",obstacle,true);
-            p=g.SetVar(p,"ExitBoxMoved",1,flow);p=g.SetVar(p,"ExitCleared",1,flow);p=Text(g,p,goal,"Çıkış yolu açık");p=Text(g,p,line,"Efe: Şimdi kapıya kadar yol açık!");p=Text(g,p,gesture,"Hafif kutu güvenli köşesinde");p=g.Wait(p,1f);p=g.Active(p,view.gameObject,false);g.Send(p,flow,"Explore");
+            p=g.SetVar(p,"ExitBoxMoved",1,flow);p=g.SetVar(p,"ExitCleared",1,flow);p=Text(g,p,goal,"Çıkış yolu açık");p=Text(g,p,line,"Efe: Tamam! Kapının önü artık açık.");p=Text(g,p,gesture,"Hafif kutu güvenli köşesinde");p=g.Wait(p,1f);p=g.Active(p,view.gameObject,false);g.Send(p,flow,"Explore");
             AuthorBoxPose(g);
             var cameraTick=g.Add(new Unity.VisualScripting.LateUpdate());var tracking=g.Branch(cameraTick.trigger,And(g,g.Var("SafetyPose",flow),Eq(g,g.Var("SafetyStage",flow),1)));
             p=g.Set(tracking.ifTrue,typeof(Transform),"position",view.transform,Add(g,Pos(g,ada),new Vector3(1.9f,1.7f,-.1f)));g.Do(p,typeof(Transform),"LookAt",view.transform,Vec,Add(g,Pos(g,ada),new Vector3(0,.65f,-.1f)));

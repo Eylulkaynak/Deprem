@@ -95,11 +95,11 @@ namespace AfetUyanisi.Chapters.Earthquake
 
             // Tuş rozetleri + oklar (A sola, D sağa)
             leftGlow = Glow("A_Glow", 14f);
-            leftKey = EqUi.KeyCap(panel, "A", font, skin, 10);
+            leftKey = EqUi.KeyCap(panel, "◀", font, skin, 10);
             EqUi.TL(leftKey, 18f, BarY - 1f, 20f, 18f);
             leftArrow = Arrow("A_Arrow", 9f, BarY + 8f, -1);
             rightGlow = Glow("D_Glow", PanelW - 14f - 28f);
-            rightKey = EqUi.KeyCap(panel, "D", font, skin, 10);
+            rightKey = EqUi.KeyCap(panel, "▶", font, skin, 10);
             EqUi.TL(rightKey, PanelW - 18f - 20f, BarY - 1f, 20f, 18f);
             rightArrow = Arrow("D_Arrow", PanelW - 9f, BarY + 8f, 1);
 
@@ -156,7 +156,7 @@ namespace AfetUyanisi.Chapters.Earthquake
             pill = pillImage.rectTransform;
             EqUi.Place(pill, 0.5f, 0f, new Vector2(0f, PillBottom), new Vector2(PillW, PillH));
             EqUi.Fallback(pillImage, Ink, NavyDark, skin);
-            var space = EqUi.KeyCap(pill, "BOŞLUK", font, skin, 9);
+            var space = EqUi.KeyCap(pill, "TUTUN", font, skin, 9);
             EqUi.TL(space, 4f, 3f, 48f, 16f);
             pillText = EqUi.Txt("Text", pill, font, 9, Cream, TextAnchor.MiddleLeft, Ink);
             EqUi.TopBand(pillText.rectTransform, 58f, 6f, 3f, 16f);

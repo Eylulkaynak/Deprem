@@ -240,8 +240,8 @@ namespace YanYana.Editor
                     case "Çantanın saplarını tut":return "Çantaya dokunup al";
                     case "Sapları Ada’ya doğru sürükle":return "Çantaya dokun";
                     case "Yana sürükle: çevir · aşağı sürükle: bırak":return "Masaya dokun";
-                    case "Ada: İki tutamağından kavrayabilirim.":return "Ada: Çantayı aldığımda masaya götüreceğim.";
-                    case "Efe: Ağaç işaretli yer!":return "Efe: Masaya dokunup çantayı bırakabilirsin.";
+                    case "Ada: Tamam, iki tutacağından kaldırırım.":return "Ada: Çantayı masaya götüreyim.";
+                    case "Efe: İşte ağaç işareti!":return "Efe: Çantayı şuraya, masanın üstüne bırakalım.";
                     case "Çantayı masaya bırak":return "Masaya dokunup çantayı bırak";
                     default:return line;
                 }

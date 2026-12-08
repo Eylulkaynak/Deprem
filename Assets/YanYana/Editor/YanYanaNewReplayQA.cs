@@ -27,7 +27,7 @@ namespace YanYana.Editor
             if(State("FamilyPlan")!=1||State("FoodReady")!=1||State("BagZipStep")!=0||State("BagCarried")!=0||State("Phase")!=0)throw new InvalidOperationException("Bag replay lost earlier preparation or retained later carrying.");
             if(PlayerPrefs.GetInt("Deprem.YanYana.v1.snapshot.supplyFood.exists")!=1||PlayerPrefs.GetInt("Deprem.YanYana.v1.snapshot.fire.exists")!=0)throw new InvalidOperationException("Bag replay invalidated the wrong snapshots.");
             Find("Hint").GetComponent<Button>().onClick.Invoke();yield return null;
-            if(!UnityEngine.Object.FindObjectsByType<TextMeshProUGUI>(FindObjectsSortMode.None).Any(t=>t.text.StartsWith("Derya: Fermuarın izini")))throw new InvalidOperationException("Bag hint is unrelated to its workspace.");
+            if(!UnityEngine.Object.FindObjectsByType<TextMeshProUGUI>(FindObjectsSortMode.None).Any(t=>t.text.StartsWith("Derya: Fermuarı sonuna kadar çek.")))throw new InvalidOperationException("Bag hint is unrelated to its workspace.");
             old=Flow;CustomEvent.Trigger(Flow,"ReplayPhysical","supplyWater");yield return null;
             foreach(var f in WaitPhysical(()=>Flow!=old&&ReadyIn("supplyWater"),"Replay earlier package decision"))yield return f;
             if(State("FamilyPlan")!=1||State("Found.Water")!=0||State("Found.Food")!=0||State("BagClosed")!=0||State("BagZipStep")!=0||State("Ending")!=0)throw new InvalidOperationException("Package replay retained downstream consequences.");

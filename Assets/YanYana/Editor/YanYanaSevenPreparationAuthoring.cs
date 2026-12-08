@@ -257,16 +257,16 @@ namespace YanYana.Editor
             g.Initial("PreparationInstructionsV2", true); g.Dirty();
             var cues = new System.Collections.Generic.Dictionary<string, string>
             {
-                ["Efe: Kapağı aç. Pillerin yönünü incele."] = "Pilleri yuvaya yerleştir.",
-                ["Efe: Işık yandı! Pillerin yönü önemliymiş."] = "Işık yandı.",
-                ["Efe: Işık yanmadı. Pil yönlerine bakalım."] = "Pil yönlerini değiştir.",
-                ["Efe: Pil, boş yatağın içine oturmalı."] = "Pili boş yuvaya yerleştir.",
-                ["Efe: Düğmeyi döndür. Göstergeyi ve yayını izle."] = "Düğmeyi yavaşça çevir.",
-                ["Efe: Cızırtı var. Düğmeyi yavaşça döndür."] = "Cızırtı var. Düğmeyi çevir.",
-                ["Radyo: Resmî duyuruları dinleyin. Toplanma alanına güvenle ilerleyin."] = "Yayın artık net.",
-                ["Derya: Malzemeleri düzenli kontrol edelim. Beraber karşılaştırabiliriz."] = "Ortadaki düğmeyi çevir.",
-                ["Derya: Kapağı ve tarihi kontrol et. Kapalı şişeyi seçelim."] = "Kapağı ve tarihi karşılaştır.",
-                ["Derya: Paketi ve tarihi kontrol et. Yırtık paketi kullanmayalım."] = "Paketi ve tarihi karşılaştır."
+                ["Efe: Kapağı açalım. Pilin hangi ucu nereye geliyor, bakalım."] = "Pilleri yuvaya yerleştir.",
+                ["Efe: Yandı! Demek ki ilkinde pili ters takmışız."] = "Işık yandı.",
+                ["Efe: Yanmadı. Pili ters takmış olabilir miyiz?"] = "Pil yönlerini değiştir.",
+                ["Efe: Pil şu boş yuvaya girecek."] = "Pili boş yuvaya yerleştir.",
+                ["Efe: Düğmeyi çevir. Cızırtı azalınca dur."] = "Düğmeyi yavaşça çevir.",
+                ["Efe: Cızırdıyor. Düğmeyi biraz daha çevir."] = "Cızırtı var. Düğmeyi çevir.",
+                ["Radyo: Resmî duyuruları takip edin. Güvenli yollardan toplanma alanına gidin."] = "Yayın artık net.",
+                ["Derya: Çantaya koymadan önce tek tek bakalım. Hangisi sağlam?"] = "Ortadaki düğmeyi çevir.",
+                ["Derya: Tarihine ve kapağına bak. Açılmamış şişeyi koyalım."] = "Kapağı ve tarihi karşılaştır.",
+                ["Derya: Tarihine bak. Paketi yırtıksa çantaya koymayalım."] = "Paketi ve tarihi karşılaştır."
             };
             object Constant(ValueInput input) => input.hasValidConnection && input.connection.source.unit is Literal l ? l.value : input.unit.defaultValues.TryGetValue(input.key, out var value) ? value : null;
             foreach (var machine in UnityEngine.Object.FindObjectsByType<ScriptMachine>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -326,9 +326,9 @@ namespace YanYana.Editor
             ValueOutput spoken = source;
             foreach (var pair in new[]
             {
-                ("Pilleri yuvaya yerleştir.", "Efe: Kapağı aç. Pillerin yönünü incele."),
-                ("Radyo düğmesini çevir.", "Efe: Düğmeyi döndür. Göstergeyi ve yayını izle."),
-                ("Çantaya koymadan önce çevir.", "Derya: Malzemeleri düzenli kontrol edelim. Beraber karşılaştırabiliriz.")
+                ("Pilleri yuvaya yerleştir.", "Efe: Kapağı açalım. Pilin hangi ucu nereye geliyor, bakalım."),
+                ("Radyo düğmesini çevir.", "Efe: Düğmeyi çevir. Cızırtı azalınca dur."),
+                ("Çantaya koymadan önce çevir.", "Derya: Çantaya koymadan önce tek tek bakalım. Hangisi sağlam?")
             })
             {
                 var select = g.Add(new SelectUnit()); g.Bind(select.condition, g.Binary<Equal>(source, pair.Item1));

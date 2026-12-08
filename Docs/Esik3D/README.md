@@ -1,8 +1,8 @@
-# EŞİK — tam 3D uyarlama
+# Eşik
 
-Eşik, Deprem uygulamasının **Oyunlar** sayfasındaki **3D Maceralar** listesinden açılır. Yeni Oyun ekranında Deprem veya Sel seçilir. Sağ üstteki ev düğmesi eğitim uygulamasına döner.
+Deprem uygulamasında **Oyunlar → Civil Game Jam → Eşik**, v0.9.1 sürümündeki özgün izometrik piksel çizimli oyunu açar. Beş sahne `Assets/Esik/Scenes` altındadır. Ana menüden deprem veya sel seçilir. Sel bölümü okuldan mahalleye devam eder. Her iki bölüm tamamlandığında ortak final açılır. [Özgün sürüm](https://github.com/MahmutErenCiftci/Gamejam/tree/v0.9.1)
 
-Mobil derlemede Eşik’in beş sahnesi bulunur. Ana menüden depremde eve, selde okul çıkışına gidilir. Selin akşam bölümü ve ortak final de pakete dahildir. Entegrasyon yerel Eşik 3D projesindeki dikey mobil sahneleri, özgün oynanış yöneticilerini ve dokunmatik kontrolleri kullanır. Kaynak oyun ve sanatçı bilgileri [varlık künyesinde](ASSET-SOURCES.md) yer alır.
+Telefonda oyun yatay açılır. Yön ve eylem kontrolleri sahnelere yerleştirilmiştir. Ekrandaki ev düğmesiyle eğitim uygulamasına dönülür.
 
 ## 13 Kasım tarihli kaynak alım kaydı
 

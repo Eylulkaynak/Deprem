@@ -53,7 +53,8 @@ namespace Deprem.Learning.Tests
                 Assert.That(keys.Contains(q.SceneArt), Is.True, q.id ?? q.title);
                 foreach (var variant in q.sceneVariants ?? Array.Empty<LearningSceneVariant>())
                 {
-                    Assert.That(q.DailyScenarios(), Does.Contain(variant.situation), q.id);
+                    var supportedScenarios = q.DailyScenarios().Concat(q.previousDailySituations ?? Array.Empty<string>());
+                    Assert.That(supportedScenarios, Does.Contain(variant.situation), q.id);
                     Assert.That(keys.Contains(variant.art), Is.True, q.id);
                 }
             }
@@ -64,13 +65,22 @@ namespace Deprem.Learning.Tests
             Assert.That(retry.SceneArt, Is.EqualTo("story-school"));
         }
 
-        [Test] public void NativeAppStartsBeforeEvery3DScene()
+        [Test] public void NativeAppStartsBeforeEveryIntegratedScene()
         {
             var enabled = EditorBuildSettings.scenes.Where(s => s.enabled).ToArray();
             Assert.That(enabled.Length, Is.EqualTo(MinigameSceneCatalog.OrderedScenePaths.Length));
             Assert.That(enabled[0].path, Is.EqualTo(Editor.LearningAppBuilder.ScenePath));
-            foreach (string route in new[] { "adventure", "minigames", "aid-desk", "esik", "quake-workshop" })
+            foreach (string route in new[] { "adventure", "minigames", "esik", "next-wave", "seweriously-flooded" })
                 Assert.That(enabled.Any(s => Path.GetFileNameWithoutExtension(s.path) == LearningGameBridge.RouteScene(route)), Is.True, route);
+            Assert.That(enabled.Select(scene => scene.path), Is.EqualTo(MinigameSceneCatalog.OrderedScenePaths));
+            Assert.That(enabled.Any(scene => Path.GetFileNameWithoutExtension(scene.path) == "Minigame_AidDesk"), Is.False);
+            Assert.That(enabled.Any(scene => scene.path == MinigameSceneCatalog.QuakeWorkshopPath), Is.False);
+            Assert.That(LearningGameBridge.RouteScene("aid-desk"), Is.Null);
+            Assert.That(LearningGameBridge.RouteScene("quake-workshop"), Is.Null);
+            Assert.That(enabled.Count(scene => scene.path.StartsWith("Assets/Esik/Scenes/")), Is.EqualTo(5));
+            Assert.That(enabled.Any(scene => scene.path.StartsWith("Assets/Esik3D/Scenes/")), Is.False);
+            Assert.That(Resources.Load<TextAsset>("JamGames/KagitUstunde"), Is.Not.Null);
+            Assert.That(Resources.Load<TextAsset>("JamGames/RewriteIt"), Is.Not.Null);
             Assert.That(LearningGameBridge.RouteScene("story"), Is.Null);
             Assert.That(LearningGameBridge.RouteScene("../../arbitrary"), Is.Null);
         }

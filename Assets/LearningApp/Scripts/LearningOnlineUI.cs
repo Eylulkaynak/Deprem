@@ -34,8 +34,8 @@ namespace Deprem.Learning
         {
             var card = Box(body, "card online-entry");
             var title = Box(card, "row"); LineIcon(title, "family"); Text(title, "Birlikte oyna", "section-title grow");
-            Text(card, "Arkadaşını ekle, aynı oyunda yarış, sıralamada yerini gör.", "small");
-            Button(card, "Arkadaşınla yarış", () => ShowOnlineScreen("play"), "", "OpenOnlinePlay");
+            Text(card, "Kategori seç ve aynı soruları birlikte cevapla.", "small");
+            Button(card, "Arkadaşınla yarış", OpenQuiz, "", "OpenOnlinePlay");
         }
 
         private void AddLocalFriends()
@@ -79,9 +79,11 @@ namespace Deprem.Learning
                     var button = Button(tabs, label, () => ShowOnlineScreen(key), "secondary", "OnlineTab_" + key);
                     button.EnableInClassList("selected", key == screen);
                 }
-                Tab("friends", "Arkadaşlar"); Tab("play", "Yarış"); Tab("board", "Sıralamam");
+                Tab("friends", "Arkadaşlar"); Tab("play", "Sıralamalı yarış"); Tab("board", "Sıralamam");
             }
             onlineStatus = Text(body, "", "online-status"); onlineStatus.name = "OnlineStatus";
+            if (screen == "friends")
+                Button(body, "Arkadaşınla yarış", OpenQuiz, "green", "OpenPrivateRace");
             if (!online.MayConnect)
             {
                 if (screen == "friends") AddLocalFriends();
@@ -274,7 +276,6 @@ namespace Deprem.Learning
             }
             switch (onlineScreen)
             {
-                case "friends": Button(onlineContent, "Özel odada yarış", () => ShowOnlineScreen("play"), "green", "OpenPrivateRace"); break;
                 case "play": RenderOnlineGames(); break;
                 case "board": RenderOnlineBoard(); break;
                 case "room": RenderOnlineRoom(); break;

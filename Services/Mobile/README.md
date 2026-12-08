@@ -2,6 +2,12 @@
 
 Veli bağlantısı, arkadaş yarışları ve mağaza belgeleri aynı HTTPS adresini kullanır. Veli ve yarış hizmetleri aynı Waitress sürecinde çalışır. İzin geri alındığında veriler aynı SQLite işlemi içinde silinir.
 
+## Kodlu bilgi yarışması
+
+**Oyunlar → Arkadaşınla yarış** üzerinden oda açılır veya sekiz karakterli kodla odaya katılınır. Odada 24 oyuncuya kadar aynı kategoriden altı soru oynanır. En az iki oyuncu gerekir. Başlama eşiği 2 oyuncuda 2, 3 oyuncuda 2, 4 oyuncuda 3 hazır oyudur. Otomatik odada eşik dolunca geri sayım başlar. Yönetilen odada yönetici eşik dolduktan sonra başlatır ve her sorunun sonuç ekranından sonraki soruya geçer. Yönetici oyuncu sayısına dahil değildir.
+
+Odanın durumu tek sunucu sürecinin belleğindedir. Birden fazla sunucu kopyası aynı oda kodlarını paylaşmaz. Sağlık yanıtında `quizRooms: true` görünür. Bir dağıtım yeniden başlatıldığında açık odalar kapanır. Sistemde kişisel isim veya profil bağlantısı yoktur. Oda anahtarları, oylar, yanıtlar ve maç sonuçları açık oda süresi boyunca bellekte tutulur. Oda en geç 30 dakikada, aktif kullanılmadığında 5 dakikada kapanır. IP’den türetilen kısa ömürlü sayaç oda isteklerini sınırlar.
+
 ## Test sunucusu kurulumu
 
 Deplexo Free, Almanya’da çalışan bir uygulama, 128 MB bellek ve 250 MB disk sunar. Kalıcı veri alanı `/data` yolundadır. Ücretsiz planda özel alan adı ve TLS dahildir. Bu kapasite ilk iki cihazlık deneme için seçildi. Mağaza trafiği için kapasite henüz ölçülmedi. [Ücretsiz plan](https://deplexo.com/free-hosting) · [Sunucu konumu](https://deplexo.com/) · [Kalıcı disk](https://docs.deplexo.com/operations/storage/)

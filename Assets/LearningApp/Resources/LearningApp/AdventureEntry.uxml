@@ -6,7 +6,6 @@
       <ui:VisualElement class="adventure-heading">
         <ui:Button name="AdventureBack" text="‹   Oyunlar" class="adventure-back" />
         <ui:Label text="Yan Yana" class="adventure-title" picking-mode="Ignore" />
-        <ui:Label text="Ada ile Efe’nin macerası" class="adventure-subtitle" picking-mode="Ignore" />
       </ui:VisualElement>
       <ui:VisualElement class="adventure-footer">
         <ui:VisualElement name="AdventureActions" class="adventure-row">
@@ -17,8 +16,11 @@
           <ui:Button name="AdventureNew" text="Yeni oyun" class="adventure-new" />
         </ui:VisualElement>
         <ui:VisualElement name="AdventureLoading" class="adventure-loading">
-          <ui:Label name="AdventureStatus" text="Mahalle yükleniyor…" />
-          <ui:ProgressBar name="AdventureProgress" low-value="0" high-value="1" />
+          <ui:VisualElement class="adventure-loading-info">
+            <ui:Label name="AdventureStatus" text="Mahalle yükleniyor…" />
+            <ui:ProgressBar name="AdventureProgress" low-value="0" high-value="1" />
+          </ui:VisualElement>
+          <ui:VisualElement class="adventure-imo-logo" picking-mode="Ignore" />
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>

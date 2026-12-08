@@ -15,7 +15,7 @@ namespace AfetUyanisi.Core
     /// </summary>
     public static class GameSceneRouter
     {
-        public static bool IsGameScene(Scene scene) => scene.path.StartsWith("Assets/Esik3D/Scenes/", StringComparison.Ordinal);
+        public static bool IsGameScene(Scene scene) => scene.path.StartsWith("Assets/Esik/Scenes/", StringComparison.Ordinal);
         private static bool sessionActive;
         private static float appVolume;
 

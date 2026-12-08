@@ -82,8 +82,8 @@ namespace Deprem.Learning.Editor
             PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Application);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.allowedAutorotateToPortrait = true; PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
-            PlayerSettings.allowedAutorotateToLandscapeLeft = false; PlayerSettings.allowedAutorotateToLandscapeRight = false;
-            AssetDatabase.SaveAssets(); Debug.Log("[Deprem App] App is build scene 0; mobile orientation is portrait.");
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true; PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            AssetDatabase.SaveAssets(); Debug.Log("[Deprem App] App starts in portrait. Jam games support landscape.");
         }
         public static void ConfigureLearningReminders()
         {

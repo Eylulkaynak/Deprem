@@ -2,6 +2,7 @@ import { addPracticeCourses, removeAuthoredPractice } from './practice-courses.m
 import { addQuizPractice, removeQuizPractice } from './quiz-practice.mjs';
 import { applyChildLessons } from './child-lessons.mjs';
 import { applyStudyScenes } from './study-scenes.mjs';
+import { applyEducationCopy, restoreEducationImportSource } from './education-copy.mjs';
 import { applyChoicePractice } from './choice-practice.mjs';
 import { applyHazardIllustrations, trappedReviewOpenings } from './hazard-choice-practice.mjs';
 import { firstAidSceneOpenings } from './first-aid-choice-practice.mjs';
@@ -389,15 +390,21 @@ export function applyStudyContent(catalog) {
   applyAssemblyReviews(catalog, skills, childQuestions);
   applyHazardIllustrations(catalog, skills, [...childQuestions, ...catalog.choicePractice]);
   applyStudyScenes(catalog, skills);
+  applyEducationCopy(catalog);
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const file = new URL('../../Assets/LearningApp/Resources/LearningApp/catalog.json', import.meta.url);
   const input = await readFile(file, 'utf8');
   const catalog = JSON.parse(input);
-  removeQuizPractice(catalog);
-  applyChildLessons(catalog);
-  applyStudyContent(catalog);
+  if (process.argv.includes('--copy-only')) {
+    applyEducationCopy(catalog);
+  } else {
+    restoreEducationImportSource(catalog);
+    removeQuizPractice(catalog);
+    applyChildLessons(catalog);
+    applyStudyContent(catalog);
+  }
   const output = JSON.stringify(catalog, null, 2);
   if (output !== input) {
     const staged = new URL('catalog.' + process.pid + '.tmp', file);

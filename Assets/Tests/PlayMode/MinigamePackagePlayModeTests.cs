@@ -24,11 +24,23 @@ public sealed class MinigamePackagePlayModeTests
     private const int PerformanceWarmupFrames = 45;
     private const int PerformanceSampleFrames = 180;
 
+    [Test]
+    public void AidDesk_IsExcludedFromThePublishedGame()
+    {
+        Type bridge = AppDomain.CurrentDomain.GetAssemblies()
+            .Select(assembly => assembly.GetType("Deprem.Learning.LearningGameBridge")).First(type => type != null);
+        Assert.That(bridge.GetMethod("RouteScene").Invoke(null, new object[] { "aid-desk" }), Is.Null);
+        Assert.That(Application.CanStreamedLevelBeLoaded("Minigame_AidDesk"), Is.False);
+    }
+
+#if UNITY_EDITOR
+    private const string AidDeskScenePath = "Assets/Scenes/Minigame_AidDesk.unity";
+
     [UnityTest]
     public IEnumerator AidDesk_SixVisitorsWithRealInputCorrectionAndTwoItemRequests()
     {
         MonoBehaviour session = null;
-        yield return LoadStartedSession("Minigame_AidDesk", value => session = value);
+        yield return LoadStartedSession(AidDeskScenePath, value => session = value);
         var progress = GetPrivate<MonoBehaviour>(session, "progressManager");
         ResetProgressForTest(progress, "aid-desk-test-" + Guid.NewGuid().ToString("N") + ".json");
         string testProfile = GetProperty<string>(progress, "ProfilePath");
@@ -165,14 +177,6 @@ public sealed class MinigamePackagePlayModeTests
             Assert.That(File.Exists(testProfile), Is.True, "The existing progress manager must persist the result.");
             ScreenCapture.CaptureScreenshot(Path.GetFullPath(".codex_tmp/aid-desk/shift-result.png"));
             yield return new WaitForEndOfFrame();
-            yield return null;
-            Invoke(session, "RetryScene");
-            yield return null; yield return null;
-            session = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
-                .Single(value => value.GetType().Name == "MinigameSessionManager");
-            Assert.That(GetProperty<int>(session, "ActiveStageIndex"), Is.Zero);
-            Assert.That(GetProperty<int>(session, "Score"), Is.EqualTo(1000));
-            Assert.That(GetPrivate<GameObject>(session, "resultPanel").activeSelf, Is.False);
         }
         finally
         {
@@ -181,22 +185,6 @@ public sealed class MinigamePackagePlayModeTests
         }
     }
 
-    [UnityTest]
-    public IEnumerator AidDesk_MenuRouteAndReturnAreAvailable()
-    {
-        Type bridge = AppDomain.CurrentDomain.GetAssemblies()
-            .Select(assembly => assembly.GetType("Deprem.Learning.LearningGameBridge")).First(type => type != null);
-        string route = (string)bridge.GetMethod("RouteScene").Invoke(null, new object[] { "aid-desk" });
-        Assert.That(route, Is.EqualTo("Minigame_AidDesk"));
-        Assert.That(Application.CanStreamedLevelBeLoaded(route), Is.True);
-        MonoBehaviour session = null;
-        yield return LoadStartedSession(route, value => session = value);
-        Invoke(session, "ReturnToHub");
-        yield return null; yield return null;
-        Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Deprem_App"));
-    }
-
-#if UNITY_EDITOR
     [UnityTest]
     public IEnumerator AidDesk_TallPortraitKeepsAllFiveCounterCardsVisible()
     {
@@ -209,7 +197,7 @@ public sealed class MinigamePackagePlayModeTests
         {
             Assert.That(UnityEditor.EditorApplication.ExecuteMenuItem("Tools/Deprem/Use Tall Portrait Game View"), Is.True);
             MonoBehaviour session = null;
-            yield return LoadStartedSession("Minigame_AidDesk", value => session = value);
+            yield return LoadStartedSession(AidDeskScenePath, value => session = value);
             float deadline = Time.realtimeSinceStartup + 3f;
             while (GetPrivate<bool>(session, "inputLocked") && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(new Vector2Int(Screen.width, Screen.height), Is.EqualTo(new Vector2Int(1080, 2340)));
@@ -544,7 +532,13 @@ public sealed class MinigamePackagePlayModeTests
 
     private static IEnumerator LoadStartedSession(string sceneName, Action<MonoBehaviour> completed)
     {
+#if UNITY_EDITOR
+        AsyncOperation load = sceneName == AidDeskScenePath
+            ? UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(sceneName, new LoadSceneParameters(LoadSceneMode.Single))
+            : SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+#else
         AsyncOperation load = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+#endif
         while (!load.isDone)
             yield return null;
         yield return null;

@@ -346,7 +346,7 @@ namespace Deprem.Learning
             Art(artWell, next.icon, "hero-art");
             var badge = Box(artWell, "hero-badge row");
             LineIcon(badge, isReview ? "check" : "xp");
-            Text(badge, isReview ? "TEKRAR" : "+30 XP", "hero-badge-text");
+            Text(badge, isReview ? "TEKRAR" : "+30 DP", "hero-badge-text");
             var action = Button(hero, "", () => {
                 if (resume != null) StartCourse(resume.id, true); else PreviewCourse(next);
             }, "hero-action", resume != null ? "ResumeLesson" : "ContinueJourney");
@@ -358,7 +358,7 @@ namespace Deprem.Learning
             AddDailyReviewEntry(body, () => ShowTab("education"));
             AddReviewEntry(body, () => ShowTab("education"));
             var stats = Box(body, "row stats dashboard-stats");
-            JourneyStat(stats, Profile.xp.ToString(), "Toplam XP", "xp");
+            JourneyStat(stats, Profile.xp.ToString(), "Deneyim puanı", "xp");
             JourneyStat(stats, Profile.DisplayStreak(DateTime.Now) + " gün", "Günlük seri", "streak");
             JourneyStat(stats, Profile.TotalStars.ToString(), "Yıldız", "stars");
             var summary = Box(body, "row spread journey-heading");

@@ -11,6 +11,29 @@ namespace Deprem.Learning.Editor
     /// <summary>Editor-only iOS export, using the same integrated scenes as Android.</summary>
     public static class MobileDeliveryBuilder
     {
+#if UNITY_IOS
+        [UnityEditor.Callbacks.PostProcessBuild]
+        static void ConfigureJamGames(BuildTarget target, string output)
+        {
+            if (target != BuildTarget.iOS) return;
+            string path = Path.Combine(output, "Info.plist");
+            var plist = new UnityEditor.iOS.Xcode.PlistDocument();
+            plist.ReadFromFile(path);
+            foreach (string key in new[] { "UISupportedInterfaceOrientations", "UISupportedInterfaceOrientations~ipad" })
+            {
+                var orientations = plist.root.CreateArray(key);
+                orientations.AddString("UIInterfaceOrientationPortrait");
+                orientations.AddString("UIInterfaceOrientationLandscapeLeft");
+                orientations.AddString("UIInterfaceOrientationLandscapeRight");
+            }
+            plist.WriteToFile(path);
+            string projectPath = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(output);
+            var project = new UnityEditor.iOS.Xcode.PBXProject();
+            project.ReadFromFile(projectPath);
+            project.AddFrameworkToProject(project.GetUnityFrameworkTargetGuid(), "WebKit.framework", false);
+            project.WriteToFile(projectPath);
+        }
+#endif
         [MenuItem("Tools/Deprem App/Build iOS Xcode Project")]
         public static void BuildIOS()
         {

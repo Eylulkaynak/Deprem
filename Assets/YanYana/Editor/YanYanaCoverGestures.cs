@@ -40,9 +40,9 @@ namespace YanYana.Editor
                 var actual=g.Get(typeof(PointerEventData),"position",drop.data);var expected=V2(g,g.Get(typeof(Vector3),"x",screenTarget),g.Get(typeof(Vector3),"y",screenTarget));
                 var fit=g.Branch(allowed.ifTrue,g.Binary<Less>(g.Call(typeof(Vector2),"Distance",null,new[]{typeof(Vector2),typeof(Vector2)},actual,expected).result,g.Binary<ScalarMultiply>(g.Get(typeof(Screen),"width"),.12f)));
                 p=g.SetVar(fit.ifTrue,"CoverDragging",false,flow);p=g.SetVar(p,"CoverStage",stage+1,flow);p=g.SetVar(p,"Cover"+side+"Aim",target,flow);
-                if(index==0){p=Text(g,p,goalText,"Diğer elinle masaya tutun");p=Text(g,p,gestureText,"İşaretli eli masa ayağına götür");p=Text(g,p,lineText,"Ada: Başımı koruyorum. Diğer elimle masanın ayağına tutunacağım.");g.Send(p,flow,"CommitCheckpoint");}
+                if(index==0){p=Text(g,p,goalText,"Diğer elinle masaya tutun");p=Text(g,p,gestureText,"İşaretli eli masa ayağına götür");p=Text(g,p,lineText,"Ada: Bir elim başımda. Öbürüyle masanın ayağına tutunuyorum.");g.Send(p,flow,"CommitCheckpoint");}
                 else g.Send(p,flow,"FinishCoverGrip");
-                p=g.SetVar(fit.ifFalse,"Cover"+side+"Aim",g.Var("Cover"+side+"Rest",flow),flow);p=g.SetVar(p,"CoverDragging",false,flow);Text(g,p,lineText,index==0?"Efe: Başının üzerini koruyalım. Eli biraz daha yaklaştır.":"Efe: Masanın ayağına uzanalım. Buradan tutunabiliriz.");
+                p=g.SetVar(fit.ifFalse,"Cover"+side+"Aim",g.Var("Cover"+side+"Rest",flow),flow);p=g.SetVar(p,"CoverDragging",false,flow);Text(g,p,lineText,index==0?"Efe: Elini biraz yukarı al. Başınla ensen kapansın.":"Efe: Şurada masanın ayağı var. Ona tutunalım.");
                 var up=g.Add(new OnPointerUp());g.Bind(up.target,token);var releasing=g.Branch(up.trigger,And(g,Is(g,g.Var("CoverPointer",flow),g.Get(typeof(PointerEventData),"pointerId",up.data)),Is(g,g.Get(typeof(PointerEventData),"dragging",up.data),false)));g.SetVar(releasing.ifTrue,"CoverDragging",false,flow);g.Dirty();
             }
             var restore=main.Event("RestorePhysicalObjects");path=main.SetVar(restore.trigger,"CoverDragging",false);path=main.SetVar(path,"CoverPointer",-999);path=main.SetVar(path,"CoverRightAim",main.Var("CoverRightRest"));main.SetVar(path,"CoverLeftAim",main.Var("CoverLeftRest"));

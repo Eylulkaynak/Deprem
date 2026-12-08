@@ -9,10 +9,10 @@ Uygulama Unity UI Toolkit ve C# ile çalışır. Açılışta eğitim yolu gör�
 1. Unity 6000.0.58f2 ile projeyi aç.
 2. `Tools > Deprem App > Open Native App` menüsünü seç ve Play'e bas.
 3. Eğitim yolundan ders aç; üstteki Çocuk/Yetişkin düğmesiyle modu değiştir.
-4. Oyunlar içinden Yan Yana, Acil Rota veya Yardım Masası'nı aç.
+4. Oyunlar içinden Yan Yana, Acil Rota veya Civil Game Jam seçkisinden bir oyun aç.
 5. 3D sahnenin sağ altındaki **Eğitime dön** düğmesi uygulamaya geri getirir.
 
-`Deprem_App` Build Settings'te ilk sahnedir. Mevcut hikâye ve mini oyun sahneleri korunmuştur; `YanYana_Adventure` da listeye eklenmiştir.
+`Deprem_App` Build Settings'te ilk sahnedir. Mobil sahne listesini `MinigameSceneCatalog.OrderedScenePaths` belirler.
 
 ## Aktarılan içerik ve davranış
 

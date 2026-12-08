@@ -15,7 +15,8 @@ namespace Deprem.Learning.Editor
     {
         internal static IEnumerator StartChapter(string name)
         {
-            if (SceneManager.GetActiveScene().name != "MainMenu") throw new InvalidOperationException("Eşik menu did not open");
+            if (SceneManager.GetActiveScene().path != "Assets/Esik/Scenes/MainMenu.unity")
+                throw new InvalidOperationException("The original Eşik menu did not open");
             var menu=UnityEngine.Object.FindFirstObjectByType<MainMenuController>();
             double deadline=EditorApplication.timeSinceStartup+35;
             while(!menu.InputEnabled && EditorApplication.timeSinceStartup<deadline) yield return null;

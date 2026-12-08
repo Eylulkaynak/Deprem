@@ -66,7 +66,7 @@ namespace AfetUyanisi.UI
             var scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(640f, 360f);
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             panel = ImageRect("Prompt", canvas.transform, borderColor);
             borderImage = panel.GetComponent<Image>();

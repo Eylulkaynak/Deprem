@@ -100,14 +100,14 @@ namespace YanYana.Editor
             var responderHit=idil.AddComponent<CapsuleCollider>();responderHit.radius=.3f;responderHit.height=1.75f;responderHit.center=Vector3.up*.87f;
             ApproachEvent(idil,street["Idil"].position+Vector3.forward*.8f,"EnterFirefighter",4);
             fireHelp=Button("FireHelp","Ekipten destek al",safeRect,new Vector2(0,0),new Vector2(0,0),new Vector2(20,214),new Vector2(240,286)).gameObject;fireHelp.SetActive(false);
-            var enter=main.Event("EnterFirefighter",true);var p=main.SetVar(enter.trigger,"Phase",5);p=main.SetVar(p,"Busy",true);p=Text(main,p,chapterText,"İDİL’İN GÖREVİ");p=Text(main,p,lineText,"İdil: Siz güvenli noktada kalın. Müdahaleyi ekibimiz yapacak.");p=WalkAndWait(main,p,movers["Ada"],new Vector3(2,-.48f,-13.8f));p=main.Send(p,flow,"EnterRole","Idil");p=main.Wait(p,1.1f);p=Released(main,p);main.Send(p,flow,"PrepareHose");
+            var enter=main.Event("EnterFirefighter",true);var p=main.SetVar(enter.trigger,"Phase",5);p=main.SetVar(p,"Busy",true);p=Text(main,p,chapterText,"İDİL’İN GÖREVİ");p=Text(main,p,lineText,"İdil: Siz burada bekleyin. Ekibimle biz ilgileniriz.");p=WalkAndWait(main,p,movers["Ada"],new Vector3(2,-.48f,-13.8f));p=main.Send(p,flow,"EnterRole","Idil");p=main.Wait(p,1.1f);p=Released(main,p);main.Send(p,flow,"PrepareHose");
             var advance=main.Event("AdvanceFire",true);p=main.SetVar(advance.trigger,"Busy",true);p=main.Active(p,activityBack,false);p=main.Active(p,rotateControl,false);p=main.Active(p,fireHelp,true);
             foreach(var item in fireManagers)p=main.Active(p,item.Value.gameObject,false);foreach(var view in workCameras.Values)p=main.Active(p,view.gameObject,false);
             var stages=main.Add(new SwitchOnInteger{options=new List<int>{1,2,3}});main.Bind(stages.selector,main.Var("FireStage"));main.Link(p,stages.enter);
             foreach(var branch in stages.branches)
             {
                 int stage=branch.Key;var q=Text(main,branch.Value,goalText,"İdil ile yeni konuma ilerle");q=main.Active(q,workCameras["fire"+stage].gameObject,true);q=WalkAndWait(main,q,movers["Idil"],fireStands[stage]);q=main.Set(q,typeof(Transform),"rotation",idil.transform,Quaternion.Euler(0,180,0));
-                q=main.SetVar(q,"Workspace","fire"+stage);q=main.Active(q,workCameras["fire"+stage].gameObject,true);q=Text(main,q,goalText,stage==1?"Soldaki yangın odaklarını kontrol et":stage==2?"Yeni konumdan kalan alevlere ulaş":"Arka bölümü son kez kontrol et");q=Text(main,q,gestureText,"Suyu alevin tabanına yönlendir");q=Text(main,q,lineText,"İdil: Yeni konumdayız. Her odağı dikkatle kontrol edelim.");q=main.Wait(q,.8f);q=Released(main,q);q=main.Active(q,fireManagers["physical"+stage].gameObject,true);q=main.Active(q,firePreviews[stage],false);q=main.Send(q,flow,"RestoreFireGroup"+stage);q=main.SetVar(q,"Busy",false);main.Send(q,flow,"CommitCheckpoint");
+                q=main.SetVar(q,"Workspace","fire"+stage);q=main.Active(q,workCameras["fire"+stage].gameObject,true);q=Text(main,q,goalText,stage==1?"Soldaki yangın odaklarını kontrol et":stage==2?"Yeni konumdan kalan alevlere ulaş":"Arka bölümü son kez kontrol et");q=Text(main,q,gestureText,"Suyu alevin tabanına yönlendir");q=Text(main,q,lineText,"İdil: Geldik. Önce alevlerin nerede olduğuna bakalım.");q=main.Wait(q,.8f);q=Released(main,q);q=main.Active(q,fireManagers["physical"+stage].gameObject,true);q=main.Active(q,firePreviews[stage],false);q=main.Send(q,flow,"RestoreFireGroup"+stage);q=main.SetVar(q,"Busy",false);main.Send(q,flow,"CommitCheckpoint");
             }
             main.Send(stages.@default,flow,"CompleteFire");
             var helpState=new YanYanaGraphAuthor(flow,"Ekip desteği yalnız kontrol sende olduğunda kullanılabilir");var helpUpdate=helpState.Add(new Unity.VisualScripting.Update());helpState.Set(helpUpdate.trigger,typeof(Selectable),"interactable",buttons["FireHelp"],Available(helpState));helpState.Dirty();
@@ -115,7 +115,7 @@ namespace YanYana.Editor
             var complete=main.Event("CompleteFire",true);p=main.SetVar(complete.trigger,"Busy",true);p=main.SetVar(p,"FireCompleted",1);p=main.SetVar(p,"Phase",6);p=main.SetVar(p,"Workspace","");p=main.Active(p,fireHelp,false);
             foreach(var item in fireManagers)p=main.Active(p,item.Value.gameObject,false);foreach(var view in workCameras.Values)p=main.Active(p,view.gameObject,false);
             foreach(var preview in firePreviews.Values)p=main.Active(p,preview,false);
-            p=Text(main,p,lineText,"İdil: Kontrol tamam. Yardım noktasına güvenli geçişi izleyin.");p=main.Send(p,flow,"EnterRole","Ada");p=main.Wait(p,1.1f);p=Released(main,p);p=Text(main,p,goalText,"Bora’nın yardım noktasına ulaş");p=main.SetVar(p,"Busy",false);main.Send(p,flow,"CommitCheckpoint");
+            p=Text(main,p,lineText,"İdil: Buradaki işimiz tamam. Şu açık yoldan yardım noktasına gidebilirsiniz.");p=main.Send(p,flow,"EnterRole","Ada");p=main.Wait(p,1.1f);p=Released(main,p);p=Text(main,p,goalText,"Bora’nın yardım noktasına ulaş");p=main.SetVar(p,"Busy",false);main.Send(p,flow,"CommitCheckpoint");
             CreateHoseCoupling();CreatePhysicalRoles();
             var restore=main.Event("RestorePhysicalObjects");p=restore.trigger;for(int i=1;i<=3;i++){p=main.Active(p,firePreviews[i],And(main,And(main,Is(main,main.Var("FireCompleted"),0),main.Binary<LessOrEqual>(main.Var("FireStage"),i)),Is(main,Is(main,main.Var("Workspace"),"fire"+i),false)));p=main.Active(p,wetPatches[i],main.Binary<Greater>(main.Var("FireStage"),i));}
         }
@@ -128,7 +128,7 @@ namespace YanYana.Editor
             var target=center+new Vector3(0,.02f,.026f);var rest=plug.transform.position;
             var g=new YanYanaGraphAuthor(plug,"Hortum bağlantısını yerleştir");var drag=g.Add(new OnDrag());g.Bind(drag.target,plug);var allowed=g.Branch(drag.trigger,AtWork(g,"hose"));var projected=PointerOnPlane(g,allowed.ifTrue,drag.data,target.y);g.Set(projected.path,typeof(Transform),"position",plug.transform,projected.point);
             var drop=g.Add(new OnEndDrag());g.Bind(drop.target,plug);allowed=g.Branch(drop.trigger,AtWork(g,"hose"));var fits=g.Branch(allowed.ifTrue,g.Binary<Less>(g.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},g.Get(typeof(Transform),"position",plug.transform),target).result,.085f));
-            var p=g.Set(fits.ifTrue,typeof(Transform),"position",plug.transform,target);p=g.SetVar(p,"HoseConnected",1,flow);Text(g,p,lineText,"İdil: Bağlantı oturdu. Şimdi vanayı çevirelim.");g.Set(fits.ifFalse,typeof(Transform),"position",plug.transform,rest);g.Dirty();
+            var p=g.Set(fits.ifTrue,typeof(Transform),"position",plug.transform,target);p=g.SetVar(p,"HoseConnected",1,flow);Text(g,p,lineText,"İdil: Hortum tamam. Şimdi vanayı açabiliriz.");g.Set(fits.ifFalse,typeof(Transform),"position",plug.transform,rest);g.Dirty();
             var valve=Group("Su vanası",root.transform,new Vector3(.19f,.04f,.15f));
             Shape("Vana çubuğu",PrimitiveType.Cube,valve.transform,Vector3.zero,new Vector3(.20f,.025f,.035f),mats["YY_coral"]);var hit=valve.AddComponent<BoxCollider>();hit.size=new Vector3(.23f,.10f,.20f);
             var vg=new YanYanaGraphAuthor(valve,"Bağlantı tamamlandıktan sonra suyu aç");vg.Initial("Angle",0f);var turn=vg.Add(new OnDrag());vg.Bind(turn.target,valve);var can=vg.Branch(turn.trigger,AtWork(vg,"hose"));var point=PointerOnPlane(vg,can.ifTrue,turn.data,valve.transform.position.y);
@@ -137,7 +137,7 @@ namespace YanYana.Editor
             var released=vg.Add(new OnEndDrag());vg.Bind(released.target,valve);var open=vg.Branch(released.trigger,And(vg,And(vg,AtWork(vg,"hose"),Is(vg,vg.Var("HoseConnected",flow),1)),vg.Binary<Greater>(vg.Var("Angle"),70f)));
             p=vg.SetVar(open.ifTrue,"HoseReady",1,flow);p=vg.Active(p,root,false);vg.Send(p,flow,"AdvanceFire");vg.Dirty();
             WorkCamera("hose",center+new Vector3(0,0,-.08f),.60f);
-            var prepare=main.Event("PrepareHose");p=main.Active(prepare.trigger,root,true);main.Send(p,flow,"OpenWork","hose","Hortumu bağla ve suyu aç","İdil: Önce bağlantıyı oturtalım. Sonra vanayı çevirelim.");
+            var prepare=main.Event("PrepareHose");p=main.Active(prepare.trigger,root,true);main.Send(p,flow,"OpenWork","hose","Hortumu bağla ve suyu aç","İdil: Önce hortumu bağlayalım. Sonra vanayı açarız.");
         }
 
         static void CreatePhysicalRoles()

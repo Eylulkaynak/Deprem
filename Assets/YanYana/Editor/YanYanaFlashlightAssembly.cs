@@ -60,13 +60,13 @@ namespace YanYana.Editor
             var refresh=main.Event("RefreshFlashlight");
             var power=And(main,And(main,Is(main,main.Var("FCoverOpen"),0),Is(main,main.Var("FSwitch"),1)),And(main,And(main,main.Binary<Greater>(main.Var("FSlotAOwner"),0),main.Binary<Greater>(main.Var("FSlotBOwner"),0)),And(main,Is(main,main.Var("FSlotAFacing"),0),Is(main,main.Var("FSlotBFacing"),1))));
             p=main.Set(refresh.trigger,typeof(Behaviour),"enabled",beam,power);p=main.Active(p,glow,power);
-            var works=main.Branch(p,power);p=main.SetVar(works.ifTrue,"FlashlightReady",1);var testedHere=main.Branch(p,AtWork(main,workspace));Text(main,testedHere.ifTrue,lineText,"Efe: Işık yandı! Pillerin yönü önemliymiş.");
+            var works=main.Branch(p,power);p=main.SetVar(works.ifTrue,"FlashlightReady",1);var testedHere=main.Branch(p,AtWork(main,workspace));Text(main,testedHere.ifTrue,lineText,"Efe: Yandı! Demek ki ilkinde pili ters takmışız.");
             var circuit=And(main,Is(main,main.Var("FCoverOpen"),0),And(main,And(main,main.Binary<Greater>(main.Var("FSlotAOwner"),0),main.Binary<Greater>(main.Var("FSlotBOwner"),0)),And(main,Is(main,main.Var("FSlotAFacing"),0),Is(main,main.Var("FSlotBFacing"),1))));
             var invalid=main.Branch(works.ifFalse,Is(main,circuit,false));main.SetVar(invalid.ifTrue,"FlashlightReady",0);
-            var failed=main.Branch(invalid.ifFalse,Is(main,main.Var("FSwitch"),1));Text(main,failed.ifTrue,lineText,"Efe: Işık yanmadı. Pil yönlerine bakalım.");
+            var failed=main.Branch(invalid.ifFalse,Is(main,main.Var("FSwitch"),1));Text(main,failed.ifTrue,lineText,"Efe: Yanmadı. Pili ters takmış olabilir miyiz?");
             var restore=main.Event("RestorePhysicalObjects");p=main.Send(restore.trigger,cover,"Restore");main.Send(p,flow,"RefreshFlashlight");
             WorkCamera(workspace,center+new Vector3(0,0,.03f),.46f);
-            ApproachWorkspace(physicalFlashlight,workspace,anchors["Approach_Flashlight"].position,"Feneri çalışır hâle getir","Efe: Kapağı aç. Pillerin yönünü incele.");
+            ApproachWorkspace(physicalFlashlight,workspace,anchors["Approach_Flashlight"].position,"Feneri çalışır hâle getir","Efe: Kapağı açalım. Pilin hangi ucu nereye geliyor, bakalım.");
         }
 
         static void CreateAssemblyBattery(int id,Vector3 tray,Vector3 slotA,Vector3 slotB,string workspace)
@@ -91,7 +91,7 @@ namespace YanYana.Editor
             p=g.Set(a.ifTrue,typeof(Transform),"position",battery.transform,slotA);p=g.SetVar(p,"FSlotAOwner",id,flow);p=g.SetVar(p,"FSlotAFacing",g.Var(face,flow),flow);p=g.Send(p,flow,"RefreshFlashlight");g.Send(p,flow,"CommitCheckpoint");
             var b=g.Branch(a.ifFalse,And(g,g.Binary<Less>(distanceB,.06f),Is(g,g.Var("FSlotBOwner",flow),0)));
             p=g.Set(b.ifTrue,typeof(Transform),"position",battery.transform,slotB);p=g.SetVar(p,"FSlotBOwner",id,flow);p=g.SetVar(p,"FSlotBFacing",g.Var(face,flow),flow);p=g.Send(p,flow,"RefreshFlashlight");g.Send(p,flow,"CommitCheckpoint");
-            p=g.Set(b.ifFalse,typeof(Transform),"position",battery.transform,tray);p=Text(g,p,lineText,"Efe: Pil, boş yatağın içine oturmalı.");p=g.Send(p,flow,"RefreshFlashlight");g.Send(p,flow,"CommitCheckpoint");
+            p=g.Set(b.ifFalse,typeof(Transform),"position",battery.transform,tray);p=Text(g,p,lineText,"Efe: Pil şu boş yuvaya girecek.");p=g.Send(p,flow,"RefreshFlashlight");g.Send(p,flow,"CommitCheckpoint");
             var rotate=g.Event("Rotate");var rotateAllowed=g.Branch(rotate.trigger,And(g,AtWork(g,workspace),Is(g,g.Var("FCoverOpen",flow),1)));
             var toggle=g.Branch(rotateAllowed.ifTrue,Is(g,g.Var(face,flow),0));p=g.SetVar(toggle.ifTrue,face,1,flow);p=g.Set(p,typeof(Transform),"eulerAngles",battery.transform,new Vector3(0,180,0));g.Send(p,battery,"SyncFacing");
             p=g.SetVar(toggle.ifFalse,face,0,flow);p=g.Set(p,typeof(Transform),"eulerAngles",battery.transform,Vector3.zero);g.Send(p,battery,"SyncFacing");

@@ -114,6 +114,14 @@ namespace YanYana.Editor
                 }
                 finally { UnityEngine.Object.DestroyImmediate(instance); }
             }
+            ImportSpeechClips();
+            AssetDatabase.SaveAssets(); Directory.CreateDirectory("ClientExports/YanYana/Reports");
+            File.WriteAllLines("ClientExports/YanYana/Reports/resident-workshop-import.txt", report);
+            Debug.Log("RESIDENT_WORKSHOP_IMPORTED: eight valid humanoids and speech curves.");
+        }
+
+        internal static void ImportSpeechClips()
+        {
             foreach (var line in ReadSpeech().lines.Where(l => Names.Contains(l.actor)))
             {
                 string path = Root + "/Speech/" + line.audio + "_" + line.actor + ".anim";
@@ -128,9 +136,6 @@ namespace YanYana.Editor
                 }
                 EditorUtility.SetDirty(clip);
             }
-            AssetDatabase.SaveAssets(); Directory.CreateDirectory("ClientExports/YanYana/Reports");
-            File.WriteAllLines("ClientExports/YanYana/Reports/resident-workshop-import.txt", report);
-            Debug.Log("RESIDENT_WORKSHOP_IMPORTED: eight valid humanoids and speech curves.");
         }
 
         [MenuItem("Tools/Yan Yana/QA/Inspect Resident Roots")]

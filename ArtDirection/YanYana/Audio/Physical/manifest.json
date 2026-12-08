@@ -1,7 +1,7 @@
 [
   {
     "key": "physical_02719b4ec48c",
-    "line": "Efe: Ağacı hatırlıyorum! Birlikte o yolu denemiştik.",
+    "line": "Efe: Şu ağacı hatırladım! Yolu daha önce denemiştik.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -11,13 +11,16 @@
         "voice": "AliCan - Young Male Turkish",
         "model": "eleven_v4",
         "start_seconds": 0.0,
-        "end_seconds": 3.18
+        "end_seconds": 3.49,
+        "spoken": "Şu ağacı hatırladım! Yolu daha önce denemiştik.",
+        "voice_id": "wRfRD9nLN4QfAuuFAyqY",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_07d78fec063e",
-    "line": "Ece: Annemi göremiyorum. Ada: Burada kalalım. Hemen yanımızdaki görevliye haber verelim.",
+    "line": "Ece: Annemi bulamıyorum.\nAda: Yanındayım Ece. Gel, şuradaki görevliye söyleyelim.",
     "voice": "Miren / CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -25,38 +28,49 @@
       {
         "speaker": "Ece",
         "voice": "Miren",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 1.34
+        "end_seconds": 1.04,
+        "spoken": "Annemi bulamıyorum.",
+        "reference_audio": [
+          "physical_07d78fec063e",
+          "physical_86f3b4f46ff6"
+        ]
       },
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
         "model": "eleven_v4",
-        "start_seconds": 1.51,
-        "end_seconds": 4.99
+        "start_seconds": 1.2,
+        "end_seconds": 4.97,
+        "spoken": "Yanındayım Ece. Gel, şuradaki görevliye söyleyelim.",
+        "voice_id": "sJ0xHHPzz1LOio4QNlB0",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_08084042462f",
-    "line": "Efe: Kapının yanındaki acil ışığı görüyorum.",
-    "voice": "AliCan",
+    "line": "Efe: Bak, kapının yanında bir ışık var.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual-v3",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "eleven_v4",
         "start_seconds": 0.0,
-        "end_seconds": 2.87
+        "end_seconds": 2.15,
+        "spoken": "Bak, kapının yanında bir ışık var.",
+        "voice_id": "wRfRD9nLN4QfAuuFAyqY",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_0bcc70f4c6ec",
-    "line": "İdil: Siz güvenli noktada kalın. Müdahaleyi ekibimiz yapacak.",
+    "line": "İdil: Siz burada bekleyin. Ekibimle biz ilgileniriz.",
     "voice": "Selin - Confident and articulate",
     "synthetic": true,
     "ready": true,
@@ -64,15 +78,20 @@
       {
         "speaker": "İdil",
         "voice": "Selin - Confident and articulate",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.5
+        "end_seconds": 2.61,
+        "spoken": "Siz burada bekleyin. Ekibimle biz ilgileniriz.",
+        "reference_audio": [
+          "physical_0bcc70f4c6ec",
+          "physical_b461a6bdc8fb"
+        ]
       }
     ]
   },
   {
     "key": "physical_0e8acd32a74f",
-    "line": "Bora: Doğruladığımız bilgilerle anons yaptık. Aileniz geliyor.",
+    "line": "Bora: Bilgileri kontrol edip anons yaptık. Aileniz yolda.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -80,31 +99,39 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.98
+        "end_seconds": 3.42,
+        "spoken": "Bilgileri kontrol edip anons yaptık. Aileniz yolda.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_0fe6b55a6007",
-    "line": "Efe: Masadaki şekle uymadı. Kutuyu yana çevir.",
-    "voice": "AliCan",
+    "line": "Efe: Kutu böyle sığmıyor. Bir de yan çevirelim.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual-v3",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "eleven_v4",
         "start_seconds": 0.0,
-        "end_seconds": 3.07
+        "end_seconds": 2.76996,
+        "spoken": "Kutu böyle sığmıyor. Bir de yan çevirelim.",
+        "voice_id": "wRfRD9nLN4QfAuuFAyqY",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_105bf19be0f4",
-    "line": "Ada: Sarsıntı durdu. Efe, iyi misin?",
+    "line": "Ada: Durdu galiba. Efe, iyi misin?",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -114,13 +141,16 @@
         "voice": "CAGLAYAN",
         "model": "eleven_v4",
         "start_seconds": 0.0,
-        "end_seconds": 3.63
+        "end_seconds": 3.25,
+        "spoken": "Durdu galiba. Efe, iyi misin?",
+        "voice_id": "sJ0xHHPzz1LOio4QNlB0",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_11e73fce7382",
-    "line": "Gül: Açık meydanı boş bırakalım. Gelen ailelerin geçebileceği yer olsun.",
+    "line": "Gül: Şu arayı açık bırakalım ki gelenler rahat geçsin.",
     "voice": "Eda",
     "synthetic": true,
     "ready": true,
@@ -128,31 +158,38 @@
       {
         "speaker": "Gül",
         "voice": "Eda",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.8
+        "end_seconds": 2.97,
+        "spoken": "Şu arayı açık bırakalım ki gelenler rahat geçsin.",
+        "reference_audio": [
+          "physical_11e73fce7382"
+        ]
       }
     ]
   },
   {
     "key": "physical_120924263a87",
-    "line": "Efe: Burada başka eşya var. Çevirip deneyelim.",
-    "voice": "AliCan",
+    "line": "Efe: Burada bir şey var. Eşyayı biraz çevirelim.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual-v3",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "eleven_v4",
         "start_seconds": 0.0,
-        "end_seconds": 2.91
+        "end_seconds": 3.19,
+        "spoken": "Burada bir şey var. Eşyayı biraz çevirelim.",
+        "voice_id": "wRfRD9nLN4QfAuuFAyqY",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_1260bbf76555",
-    "line": "Derya: Çantayı evde deneyelim. İki askını da kullan.",
+    "line": "Derya: Çantayı bir tak bakalım. İki askıyı da omzuna geçir.",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -160,15 +197,20 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.98
+        "end_seconds": 3.06,
+        "spoken": "Çantayı bir tak bakalım. İki askıyı da omzuna geçir.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_13bc11d7bee3",
-    "line": "Ada: Camdan uzak duralım. Yakındaki masada korunalım.",
+    "line": "Ada: Camdan uzaklaş Efe. Şu masanın altına gel.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -176,47 +218,58 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.42
+        "end_seconds": 2.5,
+        "spoken": "Camdan uzaklaş Efe. Şu masanın altına gel.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_13db27ce6e1d",
-    "line": "Efe: Teşekkür ederim. Şimdi ailemizi birlikte bulalım.",
-    "voice": "AliCan",
+    "line": "Efe: Sağ ol Ada. Hadi ailemizi bulalım.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "MOSS-TTS-Nano-100M",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "eleven_v4",
         "start_seconds": 0.0,
-        "end_seconds": 3.28
+        "end_seconds": 2.39,
+        "spoken": "Sağ ol Ada. Hadi ailemizi bulalım.",
+        "voice_id": "wRfRD9nLN4QfAuuFAyqY",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_13eaf00b654d",
-    "line": "Efe: Elim burada. Biraz daha yaklaştırabilirsin.",
-    "voice": "AliCan",
+    "line": "Efe: Buradayım Ada. Biraz daha uzan, elimi tut.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "eleven_v4",
         "start_seconds": 0.0,
-        "end_seconds": 2.98
+        "end_seconds": 3.03,
+        "spoken": "Buradayım Ada. Biraz daha uzan, elimi tut.",
+        "voice_id": "wRfRD9nLN4QfAuuFAyqY",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_13f2c428df5b",
-    "line": "Ada: Gaz kokusu geliyor. Tesisata ve elektrik düğmelerine dokunmadan açık tarafa uzaklaşalım.",
+    "line": "Ada: Gaz kokusu var. Hiçbir düğmeye dokunma, açık alana çıkalım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -224,47 +277,62 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 5.84
+        "end_seconds": 3.29,
+        "spoken": "Gaz kokusu var. Hiçbir düğmeye dokunma, açık alana çıkalım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_159f7cd27a66",
-    "line": "Efe: Işık yanmadı. Pil yönlerine bakalım.",
-    "voice": "AliCan",
+    "line": "Efe: Yanmadı. Pili ters takmış olabilir miyiz?",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.57
+        "end_seconds": 2.4,
+        "spoken": "Yanmadı. Pili ters takmış olabilir miyiz?",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_16ade92df75e",
-    "line": "Efe: Küçük tilki karşıya geçemiyor. Köprü kurabilir miyiz?",
-    "voice": "AliCan",
+    "line": "Efe: Tilki karşıya geçemiyor. Ona bir köprü yapalım mı?",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual-v3",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.01
+        "end_seconds": 3.18,
+        "spoken": "Tilki karşıya geçemiyor. Ona bir köprü yapalım mı?",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_173e4d4a3fd2",
-    "line": "Ada: Bir elimle başımı ve ensemi koruyorum.",
+    "line": "Ada: Efe, böyle yap. Elinle başını ve enseni koru.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -272,15 +340,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.83
+        "end_seconds": 2.75,
+        "spoken": "Efe, böyle yap. Elinle başını ve enseni koru.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_183c679781da",
-    "line": "Ada: Başım korunuyor. Şimdi sağlamca tutunacağım.",
+    "line": "Ada: Şimdi boşta kalan elimle masaya tutunuyorum.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -288,15 +361,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.33
+        "end_seconds": 2.18,
+        "spoken": "Şimdi boşta kalan elimle masaya tutunuyorum.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_186e577eb769",
-    "line": "Ada: Eşyayı seçip çevirelim. Boş bölmelere yerleştirelim.",
+    "line": "Ada: Bunu çevirirsek sığar. Boş yere koyalım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -304,15 +382,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.79
+        "end_seconds": 2.33,
+        "spoken": "Bunu çevirirsek sığar. Boş yere koyalım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_1d40d1d0a466",
-    "line": "Ada: İşaretli elimizi Efe’nin uzattığı ele götürelim.",
+    "line": "Ada: Efe, ver elini. Birlikte gidelim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -320,15 +403,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.63
+        "end_seconds": 1.99,
+        "spoken": "Efe, ver elini. Birlikte gidelim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_21431daa88da",
-    "line": "Eren: Önce kokudan uzaklaşıp açık bekleme noktasına geçin. Sonra bana yerini anlatın.",
+    "line": "Eren: Önce açık alana geçin. Kokuyu nerede aldığınızı orada söyleyin.",
     "voice": "Fuat Han - Friendly & Podcast",
     "synthetic": true,
     "ready": true,
@@ -336,15 +424,20 @@
       {
         "speaker": "Eren",
         "voice": "Fuat Han - Friendly & Podcast",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.66
+        "end_seconds": 3.75,
+        "spoken": "Önce açık alana geçin. Kokuyu nerede aldığınızı orada söyleyin.",
+        "reference_audio": [
+          "physical_21431daa88da",
+          "physical_e8ba9c88e36b"
+        ]
       }
     ]
   },
   {
     "key": "physical_21f6d709eb98",
-    "line": "Ada: Kutuyu ellerime doğru yaklaştırmalıyım.",
+    "line": "Ada: Kutuyu biraz kendime çekeyim. Tutacaklara yetişirim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -352,15 +445,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.58
+        "end_seconds": 2.83,
+        "spoken": "Kutuyu biraz kendime çekeyim. Tutacaklara yetişirim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_23054b278ae9",
-    "line": "Bora: Kartı aç. Aileyi ve ağaç işaretini eşleştir.",
+    "line": "Bora: Kartı açalım. Ailenizin fotoğrafına ve ağaç işaretine bakalım.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -368,15 +466,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual-v3",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.21
+        "end_seconds": 3.67,
+        "spoken": "Kartı açalım. Ailenizin fotoğrafına ve ağaç işaretine bakalım.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_2391d1029ec8",
-    "line": "Efe: Düğmeyi yavaş döndür. Cızırtının azaldığı yeri bul.",
+    "line": "Efe: Düğmeyi yavaşça çevir. Ses netleşince dur.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -384,15 +487,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.76
+        "end_seconds": 2.9,
+        "spoken": "Düğmeyi yavaşça çevir. Ses netleşince dur.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_25790882837d",
-    "line": "Efe: Kutum kapının yanındaki sehpada. Masaya birlikte götürelim.",
+    "line": "Efe: Oyun kutum kapının yanındaki sehpada. Masaya götürelim mi?",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -400,15 +508,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.9
+        "end_seconds": 3.39,
+        "spoken": "Oyun kutum kapının yanındaki sehpada. Masaya götürelim mi?",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_25c7d6b48ddc",
-    "line": "Ada: Önce Efe’yi kontrol edip ışık bulalım.",
+    "line": "Ada: Efe iyi mi bakalım. Sonra bir ışık buluruz.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -416,15 +529,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.77
+        "end_seconds": 2.54,
+        "spoken": "Efe iyi mi bakalım. Sonra bir ışık buluruz.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_271bf5b2acad",
-    "line": "Efe: Danışma masasının yanında bir çocuk annesini arıyor. Ona yardım isteyip istemediğini sorabiliriz.",
+    "line": "Efe: Şuradaki çocuk annesini arıyor. Bir şeye ihtiyacı var mı soralım mı?",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -432,15 +550,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 5.63
+        "end_seconds": 3.77,
+        "spoken": "Şuradaki çocuk annesini arıyor. Bir şeye ihtiyacı var mı soralım mı?",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_2b6150861232",
-    "line": "Derya: Yan yanayız. Hazırlıklarımızı ve yardımlarımızı birlikte hatırlayalım.",
+    "line": "Derya: Hepimiz buradayız. Bugün bize neyin yardım ettiğini konuşalım mı?",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -448,9 +571,14 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.82
+        "end_seconds": 3.66,
+        "spoken": "Hepimiz buradayız. Bugün bize neyin yardım ettiğini konuşalım mı?",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
@@ -472,7 +600,7 @@
   },
   {
     "key": "physical_2caf7082b569",
-    "line": "Efe: Büyük ağacın yanında buluşacağız. Yolu öğrendim!",
+    "line": "Efe: Buluşma yerimiz büyük ağacın yanı. Tamam, aklımda!",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -480,15 +608,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.26
+        "end_seconds": 3.16,
+        "spoken": "Buluşma yerimiz büyük ağacın yanı. Tamam, aklımda!",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_2d3031c53139",
-    "line": "Ada: Kapının yanındaki acil ışığı kontrol edeyim.",
+    "line": "Ada: Kapının yanındaki ışığa bir bakayım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -496,15 +629,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.82
+        "end_seconds": 1.8,
+        "spoken": "Kapının yanındaki ışığa bir bakayım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_2ea4754b5a60",
-    "line": "Radyo: Resmî duyuruları dinleyin. Toplanma alanına güvenle ilerleyin.",
+    "line": "Radyo: Resmî duyuruları takip edin. Güvenli yollardan toplanma alanına gidin.",
     "voice": "Tayfun - Podcast Sunucusu Youtuber Sesi",
     "synthetic": true,
     "ready": true,
@@ -512,15 +650,20 @@
       {
         "speaker": "Radyo",
         "voice": "Tayfun - Podcast Sunucusu Youtuber Sesi",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.87
+        "end_seconds": 4.2,
+        "spoken": "Resmî duyuruları takip edin. Güvenli yollardan toplanma alanına gidin.",
+        "reference_audio": [
+          "physical_2ea4754b5a60",
+          "physical_7cd560d7aff3"
+        ]
       }
     ]
   },
   {
     "key": "physical_31b275b6376c",
-    "line": "Bora: Kapalı su ve uygun yiyeceği masadan alabiliriz.",
+    "line": "Bora: Bu masadan açılmamış su ve paketli yiyecek alabilirsiniz.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -528,9 +671,14 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual-v3",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.89
+        "end_seconds": 3.02,
+        "spoken": "Bu masadan açılmamış su ve paketli yiyecek alabilirsiniz.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
@@ -552,7 +700,7 @@
   },
   {
     "key": "physical_34f2d9b30b47",
-    "line": "Ada: Görevliye yerinizi söyleyeceğim. Yusuf: Burada güvenle beklerim.",
+    "line": "Ada: Görevliye nerede olduğunuzu söyleyeceğim.\nYusuf: Tamam. Ben burada bekliyorum.",
     "voice": "CAGLAYAN / Onur The MotoBiker",
     "synthetic": true,
     "ready": true,
@@ -560,22 +708,32 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.04
+        "end_seconds": 1.87,
+        "spoken": "Görevliye nerede olduğunuzu söyleyeceğim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       },
       {
         "speaker": "Yusuf",
         "voice": "Onur The MotoBiker",
-        "model": "eleven_v4",
-        "start_seconds": 2.21,
-        "end_seconds": 3.76
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 2.03,
+        "end_seconds": 3.98,
+        "spoken": "Tamam. Ben burada bekliyorum.",
+        "reference_audio": [
+          "physical_a4d85a678bec",
+          "physical_77836b8a4592"
+        ]
       }
     ]
   },
   {
     "key": "physical_38c574652f4b",
-    "line": "Deniz: Komşularımızı sayıyoruz. Herkesin burada olduğundan emin olalım.",
+    "line": "Deniz: Komşuları sayıyorum. Eksik biri var mı, bir bakalım.",
     "voice": "Mert",
     "synthetic": true,
     "ready": true,
@@ -583,31 +741,40 @@
       {
         "speaker": "Deniz",
         "voice": "Mert",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.49
+        "end_seconds": 3.09,
+        "spoken": "Komşuları sayıyorum. Eksik biri var mı, bir bakalım.",
+        "reference_audio": [
+          "physical_38c574652f4b"
+        ]
       }
     ]
   },
   {
     "key": "physical_38d35dc804e0",
-    "line": "Bora: Resimleri yan yana karşılaştıralım. İkisi de aynı olmalı.",
-    "voice": "Fuat Han",
+    "line": "Bora: Şu iki fotoğrafa bak. Aynı aile mi?",
+    "voice": "Adam",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Bora",
-        "voice": "Fuat Han",
-        "model": "chatterbox-multilingual",
+        "voice": "Adam",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.16
+        "end_seconds": 2.67,
+        "spoken": "Şu iki fotoğrafa bak. Aynı aile mi?",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_39bf31f04f9b",
-    "line": "Ada: Elimi başımın üzerine götürüyorum. Efe de benimle korunuyor.",
+    "line": "Ada: Başımı ve ensemi kapatıyorum. Efe, sen de benim gibi yap.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -615,47 +782,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.83
+        "end_seconds": 3.42,
+        "spoken": "Başımı ve ensemi kapatıyorum. Efe, sen de benim gibi yap.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_39dbcbb73204",
-    "line": "Efe: Pil, boş yatağın içine oturmalı.",
-    "voice": "AliCan",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual-v3",
-        "start_seconds": 0.0,
-        "end_seconds": 2.28
-      }
-    ]
-  },
-  {
-    "key": "physical_3a490f93c8f3",
-    "line": "Ada: Önce birbirimizi ve güvenli çıkışı kontrol edelim.",
-    "voice": "CAGLAYAN",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Ada",
-        "voice": "CAGLAYAN",
-        "model": "eleven_v4",
-        "start_seconds": 0.0,
-        "end_seconds": 3.51
-      }
-    ]
-  },
-  {
-    "key": "physical_3afc5ac3db92",
-    "line": "Efe: Şimdi kapıya kadar yol açık!",
+    "line": "Efe: Pil şu boş yuvaya girecek.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -663,15 +803,62 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.1
+        "end_seconds": 1.37,
+        "spoken": "Pil şu boş yuvaya girecek.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_3a490f93c8f3",
+    "line": "Ada: Önce iyi miyiz bakalım. Sonra çıkış yolunu kontrol ederiz.",
+    "voice": "CAGLAYAN",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Ada",
+        "voice": "CAGLAYAN",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 3.09,
+        "spoken": "Önce iyi miyiz bakalım. Sonra çıkış yolunu kontrol ederiz.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_3afc5ac3db92",
+    "line": "Efe: Tamam! Kapının önü artık açık.",
+    "voice": "AliCan - Young Male Turkish",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Efe",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 1.77,
+        "spoken": "Tamam! Kapının önü artık açık.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_3da365919357",
-    "line": "İdil: Bağlantı oturdu. Şimdi vanayı çevirelim.",
+    "line": "İdil: Hortum tamam. Şimdi vanayı açabiliriz.",
     "voice": "Selin - Confident and articulate",
     "synthetic": true,
     "ready": true,
@@ -679,15 +866,20 @@
       {
         "speaker": "İdil",
         "voice": "Selin - Confident and articulate",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.82
+        "end_seconds": 2.22,
+        "spoken": "Hortum tamam. Şimdi vanayı açabiliriz.",
+        "reference_audio": [
+          "physical_0bcc70f4c6ec",
+          "physical_b461a6bdc8fb"
+        ]
       }
     ]
   },
   {
     "key": "physical_3fc009a2869a",
-    "line": "Ada: Yardım ister misiniz? Yusuf: Önce geçişi açabiliriz.",
+    "line": "Ada: Yardım edelim mi Yusuf amca?\nYusuf: Olur. Önce şu kutuyu geçişten çekelim.",
     "voice": "CAGLAYAN / Onur The MotoBiker",
     "synthetic": true,
     "ready": true,
@@ -695,16 +887,26 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 1.55
+        "end_seconds": 1.6,
+        "spoken": "Yardım edelim mi Yusuf amca?",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       },
       {
         "speaker": "Yusuf",
         "voice": "Onur The MotoBiker",
-        "model": "eleven_v4",
-        "start_seconds": 1.72,
-        "end_seconds": 3.23
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 1.76,
+        "end_seconds": 4.71,
+        "spoken": "Olur. Önce şu kutuyu geçişten çekelim.",
+        "reference_audio": [
+          "physical_a4d85a678bec",
+          "physical_77836b8a4592"
+        ]
       }
     ]
   },
@@ -742,7 +944,7 @@
   },
   {
     "key": "physical_438f39becec2",
-    "line": "Bora: Görevli kaydını açtım. Bilgileri birlikte doğrulayabiliriz.",
+    "line": "Bora: Kayıt burada. Sizdeki bilgilerle karşılaştıralım.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -750,15 +952,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.19
+        "end_seconds": 2.99,
+        "spoken": "Kayıt burada. Sizdeki bilgilerle karşılaştıralım.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_48c89228792e",
-    "line": "Bora: Görevli alıcısını kullanabiliriz. Önce yayını netleştirelim.",
+    "line": "Bora: Burada bir radyo var. Duyuruyu bulalım.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -766,15 +973,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual-v3",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.87
+        "end_seconds": 2.3,
+        "spoken": "Burada bir radyo var. Duyuruyu bulalım.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_4b4396bdd9de",
-    "line": "Efe: Kapağı aç. Pillerin yönünü incele.",
+    "line": "Efe: Kapağı açalım. Pilin hangi ucu nereye geliyor, bakalım.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -782,31 +994,41 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.675
+        "end_seconds": 3.29,
+        "spoken": "Kapağı açalım. Pilin hangi ucu nereye geliyor, bakalım.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_4d16b7a2edaa",
-    "line": "Efe: Üç tahtayı suyun üzerine yan yana yerleştir.",
-    "voice": "AliCan",
+    "line": "Efe: Üç tahtayı yan yana koyarsak tilki geçer.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.38
+        "end_seconds": 2.34,
+        "spoken": "Üç tahtayı yan yana koyarsak tilki geçer.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_4d4ab0049908",
-    "line": "Ada: Başımı koruyorum. Diğer elimle masanın ayağına tutunacağım.",
+    "line": "Ada: Bir elim başımda. Öbürüyle masanın ayağına tutunuyorum.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -814,41 +1036,56 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.0
+        "end_seconds": 2.88,
+        "spoken": "Bir elim başımda. Öbürüyle masanın ayağına tutunuyorum.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_4d8a9f421373",
-    "line": "Efe: Ağaç işaretli yer! Kutuyu oraya bırakalım.",
-    "voice": "AliCan",
+    "line": "Efe: Ağaç işaretini gördüm! Kutuyu oraya koyalım.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.52
+        "end_seconds": 2.59,
+        "spoken": "Ağaç işaretini gördüm! Kutuyu oraya koyalım.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_4f550593637c",
-    "line": "Efe: Yanımdaki zemine dokun. Birlikte oyun yerini hazırlayalım.",
-    "voice": "AliCan",
+    "line": "Efe: Yanıma gelsene! Oyun köşemizi hazırlayalım.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.85
+        "end_seconds": 2.54,
+        "spoken": "Yanıma gelsene! Oyun köşemizi hazırlayalım.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
@@ -873,7 +1110,7 @@
   },
   {
     "key": "physical_58ed2cdce19b",
-    "line": "Ada: Acil ışık burada. Çıkış yolunu görebiliyoruz.",
+    "line": "Ada: Işık burada. Şimdi kapıya kadar yolu görebiliyoruz.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -881,15 +1118,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.42
+        "end_seconds": 2.78,
+        "spoken": "Işık burada. Şimdi kapıya kadar yolu görebiliyoruz.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_5d64a462c0ab",
-    "line": "Ada: Kokudan uzaklaştık. Şimdi görevliye nereden geldiğini söyleyelim.",
+    "line": "Ada: Artık kokudan uzağız. Görevliye yerini söyleyelim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -897,15 +1139,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.19
+        "end_seconds": 2.72,
+        "spoken": "Artık kokudan uzağız. Görevliye yerini söyleyelim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_5ddf469d7f69",
-    "line": "Ada: Kutuyu tutamaklarından kendime doğru sürüklemeliyim.",
+    "line": "Ada: Kutuyu tutacaklarından kendime doğru çekeyim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -913,15 +1160,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.2
+        "end_seconds": 2.32,
+        "spoken": "Kutuyu tutacaklarından kendime doğru çekeyim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_5e2d456eaca3",
-    "line": "Ada: Başımız korunuyor. Masanın ayağına tutunuyoruz.",
+    "line": "Ada: Başımızı kapattık. Efe, masayı bırakma.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -929,15 +1181,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.25
+        "end_seconds": 2.37,
+        "spoken": "Başımızı kapattık. Efe, masayı bırakma.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_6686caa9e51f",
-    "line": "Ada: Birbirimizi kontrol ettik. Şimdi çıkışa bakalım.",
+    "line": "Ada: İkimiz de iyiyiz. Kapıya kadar yol açık mı bakalım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -945,15 +1202,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.11
+        "end_seconds": 2.82,
+        "spoken": "İkimiz de iyiyiz. Kapıya kadar yol açık mı bakalım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_708d36434622",
-    "line": "Derya: Çanta kapandı. Askılar iki omzunda da rahat dursun.",
+    "line": "Derya: Fermuar kapandı. Askılar omuzlarını sıkıyor mu?",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -961,159 +1223,20 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.67
+        "end_seconds": 2.8,
+        "spoken": "Fermuar kapandı. Askılar omuzlarını sıkıyor mu?",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_712194780ade",
-    "line": "Efe: Düğmeyi döndür. Göstergeyi ve yayını izle.",
-    "voice": "AliCan",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
-        "start_seconds": 0.0,
-        "end_seconds": 3.21
-      }
-    ]
-  },
-  {
-    "key": "physical_73c5e2c7e328",
-    "line": "Ada: Efe, yanımdayız. Sarsıntı bitene kadar tutunalım.",
-    "voice": "CAGLAYAN",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Ada",
-        "voice": "CAGLAYAN",
-        "model": "eleven_v4",
-        "start_seconds": 0.0,
-        "end_seconds": 3.76
-      }
-    ]
-  },
-  {
-    "key": "physical_73f689c1b25f",
-    "line": "Efe: Başının üzerini koruyalım. Eli biraz daha yaklaştır.",
-    "voice": "AliCan",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
-        "start_seconds": 0.0,
-        "end_seconds": 4.53
-      }
-    ]
-  },
-  {
-    "key": "physical_7456649f39f7",
-    "line": "Efe: İşareti yerleştirdim. Sen de ailemizin resimlerini karşılaştır.",
-    "voice": "AliCan",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual-v3",
-        "start_seconds": 0.0,
-        "end_seconds": 4.49
-      }
-    ]
-  },
-  {
-    "key": "physical_7536c98d018c",
-    "line": "Bora: Duyuru net değil. Frekansı ayarlayıp yeniden dinleyelim.",
-    "voice": "Adam",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Bora",
-        "voice": "Adam",
-        "model": "chatterbox-multilingual",
-        "start_seconds": 0.0,
-        "end_seconds": 4.12
-      }
-    ]
-  },
-  {
-    "key": "physical_7567c739eba9",
-    "line": "Komşu: Ailemden haber alamadım. Kiminle görüşebilirim?",
-    "voice": "Eda - Türkçe",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Komşu",
-        "voice": "Eda - Türkçe",
-        "model": "eleven_v4",
-        "start_seconds": 0.0,
-        "end_seconds": 3.13
-      }
-    ]
-  },
-  {
-    "key": "physical_77836b8a4592",
-    "line": "Yusuf: Şimdi birlikte, kendi hızımızda ilerleyebiliriz.",
-    "voice": "Onur The MotoBiker",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Yusuf",
-        "voice": "Onur The MotoBiker",
-        "model": "eleven_v4",
-        "start_seconds": 0.0,
-        "end_seconds": 2.89
-      }
-    ]
-  },
-  {
-    "key": "physical_7967d5c593e6",
-    "line": "Efe: Tilki geçti! Birlikte başardık.",
-    "voice": "AliCan",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
-        "start_seconds": 0.0,
-        "end_seconds": 2.82
-      }
-    ]
-  },
-  {
-    "key": "physical_7973685cf65c",
-    "line": "Derya: Fermuarın izini",
-    "voice": "Elif - Warm, Natural, Friendly",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Derya",
-        "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
-        "start_seconds": 0.0,
-        "end_seconds": 1.29
-      }
-    ]
-  },
-  {
-    "key": "physical_7b1bcc983dbf",
-    "line": "Efe: Kaldığımız yerden birlikte devam edebiliriz.",
+    "line": "Efe: Düğmeyi çevir. Cızırtı azalınca dur.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -1121,15 +1244,207 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 2.52,
+        "spoken": "Düğmeyi çevir. Cızırtı azalınca dur.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_73c5e2c7e328",
+    "line": "Ada: Buradayım Efe. Sallantı geçene kadar masayı bırakma.",
+    "voice": "CAGLAYAN",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Ada",
+        "voice": "CAGLAYAN",
         "model": "eleven_v4",
         "start_seconds": 0.0,
-        "end_seconds": 2.87
+        "end_seconds": 3.68,
+        "spoken": "Buradayım Efe. Sallantı geçene kadar masayı bırakma.",
+        "voice_id": "sJ0xHHPzz1LOio4QNlB0",
+        "provider": "ElevenLabs"
+      }
+    ]
+  },
+  {
+    "key": "physical_73f689c1b25f",
+    "line": "Efe: Elini biraz yukarı al. Başınla ensen kapansın.",
+    "voice": "AliCan - Young Male Turkish",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Efe",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 2.94,
+        "spoken": "Elini biraz yukarı al. Başınla ensen kapansın.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_7456649f39f7",
+    "line": "Efe: İşareti ben koydum. Ada, fotoğraflar aynı mı?",
+    "voice": "AliCan - Young Male Turkish",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Efe",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 3.02,
+        "spoken": "İşareti ben koydum. Ada, fotoğraflar aynı mı?",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_7536c98d018c",
+    "line": "Bora: Anons cızırtılı. Düğmeyi biraz çevirip yeniden dinleyelim.",
+    "voice": "Adam",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Bora",
+        "voice": "Adam",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 3.38,
+        "spoken": "Anons cızırtılı. Düğmeyi biraz çevirip yeniden dinleyelim.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_7567c739eba9",
+    "line": "Komşu: Ailemden haber alamadım. Kime sorabilirim?",
+    "voice": "Eda - Türkçe",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Komşu",
+        "voice": "Eda - Türkçe",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 2.54,
+        "spoken": "Ailemden haber alamadım. Kime sorabilirim?",
+        "reference_audio": [
+          "physical_41fc75994003",
+          "physical_7567c739eba9"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_77836b8a4592",
+    "line": "Yusuf: Oldu. Şimdi yavaş yavaş birlikte yürüyebiliriz.",
+    "voice": "Onur The MotoBiker",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Yusuf",
+        "voice": "Onur The MotoBiker",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 3.07,
+        "spoken": "Oldu. Şimdi yavaş yavaş birlikte yürüyebiliriz.",
+        "reference_audio": [
+          "physical_a4d85a678bec",
+          "physical_77836b8a4592"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_7967d5c593e6",
+    "line": "Efe: Geçti! Bak, köprümüz işe yaradı.",
+    "voice": "AliCan - Young Male Turkish",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Efe",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 2.63,
+        "spoken": "Geçti! Bak, köprümüz işe yaradı.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_7973685cf65c",
+    "line": "Derya: Fermuarı sonuna kadar çek.",
+    "voice": "Elif - Warm, Natural, Friendly",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Derya",
+        "voice": "Elif - Warm, Natural, Friendly",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 1.51,
+        "spoken": "Fermuarı sonuna kadar çek.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_7b1bcc983dbf",
+    "line": "Efe: Hazırsan kaldığımız yerden devam edelim.",
+    "voice": "AliCan - Young Male Turkish",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Efe",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 2.05,
+        "spoken": "Hazırsan kaldığımız yerden devam edelim.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_7cd560d7aff3",
-    "line": "Radyo: Aile bilgileri yardım masasından doğrulanıyor. Görevliye başvurun.",
+    "line": "Radyo: Yakınlarından haber alamayanlar danışma noktasındaki görevliye başvursun.",
     "voice": "Tayfun - Podcast Sunucusu Youtuber Sesi",
     "synthetic": true,
     "ready": true,
@@ -1137,15 +1452,20 @@
       {
         "speaker": "Radyo",
         "voice": "Tayfun - Podcast Sunucusu Youtuber Sesi",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.73
+        "end_seconds": 3.95,
+        "spoken": "Yakınlarından haber alamayanlar danışma noktasındaki görevliye başvursun.",
+        "reference_audio": [
+          "physical_2ea4754b5a60",
+          "physical_7cd560d7aff3"
+        ]
       }
     ]
   },
   {
     "key": "physical_7d81854f22e3",
-    "line": "Efe: Ağaç işaretli yer!",
+    "line": "Efe: İşte ağaç işareti!",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -1156,15 +1476,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 1.52
+        "end_seconds": 1.26,
+        "spoken": "İşte ağaç işareti!",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_817a5e068394",
-    "line": "Efe: Uçurtmamızın kuyruğu nerede?",
+    "line": "Efe: Ada, uçurtmanın kuyruğunu gördün mü?",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -1172,15 +1497,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 1.94
+        "end_seconds": 2.08,
+        "spoken": "Ada, uçurtmanın kuyruğunu gördün mü?",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_820df0780d6a",
-    "line": "Ada: İki tutamağından kavrayabilirim.",
+    "line": "Ada: Tamam, iki tutacağından kaldırırım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1191,15 +1521,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.21
+        "end_seconds": 1.87,
+        "spoken": "Tamam, iki tutacağından kaldırırım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_8322b847bc35",
-    "line": "Efe: Çıkıştaki acil ışığı bulabiliriz.",
+    "line": "Efe: Kapının yanında bir ışık olmalı. Oraya bakalım.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -1207,15 +1542,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.33
+        "end_seconds": 2.54,
+        "spoken": "Kapının yanında bir ışık olmalı. Oraya bakalım.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_86f3b4f46ff6",
-    "line": "Ece: Anne! Aylin: Görevlinin yanında beklemen iyi oldu. Teşekkür ederiz Ada.",
+    "line": "Ece: Anne!\nAylin: Ece! İyi ki görevlinin yanında bekledin. Sağ ol Ada.",
     "voice": "Miren / Ava",
     "synthetic": true,
     "ready": true,
@@ -1223,22 +1563,31 @@
       {
         "speaker": "Ece",
         "voice": "Miren",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 0.68
+        "end_seconds": 0.48,
+        "spoken": "Anne!",
+        "reference_audio": [
+          "physical_07d78fec063e",
+          "physical_86f3b4f46ff6"
+        ]
       },
       {
         "speaker": "Aylin",
         "voice": "Ava",
-        "model": "chatterbox-multilingual-v3",
-        "start_seconds": 0.85,
-        "end_seconds": 5.6
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.64,
+        "end_seconds": 3.75,
+        "spoken": "Ece! İyi ki görevlinin yanında bekledin. Sağ ol Ada.",
+        "reference_audio": [
+          "physical_86f3b4f46ff6"
+        ]
       }
     ]
   },
   {
     "key": "physical_89362cf5b0c3",
-    "line": "Ada: Aile kartımız yanımızda. İki bilgiyi karşılaştıralım.",
+    "line": "Ada: Kartımız burada. Fotoğrafla buluşma işareti uyuşuyor mu?",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1246,15 +1595,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.7
+        "end_seconds": 3.05,
+        "spoken": "Kartımız burada. Fotoğrafla buluşma işareti uyuşuyor mu?",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_8b674ee12321",
-    "line": "Bora: Doğru masa burada. Görevli sizi karşılayacak.",
+    "line": "Bora: Aradığınız masa şu. Oradaki görevli size yardımcı olacak.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -1262,15 +1616,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.83
+        "end_seconds": 3.4,
+        "spoken": "Aradığınız masa şu. Oradaki görevli size yardımcı olacak.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_8c6dd20be168",
-    "line": "Efe: Etrafımıza bakalım. Bir nesneye yaklaşarak başlayabiliriz.",
+    "line": "Efe: Hangisine önce bakalım? Hadi yanına gidelim.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -1278,15 +1637,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.86
+        "end_seconds": 2.31,
+        "spoken": "Hangisine önce bakalım? Hadi yanına gidelim.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_93ff802caf17",
-    "line": "Efe: Çevirerek deneyelim. Üst üste gelmesinler.",
+    "line": "Efe: Birini yana çevirsek ikisi de sığar, değil mi?",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -1294,15 +1658,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.91
+        "end_seconds": 2.49,
+        "spoken": "Birini yana çevirsek ikisi de sığar, değil mi?",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_955275dabe55",
-    "line": "Efe: Burada garip bir koku var. Ada: Gaz olabilir; açık tarafa uzaklaşıp bir yetişkine söyleyelim.",
+    "line": "Efe: Burada tuhaf bir koku var.\nAda: Gaz olabilir. Açık alana çıkıp bir yetişkine söyleyelim.",
     "voice": "AliCan - Young Male Turkish / CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1310,22 +1679,30 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.02
+        "end_seconds": 1.24,
+        "spoken": "Burada tuhaf bir koku var.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       },
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
         "model": "eleven_v4",
-        "start_seconds": 2.19,
-        "end_seconds": 6.34
+        "start_seconds": 1.4,
+        "end_seconds": 5.64996,
+        "spoken": "Gaz olabilir. Açık alana çıkıp bir yetişkine söyleyelim.",
+        "voice_id": "sJ0xHHPzz1LOio4QNlB0",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_95955f061c07",
-    "line": "Bora: Kişinin ihtiyacıyla masa simgesi aynı olmalı.",
+    "line": "Bora: Ne istediklerini dinle. Masaların üstündeki işaretler sana yardım eder.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -1333,15 +1710,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.31
+        "end_seconds": 4.27,
+        "spoken": "Ne istediklerini dinle. Masaların üstündeki işaretler sana yardım eder.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_95fc58b47a40",
-    "line": "Ada: Yeniden sallanıyor! Burada durup korunalım.",
+    "line": "Ada: Yine sallanıyor! Burada dur, başını koru.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1349,38 +1731,53 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.87
+        "end_seconds": 2.29,
+        "spoken": "Yine sallanıyor! Burada dur, başını koru.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_96cf91e35933",
-    "line": "Ada: Cepheden parçalar düşmüş. Görevli: Alternatif yolu işaretliyorum.",
-    "voice": "CAGLAYAN / Onur",
+    "line": "Ada: Duvardan parçalar düşmüş.\nGörevli: İyi ki söyledin. Size öbür yolu göstereceğim.",
+    "voice": "CAGLAYAN / Junhao",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 1.89
+        "end_seconds": 1.47,
+        "spoken": "Duvardan parçalar düşmüş.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       },
       {
         "speaker": "Görevli",
-        "voice": "Onur",
-        "model": "chatterbox-multilingual",
-        "start_seconds": 2.06,
-        "end_seconds": 4.35
+        "voice": "Junhao",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 1.63,
+        "end_seconds": 4.4,
+        "spoken": "İyi ki söyledin. Size öbür yolu göstereceğim.",
+        "reference_audio": [
+          "physical_cb188fb5b77e",
+          "physical_96cf91e35933"
+        ]
       }
     ]
   },
   {
     "key": "physical_98747140a43b",
-    "line": "Efe: Eşyaları deneyelim. Sonra çantaya sığdıralım.",
+    "line": "Efe: Önce işe yarıyorlar mı bakalım. Sonra çantaya koyarız.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -1390,13 +1787,16 @@
         "voice": "AliCan - Young Male Turkish",
         "model": "eleven_v4",
         "start_seconds": 0.0,
-        "end_seconds": 3.01
+        "end_seconds": 3.39,
+        "spoken": "Önce işe yarıyorlar mı bakalım. Sonra çantaya koyarız.",
+        "voice_id": "wRfRD9nLN4QfAuuFAyqY",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_9a570d2d61e7",
-    "line": "Derya: Çizgili bölgeyi dene. Askı rahatça oturmalı.",
+    "line": "Derya: Askıyı biraz yukarı al. Omzuna rahat otursun.",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -1404,15 +1804,20 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.11
+        "end_seconds": 2.8,
+        "spoken": "Askıyı biraz yukarı al. Omzuna rahat otursun.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_9e912456a8b2",
-    "line": "Ada: Çantadaki su kapalı. Yiyeceği de kontrol edelim.",
+    "line": "Ada: Şişenin kapağı kapalı. Yiyeceğin paketine de bakalım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1420,15 +1825,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.21
+        "end_seconds": 2.8,
+        "spoken": "Şişenin kapağı kapalı. Yiyeceğin paketine de bakalım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_9ff1f1dba51a",
-    "line": "Efe: Çevirerek deneyelim.",
+    "line": "Efe: Bir de yan çevirelim.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -1439,31 +1849,41 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 1.275
+        "end_seconds": 1.06,
+        "spoken": "Bir de yan çevirelim.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_a00130fe5f0c",
-    "line": "Efe: Açık geçişleri izleyerek birlikte yürüyelim.",
-    "voice": "AliCan",
+    "line": "Efe: Şu açık yoldan gidelim. Elimi bırakma.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.14
+        "end_seconds": 2.4,
+        "spoken": "Şu açık yoldan gidelim. Elimi bırakma.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_a1b073ddb022",
-    "line": "Bora: Aileyi ve buluşma işaretini birlikte doğrulayalım.",
+    "line": "Bora: Karttaki fotoğrafla buluşma işareti kayıttakilerle aynı mı?",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -1471,15 +1891,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.22
+        "end_seconds": 3.21,
+        "spoken": "Karttaki fotoğrafla buluşma işareti kayıttakilerle aynı mı?",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_a4d85a678bec",
-    "line": "Yusuf: Ailenizi görüyorum. Şu ağacın yanında bekliyorlar.",
+    "line": "Yusuf: Bakın, aileniz ağacın yanında bekliyor.",
     "voice": "Onur The MotoBiker",
     "synthetic": true,
     "ready": true,
@@ -1487,15 +1912,20 @@
       {
         "speaker": "Yusuf",
         "voice": "Onur The MotoBiker",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.93
+        "end_seconds": 2.71,
+        "spoken": "Bakın, aileniz ağacın yanında bekliyor.",
+        "reference_audio": [
+          "physical_a4d85a678bec",
+          "physical_77836b8a4592"
+        ]
       }
     ]
   },
   {
     "key": "physical_a64be9cc9704",
-    "line": "Ada: Sarsıntı durdu. Merdivenleri kontrol ederek ilerleyelim.",
+    "line": "Ada: Sarsıntı durdu. Merdivenler açıksa yavaşça inelim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1503,15 +1933,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.61
+        "end_seconds": 2.75,
+        "spoken": "Sarsıntı durdu. Merdivenler açıksa yavaşça inelim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_a7277a7b4cad",
-    "line": "Bora: İki bilgi de eşleşti. Ailenizden haber aldık!",
+    "line": "Bora: Evet, ikisi de aynı. Ailenizden haber var!",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -1519,15 +1954,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual-v3",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.06
+        "end_seconds": 3.02,
+        "spoken": "Evet, ikisi de aynı. Ailenizden haber var!",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_a9517a44f20a",
-    "line": "İdil: Önce bağlantıyı oturtalım. Sonra vanayı çevirelim.",
+    "line": "İdil: Önce hortumu bağlayalım. Sonra vanayı açarız.",
     "voice": "Selin - Confident and articulate",
     "synthetic": true,
     "ready": true,
@@ -1535,15 +1975,20 @@
       {
         "speaker": "İdil",
         "voice": "Selin - Confident and articulate",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.19
+        "end_seconds": 2.53,
+        "spoken": "Önce hortumu bağlayalım. Sonra vanayı açarız.",
+        "reference_audio": [
+          "physical_0bcc70f4c6ec",
+          "physical_b461a6bdc8fb"
+        ]
       }
     ]
   },
   {
     "key": "physical_aa52c7851e9d",
-    "line": "Ada: Hafifmiş. İki tutamağından kavrayabilirim.",
+    "line": "Ada: Aa, hafifmiş. İki elimle kaldırabilirim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1551,15 +1996,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.26
+        "end_seconds": 2.32,
+        "spoken": "Aa, hafifmiş. İki elimle kaldırabilirim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_ae37c3fb9443",
-    "line": "Ada: Sarsıntıda çıkışa koşmayalım. Yakında korunalım.",
+    "line": "Ada: Kapıya koşma Efe! Şu masanın altında korunalım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1567,15 +2017,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.28
+        "end_seconds": 2.68,
+        "spoken": "Kapıya koşma Efe! Şu masanın altında korunalım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_af4f6bdc92e5",
-    "line": "Bora: İhtiyacı yeniden dinleyelim. Masanın simgesini karşılaştıralım.",
+    "line": "Bora: Bir daha dinleyelim. Aradığı şey hangi işaretle gösterilmiş?",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -1583,15 +2038,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.23
+        "end_seconds": 3.48,
+        "spoken": "Bir daha dinleyelim. Aradığı şey hangi işaretle gösterilmiş?",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_afbfdbac9479",
-    "line": "Bora: İşaretleri izledin. Ailen yeni toplanma alanında.",
+    "line": "Bora: Doğru yere geldin. Ailen burada, yeni toplanma alanında.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -1599,15 +2059,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.32
+        "end_seconds": 3.63,
+        "spoken": "Doğru yere geldin. Ailen burada, yeni toplanma alanında.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_b0c40e0656ca",
-    "line": "İdil: Bağlantıyı oturt. Sonra kırmızı vanayı çevir.",
+    "line": "İdil: Hortumu yerine tak. Şimdi kırmızı vanayı aç.",
     "voice": "Selin - Confident and articulate",
     "synthetic": true,
     "ready": true,
@@ -1615,15 +2080,20 @@
       {
         "speaker": "İdil",
         "voice": "Selin - Confident and articulate",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.06
+        "end_seconds": 2.59,
+        "spoken": "Hortumu yerine tak. Şimdi kırmızı vanayı aç.",
+        "reference_audio": [
+          "physical_0bcc70f4c6ec",
+          "physical_b461a6bdc8fb"
+        ]
       }
     ]
   },
   {
     "key": "physical_b461a6bdc8fb",
-    "line": "İdil: Kontrol tamam. Yardım noktasına güvenli geçişi izleyin.",
+    "line": "İdil: Buradaki işimiz tamam. Şu açık yoldan yardım noktasına gidebilirsiniz.",
     "voice": "Selin - Confident and articulate",
     "synthetic": true,
     "ready": true,
@@ -1631,15 +2101,20 @@
       {
         "speaker": "İdil",
         "voice": "Selin - Confident and articulate",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.41
+        "end_seconds": 3.8,
+        "spoken": "Buradaki işimiz tamam. Şu açık yoldan yardım noktasına gidebilirsiniz.",
+        "reference_audio": [
+          "physical_0bcc70f4c6ec",
+          "physical_b461a6bdc8fb"
+        ]
       }
     ]
   },
   {
     "key": "physical_b4b60d0ea358",
-    "line": "Ada: Sarsıntı başladı! Yakınımızda güvenle korunmalıyız.",
+    "line": "Ada: Deprem oluyor Efe! Yanıma gel, çökelim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1647,15 +2122,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.82
+        "end_seconds": 2.29,
+        "spoken": "Deprem oluyor Efe! Yanıma gel, çökelim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_b65eeced6e70",
-    "line": "Bora: Resmî yayını bul. Sonra dinleme düğmesini kullan.",
+    "line": "Bora: Önce resmî anonsu bulalım. Netleşince dinle.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -1663,47 +2143,62 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.65
+        "end_seconds": 2.86,
+        "spoken": "Önce resmî anonsu bulalım. Netleşince dinle.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_b86488c1c645",
-    "line": "Efe: Tahtaları suyun iki kıyısı arasına yerleştirelim.",
-    "voice": "AliCan",
+    "line": "Efe: Bir ucu bu kıyıya, öbürü karşıya gelsin.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.67
+        "end_seconds": 2.26,
+        "spoken": "Bir ucu bu kıyıya, öbürü karşıya gelsin.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_b8da097eb86e",
-    "line": "Efe: İtfaiye ekibi burada. Güvenli taraftan yaklaşalım.",
-    "voice": "AliCan",
+    "line": "Efe: Bak, itfaiye gelmiş! Şu açık taraftan yanlarına gidelim.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.4
+        "end_seconds": 3.74,
+        "spoken": "Bak, itfaiye gelmiş! Şu açık taraftan yanlarına gidelim.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_b9e0d97cca79",
-    "line": "Komşu: Sağlık ekibine danışmak istiyorum. Hangi masa?",
+    "line": "Komşu: Sağlık ekibini arıyorum. Hangi masaya gitmeliyim?",
     "voice": "Eda - Türkçe",
     "synthetic": true,
     "ready": true,
@@ -1711,31 +2206,20 @@
       {
         "speaker": "Komşu",
         "voice": "Eda - Türkçe",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.01
+        "end_seconds": 2.8,
+        "spoken": "Sağlık ekibini arıyorum. Hangi masaya gitmeliyim?",
+        "reference_audio": [
+          "physical_41fc75994003",
+          "physical_7567c739eba9"
+        ]
       }
     ]
   },
   {
     "key": "physical_b9eee19a8abc",
-    "line": "Efe: Suyum geldi. Yiyeceği de kontrol edelim.",
-    "voice": "AliCan",
-    "synthetic": true,
-    "ready": true,
-    "performers": [
-      {
-        "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual",
-        "start_seconds": 0.0,
-        "end_seconds": 2.39
-      }
-    ]
-  },
-  {
-    "key": "physical_bd0a366428f6",
-    "line": "Efe: Minderlerin arasından mı, geniş taraftan mı geçelim?",
+    "line": "Efe: Su tamam. Yiyeceği de kontrol edelim mi?",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -1743,15 +2227,41 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.44
+        "end_seconds": 2.18,
+        "spoken": "Su tamam. Yiyeceği de kontrol edelim mi?",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
+      }
+    ]
+  },
+  {
+    "key": "physical_bd0a366428f6",
+    "line": "Efe: Minderlerin arası dar. Kenardan mı dolanalım?",
+    "voice": "AliCan - Young Male Turkish",
+    "synthetic": true,
+    "ready": true,
+    "performers": [
+      {
+        "speaker": "Efe",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0.0,
+        "end_seconds": 2.87,
+        "spoken": "Minderlerin arası dar. Kenardan mı dolanalım?",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_bf236d3a9fa8",
-    "line": "Ada: Yardım noktası ileride. Bora’yla konuşalım.",
+    "line": "Ada: Yardım noktası şurada. Gel, Bora'ya soralım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1759,15 +2269,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.84
+        "end_seconds": 2.49,
+        "spoken": "Yardım noktası şurada. Gel, Bora'ya soralım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_c04fd5aab404",
-    "line": "Derya: Fermuarı kapat. İki askıyı da rahatça ayarla.",
+    "line": "Derya: Fermuarı kapat, sonra askıları omzuna göre ayarla.",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -1775,15 +2290,20 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.36
+        "end_seconds": 2.97,
+        "spoken": "Fermuarı kapat, sonra askıları omzuna göre ayarla.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_c273f7c7d4cc",
-    "line": "Efe: Oyun yerimiz hazır! Köprüyü hazırlıklardan sonra kurarız.",
+    "line": "Efe: Oyun köşemiz hazır! İşimiz bitince köprüyü de yaparız.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -1791,15 +2311,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.77
+        "end_seconds": 3.37,
+        "spoken": "Oyun köşemiz hazır! İşimiz bitince köprüyü de yaparız.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_c4b985d8c1cb",
-    "line": "Ada: Denediğimiz radyo yanımızda. Resmî duyuruyu birlikte dinleyelim.",
+    "line": "Ada: Radyoyu çantaya koymuştuk. Açıp anonsu dinleyelim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1807,15 +2332,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.34
+        "end_seconds": 2.67,
+        "spoken": "Radyoyu çantaya koymuştuk. Açıp anonsu dinleyelim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_c4ca9c85b806",
-    "line": "Ada: Çevirebilir veya geniş taraftan geçebilirim.",
+    "line": "Ada: Kutuyu yan çevireyim. Olmazsa kenardan dolaşırım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1826,15 +2356,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.53
+        "end_seconds": 2.69,
+        "spoken": "Kutuyu yan çevireyim. Olmazsa kenardan dolaşırım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_c4cc64572758",
-    "line": "Derya: Fermuarın izini takip et. Askıları çizgili yere getir.",
+    "line": "Derya: Fermuarı tamamen kapat. Askıları ayarlamayı da unutma.",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -1842,15 +2377,20 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
-        "start_seconds": 0.0,
-        "end_seconds": 3.85
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 0,
+        "end_seconds": 3.25,
+        "spoken": "Fermuarı tamamen kapat. Askıları ayarlamayı da unutma.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_c5e8e9a1f257",
-    "line": "Derya: Paketi ve tarihi kontrol et. Yırtık paketi kullanmayalım.",
+    "line": "Derya: Tarihine bak. Paketi yırtıksa çantaya koymayalım.",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -1858,31 +2398,41 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.64
+        "end_seconds": 2.88,
+        "spoken": "Tarihine bak. Paketi yırtıksa çantaya koymayalım.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_c6622369764c",
-    "line": "Efe: Masanın ayağına uzanalım. Buradan tutunabiliriz.",
-    "voice": "AliCan",
+    "line": "Efe: Şurada masanın ayağı var. Ona tutunalım.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "MOSS-TTS-Nano-100M",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.32
+        "end_seconds": 2.63,
+        "spoken": "Şurada masanın ayağı var. Ona tutunalım.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_c71d70143375",
-    "line": "Ada: Çevirmek için biraz daha boş yer bulmalıyım.",
+    "line": "Ada: Burada çeviremiyorum. Biraz daha açık bir yere geçeyim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1890,31 +2440,41 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.14
+        "end_seconds": 2.91,
+        "spoken": "Burada çeviremiyorum. Biraz daha açık bir yere geçeyim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_c8be543413a8",
-    "line": "Efe: Işık yandı! Pillerin yönü önemliymiş.",
-    "voice": "AliCan",
+    "line": "Efe: Yandı! Demek ki ilkinde pili ters takmışız.",
+    "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Efe",
-        "voice": "AliCan",
-        "model": "chatterbox-multilingual-v3",
+        "voice": "AliCan - Young Male Turkish",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.68
+        "end_seconds": 2.75,
+        "spoken": "Yandı! Demek ki ilkinde pili ters takmışız.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_c9379fedd49b",
-    "line": "Zeynep: Ece burada güvende. Annesi danışma noktasına adını bıraktı; onu buraya çağırıyorum.",
+    "line": "Zeynep: Ece burada güvende. Annesi danışmaya uğramış. Hemen haber veriyorum.",
     "voice": "Selin",
     "synthetic": true,
     "ready": true,
@@ -1922,15 +2482,19 @@
       {
         "speaker": "Zeynep",
         "voice": "Selin",
-        "model": "chatterbox-multilingual-v3",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 5.27
+        "end_seconds": 3.93,
+        "spoken": "Ece burada güvende. Annesi danışmaya uğramış. Hemen haber veriyorum.",
+        "reference_audio": [
+          "physical_c9379fedd49b"
+        ]
       }
     ]
   },
   {
     "key": "physical_cb188fb5b77e",
-    "line": "Görevli: Bildirdiğiniz duvarı şeritle kapattık. Açık yol burada.",
+    "line": "Görevli: Duvarın önünü kapattık. Şu taraftan geçebilirsiniz.",
     "voice": "Junhao",
     "synthetic": true,
     "ready": true,
@@ -1938,15 +2502,20 @@
       {
         "speaker": "Görevli",
         "voice": "Junhao",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.66
+        "end_seconds": 3.12,
+        "spoken": "Duvarın önünü kapattık. Şu taraftan geçebilirsiniz.",
+        "reference_audio": [
+          "physical_cb188fb5b77e",
+          "physical_96cf91e35933"
+        ]
       }
     ]
   },
   {
     "key": "physical_cca75730a195",
-    "line": "Efe: Duvarın dibi kısa görünüyor. Ada: Parçalar düşebilir; açık taraftan gidelim.",
+    "line": "Efe: Duvarın yanından kestirsek?\nAda: Oradan parçalar düşebilir. Açık taraftan gidelim.",
     "voice": "AliCan - Young Male Turkish / CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -1954,22 +2523,32 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.18
+        "end_seconds": 1.38,
+        "spoken": "Duvarın yanından kestirsek?",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       },
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
-        "start_seconds": 2.35,
-        "end_seconds": 5.39
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 1.54,
+        "end_seconds": 4.23,
+        "spoken": "Oradan parçalar düşebilir. Açık taraftan gidelim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_cdf6f0e339b6",
-    "line": "Derya: Malzemeleri düzenli kontrol edelim. Beraber karşılaştırabiliriz.",
+    "line": "Derya: Çantaya koymadan önce tek tek bakalım. Hangisi sağlam?",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -1977,15 +2556,20 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.02
+        "end_seconds": 3.16,
+        "spoken": "Çantaya koymadan önce tek tek bakalım. Hangisi sağlam?",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_d099451e3c70",
-    "line": "Emre: Binalardan uzak, açık geçişi deneyelim.",
+    "line": "Emre: Binaların dibinden gitmeyelim. Şu açık yoldan yürüyelim.",
     "voice": "Mert - Deep, Warm & Cinematic Narrator (Turkish)",
     "synthetic": true,
     "ready": true,
@@ -1993,15 +2577,20 @@
       {
         "speaker": "Emre",
         "voice": "Mert - Deep, Warm & Cinematic Narrator (Turkish)",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.05
+        "end_seconds": 3.43,
+        "spoken": "Binaların dibinden gitmeyelim. Şu açık yoldan yürüyelim.",
+        "reference_audio": [
+          "physical_d41784bd0d75",
+          "physical_d099451e3c70"
+        ]
       }
     ]
   },
   {
     "key": "physical_d1cb1166019c",
-    "line": "Efe: Cızırtı var. Düğmeyi yavaşça döndür.",
+    "line": "Efe: Cızırdıyor. Düğmeyi biraz daha çevir.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -2009,15 +2598,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.93
+        "end_seconds": 2.23,
+        "spoken": "Cızırdıyor. Düğmeyi biraz daha çevir.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_d23309346fdb",
-    "line": "Ada: Bunu birlikte sabitleyelim mi? Derya: Ben hallederim.",
+    "line": "Ada: Bunu duvara sabitleyelim mi?\nDerya: Olur. Aletleri ben kullanırım.",
     "voice": "CAGLAYAN / Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -2025,22 +2619,32 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 1.92
+        "end_seconds": 1.5653,
+        "spoken": "Bunu duvara sabitleyelim mi?",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       },
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
-        "start_seconds": 2.09,
-        "end_seconds": 3.07
+        "model": "OpenVoice V2 tone color conversion",
+        "start_seconds": 1.7253,
+        "end_seconds": 3.5553,
+        "spoken": "Olur. Aletleri ben kullanırım.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_d37d5dbf9f52",
-    "line": "Efe: Pillerin artı uçlarını yuvadaki işaretlerle karşılaştıralım.",
+    "line": "Efe: Pildeki artı işareti, yuvadaki artıyla aynı tarafta olmalı.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -2048,15 +2652,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.13
+        "end_seconds": 3.49,
+        "spoken": "Pildeki artı işareti, yuvadaki artıyla aynı tarafta olmalı.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_d41784bd0d75",
-    "line": "Emre: Aile taşını yan yana açık karelerden geçir.",
+    "line": "Emre: Aile taşını boş karelerden ilerlet. Kapalı yola girme.",
     "voice": "Mert - Deep, Warm & Cinematic Narrator (Turkish)",
     "synthetic": true,
     "ready": true,
@@ -2064,15 +2673,20 @@
       {
         "speaker": "Emre",
         "voice": "Mert - Deep, Warm & Cinematic Narrator (Turkish)",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.085
+        "end_seconds": 3.82,
+        "spoken": "Aile taşını boş karelerden ilerlet. Kapalı yola girme.",
+        "reference_audio": [
+          "physical_d41784bd0d75",
+          "physical_d099451e3c70"
+        ]
       }
     ]
   },
   {
     "key": "physical_d656e8f79d6f",
-    "line": "Bora: Önce dinleyelim. İhtiyaç işaretini uygun masaya götürelim.",
+    "line": "Bora: Önce neye ihtiyacı olduğunu dinleyelim. Sonra doğru masayı buluruz.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -2080,15 +2694,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.45
+        "end_seconds": 3.53,
+        "spoken": "Önce neye ihtiyacı olduğunu dinleyelim. Sonra doğru masayı buluruz.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_d9f0494ae99b",
-    "line": "Ada: Başımızı koruyalım. Sarsıntının geçmesini bekleyelim.",
+    "line": "Ada: Başını kapat Efe. Sallantı geçene kadar burada kalalım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -2096,15 +2715,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.55
+        "end_seconds": 3.08,
+        "spoken": "Başını kapat Efe. Sallantı geçene kadar burada kalalım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_e08e10c98687",
-    "line": "Bora: Suyu mindere, yiyeceği tabağa ulaştır.",
+    "line": "Bora: Suyu minderde bekleyene, yiyeceği de tabağın olduğu yere götür.",
     "voice": "Adam",
     "synthetic": true,
     "ready": true,
@@ -2112,15 +2736,20 @@
       {
         "speaker": "Bora",
         "voice": "Adam",
-        "model": "chatterbox-multilingual-v3",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.74
+        "end_seconds": 3.28,
+        "spoken": "Suyu minderde bekleyene, yiyeceği de tabağın olduğu yere götür.",
+        "reference_audio": [
+          "physical_afbfdbac9479",
+          "physical_23054b278ae9"
+        ]
       }
     ]
   },
   {
     "key": "physical_e2cb1c8e7f9f",
-    "line": "Ada: Çanta kapalı. İki askıyla rahat yürüyebiliyorum.",
+    "line": "Ada: Fermuar kapalı. İki askıyı takınca yürümek kolaylaştı.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -2128,15 +2757,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.44
+        "end_seconds": 3.01,
+        "spoken": "Fermuar kapalı. İki askıyı takınca yürümek kolaylaştı.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_e6b7aed148a4",
-    "line": "Efe: Ada! Oyun yerimi hazırlıyorum. Yanıma gelir misin?",
+    "line": "Efe: Ada! Oyun köşemi hazırlıyorum. Gelir misin?",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -2146,13 +2780,16 @@
         "voice": "AliCan - Young Male Turkish",
         "model": "eleven_v4",
         "start_seconds": 0.0,
-        "end_seconds": 3.25
+        "end_seconds": 2.76,
+        "spoken": "Ada! Oyun köşemi hazırlıyorum. Gelir misin?",
+        "voice_id": "wRfRD9nLN4QfAuuFAyqY",
+        "provider": "ElevenLabs"
       }
     ]
   },
   {
     "key": "physical_e89af1fcb227",
-    "line": "İdil: Yeni konumdayız. Her odağı dikkatle kontrol edelim.",
+    "line": "İdil: Geldik. Önce alevlerin nerede olduğuna bakalım.",
     "voice": "Selin - Confident and articulate",
     "synthetic": true,
     "ready": true,
@@ -2160,15 +2797,20 @@
       {
         "speaker": "İdil",
         "voice": "Selin - Confident and articulate",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.18
+        "end_seconds": 2.46,
+        "spoken": "Geldik. Önce alevlerin nerede olduğuna bakalım.",
+        "reference_audio": [
+          "physical_0bcc70f4c6ec",
+          "physical_b461a6bdc8fb"
+        ]
       }
     ]
   },
   {
     "key": "physical_e8ba9c88e36b",
-    "line": "Eren: Yerini öğrendim, ilgili ekibe bildiriyorum. Siz tesisata yaklaşmadan açık yoldan devam edin.",
+    "line": "Eren: Tamam, ekibe söyleyeceğim. Düğmelere ve borulara dokunmadan şu açık yoldan gidin.",
     "voice": "Fuat Han - Friendly & Podcast",
     "synthetic": true,
     "ready": true,
@@ -2176,15 +2818,20 @@
       {
         "speaker": "Eren",
         "voice": "Fuat Han - Friendly & Podcast",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 5.64
+        "end_seconds": 5.11,
+        "spoken": "Tamam, ekibe söyleyeceğim. Düğmelere ve borulara dokunmadan şu açık yoldan gidin.",
+        "reference_audio": [
+          "physical_21431daa88da",
+          "physical_e8ba9c88e36b"
+        ]
       }
     ]
   },
   {
     "key": "physical_e95e48b770ed",
-    "line": "Efe: Yeniden sallanıyor! Merdivene devam etmeyelim.",
+    "line": "Efe: Yine sallanıyor! Merdivende durup başımızı koruyalım.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -2192,15 +2839,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.11
+        "end_seconds": 3.3,
+        "spoken": "Yine sallanıyor! Merdivende durup başımızı koruyalım.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_e961390fb791",
-    "line": "Efe: İşte büyük ağaç! Birlikte denediğimiz yeri bulduk.",
+    "line": "Efe: Büyük ağaç orada! Daha önce geldiğimiz yer burası.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -2208,15 +2860,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.49
+        "end_seconds": 2.91,
+        "spoken": "Büyük ağaç orada! Daha önce geldiğimiz yer burası.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_ec0d92c638b4",
-    "line": "Derya: Ambalajı çevir. Tarihi ve açık olup olmadığını karşılaştır.",
+    "line": "Derya: Ambalajı çevir. Tarihi geçmiş mi, daha önce açılmış mı bak.",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -2224,15 +2881,20 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.13
+        "end_seconds": 3.69,
+        "spoken": "Ambalajı çevir. Tarihi geçmiş mi, daha önce açılmış mı bak.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_f049fdbca619",
-    "line": "Ada: Kutu sığmıyor. Çevirebilir veya geniş taraftan geçebilirim.",
+    "line": "Ada: Kutu buradan geçmiyor. Bir de yan çevireyim. Olmazsa kenardan giderim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -2240,15 +2902,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.43
+        "end_seconds": 3.79,
+        "spoken": "Kutu buradan geçmiyor. Bir de yan çevireyim. Olmazsa kenardan giderim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_f271e37b8457",
-    "line": "Derya: Aile taşını açık yoldan büyük ağaca götür.",
+    "line": "Derya: Taşı açık yoldan ağaca götür. Ailece orada buluşacağız.",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -2256,15 +2923,20 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.83
+        "end_seconds": 3.45,
+        "spoken": "Taşı açık yoldan ağaca götür. Ailece orada buluşacağız.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_f2be31be3f9d",
-    "line": "Derya: Sabitlendi. Sen hafif eşyaları düzenleyebilirsin.",
+    "line": "Derya: Tamam, artık sabit. Sen hafif eşyaları düzeltebilirsin.",
     "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
@@ -2272,15 +2944,20 @@
       {
         "speaker": "Derya",
         "voice": "Elif - Warm, Natural, Friendly",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.41
+        "end_seconds": 3.38,
+        "spoken": "Tamam, artık sabit. Sen hafif eşyaları düzeltebilirsin.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_f321aa257ca6",
-    "line": "Efe: Birlikteyiz. Çıkış yoluna beraber bakalım.",
+    "line": "Efe: Tamam, yanındayım. Çıkışı birlikte bulalım.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -2288,31 +2965,41 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.83
+        "end_seconds": 2.56,
+        "spoken": "Tamam, yanındayım. Çıkışı birlikte bulalım.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_f453c151e5ff",
-    "line": "Derya: Kapağı ve tarihi kontrol et. Kapalı şişeyi seçelim.",
-    "voice": "Elif",
+    "line": "Derya: Tarihine ve kapağına bak. Açılmamış şişeyi koyalım.",
+    "voice": "Elif - Warm, Natural, Friendly",
     "synthetic": true,
     "ready": true,
     "performers": [
       {
         "speaker": "Derya",
-        "voice": "Elif",
-        "model": "chatterbox-multilingual",
+        "voice": "Elif - Warm, Natural, Friendly",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 4.69
+        "end_seconds": 2.97,
+        "spoken": "Tarihine ve kapağına bak. Açılmamış şişeyi koyalım.",
+        "reference_audio": [
+          "physical_cdf6f0e339b6",
+          "physical_c4cc64572758"
+        ]
       }
     ]
   },
   {
     "key": "physical_f45535f08fa2",
-    "line": "Ada: Önce çökelim. Sonra başımızı ve ensemizi koruyalım.",
+    "line": "Ada: Efe, çökelim. Başımızı ve ensemizi kapatalım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -2320,15 +3007,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.85
+        "end_seconds": 2.55,
+        "spoken": "Efe, çökelim. Başımızı ve ensemizi kapatalım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_f5975ee0a143",
-    "line": "Efe: Denediğimiz fener çantadaydı. Yolumuz aydınlandı.",
+    "line": "Efe: Feneri iyi ki denemişiz. Bak, yolu aydınlatıyor.",
     "voice": "AliCan - Young Male Turkish",
     "synthetic": true,
     "ready": true,
@@ -2336,15 +3028,20 @@
       {
         "speaker": "Efe",
         "voice": "AliCan - Young Male Turkish",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 3.515
+        "end_seconds": 3.3,
+        "spoken": "Feneri iyi ki denemişiz. Bak, yolu aydınlatıyor.",
+        "reference_audio": [
+          "physical_e6b7aed148a4",
+          "physical_16ade92df75e"
+        ]
       }
     ]
   },
   {
     "key": "physical_f74acd56e1f7",
-    "line": "Yusuf: Teşekkür ederim. Kutuyu yolun dışına koyabiliriz.",
+    "line": "Yusuf: Sağ olun. Kutuyu şu boş köşeye alalım.",
     "voice": "Onur The MotoBiker",
     "synthetic": true,
     "ready": true,
@@ -2352,15 +3049,20 @@
       {
         "speaker": "Yusuf",
         "voice": "Onur The MotoBiker",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.7
+        "end_seconds": 2.62,
+        "spoken": "Sağ olun. Kutuyu şu boş köşeye alalım.",
+        "reference_audio": [
+          "physical_a4d85a678bec",
+          "physical_77836b8a4592"
+        ]
       }
     ]
   },
   {
     "key": "physical_fbbfcfa104b9",
-    "line": "Ada: Efe, yanımda kal. Birlikte çökelim!",
+    "line": "Ada: Efe, yanıma gel! Çökelim.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -2368,15 +3070,20 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 2.81
+        "end_seconds": 1.5699,
+        "spoken": "Efe, yanıma gel! Çökelim.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   },
   {
     "key": "physical_fc6f8e70329d",
-    "line": "Ada: Kutuyu yana sürükleyerek çevir. İstersen minderlerin üst tarafından dolaş.",
+    "line": "Ada: Kutuyu yan çevirsem geçer. Olmazsa minderlerin kenarından dolaşırım.",
     "voice": "CAGLAYAN",
     "synthetic": true,
     "ready": true,
@@ -2384,9 +3091,14 @@
       {
         "speaker": "Ada",
         "voice": "CAGLAYAN",
-        "model": "eleven_v4",
+        "model": "OpenVoice V2 tone color conversion",
         "start_seconds": 0.0,
-        "end_seconds": 5.27
+        "end_seconds": 3.7,
+        "spoken": "Kutuyu yan çevirsem geçer. Olmazsa minderlerin kenarından dolaşırım.",
+        "reference_audio": [
+          "physical_105bf19be0f4",
+          "physical_f049fdbca619"
+        ]
       }
     ]
   }

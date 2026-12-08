@@ -84,7 +84,7 @@ namespace YanYana.Editor
                 if(branch.Key=="bagfit"){main.Send(branch.Value,flow,"OpenBagFit");continue;}
                 if(branch.Key.StartsWith("supply")){main.Send(branch.Value,flow,"OpenSupply",branch.Key.Substring(6));continue;}
                 string goal=branch.Key=="flashlight"?"Feneri çalışır hâle getir":branch.Key=="radio"?"Resmî yayını bul":branch.Key=="bag"?"Eşyalarını çantaya sığdır":"Ailece buluşma yolunu dene";
-                main.Send(branch.Value,flow,"OpenWork",branch.Key,goal,"Efe: Kaldığımız yerden birlikte devam edebiliriz.");
+                main.Send(branch.Value,flow,"OpenWork",branch.Key,goal,"Efe: Hazırsan kaldığımız yerden devam edelim.");
             }
             main.Send(workspace.@default,flow,"Explore");main.Send(phase.branches[1].Value,flow,"BeginQuake");
             p=main.Set(phase.branches[2].Value,typeof(Light),"intensity",sun,.43f);p=main.Send(p,flow,"SetAfterQuake");var siblingWork=main.Branch(p,And(main,Is(main,main.Var("SavedWorkspace"),"sibling"),Is(main,main.Var("SiblingChecked"),0)));main.Send(siblingWork.ifTrue,flow,"BeginSiblingCheck");main.Send(siblingWork.ifFalse,flow,"Explore");

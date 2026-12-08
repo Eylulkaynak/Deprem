@@ -64,13 +64,14 @@ namespace Deprem.Learning.Editor
         public void OnProcessScene(Scene scene, BuildReport report)
         {
             if (!MobileInputBuildScope.Active || report == null) return;
-            bool esikTouch = AfetUyanisi.Core.GameSceneRouter.IsGameScene(scene);
+            bool keepInputSystem = AfetUyanisi.Core.GameSceneRouter.IsGameScene(scene) ||
+                                   scene.path.StartsWith("Assets/JamGames/", StringComparison.Ordinal);
             foreach (var root in scene.GetRootGameObjects())
             foreach (var module in root.GetComponentsInChildren<InputSystemUIInputModule>(true))
             {
                 var owner = module.gameObject;
                 var legacy = owner.GetComponent<StandaloneInputModule>();
-                if (esikTouch)
+                if (keepInputSystem)
                 {
                     if (legacy) UnityEngine.Object.DestroyImmediate(legacy);
                     continue;

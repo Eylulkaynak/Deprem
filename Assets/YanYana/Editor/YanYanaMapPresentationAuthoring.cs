@@ -99,10 +99,10 @@ namespace YanYana.Editor
             Undo.RecordObject(pointer, "Exclude Ignore Raycast from the existing pointer camera");
             pointer.eventMask = pointer.eventMask.value & ~(1 << 2);
             foreach (var machine in board.GetComponents<ScriptMachine>())
-                Rewrite(machine, value => value as string == "Derya: Aile taşını açık yoldan büyük ağaca götür." ? "Taşı ağaca sürükle" : value);
+                Rewrite(machine, value => value as string == "Derya: Taşı açık yoldan ağaca götür. Ailece orada buluşacağız." ? "Taşı ağaca sürükle" : value);
             foreach (var machine in token.GetComponents<ScriptMachine>())
-                Rewrite(machine, value => value as string == "Emre: Binalardan uzak, açık geçişi deneyelim." ? "Binalardan uzak dur" :
-                    value as string == "Efe: Büyük ağacın yanında buluşacağız. Yolu öğrendim!" ? "Buluşma yerimiz bu ağaç" : value);
+                Rewrite(machine, value => value as string == "Emre: Binaların dibinden gitmeyelim. Şu açık yoldan yürüyelim." ? "Binalardan uzak dur" :
+                    value as string == "Efe: Buluşma yerimiz büyük ağacın yanı. Tamam, aklımda!" ? "Buluşma yerimiz bu ağaç" : value);
 
             // Keep the destination token visible beside the tree instead of inside its canopy.
             var trunk = board.Find("Buluşma ağacı"); var crown = board.Find("Ağacın tacı");

@@ -17,7 +17,7 @@ namespace YanYana.Editor
         const string Art = "Assets/YanYana/Art/";
         const string Installed = "FamilyRadioBench";
         internal const float DegreesPerScreen = 540f;
-        internal const string Broadcast = "Radyo: Resmî duyuruları dinleyin. Toplanma alanına güvenle ilerleyin.";
+        internal const string Broadcast = "Radyo: Resmî duyuruları takip edin. Güvenli yollardan toplanma alanına gidin.";
         static readonly Vector3 Left = new Vector3(-.091f,.0645f,.037f);
         static readonly Vector3 Right = new Vector3(.091f,.0645f,.037f);
 

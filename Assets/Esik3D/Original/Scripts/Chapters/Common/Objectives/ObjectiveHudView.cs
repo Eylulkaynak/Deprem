@@ -232,8 +232,7 @@ namespace AfetUyanisi.Chapters.Objectives
             var scaler = canvasRoot.gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(640f, 360f);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             visibility = canvasRoot.gameObject.AddComponent<CanvasGroup>();
             visibility.alpha = 0f;
             visibility.blocksRaycasts = false;

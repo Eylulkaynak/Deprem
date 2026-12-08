@@ -30,19 +30,19 @@ namespace YanYana.Editor
         {
             { "Oyun kutusunu al", "Sehpadaki çantayı al" },
             { "Sehpadaki oyuncak çantasını al", "Sehpadaki çantayı al" },
-            { "Efe: Kutum kapının yanındaki sehpada. Masaya birlikte götürelim.", "Efe: Masaya birlikte götürelim." },
+            { "Efe: Oyun kutum kapının yanındaki sehpada. Masaya götürelim mi?", "Efe: Masaya birlikte götürelim." },
             { "Kutuyu oyun masasına götür", "Çantayı masaya götür" },
             { "Çantayı oyun masasına götür", "Çantayı masaya götür" },
-            { "Efe: Yere dokunup bir yol seç. Kutu sığmazsa yana sürükleyip çevir.", "Efe: Minderlerin arasından mı, geniş taraftan mı geçelim?" },
-            { "Ada: Kutuyu tutamaklarından kendime doğru sürüklemeliyim.", "Ada: İki tutamağından kavrayabilirim." },
-            { "Ada: Kutuyu yana sürükleyerek çevir. İstersen minderlerin üst tarafından dolaş.", "Ada: Çevirebilir veya geniş taraftan geçebilirim." },
-            { "Ada: Kutu sığmıyor. Çevirebilir veya geniş taraftan geçebilirim.", "Ada: Çevirebilir veya geniş taraftan geçebilirim." },
+            { "Efe: Yere dokunup bir yol seç. Kutu sığmazsa yana sürükleyip çevir.", "Efe: Minderlerin arası dar. Kenardan mı dolanalım?" },
+            { "Ada: Kutuyu tutacaklarından kendime doğru çekeyim.", "Ada: Tamam, iki tutacağından kaldırırım." },
+            { "Ada: Kutuyu yan çevirsem geçer. Olmazsa minderlerin kenarından dolaşırım.", "Ada: Kutuyu yan çevireyim. Olmazsa kenardan dolaşırım." },
+            { "Ada: Kutu buradan geçmiyor. Bir de yan çevireyim. Olmazsa kenardan giderim.", "Ada: Kutuyu yan çevireyim. Olmazsa kenardan dolaşırım." },
             { "Oyun kutusunu kavra", "Çantanın saplarını tut" },
             { "Kutuyu masadaki yere hizala", "Çantayı masaya bırak" },
-            { "Efe: Ağaç işaretli yer! Kutuyu oraya bırakalım.", "Efe: Ağaç işaretli yer!" },
+            { "Efe: Ağaç işaretini gördüm! Kutuyu oraya koyalım.", "Efe: İşte ağaç işareti!" },
             { "Ada kutuyu masaya yerleştiriyor", "Ada çantayı masaya bırakıyor" },
-            { "Ada: Kutuyu ellerime doğru yaklaştırmalıyım.", "Ada: İki tutamağından kavrayabilirim." },
-            { "Efe: Masadaki şekle uymadı. Kutuyu yana çevir.", "Efe: Çevirerek deneyelim." },
+            { "Ada: Kutuyu biraz kendime çekeyim. Tutacaklara yetişirim.", "Ada: Tamam, iki tutacağından kaldırırım." },
+            { "Efe: Kutu böyle sığmıyor. Bir de yan çevirelim.", "Efe: Bir de yan çevirelim." },
             { "Kutuyu Ada’nın ellerine doğru sürükle", "Sapları Ada’ya doğru sürükle" },
             { "Sapları Ada’ya doğru çek", "Sapları Ada’ya doğru sürükle" },
         };
@@ -242,7 +242,7 @@ namespace YanYana.Editor
 
         static void BindVoices(GameObject owner)
         {
-            const string original = "Efe: Kutum kapının yanındaki sehpada. Masaya birlikte götürelim.";
+            const string original = "Efe: Oyun kutum kapının yanındaki sehpada. Masaya götürelim mi?";
             var machine = owner.GetComponents<ScriptMachine>().Single(m => m.graph.units.OfType<SwitchOnString>().Any(s => s.options.Contains(original)));
             var pick = machine.graph.units.OfType<SwitchOnString>().Single(s => s.options.Contains(original));
             var voiceSetter = (SetMember)pick.branches.Single(b => b.Key==original).Value.connection.destination.unit;

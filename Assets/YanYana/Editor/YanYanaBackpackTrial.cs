@@ -20,7 +20,7 @@ namespace YanYana.Editor
             Model("BackpackTrialBack",back.transform,Vector3.zero);
             front.SetActive(false);back.SetActive(false);
             var stage=main.Event("OpenBagFit");var p=main.Send(stage.trigger,flow,"CapturePhysicalSnapshot","bagfit");
-            p=main.Send(p,flow,"OpenWork","bagfit","Çantanı taşımaya hazırla","Derya: Fermuarı kapat. İki askıyı da rahatça ayarla.");p=main.Send(p,flow,"RestorePacking");main.Send(p,flow,"RestoreBagTrial");
+            p=main.Send(p,flow,"OpenWork","bagfit","Çantanı taşımaya hazırla","Derya: Fermuarı kapat, sonra askıları omzuna göre ayarla.");p=main.Send(p,flow,"RestorePacking");main.Send(p,flow,"RestoreBagTrial");
             var view=WorkCamera("bagfit",center+Vector3.up*.13f,.74f);
             var restore=main.Event("RestorePhysicalObjects");main.Send(restore.trigger,flow,"RestoreBagTrial");
             var visible=new YanYanaGraphAuthor(flow,"Yakından çanta incelerken bedenler nesneyi kapatmaz");var frame=visible.Add(new Unity.VisualScripting.LateUpdate());
@@ -56,7 +56,7 @@ namespace YanYana.Editor
                 var close=g.Branch(branch.Value,g.Binary<Less>(g.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},projection.point,target).result,.085f));
                 p=g.SetVar(close.ifTrue,"BagZipStep",index,flow);p=g.Set(p,typeof(Transform),"position",slider.transform,target);
                 p=g.Set(p,typeof(Transform),"position",next.transform,center+points[Mathf.Min(index+1,6)]);p=g.Send(p,flow,"CommitCheckpoint");
-                if(index==6){p=g.SetVar(p,"BagClosed",1,flow);p=g.SetVar(p,"Held",false);p=g.SetVar(p,"Dragging",false,flow);p=Text(g,p,goalText,"İki askıyı rahatça ayarla");p=Text(g,p,gestureText,"Tokaları çizgili bölgeye sürükle");p=Text(g,p,lineText,"Derya: Çanta kapandı. Askılar iki omzunda da rahat dursun.");g.Send(p,flow,"CommitCheckpoint");}
+                if(index==6){p=g.SetVar(p,"BagClosed",1,flow);p=g.SetVar(p,"Held",false);p=g.SetVar(p,"Dragging",false,flow);p=Text(g,p,goalText,"İki askıyı rahatça ayarla");p=Text(g,p,gestureText,"Tokaları çizgili bölgeye sürükle");p=Text(g,p,lineText,"Derya: Fermuar kapandı. Askılar omuzlarını sıkıyor mu?");g.Send(p,flow,"CommitCheckpoint");}
             }
             var up=g.Add(new OnPointerUp());g.Bind(up.target,slider);
             var own=g.Branch(up.trigger,Is(g,g.Var("Finger"),g.Get(typeof(PointerEventData),"pointerId",up.data)));p=g.SetVar(own.ifTrue,"Held",false);g.SetVar(p,"Dragging",false,flow);
@@ -85,7 +85,7 @@ namespace YanYana.Editor
             var value=g.Binary<ScalarSubtract>(g.Get(typeof(Vector3),"z",g.Get(typeof(Transform),"position",slider.transform)),center.z);
             p=g.SetVar(p,"BagStrapPos"+side,g.Call(typeof(Mathf),"RoundToInt",null,OneFloat,g.Binary<ScalarMultiply>(value,100f)).result,flow);
             var good=And(g,g.Binary<GreaterOrEqual>(value,.005f),g.Binary<LessOrEqual>(value,.085f));p=g.SetVar(p,"BagStrap"+side,g.Call(typeof(Convert),"ToInt32",null,OneBool,good).result,flow);
-            p=g.Send(p,flow,"CommitCheckpoint");var answer=g.Branch(p,good);Text(g,answer.ifFalse,lineText,"Derya: Çizgili bölgeyi dene. Askı rahatça oturmalı.");g.Send(answer.ifTrue,flow,"CheckBagStraps");
+            p=g.Send(p,flow,"CommitCheckpoint");var answer=g.Branch(p,good);Text(g,answer.ifFalse,lineText,"Derya: Askıyı biraz yukarı al. Omzuna rahat otursun.");g.Send(answer.ifTrue,flow,"CheckBagStraps");
             var up=g.Add(new OnPointerUp());g.Bind(up.target,slider);var own=g.Branch(up.trigger,And(g,Is(g,g.Var("Finger"),g.Get(typeof(PointerEventData),"pointerId",up.data)),Is(g,g.Get(typeof(PointerEventData),"dragging",up.data),false)));p=g.SetVar(own.ifTrue,"Held",false);g.SetVar(p,"Dragging",false,flow);
             var reset=main.Event("RestoreBagTrial");p=main.SetVar(reset.trigger,"Held",false,slider);main.Set(p,typeof(Transform),"position",slider.transform,Add(main,center,V3(main,x,.265f,main.Binary<ScalarDivide>(main.Var("BagStrapPos"+side),100f))));g.Dirty();
             Group("BagStrapTarget"+side,interactions.transform,center+new Vector3(x,.265f,.045f));
@@ -106,11 +106,11 @@ namespace YanYana.Editor
                 var p=g.Active(frame.trigger,marker,active);var arrived=g.Branch(p,And(g,active,CanExplore(g)));
                 var distance=g.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},g.Get(typeof(Transform),"position",cast["Ada"].transform),destination).result;
                 var close=g.Branch(arrived.ifTrue,g.Binary<Less>(distance,.30f));p=g.SetVar(close.ifTrue,"BagCarryStep",step+1,flow);p=g.Send(p,flow,"CommitCheckpoint");
-                if(step==1){p=g.SetVar(p,"BagCarryActive",0,flow);p=g.SetVar(p,"BagCarried",1,flow);p=g.SetVar(p,"BagReady",1,flow);p=g.Send(p,flow,"CommitCheckpoint");p=Text(g,p,goalText,"Çantan hazır");Text(g,p,lineText,"Ada: Çanta kapalı. İki askıyla rahat yürüyebiliyorum.");}
+                if(step==1){p=g.SetVar(p,"BagCarryActive",0,flow);p=g.SetVar(p,"BagCarried",1,flow);p=g.SetVar(p,"BagReady",1,flow);p=g.Send(p,flow,"CommitCheckpoint");p=Text(g,p,goalText,"Çantan hazır");Text(g,p,lineText,"Ada: Fermuar kapalı. İki askıyı takınca yürümek kolaylaştı.");}
                 var click=g.Add(new OnPointerClick());g.Bind(click.target,marker);var can=g.Branch(click.trigger,And(g,active,CanExplore(g)));g.Do(can.ifTrue,typeof(StoryPlayerMovement),"TrySetDestination",movers["Ada"],new[]{typeof(Vector3)},destination);g.Dirty();
             }
             var hint=main.Event("RefreshCarryGoal");var activeTrial=main.Branch(hint.trigger,And(main,Is(main,main.Var("BagCarryActive"),1),Is(main,main.Var("Phase"),0)));
-            var path=Text(main,activeTrial.ifTrue,goalText,"Çantanla kapıya kadar yürü");path=Text(main,path,gestureText,"Ayak izlerine dokunarak yürü");Text(main,path,lineText,"Derya: Çantayı evde deneyelim. İki askını da kullan.");
+            var path=Text(main,activeTrial.ifTrue,goalText,"Çantanla kapıya kadar yürü");path=Text(main,path,gestureText,"Ayak izlerine dokunarak yürü");Text(main,path,lineText,"Derya: Çantayı bir tak bakalım. İki askıyı da omzuna geçir.");
         }
     }
 }

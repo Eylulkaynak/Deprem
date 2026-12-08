@@ -115,6 +115,7 @@ namespace Deprem.Learning
             if (!ready) return;
             UpdateNarrationMix();
             UpdateOnlineRace();
+            UpdateQuizTimer();
             UpdateMiniClock();
             CheckReminderPermission();
             if (lastSafeArea != Screen.safeArea || lastSize != new Vector2Int(Screen.width, Screen.height)) ApplySafeArea();
@@ -202,6 +203,7 @@ namespace Deprem.Learning
         }
         private void ResetPage(string title, string subtitle, bool showNav = true, Action toolbarReturn = null)
         {
+            ClearQuizPage();
             LeaveFamilyPage();
             ResetNarrationPage();
             onlineScreen = null; onlineContent = null; onlineStatus = null; onlineHud = null;
@@ -617,7 +619,7 @@ namespace Deprem.Learning
             string initial = string.IsNullOrEmpty(Profile.name) ? "O" : System.Globalization.StringInfo.GetNextTextElement(Profile.name).ToUpperInvariant();
             Text(line, initial, "player-initial");
             var copy = Box(line, "grow"); Text(copy, Profile.name, "source-player-name");
-            Text(copy, Profile.completed.Count + " ders · " + Profile.xp + " XP", "player-role");
+            Text(copy, Profile.completed.Count + " ders · " + Profile.xp + " DP", "player-role");
             Button(line, "Düzenle", ShowSettings, "secondary compact", "EditProfile");
             var stats = Box(card, "player-counts");
             void Count(string icon, string value)
@@ -732,7 +734,7 @@ namespace Deprem.Learning
                 Text(row, string.IsNullOrEmpty(profile.name) ? "?" : System.Globalization.StringInfo.GetNextTextElement(profile.name).ToUpperInvariant(), "family-avatar");
                 var copy = Box(row, "grow");
                 Text(copy, profile.name, "path-name");
-                Text(copy, profile.xp + " XP  ·  " + profile.completed.Count + " ders  ·  " + profile.TotalStars + " yıldız", "small");
+                Text(copy, profile.xp + " DP  ·  " + profile.completed.Count + " ders  ·  " + profile.TotalStars + " yıldız", "small");
                 if (profile == Profile) Text(row, "Sen", "count-chip");
                 if (profile != Profile) Button(card, "Bu profille devam et", () => { store.Data.activeProfile = store.Data.profiles.IndexOf(selected); Save(); ShowTab("education"); }, "secondary compact");
             }

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Yeniden Yaz</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#10181e;color:#f0ecd7;font:15px system-ui,sans-serif}body{display:flex;flex-direction:column}
+header{flex:none;display:flex;align-items:center;gap:5px;min-height:36px;padding:env(safe-area-inset-top) max(5px,env(safe-area-inset-right)) 0 max(5px,env(safe-area-inset-left));background:#15212a;border-bottom:1px solid #395161;z-index:1}
+button,a{background:none;color:#f0ecd7;border:0;padding:7px 10px;min-height:35px;font:inherit;text-decoration:none;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #f6c865}
+#zoom{margin-left:auto}#zoom-note{font-size:12px;color:#d3c69f}main{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas{position:absolute;display:block;outline:none;touch-action:none;transform-origin:top left}
+#status{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;pointer-events:none;background:#10181e}
+dialog{width:min(540px,92vw);max-height:82vh;background:#192933;color:#f0ecd7;border:1px solid #718388;border-radius:6px;padding:14px 18px}dialog::backdrop{background:#080e12bd}
+dialog h1{font-size:1.2rem;margin:0 0 8px}dialog p{margin:8px 0}details{margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 monospace}dialog button{border:1px solid #899993}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="deprem-jam://close" aria-label="Oyunlara dön">‹ Oyunlar</a><button id="zoom" aria-label="Görünümü iki kat büyüt" aria-pressed="false">2×</button><span id="zoom-note" hidden>İki parmakla kaydır</span><button id="credits">Künye</button></header>
+<main><canvas id="game" tabindex="0" aria-label="Yeniden Yaz oyun alanı"></canvas><div id="status" role="status">Yeniden Yaz açılıyor…</div></main>
+<dialog id="info"><h1>Rewrite it</h1><p>PixelSpark Games · Civil Game Jam</p><p>Godot 4.6 ile hazırlanmıştır. Telefon sürümünde etkinlik fotoğrafları ve müzik sıkıştırıldı, açılışa dokunarak geçme eklendi.</p><p>Kaynak depo: github.com/barissahin06/civil-game-jam · 19ad657</p>@@LICENSES@@<button id="dismiss">Oyuna dön</button></dialog>
+<script>
+const game=document.getElementById('game'), area=document.querySelector('main'), zoomButton=document.getElementById('zoom');
+if (location.protocol==='file:') document.querySelector('header a').hidden=true;
+let scale=1, offset={x:0,y:0}, pair=null;
+function layout() {
+  const w=area.clientWidth,h=area.clientHeight,r=Math.min(window.devicePixelRatio||1,2);
+  const width=Math.max(1,Math.round(w*r)),height=Math.max(1,Math.round(h*r));
+  if (game.width!==width) game.width=width;
+  if (game.height!==height) game.height=height;
+  game.style.width=w+'px'; game.style.height=h+'px';
+  offset.x=Math.max(w*(1-scale), Math.min(0,offset.x)); offset.y=Math.max(h*(1-scale), Math.min(0,offset.y));
+  game.style.transform='translate('+offset.x+'px,'+offset.y+'px) scale('+scale+')';
+}
+if (window.ResizeObserver) new ResizeObserver(layout).observe(area);
+window.addEventListener('resize',layout); layout();
+zoomButton.onclick=()=>{
+  scale=scale===1?2:1;
+  offset={x:area.clientWidth*(1-scale)/2,y:area.clientHeight*(1-scale)/2};
+  zoomButton.textContent=scale===2?'1×':'2×';
+  zoomButton.setAttribute('aria-label',scale===2?'Tam görünümü aç':'Görünümü iki kat büyüt');
+  zoomButton.setAttribute('aria-pressed',String(scale===2));
+  document.getElementById('zoom-note').hidden=scale===1; layout(); game.focus();
+};
+function pan(event) {
+  if (event.touches.length!==2 || scale===1) {pair=null;return;}
+  const a=event.touches[0],b=event.touches[1],p={x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};
+  event.preventDefault();event.stopPropagation();
+  if (pair) {offset.x+=p.x-pair.x;offset.y+=p.y-pair.y;layout();}
+  pair=p;
+}
+for(const action of ['touchstart','touchmove','touchend','touchcancel']) area.addEventListener(action,pan,{capture:true,passive:false});
+const info=document.getElementById('info'); document.getElementById('credits').onclick=()=>{
+  if (info.showModal) info.showModal(); else info.setAttribute('open','');
+};
+document.getElementById('dismiss').onclick=()=>{if(info.close)info.close();else info.removeAttribute('open');game.focus();};
+function bytes(encoded){const data=atob(encoded),out=new Uint8Array(data.length);for(let i=0;i<data.length;i++)out[i]=data.charCodeAt(i);return out;}
+const packed={'rewrite.wasm':'@@WASM@@','rewrite.pck':'@@PACK@@'};
+const fallbackDecoder=(()=>{@@DECODER_JS@@
+  return (input)=>{initSync({module:bytes('@@DECODER_WASM@@')});return decompress(input);};
+})();
+async function readGameFile(name) {
+  if (!(name in packed)) throw new Error('Oyun dosyası bulunamadı.');
+  const input=bytes(packed[name]);delete packed[name];
+  const type=name.endsWith('.wasm')?'application/wasm':'application/octet-stream';
+  let stream;
+  try {stream=new DecompressionStream('brotli');} catch (_) {}
+  const data=stream?new Blob([input]).stream().pipeThrough(stream):fallbackDecoder(input);
+  return new Response(data,{headers:{'Content-Type':type}});
+}
+const worklets={'rewrite.audio.worklet.js':@@WORKLET@@,'rewrite.audio.position.worklet.js':@@POSITION_WORKLET@@};
+const soundURLs={};
+function soundURL(name){return soundURLs[name]||(soundURLs[name]=URL.createObjectURL(new Blob([worklets[name]],{type:'application/javascript'})));}
+</script>
+<script>@@ENGINE_JS@@</script>
+<script>
+const statusLabel=document.getElementById('status');
+async function play(){
+  if (typeof Engine==='undefined' || !window.WebAssembly || !document.createElement('canvas').getContext('webgl2')) {
+    throw new Error('Bu cihaz WebGL 2 oyunlarını açamıyor. Oyunlar düğmesiyle geri dönebilirsin.');
+  }
+  const missing=Engine.getMissingFeatures({threads:false});
+  if (missing.length) throw new Error('Bu cihazın WebGL 2 destekleyen bir oyun görünümüne ihtiyacı var.');
+  const instance=new Engine({canvas:game,canvasResizePolicy:0,executable:'rewrite',locale:'tr',
+    godotPoolSize:0,emscriptenPoolSize:0,fileSizes:{'rewrite.wasm':@@WASM_SIZE@@,'rewrite.pck':@@PACK_SIZE@@}});
+  await instance.startGame();statusLabel.hidden=true;
+}
+play().catch(err=>{statusLabel.textContent='Oyun açılamadı. '+err.message;console.error(err);});
+</script>
+</body></html>

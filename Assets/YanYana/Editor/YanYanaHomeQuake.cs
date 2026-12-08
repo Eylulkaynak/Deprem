@@ -109,13 +109,13 @@ namespace YanYana.Editor
             var readyGraph=new YanYanaGraphAuthor(flow,"Hazırlığı istediğin noktada tamamla");var update=readyGraph.Add(new Unity.VisualScripting.Update());
             readyGraph.Active(update.trigger,ready,And(readyGraph,CanExplore(readyGraph),Is(readyGraph,readyGraph.Var("Phase",flow),0)));
             var p=ButtonEvent(main,"PreparationDone","ReadyForDay");var allowed=main.Branch(p,And(main,CanExplore(main),Is(main,main.Var("Phase"),0)));p=main.Send(allowed.ifTrue,flow,"CapturePhysicalSnapshot","home");p=main.Active(p,ready,false);
-            p=main.SetVar(p,"Busy",true);p=Text(main,p,goalText,"Efe’ye oyuncak köprüsünü kur");p=Text(main,p,lineText,"Efe: Küçük tilki karşıya geçemiyor. Köprü kurabilir miyiz?");main.Send(p,flow,"ToyBridge");
+            p=main.SetVar(p,"Busy",true);p=Text(main,p,goalText,"Efe’ye oyuncak köprüsünü kur");p=Text(main,p,lineText,"Efe: Tilki karşıya geçemiyor. Ona bir köprü yapalım mı?");main.Send(p,flow,"ToyBridge");
             CreateToyBridge();
             var quake=main.Event("BeginQuake",true);p=main.SetVar(quake.trigger,"Phase",1);p=main.SetVar(p,"Quake",true);p=main.SetVar(p,"Workspace","");p=main.SetVar(p,"Busy",false);
             p=main.Active(p,activityBack,false);p=main.Active(p,rotateControl,false);foreach(var view in workCameras.Values)p=main.Active(p,view.gameObject,false);
             p=main.Do(p,typeof(StoryPlayerMovement),"SetStoryInputLocked",movers["Ada"],OneBool,true);p=main.Do(p,typeof(StorySiblingFollower),"SetFollowing",follower,OneBool,false);
             p=main.Do(p,typeof(StoryPlayerMovement),"SetStoryInputLocked",movers["Derya"],OneBool,true);
-            p=Text(main,p,chapterText,"SARSINTI");p=Text(main,p,goalText,"Yakındaki sağlam masada korun");p=Text(main,p,gestureText,"Çök · başını koru · tutun");p=Text(main,p,lineText,"Ada: Sarsıntı başladı! Yakınımızda güvenle korunmalıyız.");
+            p=Text(main,p,chapterText,"SARSINTI");p=Text(main,p,goalText,"Yakındaki sağlam masada korun");p=Text(main,p,gestureText,"Çök · başını koru · tutun");p=Text(main,p,lineText,"Ada: Deprem oluyor Efe! Yanıma gel, çökelim.");
             p=main.Set(p,typeof(Light),"intensity",sun,.43f);
             foreach(string adult in new[]{"Derya","Emre"})
             {
@@ -133,7 +133,7 @@ namespace YanYana.Editor
             var edge=anchors["Anchor_CoverAda"].position+Vector3.back*.9f;
             p=main.Do(p,typeof(StoryPlayerMovement),"TrySetDestination",movers["Ada"],new[]{typeof(Vector3)},edge);
             var wait=main.Add(new WaitUntilUnit());main.Bind(wait.condition,main.Binary<Less>(main.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},main.Get(typeof(Transform),"position",cast["Ada"].transform),edge).result,.4f));main.Link(p,wait.enter);p=wait.exit;
-            p=main.SetVar(p,"CoverStage",1);p=main.Active(p,coverView.gameObject,true);p=Text(main,p,goalText,"Yakında çök");p=Text(main,p,gestureText,"Ada’yı aşağı doğru sürükle");p=Text(main,p,lineText,"Ada: Önce çökelim. Sonra başımızı ve ensemizi koruyalım.");p=main.Wait(p,.82f);p=Released(main,p);main.SetVar(p,"Busy",false);
+            p=main.SetVar(p,"CoverStage",1);p=main.Active(p,coverView.gameObject,true);p=Text(main,p,goalText,"Yakında çök");p=Text(main,p,gestureText,"Ada’yı aşağı doğru sürükle");p=Text(main,p,lineText,"Ada: Efe, çökelim. Başımızı ve ensemizi kapatalım.");p=main.Wait(p,.82f);p=Released(main,p);main.SetVar(p,"Busy",false);
             var lower=main.Event("LowerIntoCover",true);p=main.SetVar(lower.trigger,"Busy",true);
             foreach(string who in new[]{"Ada","Efe"})
             {
@@ -144,10 +144,10 @@ namespace YanYana.Editor
             }
             p=main.Wait(p,.45f);var adaAnimator=cast["Ada"].GetComponentInChildren<Animator>();
             foreach(string side in new[]{"Right","Left"}){var hand=adaAnimator.GetBoneTransform(side=="Right"?HumanBodyBones.RightHand:HumanBodyBones.LeftHand);p=main.SetVar(p,"Cover"+side+"Rest",main.Get(typeof(Transform),"position",hand));p=main.SetVar(p,"Cover"+side+"Aim",main.Get(typeof(Transform),"position",hand));}
-            p=main.SetVar(p,"CoverStage",2);p=Text(main,p,goalText,"Başını ve enseni koru");p=Text(main,p,gestureText,"İşaretli eli başına doğru götür");p=Text(main,p,lineText,"Ada: Elimi başımın üzerine götürüyorum. Efe de benimle korunuyor.");p=Released(main,p);p=main.SetVar(p,"Busy",false);main.Send(p,flow,"CommitCheckpoint");
-            var held=main.Event("FinishCoverGrip",true);p=main.SetVar(held.trigger,"Busy",true);p=main.SetVar(p,"Protected",1);p=Text(main,p,goalText,"Tutunarak korunmayı sürdür");p=Text(main,p,gestureText,"Sarsıntı bitene kadar korun");p=Text(main,p,lineText,"Ada: Başımız korunuyor. Masanın ayağına tutunuyoruz.");p=main.Wait(p,3.2f);
+            p=main.SetVar(p,"CoverStage",2);p=Text(main,p,goalText,"Başını ve enseni koru");p=Text(main,p,gestureText,"İşaretli eli başına doğru götür");p=Text(main,p,lineText,"Ada: Başımı ve ensemi kapatıyorum. Efe, sen de benim gibi yap.");p=Released(main,p);p=main.SetVar(p,"Busy",false);main.Send(p,flow,"CommitCheckpoint");
+            var held=main.Event("FinishCoverGrip",true);p=main.SetVar(held.trigger,"Busy",true);p=main.SetVar(p,"Protected",1);p=Text(main,p,goalText,"Tutunarak korunmayı sürdür");p=Text(main,p,gestureText,"Sarsıntı bitene kadar korun");p=Text(main,p,lineText,"Ada: Başımızı kapattık. Efe, masayı bırakma.");p=main.Wait(p,3.2f);
             p=main.Active(p,coverView.gameObject,false);
-            p=main.SetVar(p,"Quake",false);p=main.SetVar(p,"Phase",2);p=main.SetVar(p,"Busy",false);p=Text(main,p,chapterText,"BİRLİKTE DIŞARI");p=Text(main,p,goalText,"Efe’yi ve çıkışı kontrol et");p=Text(main,p,gestureText,"Efe’ye yaklaş · çıkış yolunu incele");p=Text(main,p,lineText,"Ada: Sarsıntı durdu. Efe, iyi misin?");
+            p=main.SetVar(p,"Quake",false);p=main.SetVar(p,"Phase",2);p=main.SetVar(p,"Busy",false);p=Text(main,p,chapterText,"BİRLİKTE DIŞARI");p=Text(main,p,goalText,"Efe’yi ve çıkışı kontrol et");p=Text(main,p,gestureText,"Efe’ye yaklaş · çıkış yolunu incele");p=Text(main,p,lineText,"Ada: Durdu galiba. Efe, iyi misin?");
             foreach(string who in new[]{"Ada","Efe"})
             {
                 p=main.Do(p,typeof(Animator),"SetInteger",cast[who].GetComponentInChildren<Animator>(),new[]{typeof(string),typeof(int)},"Pose",0);
@@ -165,7 +165,7 @@ namespace YanYana.Editor
             foreach(var target in roomModel.GetComponentsInChildren<Transform>().Where(t=>t.name.StartsWith("WindowFrame")))
             {
                 var b=target.gameObject.AddComponent<BoxCollider>();var g=new YanYanaGraphAuthor(target.gameObject,"Pencereye gitme girişiminde yerel yeniden deneme");var attempt=g.Add(new OnPointerClick());g.Bind(attempt.target,target.gameObject);
-                var active=g.Branch(attempt.trigger,Is(g,g.Var("Phase",flow),1));Text(g,active.ifTrue,lineText,"Ada: Camdan uzak duralım. Yakındaki masada korunalım.");g.Dirty();
+                var active=g.Branch(attempt.trigger,Is(g,g.Var("Phase",flow),1));Text(g,active.ifTrue,lineText,"Ada: Camdan uzaklaş Efe. Şu masanın altına gel.");g.Dirty();
             }
             readyGraph.Dirty();
         }
@@ -190,10 +190,10 @@ namespace YanYana.Editor
             var approach=anchors["Anchor_CoverAda"].position+Vector3.back*1.0f;
             path=main.Do(path,typeof(StoryPlayerMovement),"TrySetDestination",movers["Ada"],new[]{typeof(Vector3)},approach);
             var arrived=main.Add(new WaitUntilUnit());main.Bind(arrived.condition,main.Binary<Less>(main.Call(typeof(Vector3),"Distance",null,new[]{typeof(Vector3),typeof(Vector3)},main.Get(typeof(Transform),"position",cast["Ada"].transform),approach).result,.4f));main.Link(path,arrived.enter);
-            main.Send(arrived.exit,flow,"OpenWork","bridge","Tilkiye bir köprü kur","Efe: Üç tahtayı suyun üzerine yan yana yerleştir.");
+            main.Send(arrived.exit,flow,"OpenWork","bridge","Tilkiye bir köprü kur","Efe: Üç tahtayı yan yana koyarsak tilki geçer.");
             WorkCamera("bridge",at+new Vector3(0,0,-.14f),.77f);
             var check=main.Event("CheckBridge",true);var all=main.Branch(check.trigger,And(main,Is(main,main.Var("Bridge0"),1),And(main,Is(main,main.Var("Bridge1"),1),Is(main,main.Var("Bridge2"),1))));
-            path=main.SetVar(all.ifTrue,"Busy",true);path=main.Set(path,typeof(Transform),"localPosition",fox.transform,new Vector3(.30f,.02f,0));path=Text(main,path,lineText,"Efe: Tilki geçti! Birlikte başardık.");path=main.Wait(path,1.4f);path=main.Active(path,board,false);main.Send(path,flow,"BeginQuake");
+            path=main.SetVar(all.ifTrue,"Busy",true);path=main.Set(path,typeof(Transform),"localPosition",fox.transform,new Vector3(.30f,.02f,0));path=Text(main,path,lineText,"Efe: Geçti! Bak, köprümüz işe yaradı.");path=main.Wait(path,1.4f);path=main.Active(path,board,false);main.Send(path,flow,"BeginQuake");
         }
 
         static void CreateFurnitureConsequences()
@@ -367,10 +367,10 @@ namespace YanYana.Editor
             var emergency=Shape("Erişilebilir acil aydınlatma",PrimitiveType.Cube,world.transform,anchors["Anchor_Exit"].position+new Vector3(.25f,1.0f,.3f),new Vector3(.26f,.15f,.13f),mats["YY_mustard"]);emergency.AddComponent<BoxCollider>();
             var emergencyLight=emergency.AddComponent<Light>();emergencyLight.type=LightType.Point;emergencyLight.range=6;emergencyLight.intensity=0;emergencyLight.color=new Color(1,.89f,.67f);
             var lamp=new YanYanaGraphAuthor(emergency,"Çalışmayan fener için erişilebilir güvenli alternatif");var press=lamp.Add(new OnPointerClick());lamp.Bind(press.target,emergency);var allowed=lamp.Branch(press.trigger,And(lamp,CanExplore(lamp),Is(lamp,lamp.Var("Phase",flow),2)));
-            p=lamp.SetVar(allowed.ifTrue,"LightFound",1,flow);p=lamp.Set(p,typeof(Light),"intensity",emergencyLight,2.5f);p=Text(lamp,p,lineText,"Ada: Acil ışık burada. Çıkış yolunu görebiliyoruz.");p=lamp.Send(p,flow,"RefreshSiblingGoal");lamp.Send(p,flow,"CommitCheckpoint");lamp.Dirty();
+            p=lamp.SetVar(allowed.ifTrue,"LightFound",1,flow);p=lamp.Set(p,typeof(Light),"intensity",emergencyLight,2.5f);p=Text(lamp,p,lineText,"Ada: Işık burada. Şimdi kapıya kadar yolu görebiliyoruz.");p=lamp.Send(p,flow,"RefreshSiblingGoal");lamp.Send(p,flow,"CommitCheckpoint");lamp.Dirty();
             var after=main.Event("SetAfterQuake");p=Text(main,after.trigger,chapterText,"SARSINTIDAN SONRA");var packed=And(main,Is(main,main.Var("FlashlightReady"),1),PackedForTravel(main,"Flashlight"));var hasLight=main.Branch(p,packed);
-            p=main.SetVar(hasLight.ifTrue,"LightFound",1);p=main.Set(p,typeof(Light),"intensity",torch,2.5f);Text(main,p,lineText,"Efe: Denediğimiz fener çantadaydı. Yolumuz aydınlandı.");
-            Text(main,hasLight.ifFalse,lineText,"Efe: Çıkıştaki acil ışığı bulabiliriz.");
+            p=main.SetVar(hasLight.ifTrue,"LightFound",1);p=main.Set(p,typeof(Light),"intensity",torch,2.5f);Text(main,p,lineText,"Efe: Feneri iyi ki denemişiz. Bak, yolu aydınlatıyor.");
+            Text(main,hasLight.ifFalse,lineText,"Efe: Kapının yanında bir ışık olmalı. Oraya bakalım.");
             var restoreLight=main.Event("RestorePhysicalObjects");var lightOn=main.Branch(restoreLight.trigger,Is(main,main.Var("LightFound"),1));var portable=main.Branch(lightOn.ifTrue,packed);main.Set(portable.ifTrue,typeof(Light),"intensity",torch,2.5f);main.Set(portable.ifFalse,typeof(Light),"intensity",emergencyLight,2.5f);
             var door=new YanYanaGraphAuthor(exitDoor,"Sarsıntı bittikten sonra çıkışı birlikte değerlendir");var touch=door.Add(new OnPointerClick());door.Bind(touch.target,exitDoor);
             var phase=door.Branch(touch.trigger,And(door,CanExplore(door),Is(door,door.Var("Phase",flow),2)));var prepared=door.Branch(phase.ifTrue,And(door,Is(door,door.Var("SiblingChecked",flow),1),Is(door,door.Var("LightFound",flow),1)));
@@ -378,9 +378,9 @@ namespace YanYana.Editor
             var openDoor=main.Event("OpenApartmentExit",true);p=main.SetVar(openDoor.trigger,"Busy",true);p=main.Active(p,exitDoor,false);
             // Allow the removed NavMesh obstacle to update before accepting an exit destination.
             // The completed flags stay untouched until this short door transition finishes.
-            p=main.Wait(p,.35f);p=main.SetVar(p,"ExitOpened",1);p=main.SetVar(p,"Phase",3);p=Text(main,p,goalText,"Merdivenden birlikte dışarı ilerle");p=Text(main,p,gestureText,"Merdivendeki açık geçişe dokun");p=Text(main,p,lineText,"Ada: Sarsıntı durdu. Merdivenleri kontrol ederek ilerleyelim.");p=main.SetVar(p,"Busy",false);main.Send(p,flow,"CommitCheckpoint");
-            Text(door,prepared.ifFalse,lineText,"Ada: Önce Efe’yi kontrol edip ışık bulalım.");
-            var shaking=door.Branch(phase.ifFalse,Is(door,door.Var("Phase",flow),1));Text(door,shaking.ifTrue,lineText,"Ada: Sarsıntıda çıkışa koşmayalım. Yakında korunalım.");
+            p=main.Wait(p,.35f);p=main.SetVar(p,"ExitOpened",1);p=main.SetVar(p,"Phase",3);p=Text(main,p,goalText,"Merdivenden birlikte dışarı ilerle");p=Text(main,p,gestureText,"Merdivendeki açık geçişe dokun");p=Text(main,p,lineText,"Ada: Sarsıntı durdu. Merdivenler açıksa yavaşça inelim.");p=main.SetVar(p,"Busy",false);main.Send(p,flow,"CommitCheckpoint");
+            Text(door,prepared.ifFalse,lineText,"Ada: Efe iyi mi bakalım. Sonra bir ışık buluruz.");
+            var shaking=door.Branch(phase.ifFalse,Is(door,door.Var("Phase",flow),1));Text(door,shaking.ifTrue,lineText,"Ada: Kapıya koşma Efe! Şu masanın altında korunalım.");
             var restore=main.Event("RestorePhysicalObjects");main.Active(restore.trigger,exitDoor,Is(main,main.Var("ExitOpened"),0));door.Dirty();
             CreateSiblingCooperation();
         }

@@ -20,6 +20,10 @@ Günlük dersin sonunda çocuk doğru sayısını, iyi hatırladığı konuları
 
 ## Stüdyo kayıtları
 
+### Nisa seslendirmesi · elevenlabs.io
+
+Bu depodaki Nisa deneme kayıtları arasında ElevenLabs Free planında üretilen sesler bulunur. Bu kayıtlar ticari kullanım lisansı taşımaz. Çocuklara yönelik mağaza dağıtımı öncesinde kullanılan kayıtların lisansı ve ElevenLabs’in çocuklara yönelik uygulamalar için yazılı onay koşulu doğrulanmalıdır. [ElevenLabs yayın koşulları](https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform) · [ElevenLabs kullanım politikası](https://elevenlabs.io/use-policy)
+
 İlk stüdyo üretiminde Nisa – Encouraging, Friendly and Soft sesi, Eleven v4 modeli ve `[gently]` yönlendirmesi kullanıldı. Aşağıdaki üretim geçmişi 1 Ekim 2026 tarihli arşivi anlatır.
 
 ElevenLabs kuyruğu ve üretim kanıtları `ClientExports/DepremApp/Narration/ElevenLabs` klasöründedir. `queue.json` 668 benzersiz klibi içerir; her kayıt metin ve ses ayarına göre sabit bir kaynak kimliği taşır. `checkpoint.json` üretimin tamamlanma durumunu, `Receipts` özgün dosya adlarını ve SHA-256 özetlerini, `Originals` indirilen sesleri saklar. Hesap değiştirilince tamamlanmış klipler yeniden üretilmez. API anahtarı projeye eklenmemiştir.

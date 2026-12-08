@@ -350,12 +350,12 @@ namespace YanYana.Editor
             ValueOutput State(string approach, string walk, string tell, string inspect) =>
                 g.Choose(ready, approach, g.Choose(reported, walk, g.Choose(noticed, tell, inspect)));
             const string approachGoal = "Güvenli taraftaki İdil’e ulaş";
-            const string approachLine = "Efe: İtfaiye ekibi burada. Güvenli taraftan yaklaşalım.";
+            const string approachLine = "Efe: Bak, itfaiye gelmiş! Şu açık taraftan yanlarına gidelim.";
             var objective = State(approachGoal, "Görevlinin açtığı geçişten ilerleyin", "Duvarın yerini görevliye bildir", "Kırık duvarı güvenli mesafeden incele");
             var instruction = State("Kırmızı kasklı İdil’e dokun", "Açılan geçişe dokun", "Turuncu yelekli Eren’e dokun", "Duvarın kırık bölümüne dokun");
-            var dialogue = State(approachLine, "Görevli: Bildirdiğiniz duvarı şeritle kapattık. Açık yol burada.",
-                "Ada: Bahçe duvarından parçalar kopmuş. Eren’e yerini gösterelim.",
-                "Efe: Duvarın dibi kısa görünüyor. Ada: Parçalar düşebilir; açık taraftan gidelim.");
+            var dialogue = State(approachLine, "Görevli: Duvarın önünü kapattık. Şu taraftan geçebilirsiniz.",
+                "Ada: Şu duvardan parçalar düşmüş. Gel, Eren'e yerini gösterelim.",
+                "Efe: Duvarın yanından kestirsek?\nAda: Oradan parçalar düşebilir. Açık taraftan gidelim.");
             var gesture = Find("Hareket ipucu").GetComponentsInChildren<TMP_Text>(true).Single(t => t.name == "Zemine dokun · birlikte yürü");
             foreach (var set in g.Graph.units.OfType<SetMember>().Where(s => s.member.name == "text").ToArray())
             {
@@ -566,7 +566,7 @@ namespace YanYana.Editor
         }
         internal static void AdventureTitle(Transform title)
         {
-            foreach (string oldName in new[]{"AD · wordmark", "AD · imprint"})
+            foreach (string oldName in new[]{"AD · wordmark", "AD · imprint", "KKTC_YanYanaSubtitle"})
                 if (title.Find(oldName) is Transform previous) Undo.DestroyObjectImmediate(previous.gameObject);
             void Line(string id, string words, float bottom, float top, float size, string font)
             {
@@ -581,7 +581,6 @@ namespace YanYana.Editor
                 label.alignment = TextAlignmentOptions.BottomLeft;
             }
             Line("KKTC_YanYanaTitle", "Yan Yana", .815f, .935f, 76, "YanYanaLexendSemibold");
-            Line("KKTC_YanYanaSubtitle", "Ada ile Efe’nin macerası", .767f, .812f, 23, "YanYanaLexend");
         }
 
         internal static void ExtendTitleScrim(Transform title, bool upper, Color tint)

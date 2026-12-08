@@ -9,6 +9,7 @@ paths=[root/path for path in args.source] if args.source else (root/'Assets/YanY
 for path in paths:
  if path.stem in ('YanYanaFlowAuthor','YanYanaWorldAuthor','YanYanaInteractionAuthor','YanYanaConsequencesAuthor'):continue
  for line in re.findall(r'"([^"\r\n]+)"',path.read_text(encoding='utf-8-sig')):
+  line=line.replace(r'\n','\n')
   if re.match(r'^(Ada|Efe|Derya|Emre|Yusuf|İdil|Bora|Komşu|Radyo|Eren|Ece|Zeynep|Deniz|Gül|Mina|Görevli): ',line) and len(line)<220:lines.add(line)
 manifest_path = source / 'manifest.json'
 previous = json.loads(manifest_path.read_text(encoding='utf-8-sig')) if manifest_path.exists() else []
@@ -25,11 +26,13 @@ def convert_to_wav(source_file, destination):
     temporary.replace(destination)
 
 async def one(line):
- key='physical_'+hashlib.sha256(line.encode()).hexdigest()[:12];speaker,spoken=line.split(':',1);voice='tr-TR-AhmetNeural' if speaker in ('Emre','Yusuf','Bora','Eren','Deniz','Görevli') else 'tr-TR-EmelNeural'
+ existing=previous_by_line.get(line)
+ # Baked scene graphs and mouth curves refer to the clip key across script revisions.
+ key=existing['key'] if existing else 'physical_'+hashlib.sha256(line.encode()).hexdigest()[:12]
+ speaker,spoken=line.split(':',1);voice='tr-TR-AhmetNeural' if speaker in ('Emre','Yusuf','Bora','Eren','Deniz','Görevli') else 'tr-TR-EmelNeural'
  target=out/(key+'.wav');mp3=source/(key+'.mp3')
  async with limit:
-  existing = previous_by_line.get(line)
-  if existing and existing['key'] == key and (target.exists() or existing.get('performers')):
+  if existing and (target.exists() or existing.get('performers')):
    if not target.exists() and mp3.exists():
     convert_to_wav(mp3, target)
    if not target.exists():

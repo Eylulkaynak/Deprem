@@ -1,0 +1,36 @@
+<style>
+  #tools { box-sizing: border-box; height: 44px; display: flex; gap: 6px; padding: 0 6px;
+    align-items: stretch; justify-content: space-between; background: #26251f; }
+  #tools button { min-width: 44px; padding: 0 10px; border: 0; background: transparent;
+    color: #fff0d0; font: 600 15px system-ui,sans-serif; touch-action: manipulation; }
+  #tools button[aria-pressed="true"] { background: #e2c478; color: #27221b; }
+  #desk { position: absolute; inset: 44px 0 0; overflow: hidden; }
+  #desk #game { position: absolute; inset: 0; }
+  #desk.reading { overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; }
+  #desk.reading #game { transform-origin: 0 0; transform: scale(2); pointer-events: none; }
+  #tools [hidden] { display: none; }
+</style>
+<nav id="tools" aria-label="Oyun kontrolleri">
+  <button type="button" id="leave">‹ Oyunlar</button>
+  <button type="button" id="read" aria-pressed="false">Büyüt</button>
+  <button type="button" id="pause">Duraklat</button>
+</nav>
+<div id="desk"><div id="game"></div></div>
+<script>
+  const desk = document.getElementById('desk');
+  const read = document.getElementById('read');
+  const leave = document.getElementById('leave');
+  leave.hidden = location.protocol === 'file:';
+  leave.onclick = () => location.assign('deprem-jam://close');
+  read.onclick = () => {
+    const reading = desk.classList.toggle('reading');
+    read.setAttribute('aria-pressed', String(reading));
+    read.textContent = reading ? 'Küçült' : 'Büyüt';
+    desk.scrollTo(reading ? desk.clientWidth / 2 : 0, reading ? desk.clientHeight / 2 : 0);
+  };
+  document.getElementById('pause').onclick = () => {
+    const key = { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true };
+    window.dispatchEvent(new KeyboardEvent('keydown', key));
+    requestAnimationFrame(() => window.dispatchEvent(new KeyboardEvent('keyup', key)));
+  };
+</script>
