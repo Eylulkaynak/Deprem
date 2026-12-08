@@ -69,9 +69,12 @@ namespace YanYana.Editor
             FinishPreparation();
             foreach(var frame in WaitPhysical(()=>State("CoverStage")==1&&ReadyIn(""),"Start indoor earthquake"))yield return frame;
             var old=quakeCaptureFolder;quakeCaptureFolder=ReviewFolder;
+            bool tapWhileRising = Environment.GetCommandLineArgs().Contains("-tapWhileRising");
+            var hints = new StandUpHints();
             try {
-                foreach(var frame in InteractiveCoverSequence(quickSwipe:true))
+                foreach(var frame in InteractiveCoverSequence(quickSwipe:true, tapWhileRising:tapWhileRising))
                 {
+                    hints.CheckFrame();
                     int stage=State("CoverStage");
                     if((stage==1||stage==2||stage==3||stage==4) && !seen.Contains(stage))
                     {
@@ -82,6 +85,7 @@ namespace YanYana.Editor
                     yield return frame;
                 }
             }finally{quakeCaptureFolder=old;}
+            foreach (var frame in CheckSiblingAfterStanding(hints, tapWhileRising)) yield return frame;
             if(!seen.Contains(4))problems.Add("No protected hold sample");
             if(problems.Count>0)throw new InvalidOperationException(string.Join("\n",problems));
         }

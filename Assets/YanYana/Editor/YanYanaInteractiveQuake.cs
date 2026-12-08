@@ -19,6 +19,28 @@ namespace YanYana.Editor
     public static partial class YanYanaAdventureBuilder
     {
         const string QuakeGraphPrefix = "Deprem etkileşimi · ";
+        const string RiseTap = "EfeTappedWhileRising";
+
+        static ValueOutput CanTapWhileRising(YanYanaGraphAuthor g)
+        {
+            var rising = And(g, Is(g, g.Var("Phase", flow), 1), g.Var("QCompleting", flow));
+            var available = And(g, Is(g, g.Var("Workspace", flow), ""), g.Negate(g.Var("Paused", flow)));
+            return And(g, rising, available);
+        }
+
+        static void AuthorRisingSiblingTap()
+        {
+            var machine = cast["Efe"].GetComponents<ScriptMachine>().Single(m => m.graph.title == "Kardeşini kontrol et, cevap vermesine alan aç");
+            var g = new YanYanaGraphAuthor(machine);
+            if (g.Graph.variables.IsDefined(RiseTap)) return;
+            var click = g.Graph.units.OfType<OnPointerClick>().Single();
+            var explore = (If)click.trigger.connection.destination.unit;
+            var rising = g.Branch(explore.ifFalse, CanTapWhileRising(g));
+            g.SetVar(rising.ifTrue, RiseTap, true, flow);
+            g.Graph.variables.Set(RiseTap, true);
+            g.Dirty();
+        }
+
         public static void KeepSiblingHandsTouchable()
         {
             var machine = QuakeAll<ScriptMachine>().Single(m => m.graph?.title == QuakeGraphPrefix + "bedenler, kadraj ve sarsıntı");
@@ -107,6 +129,7 @@ namespace YanYana.Editor
             AuthorQuakeHandInput(true);
             AuthorQuakeHandInput(false);
             AuthorQuakeMotionAndAtmosphere();
+            AuthorRisingSiblingTap();
             main.Dirty();
             RefreshPresentationPause();
         }
@@ -345,13 +368,18 @@ namespace YanYana.Editor
             p = main.Active(p, quakeWide.gameObject, false); p = main.Active(p, quakeHands.gameObject, true); p = main.SetVar(p, "CoverStage", 2);
             p = QuakeText(main, p, goalText, "Başını ve enseni kendi elinle koru"); p = QuakeText(main, p, gestureText, "Elini başındaki halkaya sürükle · orada tut"); p = QuakeText(main, p, lineText, "Ada: Bir elimle başımı ve ensemi koruyorum.");
             p = QuakeShotReady(main, p); p = Released(main, p); p = main.SetVar(p, "Busy", false); main.Send(p, flow, "CommitCheckpoint");
-            var finish = main.Event("QuakeFinish", true); p = main.SetVar(finish.trigger, "Busy", true); p = main.SetVar(p, "QCompleting", true); p = main.SetVar(p, "QPressed", false); p = main.SetVar(p, "Protected", 1); p = main.SetVar(p, "Quake", false); p = main.SetVar(p, "CoverStage", 5);
-            p = QuakeText(main, p, goalText, "Sarsıntı durdu · yavaşça doğrul"); p = QuakeText(main, p, gestureText, "Efe’yle birlikte çıkışı kontrol et"); p = QuakeText(main, p, lineText, "Ada: Sarsıntı durdu. Efe, iyi misin?");
+            var finish = main.Event("QuakeFinish", true);
+            p = main.SetVar(finish.trigger, RiseTap, false);
+            p = main.SetVar(p, "Busy", true); p = main.SetVar(p, "QCompleting", true); p = main.SetVar(p, "QPressed", false); p = main.SetVar(p, "Protected", 1); p = main.SetVar(p, "Quake", false); p = main.SetVar(p, "CoverStage", 5);
+            p = QuakeText(main, p, goalText, "Sarsıntı durdu · yavaşça doğrul"); p = QuakeText(main, p, gestureText, "Doğrulurken Efe’ye dokun"); p = QuakeText(main, p, lineText, "Ada: Sarsıntı durdu. Efe, iyi misin?");
             p = main.Wait(p, .45f); p = main.Active(p, quakeHands.gameObject, false); p = main.Active(p, quakeWide.gameObject, true); p = main.SetVar(p, "QMovingOut", true); p = main.Wait(p, 1.4f); p = main.SetVar(p, "QCrouchTarget", 0f); p = main.Wait(p, 1.2f);
             foreach (string who in new[] { "Ada", "Efe", "Derya", "Emre" }) p = main.Do(p, typeof(Animator), "SetInteger", cast[who].GetComponentInChildren<Animator>(), new[] { typeof(string), typeof(int) }, "Pose", 0);
             foreach (string who in new[] { "Ada", "Efe" }) p = main.Do(p, who == "Ada" ? typeof(StoryPlayerMovement) : typeof(StorySiblingFollower), "ReleaseAuthoredPose", who == "Ada" ? (object)movers["Ada"] : follower, new[] { typeof(Vector3) }, main.Get(typeof(Transform), "position", cast[who].transform));
             p = main.Active(p, quakeWide.gameObject, false); p = main.SetVar(p, "Phase", 2); p = main.SetVar(p, "CoverStage", 4); p = main.SetVar(p, "Busy", false); p = main.SetVar(p, "QCompleting", false); p = main.SetVar(p, "QMovingOut", false);
-            p = main.Do(p, typeof(StoryPlayerMovement), "SetStoryInputLocked", movers["Ada"], OneBool, false); p = main.Send(p, flow, "SetAfterQuake"); main.Send(p, flow, "CommitCheckpoint");
+            p = main.Do(p, typeof(StoryPlayerMovement), "SetStoryInputLocked", movers["Ada"], OneBool, false); p = main.Send(p, flow, "SetAfterQuake"); p = main.Send(p, flow, "CommitCheckpoint");
+            // The approach needs the released actors and the standing checkpoint.
+            var tapped = main.Branch(p, main.Var(RiseTap));
+            main.Send(main.SetVar(tapped.ifTrue, RiseTap, false), flow, "BeginSiblingCheck");
             var restore = main.Event("RestorePhysicalObjects"); p = main.SetVar(restore.trigger, "QPressed", false); p = main.SetVar(p, "QGripPressed", false); p = main.SetVar(p, "QPointer", -999); p = main.SetVar(p, "QNearTime", 0f); p = main.SetVar(p, "QHeldTime", 0f);
             var during = main.Branch(p, Is(main, main.Var("Phase"), 1)); var partial = main.Branch(during.ifTrue, Is(main, main.Var("CoverStage"), 1)); main.SetVar(partial.ifTrue, "QCrouchTarget", 0f);
             p = main.SetVar(partial.ifFalse, "QHandTargetRight", main.Var("CoverRightRest")); main.SetVar(p, "QHandTargetLeft", main.Var("CoverLeftRest"));
@@ -581,7 +609,9 @@ namespace YanYana.Editor
             {
                 var picking=Is(g, And(g, quake, g.Binary<GreaterOrEqual>(g.Var("CoverStage", flow), 2)), false);
                 if(who=="Ada")picking=And(g,picking,Or(g,g.Binary<NotEqual>(g.Var("IntroStage",flow),2),Or(g,g.Binary<NotEqual>(g.Var("IntroDone",flow),0),g.Binary<NotEqual>(g.Var("Phase",flow),0))));
-                p = g.Set(p, typeof(Collider), "enabled", collider, And(g, picking, g.Binary<NotEqual>(g.Var("Workspace", flow), "sibling")));
+                var enabled = And(g, picking, g.Binary<NotEqual>(g.Var("Workspace", flow), "sibling"));
+                if (who == "Efe") enabled = Or(g, enabled, CanTapWhileRising(g));
+                p = g.Set(p, typeof(Collider), "enabled", collider, enabled);
             }
             var aspect = g.Call(typeof(Mathf), "Max", null, new[] { typeof(float), typeof(float) }, 1f, g.Binary<ScalarMultiply>(g.Binary<ScalarDivide>(g.Get(typeof(Screen), "height"), g.Get(typeof(Screen), "width")), 9f / 16f)).result;
             foreach (var view in new[] { quakeWide, quakeHands })

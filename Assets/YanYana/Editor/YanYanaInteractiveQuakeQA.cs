@@ -125,7 +125,7 @@ namespace YanYana.Editor
             if (release) QuakeRelease();
         }
 
-        static IEnumerable<object> InteractiveCoverSequence(bool regressions = false, bool quickSwipe = false)
+        static IEnumerable<object> InteractiveCoverSequence(bool regressions = false, bool quickSwipe = false, bool tapWhileRising = false)
         {
             foreach (var frame in WaitPhysical(() => State("CoverStage") == 1 && ReadyIn(""), "Automatic indoor quake onset")) yield return frame;
             QuakeFrame("01-onset");
@@ -226,7 +226,16 @@ namespace YanYana.Editor
                 if (EditorApplication.timeSinceStartup - start > 20) throw new InvalidOperationException("Sustained grip did not finish.");
                 QuakeMove(QuakeScreen(post.position)); yield return null;
             }
-            QuakeRelease(); foreach (var frame in WaitPhysical(() => State("Phase") == 2 && ReadyIn(""), "Earthquake ends only after protected hold")) yield return frame;
+            QuakeRelease();
+            if (tapWhileRising)
+            {
+                var efe = Find("Efe");
+                var hit = efe.GetComponent<Collider>();
+                foreach (var frame in WaitPhysical(() => State("CoverStage") == 5 && hit.enabled, "Efe becomes touchable while the family rises")) yield return frame;
+                Click(efe);
+            }
+            string destination = tapWhileRising ? "sibling" : "";
+            foreach (var frame in WaitPhysical(() => State("Phase") == 2 && ReadyIn(destination), "Earthquake ends only after protected hold")) yield return frame;
             QuakeAssert(Mathf.Abs(Find("Ada").transform.position.y) < .12f && Mathf.Abs(Find("Efe").transform.position.y) < .12f, "Both children leave the table on the floor rather than its NavMesh top");
             QuakeFrame("06-after-quake");
         }

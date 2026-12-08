@@ -64,10 +64,12 @@ namespace YanYana.Editor
             var g=old?new YanYanaGraphAuthor(old):new YanYanaGraphAuthor(flow,Title);
             const string previous="Salon - son kamera";
             g.Initial(previous,-1);
-            var home=g.Binary<And>(g.Binary<Less>(g.Var("Phase"),3),g.Binary<Equal>(g.Var("Workspace"),""));
             var phase=g.Var("Phase");
+            var workspace=g.Var("Workspace");
+            var home=g.Binary<And>(g.Binary<Less>(phase,3),g.Binary<Equal>(workspace,""));
+            var sibling=g.Binary<And>(g.Binary<Equal>(phase,2),g.Binary<Equal>(workspace,"sibling"));
             var paintedStreet=g.Binary<And>(g.Binary<GreaterOrEqual>(phase,4),g.Binary<LessOrEqual>(phase,8));
-            var softInk=g.Binary<Or>(home,paintedStreet);
+            var softInk=g.Binary<Or>(g.Binary<Or>(home,sibling),paintedStreet);
             var desired=g.Choose(g.Var("UsingFlashlightCamera"),closeSlot,g.Choose(softInk,roomSlot,YanYanaScenePolish.InkSlot()));
             var frame=g.Add(new Unity.VisualScripting.LateUpdate());
             var changed=g.Branch(frame.trigger,g.Negate(g.Binary<Equal>(desired,g.Var(previous))));

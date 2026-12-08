@@ -123,25 +123,8 @@ namespace YanYana.Editor
             if (icon) { Undo.RecordObject(icon, "Keep completion icon inside the dock"); icon.offsetMin = new Vector2(-72, -12); icon.offsetMax = new Vector2(-48, 12); }
             // Extend the existing scene-owned hints; ReadingFree3D already preserves KKTC labels.
             var body = Flow.GetComponents<ScriptMachine>().Single(m => m.graph.title == "Deprem etkileşimi · bedenler, kadraj ve sarsıntı");
-            Undo.RecordObject(body, "Keep concrete preparation gestures visible");
-            var hintGraph = new YanYanaGraphAuthor(body);
-            object shown = false;
-            foreach (string work in new[]{"", "bag", "bagfit", "map", "flashlight", "radio", "supplyWater", "supplyFood"})
-                shown = hintGraph.Binary<Or>(shown, hintGraph.Binary<Equal>(hintGraph.Var("Workspace", Flow), work));
-            shown = hintGraph.Binary<And>(shown, hintGraph.Binary<Equal>(hintGraph.Var("IntroDone", Flow), 1));
-            var hint = Find("KKTC_Preparation_action").gameObject;
-            var original = Find("Zemine dokun · birlikte yürü").gameObject;
-            foreach (var call in body.graph.units.OfType<InvokeMember>().Where(u => u.member.name == "SetActive").ToArray())
-            {
-                var target = (call.target.hasValidConnection && call.target.connection.source.unit is Literal literal ? literal.value : call.defaultValues.TryGetValue(call.target.key, out var value) ? value : null) as GameObject;
-                if (target != hint && target != original) continue;
-                // Only replace the dynamic preparation branch, leaving its phase-exit cleanup intact.
-                if (!call.inputParameters[0].hasValidConnection) continue;
-                body.graph.valueConnections.Remove(call.inputParameters[0].connection);
-                hintGraph.Bind(call.inputParameters[0], target == hint ? shown : hintGraph.Binary<Equal>(shown, false));
-            }
-            hintGraph.Dirty();
-            var label = hint.GetComponent<TMP_Text>();
+            ConfigureGestureHints(body);
+            var label = Find("KKTC_Preparation_action").GetComponent<TMP_Text>();
             foreach (var pair in new[]{("", YanYanaTapNavigationAuthoring.PreparationHint), ("bag", "Eşyayı çantaya sürükle"), ("bagfit", "Fermuarı iz boyunca sürükle"), ("map", "Aile taşını açık yoldan sürükle")})
             {
                 var branch = g.Branch(path, g.Binary<And>(preparing, g.Binary<Equal>(g.Var("Workspace", Flow), pair.Item1)));
@@ -170,6 +153,33 @@ namespace YanYana.Editor
             ConfineOverview();
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+        }
+
+        internal static void ConfigureGestureHints(ScriptMachine body)
+        {
+            var g = new YanYanaGraphAuthor(body);
+            if (g.Graph.variables.IsDefined("ExclusiveGestureHints")) return;
+            Undo.RecordObject(body, "Give each activity one gesture hint");
+            var switches = g.Graph.units.OfType<InvokeMember>().Where(u => u.member.name == "SetActive").ToArray();
+            var preparation = Find("KKTC_Preparation_action").gameObject;
+            var generic = Find("Zemine dokun · birlikte yürü").gameObject;
+            var quake = Find("KKTC_Quake_gesture").gameObject;
+            bool Targets(InvokeMember unit, GameObject target) => Equals(YanYanaActivityPresentation.Constant(unit.target), target);
+            var quakeOwnsHint = switches.Single(u => Targets(u, quake)).inputParameters[0].connection.source;
+            var prepSwitch = switches.Single(u => Targets(u, preparation) && u.inputParameters[0].hasValidConnection);
+            var workspace = g.Var("Workspace");
+            object prepWorkspace = false;
+            foreach (string name in new[] { "", "bag", "bagfit", "map", "flashlight", "radio", "supplyWater", "supplyFood" })
+                prepWorkspace = g.Binary<Or>(prepWorkspace, g.Binary<Equal>(workspace, name));
+            var preparing = g.Binary<And>(g.Binary<Equal>(g.Var("Phase"), 0), g.Binary<Equal>(g.Var("IntroDone"), 1));
+            var prepOwnsHint = g.Binary<And>(preparing, prepWorkspace);
+            g.Replace(prepSwitch.inputParameters[0], prepOwnsHint);
+            // The generic label also owns the accessibility caption nested under it.
+            var showGeneric = g.Negate(g.Binary<Or>(quakeOwnsHint, prepOwnsHint));
+            foreach (var unit in switches.Where(u => Targets(u, generic) && u.inputParameters[0].hasValidConnection))
+                g.Replace(unit.inputParameters[0], showGeneric);
+            g.Graph.variables.Set("ExclusiveGestureHints", true);
+            g.Dirty();
         }
 
         static void ConfineOverview()
