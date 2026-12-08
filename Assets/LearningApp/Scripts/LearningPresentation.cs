@@ -231,17 +231,22 @@ namespace Deprem.Learning
         {
             header.tooltip = subtitle;
             EnterPageMotion();
+            string modeAction = Profile.adult ? "Çocuk modu" : "Yetişkin modu";
             if (toolbarReturn == null)
             {
                 var identity = Box(header, "identity grow");
                 Text(identity, title, "header-title");
                 Text(identity, subtitle, "header-subtitle");
-                Button(header, Profile.adult ? "Yetişkin" : "Çocuk", SwitchEducationMode, "secondary compact", "ModeSwitch");
+                Button(header, modeAction, SwitchEducationMode, "secondary compact", "ModeSwitch");
                 return;
             }
             header.AddToClassList("source-hud");
             Resources.Load<VisualTreeAsset>("LearningApp/AppToolbar").CloneTree(header);
             header.Q<Label>("ToolbarTitle").text = title;
+            var modeSwitch = header.Q<Button>("ToolbarModeSwitch");
+            modeSwitch.text = modeAction;
+            modeSwitch.tooltip = modeAction + "na geç";
+            modeSwitch.clicked += () => { PlayCue(clickTone); SwitchEducationMode(); };
             header.Q<Button>("OpenHeaderMenu").clicked += () => { PlayCue(clickTone); OpenHeaderMenu(toolbarReturn); };
         }
         private void EnterPageMotion(VisualElement content = null)

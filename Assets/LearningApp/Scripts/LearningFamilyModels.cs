@@ -93,7 +93,7 @@ namespace Deprem.Learning
             var result = asset == null ? new LearningFamilyConfig() : JsonUtility.FromJson<LearningFamilyConfig>(asset.text);
             result ??= new LearningFamilyConfig();
 #if UNITY_EDITOR
-            result.serviceUrl = EditorEndpointOverride ?? (string.IsNullOrWhiteSpace(result.serviceUrl) ? "http://127.0.0.1:8787" : result.serviceUrl);
+            result.serviceUrl = EditorEndpointOverride ?? result.serviceUrl;
 #endif
             result.timeoutSeconds = Math.Clamp(result.timeoutSeconds, 5, 30);
             bool localHttp = false;

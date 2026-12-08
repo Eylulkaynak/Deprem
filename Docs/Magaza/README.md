@@ -1,10 +1,10 @@
 # Deprem Kahramanları mağaza yayın dosyası
 
-5 Aralık 2026 · LootBAG Studios · Android ve iOS · `com.deprem.egitim`
+9 Aralık 2026 · LootBAG Studios · Android ve iOS · `com.deprem.egitim`
 
-İlk mağaza sürümü çevrimdışı eğitim, veli bağlantısı ve arkadaş yarışlarını kapsar. Veli ilerleme paylaşımı ve arkadaş yarışları için ayrı izin verebilir. Veli ve yarış hesapları uygulamadan silinebilir. Her iki mobil istemcinin kullandığı `deprem.lootbagstudios.net`, Frankfurt’taki Deplexo Free test sunucusuna bağlı. [Sunucunun güncel durumu](https://deprem.lootbagstudios.net/health) · [Sunucu kurulumu ve bütçe](../../Services/Mobile/README.md)
+İlk mağaza sürümü çevrimdışı eğitim, yerel profiller ve oda kodlu bilgi yarışmasını kapsar. Çocuk ve yetişkin modlarına üstteki düğmeyle geçilir. Veli hizmeti adresi bu adayda boş bırakılmıştır. Oda kodlu quiz `deprem.lootbagstudios.net` üzerinde çalışır. [Sunucunun güncel durumu](https://deprem.lootbagstudios.net/health) · [Sunucu kurulumu ve bütçe](../../Services/Mobile/README.md)
 
-## 5 Aralık gizlilik, lisans ve veli kaydı kontrolü
+## 5 Aralık önceki test adayının kontrolü
 
 Okul bayrağı dahil 17 CC BY 3.0 modelin kaynakları ve bayrak dokusunun MIT bildirimi oyun içi atıflarda ve yayımdaki belgede yer alır. [Atıflar](https://deprem.lootbagstudios.net/belgeler/atiflar.txt) · [App Privacy seçimleri](magaza-beyanlari.md)
 
@@ -29,7 +29,7 @@ Android 16 emülatöründe APK kuruldu. İlk ders ve soru çalıştı, Çantayı
 | İçerik | Kullanılacak yer |
 | --- | --- |
 | [Gizlilik politikası](https://deprem.lootbagstudios.net/belgeler/gizlilik.html) | Play Console ve App Store Connect’te **Privacy Policy URL**. |
-| [Hesap ve veri silme](https://deprem.lootbagstudios.net/belgeler/hesap-silme.html) | Play Console **Data safety → Account deletion URL**. Aynı sayfa Apple’ın isteğe bağlı **Privacy Choices URL** alanına da uygundur. Sayfa uygulamayı yüklemeden e-posta talebi başlatır. |
+| [Veri silme](web/hesap-silme.html) | Yerel profilleri temizleme adımları ve önceki test kayıtları için destek. Play Console, Veri Güvenliği formunda hesap oluşturma ve veri silme sorularını gönderilen aday üzerinden değerlendirir. |
 | [Destek](https://deprem.lootbagstudios.net/belgeler/destek.html) | App Store Connect **Support URL**. Play mağaza kaydında destek e-postası **contact@lootbagstudios.net**. |
 | [Kullanım koşulları ve EULA](https://deprem.lootbagstudios.net/belgeler/eula.html) | Android için özgün kullanıcı lisansı ve iki platformun çevrimiçi hizmet koşulları. iOS için Apple’ın standart EULA’sı seçildi. App Store Connect’te özel lisans alanını boş bırakın. |
 | [İçerik ve lisans bildirimleri](web/atiflar.txt) | EULA sayfasından erişilir. İmzalanacak sürümün içerik listesiyle karşılaştırıp gereken bildirimleri dağıtılan oyun kopyasına da dahil edin. |
@@ -40,11 +40,9 @@ Yayımlanan dosyaların kaynağı `web/` klasöründedir. HTML sayfalarını, `b
 ## Gönderimden önce açık kalan işler
 
 1. **Yayıncı bilgileri ve yetki.** Mağaza markası LootBAG Studios, destek ve gizlilik adresi contact@lootbagstudios.net. Stüdyonun Kalkanlı adresi destek yazışmaları için kullanıldı. Birleşik Krallık sicilindeki şirket LOOTBAG STUDIOS LTD (16481735), kayıtlı adresi 71–75 Shelton Street, Covent Garden, London WC2H 9JQ. Stüdyonun kendi site politikası da bu adresi veriyor. Önceki Play kaydı kişisel geliştirici hesabı gösterdiğinden bu oyunun sözleşme tarafını ve veri sorumlusunu mağaza hesabıyla teyit edin. [Companies House kaydı](https://find-and-update.company-information.service.gov.uk/company/16481735) · [Stüdyonun site politikası](https://www.lootbagstudios.net/privacy-policy) · [Stüdyonun destek adresi](https://www.lootbagstudios.com.tr/Contact.html)
-2. **Barındırma ve e-posta.** Test ve üretim veritabanlarını ayırın. Veli onayları için kurumsal SMTP gönderenini tanımlayın. [Sunucu kurulumu](../../Services/Mobile/README.md)
-3. **Posta teslimi.** Başvuru öncesinde gerçek posta kutusunda iki özellik kodunu ve ertesi gün gelen izin iptali bağlantısını kontrol edin.
-4. **Veli izni.** Doğrulanmış veli ilerleme ve yarış izinlerini panelinden ayrı verir ve geri alabilir. Aynı cihazda tek düğmeyle uygulanır. Başka cihazda 10 karakterli izin kodu girilir. Çocuğun yerel adı yarışlara gitmez. Çocuk/yetişkin içerik seçimi izin vermez. Yaş anketini ve hedef ülkelerde veliye yapılacak bildirimleri imzalı sürüm üzerinden değerlendirin. [Google Play Families](https://support.google.com/googleplay/android-developer/answer/9893335)
-5. **Hesap silme.** Profilim → Ses ve profil ayarları → Yarış hesabımı sil ve Veli paneli → Veli hesabını sil yolları çalışır. Uygulamaya erişemeyen kişiler için silme sayfasındaki e-posta yolunu gerçek destek posta kutusuyla doğrulayın. [Apple hesap silme](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion) · [Google Play hesap silme](https://support.google.com/googleplay/android-developer/answer/13327111)
-6. **İmzalama ve gönderim.** Güncel Android App Bundle (sürüm kodu 3) imzaya hazırdır. Bundletool paketi doğruladı. Paket API 36’yı hedefler, altı ARM64 kitaplığı 16 KB sayfa hizalamasını karşılar ve oyun içeriği kurulumla gelen bir varlık paketindedir. Play Console’da sürüm kodunun kullanılabilirliğini ve uygulamaya kayıtlı yükleme sertifikasını karşılaştırın. Eşleşen anahtarla AAB’nin bir kopyasını `jarsigner` kullanarak imzalayabilirsiniz. Daha önceki kod 2 paketi ve Xcode çıktısı Ekim sürümüne aittir. Güncel iOS gönderimi için Mac üzerinde Xcode ve yayıncı imzası gerekir. [İmzaya hazır AAB](../../Builds/MagazaKontrol/Android/Deprem-imzalanacak-3.aab) · [Android’in AAB imzalama adımları](https://developer.android.com/build/building-cmdline#sign_bundle) · [İmzalı derleme betiği](../../Tools/GooglePlay/Build-InternalTest.ps1) · [Apple gönderim koşulları](https://developer.apple.com/news/upcoming-requirements/?id=04282026a)
+2. **Canlı belgeler.** Gönderimden önce web kopyalarını mevcut `/belgeler/` adreslerinde yayımlayın ve sayfaların uygulama ile aynı veri akışını anlattığını doğrulayın. [Belge kaynakları](web/gizlilik.html)
+3. **Oda kodlu bilgi yarışması.** İki cihazla oda kurma, katılma, cevap verme ve çıkışı kontrol edin. Veri Güvenliği beyanı için barındırma sağlayıcısının teknik kayıtlarını ve IARC anketi için paket içeriğini değerlendirin. [Google Play Families](https://support.google.com/googleplay/android-developer/answer/9893335)
+4. **İmzalama ve gönderim.** Önceki test paketleri eski kapsamı içerir. Yeni, imzalı sürüm koduna ait paketi doğrulayın ve Play Console’da yükleme sertifikasıyla karşılaştırın. iOS gönderimi için Mac üzerinde Xcode ve yayıncı imzası gerekir. [İmzalı derleme betiği](../../Tools/GooglePlay/Build-InternalTest.ps1) · [Apple gönderim koşulları](https://developer.apple.com/news/upcoming-requirements/?id=04282026a)
 
 ## İçerik hakları
 

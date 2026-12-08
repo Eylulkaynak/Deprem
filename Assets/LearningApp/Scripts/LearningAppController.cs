@@ -711,8 +711,9 @@ namespace Deprem.Learning
                 Button(progress, "Ders listesi", () => { tab = "education"; OpenLessonList(); }, "secondary");
             var family = Disclosure(parent, "Aile ve arkadaşlar", "ProfileFamily");
             if (Profile.adult) ProfileMenuAction(family, "Çocukların öğrenme durumu", "Çocukların öğrenme durumu", "family", ShowLocalChildReport);
-            Button(family, "Veli bağlantısı", () => { if (Profile.adult) ShowParentEntry(); else ShowChildConnection(); }, "secondary");
-            Button(family, "Arkadaşlar ve çevrimiçi yarış", () => ShowTab("family"), "secondary");
+            if (OnlineFamilyEnabled)
+                Button(family, "Veli bağlantısı", () => { if (Profile.adult) ShowParentEntry(); else ShowChildConnection(); }, "secondary");
+            Button(family, "Arkadaşlar ve bilgi yarışması", () => ShowTab("family"), "secondary");
             var partners = Box(family, "partner-panel"); Text(partners, "İŞ BİRLİĞİ", "partner-caption");
             var logos = Box(partners, "partner-row");
             foreach (string key in new[] { "afmer", "imo", "lootbag" })
@@ -870,7 +871,7 @@ namespace Deprem.Learning
             Text(links, "Rozet çizimleri · Twemoji, Twitter ve katkıda bulunanlar · CC BY 4.0", "small");
             Button(links, "Gizlilik politikası", () => ShowLegal("gizlilik", "Gizlilik politikası", ShowSettings), "secondary");
             Button(links, "Kullanım koşulları ve EULA", () => ShowLegal("eula", "Kullanım koşulları", ShowSettings), "secondary");
-            Button(links, "Hesap ve veri silme", () => ShowLegal("hesap-silme", "Hesap ve veri silme", ShowSettings), "secondary");
+            Button(links, "Veri silme", () => ShowLegal("hesap-silme", "Veri silme", ShowSettings), "secondary");
             Button(links, "Destek", () => ShowLegal("destek", "Destek", ShowSettings), "secondary");
             Button(links, "İçerik ve lisans bildirimleri", () => ShowLegal("atiflar", "İçerik ve lisanslar", ShowSettings), "secondary");
             if (familyService?.ParentVerified == true)

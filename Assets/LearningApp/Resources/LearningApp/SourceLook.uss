@@ -39,6 +39,10 @@
 }
 .app-toolbar .toolbar-menu-button:hover, .app-toolbar .toolbar-menu-button:active { background-color: var(--tint); }
 .app-toolbar .toolbar-menu-button:focus { border-color: var(--focus); }
+.app-toolbar Button.toolbar-mode-switch {
+    min-width: 92px; margin-left: 8px; padding: 0 8px; color: var(--accent); font-size: 16px;
+    -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf");
+}
 .toolbar-menu-glyph { width: 20px; height: 22px; flex-shrink: 0; justify-content: center; margin-right: 6px; }
 .toolbar-stroke { width: 19px; height: 2px; background-color: var(--accent); border-radius: 1px; }
 .toolbar-stroke-short { width: 13px; margin-top: 5px; }

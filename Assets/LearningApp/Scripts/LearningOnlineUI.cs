@@ -61,7 +61,8 @@ namespace Deprem.Learning
         private void ShowOnlineScreen(string screen)
         {
             EnsureOnlineProfile();
-            if (online.Room != null && !online.Room.Terminal && online.Self?.status == "joined") screen = "room";
+            if (!OnlineFamilyEnabled) screen = "friends";
+            else if (online.Room != null && !online.Room.Terminal && online.Self?.status == "joined") screen = "room";
             tab = "family";
             ResetPage(screen == "board" ? "Sıralamam" : screen == "room" ? "Arkadaş yarışı" : screen == "play" ? "Birlikte oyna" : "Arkadaşlar",
                 screen == "friends" ? "Bir kod paylaş, birlikte öğren." : "Aynı oyun, aynı başlangıç, tatlı bir rekabet.", screen != "room",
@@ -70,6 +71,13 @@ namespace Deprem.Learning
             if (screen != "room") SetScreenLook("friends-screen");
             onlineCountdown = null; onlineJoinButton = null;
             backAction = screen == "room" ? (Action)ConfirmOnlineExit : () => ShowTab("games");
+            if (!OnlineFamilyEnabled)
+            {
+                Button(body, "Arkadaşınla yarış", OpenQuiz, "green", "OpenPrivateRace");
+                AddLocalFriends();
+                AddOnlineOptions(screen);
+                return;
+            }
             if (screen == "room") header.Q<Button>("ModeSwitch").SetEnabled(false);
             else
             {
@@ -125,7 +133,7 @@ namespace Deprem.Learning
             var family = Disclosure(body, "Aile ve profiller", "FriendFamilyOptions");
             FamilyEntryButtons(family);
             Button(family, "Bu cihazdaki profiller", ShowFamily, "secondary", "LocalFamilyProfiles");
-            if (online.HasSavedAccount || Application.isEditor || Debug.isDebugBuild)
+            if (OnlineFamilyEnabled && (online.HasSavedAccount || Application.isEditor || Debug.isDebugBuild))
             {
                 var settings = Disclosure(body, "Bağlantı ayarları", "FriendConnectionOptions");
                 if (Application.isEditor || Debug.isDebugBuild)
@@ -135,7 +143,7 @@ namespace Deprem.Learning
         }
         private void AddRaceAccountControls(VisualElement parent)
         {
-            if (!online.HasSavedAccount) return;
+            if (!OnlineFamilyEnabled || !online.HasSavedAccount) return;
             var status = Text(parent, online.DeletionPending ? "Silme isteği bekliyor. İnternet bağlantısıyla yeniden gönderebilirsin." : "", "small");
             status.name = "RaceDeletionStatus";
             void Erase()

@@ -17,6 +17,7 @@ namespace Deprem.Learning
         private bool guardiansLoaded;
         private string guardiansError;
         public LearningFamilyService FamilyService => familyService;
+        private bool OnlineFamilyEnabled => familyService?.Available == true;
 
         private void InitializeFamily()
         {
@@ -69,6 +70,7 @@ namespace Deprem.Learning
         }
         private void AddFamilyConnectionEntry()
         {
+            if (!OnlineFamilyEnabled) return;
             var card = Box(body, "card family-connection-card"); card.name = "FamilyConnectionCard";
             Text(card, "BİRLİKTE TAKİP", "eyebrow"); Text(card, "Küçük adımlarını birlikte görün.", "title");
             Text(card, "Veli, çocuğunun uygulamasını kodla bağlar; tamamlanan dersleri ve oyunlardaki ilerlemeyi kendi telefonundan görür.", "paragraph");
@@ -76,12 +78,13 @@ namespace Deprem.Learning
         }
         private void FamilyEntryButtons(VisualElement card)
         {
+            if (!OnlineFamilyEnabled) return;
             Button(card, "Veli panelini aç", ShowParentEntry, "green", "OpenParentPanel");
             if (!Profile.adult) Button(card, "Velime bağlan", () => ShowChildConnection(), "secondary", "OpenChildConnection");
         }
         private bool FamilyAvailable()
         {
-            if (familyService != null && familyService.Available) return true;
+            if (OnlineFamilyEnabled) return true;
             BeginFamilyPage("Veli bağlantısı", "Birlikte öğreniyoruz.", "unavailable");
             Text(body, "Veli bağlantısı henüz kullanıma açılmadı.", "title");
             Text(body, "Derslerine ve oyunlarına devam edebilirsin. İlerlemen cihazında saklanır.", "paragraph");

@@ -15,8 +15,8 @@ $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if ($VersionCode -lt 1) { throw 'VersionCode must be positive and unused in Play Console.' }
 $familyConfig = Get-Content -Raw -LiteralPath (Join-Path $projectRoot 'Assets/LearningApp/Resources/LearningApp/FamilyConnection.json') | ConvertFrom-Json
 $onlineConfig = Get-Content -Raw -LiteralPath (Join-Path $projectRoot 'Assets/LearningApp/Resources/LearningApp/OnlineConfig.json') | ConvertFrom-Json
-if (!$familyConfig.serviceUrl -or $familyConfig.serviceUrl -notmatch '^https://' -or $familyConfig.serviceUrl -ne $onlineConfig.baseUrl) {
-    throw 'Configure the shared production HTTPS origin in Tools/Deprem App/Family/Service Configuration before building the store bundle.'
+if ($onlineConfig.baseUrl -notmatch '^https://' -or ($familyConfig.serviceUrl -and $familyConfig.serviceUrl -ne $onlineConfig.baseUrl)) {
+    throw 'Set a production HTTPS origin for quiz rooms. If enabled, the guardian service must use the same origin. Tools/Deprem App/Family/Service Configuration.'
 }
 $externalKeystore = ![string]::IsNullOrWhiteSpace($env:DEPREM_ANDROID_KEYSTORE_PATH)
 $keyDirectory = Join-Path $env:LOCALAPPDATA 'Deprem/GooglePlaySigning'
