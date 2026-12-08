@@ -32,6 +32,7 @@ namespace Deprem.Accessibility
             public StoryActionButton action; public bool world; public float maximum;
         }
         private readonly List<Binding> bindings = new List<Binding>();
+        [SerializeField] private TMP_Text[] sceneLabels;
         private StoryTouchManager touch;
         private StoryInteractable[] interactions;
         private StoryInteractable guideTarget;
@@ -47,6 +48,11 @@ namespace Deprem.Accessibility
         private static void Loaded(Scene scene, LoadSceneMode mode)
         {
             if (!Supports(scene.name) || LearningProgress.Current.Data.Active.adult) return;
+            if (scene.name == "YanYana_Adventure")
+            {
+                var authored = scene.GetRootGameObjects().FirstOrDefault(root => root.TryGetComponent<ReadingFree3D>(out _));
+                if (authored) { authored.SetActive(true); return; }
+            }
             var host = new GameObject("Reading-free 3D presentation"); SceneManager.MoveGameObjectToScene(host, scene);
             host.AddComponent<ReadingFree3D>();
             if (scene.name == "YanYana_Adventure") host.AddComponent<ReadingFreeYanYanaGuide>();
@@ -54,15 +60,16 @@ namespace Deprem.Accessibility
         private void Start()
         {
             touch = FindFirstObjectByType<StoryTouchManager>(); session = FindFirstObjectByType<MinigameSessionManager>();
-            interactions = FindObjectsByType<StoryInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (touch) interactions = FindObjectsByType<StoryInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             Scan();
             if (touch != null) CreateGuide();
         }
         private void Scan()
         {
-            foreach (var text in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            bool indexed = sceneLabels != null && sceneLabels.Length > 0;
+            foreach (var text in indexed ? sceneLabels : FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (text.gameObject.scene != gameObject.scene || text.name == "Visual caption" || bindings.Any(b => b.text == text)) continue;
+                if (!text || text.gameObject.scene != gameObject.scene || text.name == "Visual caption" || (!indexed && bindings.Any(b => b.text == text))) continue;
                 string path = text.name;
                 for (Transform t = text.transform.parent; t != null; t = t.parent) path = t.name + "/" + path;
                 // Scenic names and battery polarity may remain; no decision depends on reading them.
@@ -70,30 +77,35 @@ namespace Deprem.Accessibility
                 var button = text.GetComponentInParent<Button>(true);
                 var binding = new Binding { text = text, role = button != null ? "button:" + button.name : text.name,
                     path = path, world = text is TextMeshPro, action = text.GetComponentInParent<StoryActionButton>(true) };
-                ConfigureLayout(binding);
-                Transform parent = text.transform;
-                if (binding.world)
-                {
-                    var canvas = new GameObject("Picture sign", typeof(RectTransform), typeof(Canvas));
-                    canvas.transform.SetParent(parent, false); canvas.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-                    float height = Mathf.Clamp(text.fontSize * .28f, .07f, 1.4f);
-                    var rect = (RectTransform)canvas.transform; rect.sizeDelta = new Vector2(300,100);rect.localScale=Vector3.one*(height/100);
-                    rect.localPosition = new Vector3(0, 0, -.008f); parent = rect;
-                }
-                binding.icons = new ReadingFreeIcon[3];
-                for (int i = 0; i < binding.icons.Length; i++) binding.icons[i] = NewIcon(parent, "Picture " + i);
-                var label=new GameObject("Visual caption",typeof(RectTransform),typeof(TextMeshProUGUI));label.transform.SetParent(parent,false);
-                binding.caption=label.GetComponent<TextMeshProUGUI>();binding.caption.font=text.font;
-                binding.caption.fontSharedMaterial=text.fontSharedMaterial;binding.caption.color=text.color;
-                binding.caption.fontStyle=text.fontStyle;binding.caption.enableAutoSizing=true;
-                binding.caption.fontSizeMax=binding.world?27:Mathf.Clamp(text.fontSize,12,38);
-                binding.caption.fontSizeMin=binding.caption.fontSizeMax*.8f;
-                binding.caption.alignment=TextAlignmentOptions.MidlineLeft;binding.caption.textWrappingMode=TextWrappingModes.Normal;
-                binding.caption.overflowMode=TextOverflowModes.Ellipsis;binding.caption.raycastTarget=false;
-                text.enabled = false; bindings.Add(binding); Refresh(binding);
+                bindings.Add(binding);
+                if (!indexed || text.gameObject.activeInHierarchy) CreatePresentation(binding);
             }
-            // Yan Yana's complete UI, including later stations and roles, is authored in this scene.
             scanAt = gameObject.scene.name == "YanYana_Adventure" ? float.PositiveInfinity : Time.unscaledTime + 2;
+        }
+        private void CreatePresentation(Binding binding)
+        {
+            var text = binding.text;
+            ConfigureLayout(binding);
+            Transform parent = text.transform;
+            if (binding.world)
+            {
+                var canvas = new GameObject("Picture sign", typeof(RectTransform), typeof(Canvas));
+                canvas.transform.SetParent(parent, false); canvas.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
+                float height = Mathf.Clamp(text.fontSize * .28f, .07f, 1.4f);
+                var rect = (RectTransform)canvas.transform; rect.sizeDelta = new Vector2(300,100);rect.localScale=Vector3.one*(height/100);
+                rect.localPosition = new Vector3(0, 0, -.008f); parent = rect;
+            }
+            binding.icons = new ReadingFreeIcon[3];
+            for (int i = 0; i < binding.icons.Length; i++) binding.icons[i] = NewIcon(parent, "Picture " + i);
+            var label=new GameObject("Visual caption",typeof(RectTransform),typeof(TextMeshProUGUI));label.transform.SetParent(parent,false);
+            binding.caption=label.GetComponent<TextMeshProUGUI>();binding.caption.font=text.font;
+            binding.caption.fontSharedMaterial=text.fontSharedMaterial;binding.caption.color=text.color;
+            binding.caption.fontStyle=text.fontStyle;binding.caption.enableAutoSizing=true;
+            binding.caption.fontSizeMax=binding.world?27:Mathf.Clamp(text.fontSize,12,38);
+            binding.caption.fontSizeMin=binding.caption.fontSizeMax*.8f;
+            binding.caption.alignment=TextAlignmentOptions.MidlineLeft;binding.caption.textWrappingMode=TextWrappingModes.Normal;
+            binding.caption.overflowMode=TextOverflowModes.Ellipsis;binding.caption.raycastTarget=false;
+            text.enabled = false; Refresh(binding);
         }
         public static ReadingFreeIcon NewIcon(Transform parent, string name)
         {
@@ -108,6 +120,7 @@ namespace Deprem.Accessibility
             foreach (var binding in bindings) if (binding.text != null)
             {
                 if (!binding.text.gameObject.activeInHierarchy) continue;
+                if (binding.caption == null) { CreatePresentation(binding); continue; }
                 if (binding.text.enabled) binding.text.enabled = false;
                 if (binding.previous != Content(binding) || binding.action != null) Refresh(binding);
             }

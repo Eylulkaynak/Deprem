@@ -47,7 +47,7 @@ namespace YanYana.Editor
     {
         public const string Root = "Assets/YanYana/";
         public const string ScenePath = Root + "Scenes/YanYana_Adventure.unity";
-        public const string SavePrefix = "Deprem.YanYana.v1.";
+        public const string SavePrefix = Deprem.Learning.LearningGameBridge.AdventureSavePrefix;
         static YYCampaign campaign;
         static GameObject flow, world, castRoot, interactions, presentation, uiRoot;
         static Camera camera;

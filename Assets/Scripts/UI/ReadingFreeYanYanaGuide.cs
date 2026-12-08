@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -12,27 +10,35 @@ namespace Deprem.Accessibility
     public sealed class ReadingFreeYanYanaGuide : MonoBehaviour
     {
         private VariableDeclarations state;
-        private readonly Dictionary<string, Transform> objects = new Dictionary<string, Transform>();
+        [SerializeField] private GameObject flow;
+        [SerializeField] private Transform boxHandle;
         private RectTransform canvas;
         private ReadingFreeIcon hand, ring;
-        private TMP_Text gesture;
-        private Transform authoredCue;
+        [SerializeField] private TMP_Text gesture;
+        [SerializeField] private Transform authoredCue;
         private string lastGesture, normalizedGesture = "";
         private void Start()
         {
-            foreach(var t in FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (t.gameObject.scene == gameObject.scene && !objects.ContainsKey(t.name)) objects.Add(t.name,t);
-            var flow = objects.Values.FirstOrDefault(t => t.name.StartsWith("01 Akış"));
-            if (flow == null) { enabled=false; return; } state=Variables.Object(flow.gameObject);
-            authoredCue=Find("On saniyede dikkat, yirmi beşte hareket");
-            var gestures=Find("Hareket ipucu"); gesture=gestures != null ? gestures.GetComponentInChildren<TMP_Text>(true) : null;
+            if (!flow)
+            {
+                // Older, unbaked editor scenes still support the guide.
+                foreach (var t in FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (t.gameObject.scene != gameObject.scene) continue;
+                    if (t.name.StartsWith("01 Akış")) flow = t.gameObject;
+                    else if (t.name == "On saniyede dikkat, yirmi beşte hareket") authoredCue = t;
+                    else if (t.name == "Kutuyu kavrama noktası") boxHandle = t;
+                    else if (t.name == "Hareket ipucu") gesture = t.GetComponentInChildren<TMP_Text>(true);
+                }
+            }
+            if (!flow) { enabled = false; return; }
+            state = Variables.Object(flow);
             var go=new GameObject("Immediate picture guide",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));go.transform.SetParent(transform,false);
             go.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;go.GetComponent<Canvas>().sortingOrder=80;
             var scaler=go.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1080,1920);scaler.matchWidthOrHeight=.5f;
             canvas=(RectTransform)go.transform; hand=ReadingFree3D.NewIcon(canvas,"Gesture hand");ring=ReadingFree3D.NewIcon(canvas,"Target ring");
             hand.rectTransform.sizeDelta=new Vector2(92,92);ring.rectTransform.sizeDelta=new Vector2(88,88);
         }
-        private Transform Find(string key)=>objects.TryGetValue(key,out var result)?result:null;
         private T Read<T>(string key,T fallback=default)=>state!=null&&state.IsDefined(key)&&state.Get(key) is T value?value:fallback;
         private void LateUpdate()
         {
@@ -58,8 +64,8 @@ namespace Deprem.Accessibility
             float t=Mathf.Repeat(Time.time,2)/2,travel=Mathf.SmoothStep(0,1,Mathf.Clamp01(t*1.5f));
             Vector3 delta=hint.Contains("asagi")?Vector3.down*Screen.height*.05f:hint.Contains("yukari")?Vector3.up*Screen.height*.05f:
                 hint.Contains("saga")?Vector3.right*Screen.width*.10f:hint.Contains("sola")?Vector3.left*Screen.width*.10f:Vector3.zero;
-            if(workspace=="intro" && Find("Kutuyu kavrama noktası")!=null)
-                delta=Camera.main.WorldToScreenPoint(Find("Kutuyu kavrama noktası").position)-screen;
+            if(workspace=="intro" && boxHandle!=null)
+                delta=Camera.main.WorldToScreenPoint(boxHandle.position)-screen;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,screen+delta*travel,null,out var point);
             hand.rectTransform.anchoredPosition=point;hand.Set(hint.Contains("basili")?"hold":"hand");
             hand.rectTransform.localScale=Vector3.one*(delta==Vector3.zero?1-.10f*Mathf.Sin(t*Mathf.PI*2):1);

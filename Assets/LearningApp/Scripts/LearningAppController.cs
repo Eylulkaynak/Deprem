@@ -1273,6 +1273,12 @@ namespace Deprem.Learning
         {
             var panel = Modal(title, message); Button(panel, confirm, () => { CloseModal(); action(); }); Button(panel, "Vazgeç", CloseModal, "secondary");
         }
-        private void Back() { if (modalLayer.style.display == DisplayStyle.Flex) CloseModal(); else backAction?.Invoke(); }
+        private void Back()
+        {
+            if (LearningGameBridge.Instance != null && LearningGameBridge.Instance.AdventureEntryOpen)
+                LearningGameBridge.Instance.CloseAdventureEntry();
+            else if (modalLayer.style.display == DisplayStyle.Flex) CloseModal();
+            else backAction?.Invoke();
+        }
     }
 }

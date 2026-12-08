@@ -18,7 +18,8 @@ namespace YanYana.Editor
             File.WriteAllText(physicalCheckReport,"");
             ReviewSize(540,960);
             foreach(var frame in FramesFor(.8f)) yield return frame;
-            Find("Continue").GetComponent<Button>().onClick.Invoke();
+            if (Find("Yan Yana · başlangıç").activeInHierarchy)
+                Find("Continue").GetComponent<Button>().onClick.Invoke();
             foreach(var frame in WaitPhysical(()=>!Find("Yan Yana · başlangıç").activeInHierarchy && ReadyIn(""),"Start normal room play")) yield return frame;
             foreach(var frame in FramesFor(.8f))yield return frame;
             bool carrying=Environment.GetCommandLineArgs().Contains("-walkCarry");

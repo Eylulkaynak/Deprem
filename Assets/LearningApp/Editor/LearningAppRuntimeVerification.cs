@@ -81,6 +81,18 @@ namespace Deprem.Learning.Editor
             }
             Click.Invoke(button.clickable, new object[] { null, 0 });
         }
+        private static void StartAdventureFromCover(bool? expectSaved = null)
+        {
+            var bridge = LearningGameBridge.Instance;
+            Check(bridge.AdventureEntryOpen, "Missing Yan Yana cover");
+            var cover = bridge.GetComponent<UIDocument>().rootVisualElement;
+            if (expectSaved.HasValue)
+            {
+                Check(cover.Q<Label>("AdventurePlayLabel").text == (expectSaved.Value ? "Devam et" : "Başla"), "Wrong primary action on the cover");
+                Check((cover.Q<Button>("AdventureNew").style.display == DisplayStyle.Flex) == expectSaved.Value, "Wrong new game visibility on the cover");
+            }
+            Click.Invoke(cover.Q<Button>("AdventurePlay").clickable, new object[] { null, 0 });
+        }
         private static object Field(string name) => typeof(LearningAppController).GetField(name, Private).GetValue(App);
         private static void ArrangeOrder(LearningTarget[] steps)
         {
@@ -181,6 +193,7 @@ namespace Deprem.Learning.Editor
                     if (stations || shelter) global::YanYana.Editor.YanYanaPhysicalQA.LoadPreparationCheckpoint();
                     App.ShowTab("games");
                     Press("Play_Yan Yana");
+                    StartAdventureFromCover(stations || shelter);
                     yield return null;
                     while (LearningGameBridge.Instance.IsLoading) yield return null;
                     Check(SceneManager.GetActiveScene().name == LearningGameBridge.RouteScene("adventure"), "Yan Yana did not open");
@@ -211,7 +224,7 @@ namespace Deprem.Learning.Editor
                     while (LearningGameBridge.Instance.IsLoading) yield return null;
                     opening = WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
                     Check(Time.timeScale == 1, "The app is still paused");
-                    App.ShowTab("games"); Press("Play_Yan Yana"); yield return null;
+                    App.ShowTab("games"); Press("Play_Yan Yana"); StartAdventureFromCover(true); yield return null;
                     while (LearningGameBridge.Instance.IsLoading) yield return null;
                     foreach (var frame in global::YanYana.Editor.YanYanaPhysicalQA.ReviewRemainingChapters()) yield return frame;
                     LearningGameBridge.Instance.ReturnToLearning(); yield return null;
@@ -490,6 +503,7 @@ namespace Deprem.Learning.Editor
             {
                 App.ShowTab("games");
                 Press("Play_" + (route == "minigames" ? "Acil Rota" : route == "aid-desk" ? "Yardım Masası" : "Yan Yana"));
+                if (route == "adventure") StartAdventureFromCover();
                 Check(LearningGameBridge.Instance.IsLoading, "Scene transition did not start");
                 yield return new EditorWaitForSeconds(1);
                 while (LearningGameBridge.Instance.IsLoading) yield return null;

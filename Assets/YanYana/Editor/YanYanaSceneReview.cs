@@ -131,10 +131,13 @@ namespace YanYana.Editor
             var cameras = UnityEngine.Object.FindObjectsByType<CinemachineCamera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             File.WriteAllLines(Path.Combine(ReviewFolder, "cameras.txt"), cameras.OrderBy(c => c.name)
                 .Select(c => $"{c.name} | {c.transform.position:F2} | {c.transform.eulerAngles:F1} | {c.Lens.ModeOverride} {c.Lens.OrthographicSize} / {c.Lens.FieldOfView} | {c.Follow}"));
-            foreach (var f in ReviewFrame("01-menu")) yield return f;
-            if (Find("New").activeInHierarchy || Find("Continue").GetComponentInChildren<TMPro.TMP_Text>().text != "Başla")
-                throw new InvalidOperationException("Fresh game does not present a single start action.");
-            EvacButton("Continue");
+            if (Find("Yan Yana · başlangıç").activeInHierarchy)
+            {
+                foreach (var f in ReviewFrame("01-menu")) yield return f;
+                if (Find("New").activeInHierarchy || Find("Continue").GetComponentInChildren<TMPro.TMP_Text>().text != "Başla")
+                    throw new InvalidOperationException("Fresh game does not present a single start action.");
+                EvacButton("Continue");
+            }
             foreach (var f in WaitPhysical(() => !Find("Yan Yana · başlangıç").activeInHierarchy && ReadyIn(""), "Start fresh game")) yield return f;
             foreach (var f in ReviewFrame("02-oda")) yield return f;
             foreach (var f in EnterFamilyPreparation()) yield return f;
@@ -169,10 +172,13 @@ namespace YanYana.Editor
         {
             ReviewSize(540,960);
             foreach (var f in FramesFor(.9f)) yield return f;
-            var primary = Find("Continue").GetComponent<UnityEngine.UI.Button>();
-            if (!Find("New").activeInHierarchy || primary.GetComponentInChildren<TMPro.TMP_Text>().text != "Devam et")
-                throw new InvalidOperationException("Checkpoint did not expose resume and new game.");
-            EvacButton("Continue");
+            if (Find("Yan Yana · başlangıç").activeInHierarchy)
+            {
+                var primary = Find("Continue").GetComponent<UnityEngine.UI.Button>();
+                if (!Find("New").activeInHierarchy || primary.GetComponentInChildren<TMPro.TMP_Text>().text != "Devam et")
+                    throw new InvalidOperationException("Checkpoint did not expose resume and new game.");
+                EvacButton("Continue");
+            }
             foreach (var f in WaitPhysical(() => State("IntroDone") == 1 && ReadyIn(""),"Resume family preparation")) yield return f;
             if (Find("Sallanan tavan lambası").GetComponentsInChildren<MeshRenderer>(true).Any(r => r.shadowCastingMode == ShadowCastingMode.ShadowsOnly))
                 throw new InvalidOperationException("The earthquake lamp did not return after the opening.");

@@ -20,6 +20,23 @@ namespace Deprem.Learning
         private VisualElement returnPicture;
         private VisualElement transitionLayer;
         private ProgressBar transitionProgress;
+        public const string AdventureSavePrefix = "Deprem.YanYana.v1.";
+        private int adventureChoice;
+        private VisualElement adventureEntry, adventureActions, adventureLoading;
+        private Label adventureStatus;
+        private ProgressBar adventureProgress;
+        private Action<string> adventureError;
+        public bool AdventureEntryOpen => adventureEntry != null && adventureEntry.style.display == DisplayStyle.Flex;
+
+        // The scene's Start graph consumes this once. Opening the scene directly keeps its menu.
+        [UnityEngine.Scripting.Preserve]
+        public static int TakeAdventureChoice()
+        {
+            if (!Instance) return 0;
+            int choice = Instance.adventureChoice;
+            Instance.adventureChoice = 0;
+            return choice;
+        }
         private bool Child => !LearningProgress.Current.Data.Active.adult;
         private bool loading, dialogOpen, esikScene;
         private float previousTimeScale;
@@ -125,8 +142,13 @@ namespace Deprem.Learning
         public void Launch(string route, Action<string> error = null)
         {
             string scene = RouteScene(route);
-            if (loading) return;
+            if (loading || AdventureEntryOpen) return;
             if (scene == null || !Application.CanStreamedLevelBeLoaded(scene)) { error?.Invoke("Bu oyun sahnesi derlemeye eklenmemiş: " + (scene ?? route)); return; }
+            if (route == "adventure")
+            {
+                ShowAdventureEntry(error);
+                return;
+            }
             if (!LearningProgress.Current.Save()) { error?.Invoke("İlerleme kaydedilemedi. Cihazdaki boş alanı kontrol et."); return; }
             StartCoroutine(Load(scene, error));
         }
@@ -137,31 +159,110 @@ namespace Deprem.Learning
             CloseDialog(); ReturnedFromGame = true;
             StartCoroutine(Load(SceneName, null));
         }
+        private void ShowAdventureEntry(Action<string> error)
+        {
+            if (adventureEntry == null)
+            {
+                var root = document.rootVisualElement;
+                Resources.Load<VisualTreeAsset>("LearningApp/AdventureEntry").CloneTree(root);
+                adventureEntry = root.Q("AdventureEntry");
+                adventureActions = adventureEntry.Q("AdventureActions");
+                adventureLoading = adventureEntry.Q("AdventureLoading");
+                adventureProgress = adventureEntry.Q<ProgressBar>("AdventureProgress");
+                adventureStatus = adventureEntry.Q<Label>("AdventureStatus");
+                adventureEntry.Q<Button>("AdventureBack").clicked += CloseAdventureEntry;
+                adventureEntry.Q<Button>("AdventurePlay").clicked += () => EnterAdventure(1);
+                adventureEntry.Q<Button>("AdventureNew").clicked += () => EnterAdventure(2);
+            }
+            adventureError = error;
+            bool saved = PlayerPrefs.HasKey(AdventureSavePrefix + "physical.Phase");
+            adventureEntry.Q<Label>("AdventurePlayLabel").text = saved ? "Devam et" : "Başla";
+            adventureEntry.Q<Button>("AdventureNew").style.display = saved ? DisplayStyle.Flex : DisplayStyle.None;
+            adventureActions.style.display = DisplayStyle.Flex;
+            adventureLoading.style.display = DisplayStyle.None;
+            adventureEntry.Q<Button>("AdventureBack").SetEnabled(true);
+            var page = adventureEntry.Q(className: "adventure-page");
+            if (Screen.height > 0)
+            {
+                page.style.paddingTop = Length.Percent(100f * (Screen.height - Screen.safeArea.yMax) / Screen.height);
+                page.style.paddingBottom = Length.Percent(100f * Screen.safeArea.yMin / Screen.height);
+            }
+            adventureEntry.style.display = DisplayStyle.Flex;
+            adventureEntry.Q<Button>("AdventurePlay").Focus();
+        }
+        public void CloseAdventureEntry()
+        {
+            if (loading || !AdventureEntryOpen) return;
+            adventureEntry.style.display = DisplayStyle.None;
+            adventureError = null;
+        }
+        private void EnterAdventure(int choice)
+        {
+            if (loading) return;
+            if (!LearningProgress.Current.Save())
+            {
+                var error = adventureError;
+                CloseAdventureEntry();
+                error?.Invoke("İlerleme kaydedilemedi. Cihazdaki boş alanı kontrol et.");
+                return;
+            }
+            adventureChoice = choice;
+            adventureActions.style.display = DisplayStyle.None;
+            adventureLoading.style.display = DisplayStyle.Flex;
+            adventureStatus.text = "Mahalle yükleniyor…";
+            adventureEntry.Q<Button>("AdventureBack").SetEnabled(false);
+            StartCoroutine(Load(RouteScene("adventure"), adventureError));
+        }
         private IEnumerator Load(string scene, Action<string> error)
         {
             loading = true;
-            transitionProgress.value = 0;
+            bool adventure = AdventureEntryOpen;
+            var progress = adventure ? adventureProgress : transitionProgress;
+            progress.value = 0;
             returnButton.SetEnabled(false); Time.timeScale = 1; AudioListener.pause = false;
-            transitionLayer.style.display = DisplayStyle.Flex;
+            if (!adventure) transitionLayer.style.display = DisplayStyle.Flex;
             yield return null;
             AsyncOperation operation = null;
-            try { operation = SceneManager.LoadSceneAsync(scene); }
-            catch (Exception e) { error?.Invoke(e.Message); Debug.LogException(e); }
-            if (operation != null)
+            string failure = null;
+            var previousPriority = Application.backgroundLoadingPriority;
+            try
             {
-                while (!operation.isDone)
+                // The cover is already interactive. Spend up to 10 ms per frame integrating
+                // the neighborhood while its progress bar is the only animated content.
+                if (adventure) Application.backgroundLoadingPriority = UnityEngine.ThreadPriority.Normal;
+                try { operation = SceneManager.LoadSceneAsync(scene); }
+                catch (Exception e) { failure = e.Message; Debug.LogException(e); }
+                if (operation != null)
                 {
-                    transitionProgress.value = operation.progress;
+                    while (!operation.isDone)
+                    {
+                        progress.value = operation.progress;
+                        if (adventure && operation.progress >= .9f) adventureStatus.text = "Mahalle açılıyor…";
+                        yield return null;
+                    }
+                    progress.value = 1;
                     yield return null;
                 }
-                transitionProgress.value = 1;
-                yield return null;
             }
-            transitionLayer.AddToClassList("leaving");
-            yield return new WaitForSecondsRealtime(0.22f);
-            transitionLayer.style.display = DisplayStyle.None;
-            transitionLayer.RemoveFromClassList("leaving");
+            finally
+            {
+                if (adventure) Application.backgroundLoadingPriority = previousPriority;
+            }
+            if (adventure)
+            {
+                adventureEntry.style.display = DisplayStyle.None;
+                adventureChoice = 0;
+                adventureError = null;
+            }
+            else
+            {
+                transitionLayer.AddToClassList("leaving");
+                yield return new WaitForSecondsRealtime(0.22f);
+                transitionLayer.style.display = DisplayStyle.None;
+                transitionLayer.RemoveFromClassList("leaving");
+            }
             loading = false; returnButton.SetEnabled(true); Refresh();
+            if (operation == null) error?.Invoke(failure ?? "Oyun sahnesi açılamadı.");
         }
         private void RequestReturn()
         {
