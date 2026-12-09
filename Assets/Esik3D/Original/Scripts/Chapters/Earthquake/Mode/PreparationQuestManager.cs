@@ -103,7 +103,7 @@ namespace AfetUyanisi.Chapters.Earthquake
         public static List<PrepTaskDefinition> DefaultTasks() => new List<PrepTaskDefinition>
         {
             new PrepTaskDefinition("emergency_bag", "Afet çantasını hazırla", PrepTaskSource.External,
-                "Su, gıda, el feneri, düdük, ilk yardım seti: çantayı hazırla, kapat ve sırtına al."),
+                "Su, gıda, el feneri, düdük, battaniye: çantayı hazırla, kapat ve sırtına al."),
             new PrepTaskDefinition("secure_bookshelf", "Kitaplığı sabitle", PrepTaskSource.External,
                 "Devrilebilecek kitaplığı depremden ÖNCE duvara sabitle."),
             new PrepTaskDefinition("check_windows", "Pencereyi kontrol et", PrepTaskSource.InspectAll,

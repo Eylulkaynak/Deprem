@@ -15,18 +15,18 @@ namespace Deprem.Learning.Tests
         [SetUp] public void Setup() { directory = Path.Combine(Path.GetTempPath(), "DepremLearningTests", Guid.NewGuid().ToString("N")); Directory.CreateDirectory(directory); }
         [TearDown] public void Cleanup() { if (Directory.Exists(directory)) Directory.Delete(directory, true); }
 
-        [Test] public void AllOriginalCoursesAndGameModesWereImported()
+        [Test] public void ReviewedCoursesAndAllGameModesLoad()
         {
             var data = LearningCatalog.Load();
             Assert.That(Resources.Load<UnityEngine.UIElements.StyleSheet>("LearningApp/LearningStyles"), Is.Not.Null);
             var child = data.Courses(false);
-            Assert.That(child.Select(c => c.id), Is.EqualTo(Enumerable.Range(0, 63).Select(i => "child-" + i)));
+            Assert.That(child.Select(c => c.id), Is.EqualTo(Enumerable.Range(0, 63).Where(i => i != 16 && i != 55).Select(i => "child-" + i)));
             Assert.That(child.Select(c => c.chapter).Distinct().Count(), Is.EqualTo(21));
             Assert.That(child.Select(c => c.title).Distinct().Count(), Is.EqualTo(child.Length));
-            Assert.That(child.All(c => c.exercises.Length == 4 && c.exercises[0].kind == "info"), Is.True);
-            Assert.That(data.Courses(true).Length, Is.EqualTo(28));
+            Assert.That(child.All(c => c.exercises.Length >= 2 && c.exercises[0].kind == "info"), Is.True);
+            Assert.That(data.Courses(true).Length, Is.EqualTo(26));
             Assert.That(data.Levels(false).Length, Is.EqualTo(8)); Assert.That(data.Levels(true).Length, Is.EqualTo(8));
-            Assert.That(data.guides.Length, Is.EqualTo(16)); Assert.That(data.badges.Length, Is.EqualTo(26));
+            Assert.That(data.guides.Length, Is.EqualTo(15)); Assert.That(data.badges.Length, Is.EqualTo(26));
             Assert.That(data.bagHints.Length, Is.EqualTo(3));
             Assert.That(data.items.Count(i => !string.IsNullOrEmpty(i.reason)), Is.EqualTo(12));
             foreach (var badge in data.badges) Assert.That(Resources.Load<Texture2D>("LearningApp/Badges/" + badge.id), Is.Not.Null, badge.id);
@@ -203,6 +203,24 @@ namespace Deprem.Learning.Tests
             Assert.That(File.Exists(path + ".corrupt"), Is.True);
             Assert.That(new LearningProgress(path).Data.Active.name, Is.EqualTo("Ada"));
         }
+        [Test] public void OldLocalSavesLoseHealthNotesWithoutLosingProgress()
+        {
+            string path = Path.Combine(directory, "old-save.json");
+            const string legacy = @"{""version"":1,""profiles"":[{
+                ""name"":""Ada"",""xp"":90,""plan"":[{""key"":""medicalNotes"",""value"":""legacy-health-note""},
+                {""key"":""firstAid:check"",""done"":true},{""key"":""meetingPoint"",""value"":""Park""}],
+                ""mistakes"":[{""questionId"":""child-16/q1"",""question"":""Eski soru"",""mode"":""child""}]
+            }]}";
+            File.WriteAllText(path, legacy);
+            var store = new LearningProgress(path);
+            store.RecoverMistakeModes(LearningCatalog.Load());
+            Assert.That(store.Data.Active.xp, Is.EqualTo(90));
+            Assert.That(store.Data.Active.plan.Single().value, Is.EqualTo("Park"));
+            Assert.That(store.Data.Active.mistakes, Is.Empty);
+            Assert.That(File.ReadAllText(path), Does.Not.Contain("legacy-health-note"));
+            Assert.That(File.ReadAllText(path + ".bak"), Does.Not.Contain("legacy-health-note"));
+        }
+
         [Test] public void EmptyProfileNameIsRejectedWithoutChangingActiveProfile()
         {
             var store = new LearningProgress(Path.Combine(directory, "save.json"));

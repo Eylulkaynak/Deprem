@@ -46,11 +46,11 @@ namespace AfetUyanisi.Chapters.Earthquake
         [SerializeField, TextArea] private string readyText =
             "Çantan hazır ve kapalı. Sarsıntı sırasında çantayla uğraşma; önce Çök–Kapan–Tutun. Sarsıntı bitince al.";
         [SerializeField, TextArea] private string emptyAfterText =
-            "Çantan boş! Su, yiyecek, ilk yardım seti ve el feneri depremden ÖNCE hazırlanmalıydı.";
+            "Çantan boş! Su, yiyecek, battaniye ve el feneri depremden ÖNCE hazırlanmalıydı.";
         [SerializeField, TextArea] private string reminderPrepared = "Çıkmadan önce odandaki afet çantanı al.";
         [SerializeField, TextArea] private string reminderUnprepared =
             "Afet çantanı hazırlamamıştın. Bir dahaki sefere sarsıntıdan ÖNCE hazırla ve kolay ulaşılan bir yerde tut.";
-        [SerializeField, TextArea] private string takenToast = "Afet çantanı aldın: su, yiyecek, ilk yardım seti, el feneri ve düdük yanında.";
+        [SerializeField, TextArea] private string takenToast = "Afet çantanı aldın: su, yiyecek, battaniye, el feneri ve düdük yanında.";
 
         private Interactable point;
         private Vector3 markerBase;

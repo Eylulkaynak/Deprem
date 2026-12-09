@@ -169,14 +169,6 @@ namespace Deprem.Learning.Tests
         [TestCase("safe-choice/sesini-duyur", "Sürekli bağır", "safe-choice/signal-safety-shout")]
         [TestCase("safe-choice/enkazda-toz", "Kollarımı sallarım", "safe-choice/dust-safety-wave")]
         [TestCase("safe-choice/enkazda-toz", "Sürekli bağır", "safe-choice/dust-safety-shout")]
-        [TestCase("safe-choice/yarali-yaninda", "Su dök", "safe-choice/call-help-safety-water")]
-        [TestCase("safe-choice/yarali-yaninda", "Panikle dışarı koşarım", "safe-choice/call-help-safety-panic")]
-        [TestCase("safe-choice/bleeding-safety-wave", "Yaranın üzerine su dökerim", "safe-choice/bleeding-safety-water")]
-        [TestCase("safe-choice/bleeding-safety-wave", "Onu kaldırmaya çalışırım", "safe-choice/bleeding-safety-lift")]
-        [TestCase("safe-choice/avoid-moving-safety-panic", "Onu kaldırmaya çalışırım", "safe-choice/avoid-moving-safety-lift")]
-        [TestCase("safe-choice/avoid-moving-safety-panic", "Sarsıp uyandırmaya çalışırım", "safe-choice/avoid-moving-safety-shake")]
-        [TestCase("safe-choice/emergency-call-safety-chain", "Hemen herkese iletmek", "safe-choice/emergency-call-safety-broadcast")]
-        [TestCase("safe-choice/emergency-call-safety-chain", "Sonra ararım", "safe-choice/emergency-call-safety-delay")]
         public void ShuffledQuizChoiceDrivesTheRetryAfterTwoOtherQuestions(string sourceId, string label, string targetId, string alternateId = null)
         {
             var bank = LearningCatalog.Load().ChildQuizQuestions;
@@ -209,9 +201,6 @@ namespace Deprem.Learning.Tests
         [TestCase("safe-choice/q5")]
         [TestCase("safe-choice/q11")]
         [TestCase("safe-choice/q8")]
-        [TestCase("safe-choice/bleeding-safety-wave")]
-        [TestCase("safe-choice/avoid-moving-safety-panic")]
-        [TestCase("safe-choice/emergency-call-safety-only-self")]
         [TestCase("safe-choice/arkadastan-gelen-soz")]
         [TestCase("safe-choice/ders-sirasinda-soylenti")]
         [TestCase("safe-choice/haber-duyuru-basladi")]
@@ -255,7 +244,6 @@ namespace Deprem.Learning.Tests
         [TestCase("safe-choice/q5", "Düğmeye bas")]
         [TestCase("safe-choice/q11", "Su dök")]
         [TestCase("safe-choice/q8", "Toz kaldır")]
-        [TestCase("safe-choice/yarali-yaninda", "Su dök")]
         [TestCase("safe-choice/arkadastan-gelen-soz", "Sürekli ara")]
         [TestCase("safe-choice/arkadastan-gelen-soz", "Hemen herkese iletmek")]
         [TestCase("safe-choice/dogrulanmamis-cagri", "Herkesi peş peşe aramak")]
@@ -336,8 +324,8 @@ namespace Deprem.Learning.Tests
         [Test] public void EachGasWireAndRescueChoiceHasADistinctVoicedQuizAndDailyFollowup() =>
             CheckVoicedFollowups("Gaz kokusunu bildirme", "Gaz ve kıvılcım", "Kopuk kablo", "Yerini sesle duyurma", "Tozdan korunma");
 
-        [Test] public void EachFirstAidAndEmergencyCallChoiceHasADistinctVoicedQuizAndDailyFollowup() =>
-            CheckVoicedFollowups("Güvenli yardım", "Yardım çağırma", "Yaralıyı koruma", "Kanamada ilk yardım", "112'yi arama");
+        [Test] public void EachSafeHelpChoiceHasADistinctVoicedQuizAndDailyFollowup() =>
+            CheckVoicedFollowups("Güvenli yardım");
 
         [Test] public void EachNewsAndRadioChoiceHasADistinctVoicedQuizAndDailyFollowup() =>
             CheckVoicedFollowups("Haberi doğrulama", "Radyodan haber alma");
@@ -458,37 +446,8 @@ namespace Deprem.Learning.Tests
                 Assert.That(catalog.ReviewSceneFor(q.ForDaily(setting, 1)), Is.EqualTo(scene));
         }
 
-        [TestCase("only-self")]
-        [TestCase("rumor")]
-        public void ReportsTo112DescribeTheActualPlaceAndPersonInEverySetting(string mistake)
-        {
-            var reports = LearningCatalog.Load().ChildQuizQuestions
-                .Where(q => q.retryFor?.Contains("daily-choice/emergency-call/safety-" + mistake) == true).ToArray();
-            var places = new System.Collections.Generic.HashSet<string>();
-            foreach (var q in reports)
-            {
-                Assert.That(q.prompt, Is.EqualTo("112'ye ne dersin?"));
-                var reply = q.choices.Single(c => c.correct).label;
-                const string injury = " yaralı biri var ve kımıldayamıyor.";
-                Assert.That(reply, Does.EndWith(injury));
-                Assert.That(q.choices.Length, Is.EqualTo(3));
-                Assert.That(q.dailyChoices.Length, Is.EqualTo(2));
-                Assert.That(q.dailyChoices.Single(c => !c.correct).practiceId, Is.EqualTo("daily-choice/emergency-call/safety-" + mistake));
-                string place = reply.Substring(0, reply.Length - injury.Length);
-                places.Add(place);
-                foreach (var scene in q.DailyScenarios().Append(q.situation))
-                {
-                    Assert.That(scene, Does.Contain(place).IgnoreCase, q.id);
-                    Assert.That(scene, Does.Contain("ağır yaralı").IgnoreCase, q.id);
-                    Assert.That(q.ForDaily(scene, 5).choices.Single(c => c.correct).label, Is.EqualTo(reply));
-                }
-            }
-            Assert.That(places.Count, Is.GreaterThanOrEqualTo(2));
-        }
-
-        [TestCase("child-16/q3", "daily-choice/avoid-moving/safety-shake")]
         [TestCase("child-54/q2", "daily-choice/safe-help/safety-load")]
-        public void FirstAidLessonTrueFalseMistakesKeepTheirMeaningInDailyPractice(string id, string mistake)
+        public void NeighborHelpTrueFalseMistakeKeepsItsMeaningInDailyPractice(string id, string mistake)
         {
             var bank = LearningCatalog.Load().ChildDailyQuestions;
             var source = bank.Single(q => q.id == id);
@@ -521,11 +480,6 @@ namespace Deprem.Learning.Tests
             Check("Yerini sesle duyurma", "Kollarımı sallarım", "quiz-wave-arms");
             Check("Tozdan korunma", "Ağzımı bezle kapatırım", "quiz-cover-nose-mouth");
             Check("Asansörde korunma", "Zıpla", "quiz-jump-inside");
-            Check("Yaralıyı koruma", "Onu kaldırmaya çalışırım", "quiz-aid-lift");
-            Check("Yaralıyı koruma", "Sarsıp uyandırmaya çalışırım", "quiz-aid-shake");
-            Check("Güvenli yardım", "Onu kaldırmaya çalışırım", "quiz-aid-heavy-box");
-            Check("Kanamada ilk yardım", "Temiz bezle bastırırım", "quiz-aid-cloth");
-            Check("112'yi arama", "Sonra ararım", "quiz-aid-delay");
         }
 
         [Test] public void RescueReviewUsesTheRubbleSceneWhenTheStoryPlacesTheChildUnderDebris()
@@ -699,7 +653,7 @@ namespace Deprem.Learning.Tests
             var bank = LearningCatalog.Load().ChildDailyQuestions;
             var recorded = LearningNarrationCatalog.Load().entries.Select(e => e.text).ToHashSet();
             var topics = bank.GroupBy(q => q.skill).ToArray();
-            Assert.That(topics.Length, Is.GreaterThanOrEqualTo(45));
+            Assert.That(topics.Length, Is.GreaterThanOrEqualTo(43));
             foreach (var topic in topics)
             {
                 var profile = new LearningProfile();
@@ -757,7 +711,7 @@ namespace Deprem.Learning.Tests
         {
             var bank = LearningCatalog.Load().ChildDailyQuestions;
             Assert.That(bank.Select(q => q.id).Distinct().Count(), Is.EqualTo(bank.Length));
-            Assert.That(bank.Count(q => !q.IsQuizQuestion && !q.IsChoicePractice), Is.GreaterThanOrEqualTo(189));
+            Assert.That(bank.Count(q => !q.IsQuizQuestion && !q.IsChoicePractice), Is.GreaterThanOrEqualTo(180));
             var shelf = bank.Single(q => q.id == "child-24/q2");
             var originalText = JsonUtility.ToJson(shelf);
             var practice = shelf.ForDaily(shelf.DailyScenarios().First(), 24);
@@ -938,7 +892,7 @@ namespace Deprem.Learning.Tests
             Assert.That(d.cards.Select(c => c.situation).Intersect(yesterday), Is.Empty);
             d.Answer(p, day, 0, true);
             string inProgress = JsonUtility.ToJson(d);
-            Miss(p, bank.Single(q => q.id == "child-29/q1"));
+            Miss(p, bank.Single(q => q.id == "child-29/q3"));
             Assert.That(d.Prepare(p, bank, day), Is.False);
             Assert.That(JsonUtility.ToJson(d), Is.EqualTo(inProgress));
         }

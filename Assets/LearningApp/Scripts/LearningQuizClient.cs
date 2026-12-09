@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -49,6 +50,7 @@ namespace Deprem.Learning
         [Serializable] private sealed class Reply { public bool ok; public string error; }
 
         private const string Api = "/v1/quiz/";
+        private const string RetiredCategory = "İlk yardım ve haberleşme";
         private string endpoint, credential;
         private UnityWebRequest active;
         private Coroutine request;
@@ -71,7 +73,8 @@ namespace Deprem.Learning
 
         internal void LoadCategories() => Send<QuizCategories>("GET", "categories", null, data =>
         {
-            Categories = data.categories ?? Array.Empty<QuizCategory>();
+            Categories = data.categories?.Where(category => category.title != RetiredCategory).ToArray()
+                ?? Array.Empty<QuizCategory>();
             if (Categories.Length == 0) Error = "Yarış kategorileri alınamadı.";
             return true;
         });
@@ -119,6 +122,14 @@ namespace Deprem.Learning
             if (string.IsNullOrEmpty(snapshot.code) || snapshot.players == null)
             {
                 Error = "Oda bilgileri alınamadı.";
+                return true;
+            }
+            // Old servers may still accept invite codes for the retired category.
+            if (snapshot.category == RetiredCategory)
+            {
+                Room = null;
+                credential = null;
+                Error = "Bu yarış kategorisi kaldırıldı. Başka bir oda seçebilirsin.";
                 return true;
             }
             bool changed = Room?.revision != snapshot.revision;
