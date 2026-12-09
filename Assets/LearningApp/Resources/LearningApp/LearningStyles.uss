@@ -7,6 +7,14 @@
     --clay: #9c4931; --ochre: #76551d;
 }
 .safe-area { flex-grow: 1; background-color: var(--paper); color: var(--ink); }
+Button.game-home-button {
+    width: 56px; height: 48px; min-width: 56px; min-height: 48px; flex-shrink: 0;
+    margin: 0; padding: 0; border-width: 2px; border-color: transparent; border-radius: 12px;
+    align-items: center; justify-content: center; background-color: #22599a;
+}
+Button.game-home-button:hover, Button.game-home-button:focus { background-color: #19497f; }
+Button.game-home-button:focus { border-color: #ffdfad; }
+Button.game-home-button:active { background-color: #12385f; }
 .app { flex-grow: 1; width: 100%; max-width: 650px; align-self: center; }
 .menu-backdrop { position: absolute; top: 0; bottom: 0; left: 0; right: 0; overflow: hidden; background-color: var(--paper); }
 .backdrop-band { position: absolute; left: -18%; width: 145%; height: 10%; rotate: -13deg; transition-property: translate; transition-duration: 4.3s; transition-timing-function: ease-in-out; }

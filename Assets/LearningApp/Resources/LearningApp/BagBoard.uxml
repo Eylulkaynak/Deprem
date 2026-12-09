@@ -1,9 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:VisualElement name="BagBoard" class="kit-board">
     <ui:VisualElement class="kit-toolbar">
-      <ui:Button name="MiniBack" text="‹  Oyunlar" class="kit-link" />
-      <ui:Label name="RoundClock" text="00:00" class="kit-clock" />
       <ui:Button name="RestartRound" text="Baştan" class="kit-link" />
+      <ui:Label name="RoundClock" text="00:00" class="kit-clock" />
+      <ui:Button name="MiniBack" />
     </ui:VisualElement>
     <ui:VisualElement name="BagRaceHud" />
     <ui:VisualElement class="kit-workspace">

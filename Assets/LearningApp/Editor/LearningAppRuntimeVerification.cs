@@ -127,6 +127,12 @@ namespace Deprem.Learning.Editor
             Check(App != null, "App did not start");
             // The institutional Timeline also fades the camera after enabling the document.
             yield return new EditorWaitForSeconds(1.6f);
+            if (Environment.GetCommandLineArgs().Contains("-gameNavigationOnly"))
+            {
+                var navigation = VerifyGameNavigation();
+                while (navigation.MoveNext()) yield return navigation.Current;
+                results.Add("COMPLETE"); yield break;
+            }
             if (Environment.GetCommandLineArgs().Contains("-quizRoomReview"))
             {
                 var review = VerifyQuizRoom();
@@ -402,7 +408,7 @@ namespace Deprem.Learning.Editor
             Press("LeaveLesson"); yield return new EditorWaitForSeconds(.5f);
             Check(UI.Q<Button>("Çocukların öğrenme durumu") != null && UI.Q<Button>("Hazırlık planım") != null, "Adult profile shortcuts unavailable");
             ScreenCapture.CaptureScreenshot(Folder + "/yetiskin-profil.png"); yield return new EditorWaitForSeconds(.2f);
-            Press("Oyunlar ve 3D maceralar"); Check(UI.Q<Button>("Play_Yan Yana") != null, "Adult profile did not open adventures");
+            Press("ProfileGames"); Check(UI.Q<Button>("Play_Yan Yana") != null, "Adult profile did not open games");
             App.ActiveProfile.adult = false;
             results.Add("PASS: adult mode and original adult lesson content.");
             App.ShowTab("games");
@@ -508,30 +514,94 @@ namespace Deprem.Learning.Editor
             App.ActiveProfile.adult = false;
             var parity = ProfileParity();
             while (parity.MoveNext()) yield return parity.Current;
-            foreach (string route in new[] { "minigames", "adventure" })
-            {
-                App.ShowTab("games");
-                Press("Play_" + (route == "minigames" ? "Acil Rota" : "Yan Yana"));
-                if (route == "adventure") StartAdventureFromCover();
-                Check(LearningGameBridge.Instance.IsLoading, "Scene transition did not start");
-                yield return new EditorWaitForSeconds(1);
-                while (LearningGameBridge.Instance.IsLoading) yield return null;
-                Check(SceneManager.GetActiveScene().name == LearningGameBridge.RouteScene(route), "Wrong 3D scene: " + route);
-                yield return new EditorWaitForSeconds(1);
-                ScreenCapture.CaptureScreenshot(Folder + "/3d-" + route + ".png");
-                yield return new EditorWaitForSeconds(0.2f);
-                var overlay = LearningGameBridge.Instance.GetComponent<UIDocument>().rootVisualElement;
-                Click.Invoke(overlay.Q<Button>("ReturnToLearning").clickable, new object[] { null, 0 });
-                Check(Time.timeScale == 0, "Return confirmation did not pause 3D game");
-                var confirm = overlay.Q<Button>("ConfirmReturnToLearning") ?? overlay.Query<Button>().ToList().First(b => b.text == "Eğitime dön");
-                Click.Invoke(confirm.clickable, new object[] { null, 0 }); yield return new EditorWaitForSeconds(0.5f);
-                while (LearningGameBridge.Instance.IsLoading) yield return null;
-                opening = WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
-                Check(App != null && App.ActiveProfile.completed.Contains("child-0"), "3D return lost learning progress");
-                Check(Time.timeScale == 1, "Return left application paused");
-                results.Add("PASS: " + route + " scene launches and returns with learning progress preserved.");
-            }
+            var navigationReview = VerifyGameNavigation();
+            while (navigationReview.MoveNext()) yield return navigationReview.Current;
             App.ShowTab("education"); results.Add("COMPLETE");
+        }
+
+        private static IEnumerator VerifyGameNavigation()
+        {
+            var completed = App.ActiveProfile.completed.ToArray();
+            App.ActiveProfile.adult = false;
+            App.ActiveProfile.useLessonMap = true;
+            App.ShowTab("education");
+            yield return new EditorWaitForSeconds(.2f);
+            var firstCity = UI.Q<Button>("Visit_Girne");
+            var lastCity = UI.Q<Button>("Visit_Lefke");
+            Check(firstCity != null && lastCity != null, "Missing city navigation");
+            Press(lastCity.name);
+            yield return null;
+            Check(lastCity.ClassListContains("city-selected") && !firstCity.ClassListContains("city-selected"), "Scrolling did not select the last city");
+            Press(firstCity.name);
+            yield return null;
+            Check(firstCity.ClassListContains("city-selected") && !lastCity.ClassListContains("city-selected"), "Scrolling back did not select the first city");
+
+            App.ShowTab("games");
+            var nextWave = UI.Q<Button>("Play_Sonraki Dalga");
+            Check(nextWave != null && new[] { "Yan Yana", "Eşik", "Kâğıt Üstünde", "Yeniden Yaz" }
+                .All(title => UI.Q<Button>("Play_" + title)?.parent == nextWave.parent), "Supplementary games do not share one list");
+            Check(UI.Q<Button>("Play_Acil Rota") == null, "Acil Rota is still visible");
+            Press("OpenOnlinePlay");
+            Check(UI.Q<Button>("QuizHome").ClassListContains("game-home-button"), "Quiz lacks a home icon");
+            Press("QuizHome");
+            Check(App.CurrentTab == "games" && UI.Q<Button>("OpenOnlinePlay") != null, "Quiz home did not open the game list");
+            var firstLevel = App.Catalog.Levels(App.ActiveProfile.adult)[0];
+            Press("Play_" + firstLevel.title);
+            if (UI.Q<Button>("BeginRound") != null) Press("BeginRound");
+            yield return null;
+            var miniHome = UI.Q<Button>("MiniBack");
+            Check(miniHome.ClassListContains("game-home-button") && miniHome.worldBound.center.x > UI.worldBound.center.x,
+                "Mini-game lacks a top-right home icon");
+            Press("MiniBack"); Press("LeaveMiniGame");
+            Check(UI.Q<Button>("Play_" + firstLevel.title) != null, "Mini-game home did not open the game list");
+
+            foreach (var (title, route) in new[] { ("Yan Yana", "adventure"), ("Eşik", "esik"), ("Sonraki Dalga", "next-wave") })
+            {
+                Press("Play_" + title);
+                var bridge = LearningGameBridge.Instance;
+                var overlay = bridge.GetComponent<UIDocument>().rootVisualElement;
+                if (route == "adventure")
+                {
+                    yield return null;
+                    var coverHome = overlay.Q<Button>("AdventureBack");
+                    Check(coverHome.ClassListContains("game-home-button") && coverHome.worldBound.center.x > overlay.worldBound.center.x,
+                        "Adventure cover lacks a top-right home icon");
+                    StartAdventureFromCover();
+                }
+                Check(LearningGameBridge.Instance.IsLoading, "Scene transition did not start");
+                while (bridge.IsLoading) yield return null;
+                Check(SceneManager.GetActiveScene().name == LearningGameBridge.RouteScene(route), "Wrong scene: " + route);
+                yield return new EditorWaitForSeconds(.3f);
+                var home = overlay.Q<Button>("ReturnToLearning");
+                Check(home.resolvedStyle.display == DisplayStyle.Flex && home.ClassListContains("game-home-button") &&
+                    home.worldBound.yMin < overlay.worldBound.height * .15f, "Missing top home button: " + route);
+                if (route == "esik")
+                {
+                    var chapter = EsikIntegrationQA.StartChapter("EarthquakeHome");
+                    while (chapter.MoveNext()) yield return chapter.Current;
+                    EsikIntegrationQA.CheckPhoneJoystick();
+                    results.Add("PASS: Eşik joystick analog, diagonal, second touch and release.");
+                }
+                else if (route == "next-wave")
+                {
+                    UnityEngine.Object.FindFirstObjectByType<CivilGameJam.Menu.MainMenuController>().PlayGame();
+                    double deadline = EditorApplication.timeSinceStartup + 30;
+                    while (SceneManager.GetActiveScene().name != "NextWaveCards" && EditorApplication.timeSinceStartup < deadline)
+                        yield return null;
+                    Check(SceneManager.GetActiveScene().name == "NextWaveCards", "Next Wave cards did not open");
+                    yield return null;
+                    Check(home.resolvedStyle.display == DisplayStyle.Flex, "The home button disappeared in Next Wave gameplay");
+                }
+                Click.Invoke(home.clickable, new object[] { null, 0 });
+                Check(Time.timeScale == 0, "Return confirmation did not pause 3D game");
+                Click.Invoke(overlay.Q<Button>("ConfirmReturnToLearning").clickable, new object[] { null, 0 });
+                while (bridge.IsLoading) yield return null;
+                var opening = WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
+                Check(App.CurrentTab == "games" && completed.SequenceEqual(App.ActiveProfile.completed), "Return lost the game list or progress");
+                Check(Time.timeScale == 1, "Return left application paused");
+                results.Add("PASS: " + title + " launches and returns through its home button.");
+            }
+            results.Add("PASS: City navigation, unified games list and mini-game/quiz home buttons.");
         }
 
         private static IEnumerator VerifyQuizRoom()
@@ -589,6 +659,11 @@ namespace Deprem.Learning.Editor
             ScreenCapture.CaptureScreenshot(Folder + "/quiz-hosted-question.png");
             yield return new EditorWaitForSeconds(.5f);
             results.Add("PASS: direct quiz room entry, code validation, four server categories, hosted lobby, two-player quorum, and three-choice question.");
+            Press("QuizLeave");
+            Press("Ayrıl");
+            Check(UI.Q<Button>("QuizOpenRoom") != null && UI.Q<Label>("QuizRoomCode") == null,
+                "Leaving must return to the quiz menu before the server responds");
+            results.Add("PASS: leaving a room returns to the quiz menu immediately.");
         }
 
         private static IEnumerator VerifyAppPages()
@@ -616,9 +691,9 @@ namespace Deprem.Learning.Editor
                 }
                 ScreenCapture.CaptureScreenshot(captures + mode + "-oyunlar.png");
                 yield return new EditorWaitForSeconds(.2f);
-                foreach (var title in new[]{"Yan Yana", "Eşik", "Acil Rota", "Sonraki Dalga", "Kâğıt Üstünde", "Sel Nöbeti", "Yeniden Yaz"})
+                foreach (var title in new[]{"Yan Yana", "Eşik", "Sonraki Dalga", "Kâğıt Üstünde", "Yeniden Yaz"})
                     Check(UI.Q<Button>("Play_" + title) != null, "Missing adventure in the game list: " + title);
-                foreach (var title in new[]{"Yardım Masası", "Sarsıntı Atölyesi"})
+                foreach (var title in new[]{"Acil Rota", "Yardım Masası", "Sarsıntı Atölyesi", "Sel Nöbeti"})
                     Check(UI.Q<Button>("Play_" + title) == null, "Removed game is still in the game list: " + title);
                 App.ShowTab("profile"); Invoke("ShowSettings");
                 yield return new EditorWaitForSeconds(.45f);
@@ -1310,7 +1385,7 @@ namespace Deprem.Learning.Editor
                 var at = pad.worldBound.center;
                 CatchPointer(pad, EventType.MouseDown, at); CatchPointer(pad, EventType.MouseUp, at);
             }
-            foreach (var size in new[] { new Vector2Int(750, 1334), new Vector2Int(1080, 2340), new Vector2Int(1536, 2048), new Vector2Int(1080, 1920) })
+            foreach (var size in new[] { new Vector2Int(750, 1334), new Vector2Int(1080, 2340), new Vector2Int(1206, 2622), new Vector2Int(1536, 2048), new Vector2Int(1080, 1920) })
             {
                 setSize.Invoke(null, new object[] { size.x, size.y, "Memory review " + size, false });
                 double deadline = EditorApplication.timeSinceStartup + 8;
@@ -1347,6 +1422,11 @@ namespace Deprem.Learning.Editor
                     while (watch.MoveNext()) yield return watch.Current;
                     Check(order.Count == level.sequenceLength && order.All(level.memoryPads.Contains) && (int)Field("miniDone") == 0 &&
                         (int)Field("miniMistakes") == 0 && board.Q("MemoryGrid").worldBound == gridBounds, "Sequence skipped an item, scrolled or scored while watching");
+                    var padBounds = pads.Select(pad => pad.worldBound).ToArray();
+                    Check(Mathf.Abs(padBounds[0].yMin - padBounds[1].yMin) <= 1 && Mathf.Abs(padBounds[2].yMin - padBounds[3].yMin) <= 1 &&
+                        Mathf.Abs(padBounds[0].xMin - padBounds[2].xMin) <= 1 && Mathf.Abs(padBounds[1].xMin - padBounds[3].xMin) <= 1 &&
+                        padBounds[0].xMax <= padBounds[1].xMin && padBounds[0].yMax <= padBounds[2].yMin &&
+                        padBounds.All(bounds => gridBounds.Contains(bounds.center)), "Memory cards left the two-column grid at " + size);
                     foreach (string id in level.memoryPads)
                     {
                         var pad = board.Q<Button>("Tile_" + id); var label = pad.Q<Label>("PadLabel"); Fits(pad);
@@ -1576,7 +1656,7 @@ namespace Deprem.Learning.Editor
             var setSize = typeof(MobilePortraitGameView).GetMethod("ConfigureAndSelect", BindingFlags.Static | BindingFlags.NonPublic);
             var safe = UI.Q("SafeArea");
             Texture2D SceneFor(string key) => Resources.Load<Texture2D>(App.Catalog.art.Single(a => a.key == key).resource);
-            foreach (var size in new[] { new Vector2Int(750, 1334), new Vector2Int(1080, 2340), new Vector2Int(1536, 2048), new Vector2Int(1080, 1920) })
+            foreach (var size in new[] { new Vector2Int(750, 1334), new Vector2Int(1080, 2340), new Vector2Int(1206, 2622), new Vector2Int(1536, 2048), new Vector2Int(1080, 1920) })
             {
                 setSize.Invoke(null, new object[] { size.x, size.y, "Danger review " + size, false });
                 double deadline = EditorApplication.timeSinceStartup + 8;
@@ -1708,7 +1788,7 @@ namespace Deprem.Learning.Editor
         private static IEnumerator VerifyJourneyMap()
         {
             var setSize = typeof(MobilePortraitGameView).GetMethod("ConfigureAndSelect", BindingFlags.Static | BindingFlags.NonPublic);
-            foreach (var size in new[] { new Vector2Int(750, 1334), new Vector2Int(1080, 2340), new Vector2Int(1536, 2048), new Vector2Int(1080, 1920) })
+            foreach (var size in new[] { new Vector2Int(750, 1334), new Vector2Int(1080, 2340), new Vector2Int(1206, 2622), new Vector2Int(1536, 2048), new Vector2Int(1080, 1920) })
             {
                 setSize.Invoke(null, new object[] { size.x, size.y, "Map review " + size, false });
                 double deadline = EditorApplication.timeSinceStartup + 8;
@@ -1730,9 +1810,8 @@ namespace Deprem.Learning.Editor
                 var header = UI.Q("Header");
                 var streak = UI.Q<Label>("StreakDays");
                 var title = header.Q<Label>("ToolbarTitle");
-                Check(title.text == "Kıbrıs ders yolu" && !title.isElided && header.worldBound.height <= 52 &&
-                    title.worldBound.xMax < streak.worldBound.xMin,
-                    "The route title does not fit in the toolbar at " + size);
+                Check(title == null && header.worldBound.height <= 52,
+                    "The map toolbar must leave its title slot free at " + size);
                 Check(!streak.isElided &&
                     streak.worldBound.xMax < UI.Q("OpenHeaderMenu").worldBound.xMin, "Map controls overlap or are clipped at " + size);
                 var goal = UI.Q("MapBadgeGoal");
@@ -1751,7 +1830,17 @@ namespace Deprem.Learning.Editor
                     "Map shortcuts cover the route or bottom navigation at " + size);
                 Check(landmark.resolvedStyle.backgroundImage.texture != null && !landmark.worldBound.Overlaps(stop.worldBound) &&
                     landmark.pickingMode == PickingMode.Ignore, "The castle is missing or overlaps the first lesson");
-                Check(UI.Query<Button>(className: "map-stop").ToList().Count == App.Catalog.Courses(false).Length && !UI.Q<Button>("Map_child-1").enabledInHierarchy, "Map stops or locks changed");
+                var mapStops = UI.Query<Button>(className: "map-stop").ToList();
+                Check(mapStops.Count == App.Catalog.Courses(false).Length && !UI.Q<Button>("Map_child-1").enabledInHierarchy, "Map stops or locks changed");
+                foreach (var button in mapStops)
+                {
+                    var unit = button.Q<Label>("Unit");
+                    var status = button.Q<Label>("Status");
+                    var bounds = button.worldBound;
+                    Check(!unit.isElided && unit.worldBound.xMin >= bounds.xMin - 1 && unit.worldBound.xMax <= bounds.xMax + 1 &&
+                        unit.worldBound.yMax <= status.worldBound.yMin + 1 && status.worldBound.yMax <= bounds.yMax + 1,
+                        "Lesson title or status overlaps the card at " + size + ": " + unit.text);
+                }
                 ScreenCapture.CaptureScreenshot(Folder + $"/ana-harita-{size.x}x{size.y}.png"); yield return new EditorWaitForSeconds(.25f);
                 Press("OpenHeaderMenu"); yield return new EditorWaitForSeconds(.22f);
                 foreach (var name in new[] { "Ayarlar", "Rozet albümü", "ModeSwitch", "CloseHeaderMenu" }) CheckTarget(name);

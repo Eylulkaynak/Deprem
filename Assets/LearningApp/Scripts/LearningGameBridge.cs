@@ -17,7 +17,6 @@ namespace Deprem.Learning
         private PanelSettings overlaySettings;
         private Button returnButton;
         private VisualElement confirmation;
-        private VisualElement returnPicture;
         private VisualElement transitionLayer;
         private ProgressBar transitionProgress;
         public const string AdventureSavePrefix = "Deprem.YanYana.v1.";
@@ -39,7 +38,9 @@ namespace Deprem.Learning
         }
         private bool Child => !LearningProgress.Current.Data.Active.adult;
         private bool loading, dialogOpen, landscapeGame;
-        private bool returnButtonAtTop;
+        private bool showGameHome, reserveRightControls, handleSceneBack;
+        private Rect lastHomeSafeArea;
+        private Vector2Int lastHomeSize;
         private ScreenOrientation previousOrientation;
         private Vector2Int defaultOverlayResolution;
         private float previousTimeScale;
@@ -51,9 +52,7 @@ namespace Deprem.Learning
             {
                 case "esik": return "MainMenu";
                 case "next-wave": return "NextWaveMenu";
-                case "seweriously-flooded": return "SeweriouslyFlooded";
                 case "adventure": return "YanYana_Adventure";
-                case "minigames": return "Story_04_FiretruckRunner";
                 default: return null;
             }
         }
@@ -82,18 +81,26 @@ namespace Deprem.Learning
             var root = document.rootVisualElement; root.pickingMode = PickingMode.Ignore;
             root.style.flexGrow = 1; if (font != null) root.style.unityFont = font;
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/LearningStyles"));
-            returnButton = new Button(RequestReturn) { text = "‹  Eğitime dön", name = "ReturnToLearning" };
-            returnButton.AddToClassList("compact");
-            returnButton.style.position = Position.Absolute; returnButton.style.right = 14; returnButton.style.bottom = 14;
-            returnButton.style.width = 164; root.Add(returnButton);
-            returnPicture = NavigationPicture(true); returnButton.Add(returnPicture);
-            returnButton.style.flexDirection = FlexDirection.Row; returnButton.style.alignItems = Align.Center; returnButton.style.justifyContent = Justify.Center;
-            returnPicture.style.width = 32; returnPicture.style.height = 32;
+            returnButton = new Button(RequestReturn) { name = "ReturnToLearning" };
+            ConfigureHomeButton(returnButton);
+            returnButton.style.position = Position.Absolute;
+            root.Add(returnButton);
             confirmation = new VisualElement(); confirmation.AddToClassList("modal-layer"); confirmation.style.display = DisplayStyle.None; root.Add(confirmation);
             Resources.Load<VisualTreeAsset>("LearningApp/SceneTransition").CloneTree(root);
             transitionLayer = root.Q("SceneTransition");
             transitionProgress = transitionLayer.Q<ProgressBar>("TransitionProgress");
         }
+        internal static void ConfigureHomeButton(Button button)
+        {
+            button.text = string.Empty;
+            button.tooltip = "Oyunlara dön";
+            button.AddToClassList("game-home-button");
+            var icon = NavigationPicture(true);
+            icon.style.width = 28;
+            icon.style.height = 28;
+            button.Add(icon);
+        }
+
         private static VisualElement NavigationPicture(bool home)
         {
             var picture = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -117,16 +124,14 @@ namespace Deprem.Learning
             var scene = SceneManager.GetActiveScene();
             bool esikScene = AfetUyanisi.Core.GameSceneRouter.IsGameScene(scene);
             bool nextWave = scene.path.StartsWith("Assets/JamGames/NextWave/", StringComparison.Ordinal);
-            bool hasOwnNavigation = scene.name == SceneName || scene.name == RouteScene("minigames") || nextWave;
-            SetGameOrientation(esikScene || scene.path.StartsWith("Assets/JamGames/", StringComparison.Ordinal));
-            bool showHomeIcon = Child || landscapeGame;
-            returnButton.text = showHomeIcon ? "" : "‹  Eğitime dön";
-            returnButton.tooltip = "Oyunlara dön";
-            returnPicture.style.display = showHomeIcon ? DisplayStyle.Flex : DisplayStyle.None;
-            returnButton.style.width = landscapeGame ? 64 : Child ? 76 : 164;
-            returnButtonAtTop = esikScene;
-            PositionReturnButton();
-            returnButton.style.display = hasOwnNavigation ? DisplayStyle.None : DisplayStyle.Flex;
+            bool adventureScene = scene.name == RouteScene("adventure");
+            SetGameOrientation(esikScene || nextWave);
+            showGameHome = esikScene || nextWave || adventureScene;
+            // Eşik and Yan Yana already use the far-right corner for their own HUD.
+            reserveRightControls = esikScene || adventureScene;
+            handleSceneBack = showGameHome && !esikScene;
+            returnButton.style.display = showGameHome ? DisplayStyle.Flex : DisplayStyle.None;
+            if (showGameHome) PositionReturnButton(Screen.safeArea, new Vector2Int(Screen.width, Screen.height));
         }
         private void SetGameOrientation(bool landscape)
         {
@@ -144,25 +149,28 @@ namespace Deprem.Learning
                 Screen.orientation = previousOrientation;
             }
         }
-        private void PositionReturnButton()
+        private void PositionReturnButton(Rect safe, Vector2Int size)
         {
-            if (returnButton == null || Screen.height <= 0 || Screen.width <= 0) return;
-            var safe = Screen.safeArea;
-            float safeRight = 100f * (Screen.width - safe.xMax) / Screen.width;
-            returnButton.style.right = Length.Percent(safeRight + (returnButtonAtTop ? 17f : 2f));
-            returnButton.style.top = returnButtonAtTop ? new StyleLength(Length.Percent(100f * (Screen.height - safe.yMax) / Screen.height + 1.5f)) : new StyleLength(StyleKeyword.Auto);
-            returnButton.style.bottom = returnButtonAtTop ? new StyleLength(StyleKeyword.Auto) : new StyleLength(Length.Percent(100f * safe.yMin / Screen.height + 1.5f));
+            if (size.x <= 0 || size.y <= 0) return;
+            lastHomeSafeArea = safe;
+            lastHomeSize = size;
+            float safeRight = 100f * (size.x - safe.xMax) / size.x;
+            returnButton.style.right = Length.Percent(safeRight + (reserveRightControls ? 17f : 2f));
+            returnButton.style.top = Length.Percent(100f * (size.y - safe.yMax) / size.y + 1.5f);
         }
         private void Update()
         {
-            PositionReturnButton();
+            if (!showGameHome) return;
+            var safe = Screen.safeArea;
+            var size = new Vector2Int(Screen.width, Screen.height);
+            if (safe != lastHomeSafeArea || size != lastHomeSize) PositionReturnButton(safe, size);
+            if (loading || !handleSceneBack) return;
 #if ENABLE_LEGACY_INPUT_MANAGER
             bool backPressed = Input.GetKeyDown(KeyCode.Escape);
 #else
             bool backPressed = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
 #endif
-            var scene = SceneManager.GetActiveScene();
-            if (!loading && backPressed && scene.name != SceneName && scene.name != RouteScene("minigames") && !AfetUyanisi.Core.GameSceneRouter.IsGameScene(scene))
+            if (backPressed)
             { if (dialogOpen) CloseDialog(); else RequestReturn(); }
         }
         public void Launch(string route, Action<string> error = null)
@@ -254,7 +262,9 @@ namespace Deprem.Learning
                 adventureLoading = adventureEntry.Q("AdventureLoading");
                 adventureProgress = adventureEntry.Q<ProgressBar>("AdventureProgress");
                 adventureStatus = adventureEntry.Q<Label>("AdventureStatus");
-                adventureEntry.Q<Button>("AdventureBack").clicked += CloseAdventureEntry;
+                var home = adventureEntry.Q<Button>("AdventureBack");
+                ConfigureHomeButton(home);
+                home.clicked += CloseAdventureEntry;
                 adventureEntry.Q<Button>("AdventurePlay").clicked += () => EnterAdventure(1);
                 adventureEntry.Q<Button>("AdventureNew").clicked += () => EnterAdventure(2);
             }
@@ -365,13 +375,12 @@ namespace Deprem.Learning
                     var icon=NavigationPicture(home);icon.style.width=32;icon.style.height=32;icon.style.marginRight=12;choice.Add(icon);
                     var caption=new Label(label) { pickingMode=PickingMode.Ignore };caption.style.fontSize=22;choice.Add(caption);return choice;
                 }
-                panel.Add(Choice("ConfirmReturnToLearning","Ana menü",true,ReturnToLearning));
+                panel.Add(Choice("ConfirmReturnToLearning","Oyunlara dön",true,ReturnToLearning));
                 panel.Add(Choice("Resume3DGame","Devam et",false,CloseDialog));
                 return;
             }
-            var title = new Label("Eğitime dönelim mi?"); title.AddToClassList("title"); panel.Add(title);
-            var message = new Label("Eğitim ilerlemen kaydedildi. Oyundan çıkmak istiyor musun?"); message.AddToClassList("paragraph"); panel.Add(message);
-            panel.Add(new Button(ReturnToLearning) { text = "Eğitime dön" });
+            var title = new Label("Oyunlara dönelim mi?"); title.AddToClassList("title"); panel.Add(title);
+            panel.Add(new Button(ReturnToLearning) { name = "ConfirmReturnToLearning", text = "Oyunlara dön" });
             var stay = new Button(CloseDialog) { text = "Oyuna devam et" }; stay.AddToClassList("secondary"); panel.Add(stay);
         }
         private void CloseDialog()

@@ -79,6 +79,8 @@ namespace Deprem.Learning
             if (screenLook != null) safeArea.RemoveFromClassList(screenLook);
             screenLook = style;
             safeArea.AddToClassList(style);
+            if (style is "journey-screen" or "lesson-index-screen" or "levels-screen")
+                backdropMotion.Pause();
         }
 
         // One small vector icon set keeps navigation and status symbols consistent at every DPI.
@@ -242,7 +244,9 @@ namespace Deprem.Learning
             }
             header.AddToClassList("source-hud");
             Resources.Load<VisualTreeAsset>("LearningApp/AppToolbar").CloneTree(header);
-            header.Q<Label>("ToolbarTitle").text = title;
+            var heading = header.Q<Label>("ToolbarTitle");
+            if (string.IsNullOrEmpty(title)) heading.parent.RemoveFromHierarchy();
+            else heading.text = title;
             var modeSwitch = header.Q<Button>("ToolbarModeSwitch");
             modeSwitch.text = modeAction;
             modeSwitch.tooltip = modeAction + "na geç";
@@ -425,7 +429,7 @@ namespace Deprem.Learning
 
         private void ShowLessonMap()
         {
-            ResetPage("Kıbrıs ders yolu", string.Empty, toolbarReturn: () => ShowTab("education"));
+            ResetPage(string.Empty, string.Empty, toolbarReturn: () => ShowTab("education"));
             SetScreenLook("journey-screen");
             backAction = () => Confirm("Bugünlük bu kadar mı?", "Derslerine kaldığın yerden devam edebilirsin.", "Uygulamadan çık", Application.Quit);
             var courses = catalog.Courses(false);
@@ -444,6 +448,8 @@ namespace Deprem.Learning
             var links = controls.Q("CityLinks");
             var linkTemplate = Resources.Load<VisualTreeAsset>("LearningApp/MapCityLink");
             var stepTemplate = Resources.Load<VisualTreeAsset>("LearningApp/MapStep");
+            var cityOffsets = new float[cities.Count];
+            int selectedCity = -1;
             int first = 0;
             VisualElement resumeTarget = null;
             for (int i = 0; i < cities.Count; i++)
@@ -517,12 +523,24 @@ namespace Deprem.Learning
             void MarkCity(float offset)
             {
                 int visible = 0;
-                for (int i = 1; i < cities.Count; i++)
-                    if (cities[i].worldBound.yMin - body.contentContainer.worldBound.yMin <= offset + 2) visible = i;
-                for (int i = 0; i < links.childCount; i++)
-                    links[i].EnableInClassList("city-selected", i == visible);
+                while (visible + 1 < cityOffsets.Length && cityOffsets[visible + 1] <= offset + 2)
+                    visible++;
+                if (visible == selectedCity) return;
+                if (selectedCity >= 0) links[selectedCity].RemoveFromClassList("city-selected");
+                links[visible].AddToClassList("city-selected");
+                selectedCity = visible;
             }
+
+            void MeasureCities(GeometryChangedEvent _)
+            {
+                for (int i = 0; i < cities.Count; i++)
+                    cityOffsets[i] = cities[i].ChangeCoordinatesTo(body.contentContainer, Vector2.zero).y;
+                MarkCity(body.scrollOffset.y);
+            }
+
+            Array.Fill(cityOffsets, float.PositiveInfinity);
             body.verticalScroller.valueChanged += MarkCity;
+            foreach (var city in cities) city.RegisterCallback<GeometryChangedEvent>(MeasureCities);
             map.RegisterCallback<DetachFromPanelEvent>(_ => {
                 body.verticalScroller.valueChanged -= MarkCity;
                 controls.RemoveFromHierarchy();

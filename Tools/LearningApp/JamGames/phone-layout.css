@@ -1,0 +1,31 @@
+/* Keep the playfield visible below the same controls on phones and tablets. */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  display: grid; box-sizing: border-box;
+  grid-template: "tools" auto "stage" minmax(0, 1fr) / minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--game-background); color: #f1eee4; font: 15px system-ui, sans-serif;
+}
+@supports (height: 100dvh) { body { height: 100dvh; } }
+#tools {
+  grid-area: tools; display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; background: var(--game-background);
+}
+#tools button, #tools a {
+  box-sizing: border-box; min-width: 44px; min-height: 44px; display: grid; place-items: center;
+  padding: 2px 6px; color: inherit; border: 0; border-radius: 6px; background: transparent;
+  font: 600 14px system-ui, sans-serif; text-decoration: none; cursor: pointer; touch-action: manipulation;
+}
+#tools [aria-pressed="true"] { color: #242116; background: #e2c478; }
+#tools .game-home {
+  width: 56px; min-height: 48px; margin-left: auto; border: 2px solid transparent;
+  border-radius: 12px; background: #22599a;
+}
+#tools .game-home::before {
+  content: ""; width: 28px; height: 28px; background: #fff8e3;
+  clip-path: polygon(9% 46%, 50% 11%, 91% 46%, 80% 46%, 80% 88%, 59% 88%, 59% 61%, 41% 61%, 41% 88%, 20% 88%, 20% 46%);
+}
+#tools .game-home:active { background: #12385f; }
+#tools :focus-visible { outline: 2px solid #f6c865; outline-offset: -2px; }
+#tools [hidden] { display: none; }
+#desk { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; }

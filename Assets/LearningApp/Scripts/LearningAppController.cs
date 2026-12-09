@@ -19,8 +19,9 @@ namespace Deprem.Learning
         private LearningProgress store;
         private LearningProfile Profile => store.Data.Active;
         private VisualElement root, safeArea, header, nav, modalLayer, lessonViewport;
-        private VisualElement menuBackdrop;
+        private VisualElement menuBackdrop, topInset, bottomInset, noticeLayer;
         private IVisualElementScheduledItem backdropMotion;
+        private int previousFrameRate;
         private ScrollView body;
         private AudioSource music, effects;
         private AudioClip clickTone, positiveTone, negativeTone, completeTone, badgeTone;
@@ -43,6 +44,11 @@ namespace Deprem.Learning
 
         private void OnEnable()
         {
+            if (Application.isMobilePlatform)
+            {
+                previousFrameRate = Application.targetFrameRate;
+                Application.targetFrameRate = 60;
+            }
             store = LearningProgress.Current;
             root = GetComponent<UIDocument>().rootVisualElement;
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/LearningStyles"));
@@ -54,10 +60,14 @@ namespace Deprem.Learning
             safeArea = root.Q("SafeArea"); header = root.Q("Header");
             menuBackdrop = root.Q("MenuBackdrop");
             backdropMotion = safeArea.schedule.Execute(() => safeArea.ToggleInClassList("backdrop-drift")).Every(5400);
-            root.RegisterCallback<GeometryChangedEvent>(_ => ApplySafeArea());
             body = root.Q<ScrollView>("Body"); lessonViewport = root.Q("LessonViewport");
             nav = root.Q("BottomNav"); modalLayer = root.Q("ModalLayer");
             badgeNotice = root.Q("BadgeNotice");
+            topInset = root.Q("TopInset"); bottomInset = root.Q("BottomInset");
+            noticeLayer = badgeNotice.parent;
+            header.RegisterCallback<GeometryChangedEvent>(_ => MatchInset(topInset, header));
+            nav.RegisterCallback<GeometryChangedEvent>(_ => MatchInset(bottomInset, nav));
+            root.RegisterCallback<GeometryChangedEvent>(_ => ApplySafeArea());
             StartCoroutine(LoadLearningContent());
         }
         private bool ready;
@@ -97,7 +107,20 @@ namespace Deprem.Learning
             LearningGameBridge.ReturnedFromGame = false;
             ApplySafeArea();
         }
-        private void OnDisable() { ready = false; ClearBadgeNotices(); backdropMotion?.Pause(); ShutdownFamily(); ShutdownOnline(); StopNarration(); StopAllCoroutines(); music?.Stop(); effects?.Stop(); store?.Save(); }
+        private void OnDisable()
+        {
+            if (Application.isMobilePlatform) Application.targetFrameRate = previousFrameRate;
+            ready = false;
+            ClearBadgeNotices();
+            backdropMotion?.Pause();
+            ShutdownFamily();
+            ShutdownOnline();
+            StopNarration();
+            StopAllCoroutines();
+            music?.Stop();
+            effects?.Stop();
+            store?.Save();
+        }
         private bool appPaused;
         private void OnApplicationPause(bool pause)
         {
@@ -125,6 +148,10 @@ namespace Deprem.Learning
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Back();
 #endif
         }
+        private static void MatchInset(VisualElement inset, VisualElement bar)
+        {
+            inset.EnableInClassList("bar-inset", bar.resolvedStyle.display != DisplayStyle.None);
+        }
         private void ApplySafeArea()
         {
             lastSafeArea = Screen.safeArea; lastSize = new Vector2Int(Screen.width, Screen.height);
@@ -132,8 +159,15 @@ namespace Deprem.Learning
             float ratio = root.resolvedStyle.width / Screen.width;
             if (float.IsNaN(ratio) || ratio <= 0) return;
             safeArea.EnableInClassList("review-short-screen", lastSafeArea.height * ratio < 820f);
-            safeArea.style.paddingTop = (Screen.height - lastSafeArea.yMax) * ratio;
-            safeArea.style.paddingBottom = lastSafeArea.yMin * ratio;
+            float top = (Screen.height - lastSafeArea.yMax) * ratio;
+            float bottom = lastSafeArea.yMin * ratio;
+            topInset.style.height = top;
+            bottomInset.style.height = bottom;
+            modalLayer.style.top = top;
+            modalLayer.style.bottom = bottom;
+            noticeLayer.style.top = top;
+            MatchInset(topInset, header);
+            MatchInset(bottomInset, nav);
             safeArea.style.paddingLeft = lastSafeArea.xMin * ratio;
             safeArea.style.paddingRight = (Screen.width - lastSafeArea.xMax) * ratio;
         }
@@ -706,7 +740,7 @@ namespace Deprem.Learning
             ProfileMenuAction(progress, "Cihaz sıralaması", "Cihaz sıralaması", "cup", ShowLocalBoard);
             Button(progress, "Hatalarımdan öğren", ShowMistakes, "secondary");
             if (Profile.adult)
-                Button(progress, "Oyunlar ve 3D maceralar", () => ShowTab("games"), "secondary");
+                Button(progress, "Oyunlar", () => ShowTab("games"), "secondary", "ProfileGames");
             else
                 Button(progress, "Ders listesi", () => { tab = "education"; OpenLessonList(); }, "secondary");
             var family = Disclosure(parent, "Aile ve arkadaşlar", "ProfileFamily");
@@ -788,14 +822,23 @@ namespace Deprem.Learning
             if (store.Data.profiles.Count > 1)
                 Button(body, "Cihazdaki tüm öğrenme verilerini sıfırla", () => Confirm("Tüm profillerin ilerlemesi silinsin mi?",
                     "Bu cihazdaki tüm profillerin dersleri, oyunları, rozetleri, planları ve cihaz içi hedefleri silinecek. Profil adları, bağlantılar ve ayarlar korunur.",
-                    "Tüm öğrenme verilerini sıfırla", () => {
-                        foreach (var profile in store.Data.profiles) { profile.ResetLearning(); familyService?.MarkDirty(profile.id); }
-                        Save(); ShowTab("education");
-                    }), "secondary", "ResetDeviceLearning");
+                    "Tüm öğrenme verilerini sıfırla", () => ResetLearning(allProfiles: true)), "secondary", "ResetDeviceLearning");
         }
         private void ConfirmLearningReset() => Confirm("Öğrenme verileri silinsin mi?",
             Profile.name + " için dersler, oyun sonuçları, rozetler, hazırlık planı ve cihaz içi hedefler silinecek.",
-            "Bu profili sıfırla", () => { Profile.ResetLearning(); Save(); ShowTab("education"); });
+            "Bu profili sıfırla", () => ResetLearning());
+        private void ResetLearning(bool allProfiles = false)
+        {
+            if (!store.ResetLearning(allProfiles))
+            {
+                Notice("Veriler sıfırlanamadı", "Cihazdaki boş alanı kontrol edip yeniden dene.");
+                return;
+            }
+            var profiles = allProfiles ? (IEnumerable<LearningProfile>)store.Data.profiles : new[] { Profile };
+            foreach (var profile in profiles) familyService?.MarkDirty(profile.id);
+            ClearBadgeNotices();
+            ShowTab("education");
+        }
         private void AddReminderSettings(VisualElement sheet)
         {
             var toggle = new Toggle { name = "DailyReminder", value = store.Data.remindersEnabled };

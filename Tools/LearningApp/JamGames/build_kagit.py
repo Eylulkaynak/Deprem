@@ -17,7 +17,13 @@ page = (source / "dist-single" / "index.html").read_text(encoding="utf-8")
 slot = '<div id="game"></div>'
 if page.count(slot) != 1:
     raise SystemExit("Game mount point missing")
-page = page.replace(slot, (tools / "kagit-controls.html").read_text(encoding="utf-8"))
+controls = (tools / "kagit-controls.html").read_text(encoding="utf-8")
+layout = (tools / "phone-layout.css").read_text(encoding="utf-8").rstrip()
+page = page.replace(slot, controls.replace("@@PHONE_LAYOUT@@", layout))
+viewport = 'width=device-width, initial-scale=1.0'
+if page.count(viewport) != 1:
+    raise SystemExit("Expected a single mobile viewport")
+page = page.replace(viewport, viewport + ', viewport-fit=cover')
 page = page.replace("Başlamak için tıkla", "Başlamak için dokun").replace("ya da bir tuşa bas", "")
 licenses = [
     ("Phaser", source / "node_modules/phaser/LICENSE.md"),

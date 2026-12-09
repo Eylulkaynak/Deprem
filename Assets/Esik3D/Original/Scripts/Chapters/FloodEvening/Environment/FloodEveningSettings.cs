@@ -5,7 +5,7 @@ namespace AfetUyanisi.Chapters.FloodEvening
     /// <summary>
     /// Akşam sel bölümünün oyuncu ayarları (PlayerPrefs). Şimşek ışığı ışığa duyarlı oyuncular için kapatılabilir:
     /// "AfetUyanisi.Lightning" (1 = açık, varsayılan; 0 = kapalı). Kapalıyken gök gürültüsü sesi yine çalar, ekran aydınlanmaz.
-    /// Oyunda [L] tuşu değiştirir (FloodLightning). Menü ayar panelinde de bir satır olarak sunulabilir (Berk): <c>FloodEveningSettings.LightningEnabled = false;</c>
+    /// Ayar duraklatma menüsünden veya klavyedeki L tuşuyla değiştirilir.
     /// </summary>
     public static class FloodEveningSettings
     {

@@ -10,11 +10,11 @@
 }
 .kit-toolbar, .kit-heading-row, .kit-feedback, .kit-footer, .kit-receipt, .kit-bonuses, .kit-actions { flex-direction: row; align-items: center; }
 .kit-toolbar, .kit-footer { justify-content: space-between; min-height: 48px; flex-shrink: 0; }
-.kit-toolbar { border-bottom-width: 1px; border-bottom-color: var(--line); }
+.kit-toolbar { justify-content: center; border-bottom-width: 1px; border-bottom-color: var(--line); }
 .kit-toolbar .kit-clock { font-size: 17px; color: var(--muted); -unity-text-align: middle-center; }
 .kit-toolbar Button.kit-link { min-width: 84px; }
-.kit-toolbar #MiniBack { -unity-text-align: middle-left; }
-.kit-toolbar #RestartRound { -unity-text-align: middle-right; }
+.kit-toolbar #RestartRound { position: absolute; left: 0; top: 0; -unity-text-align: middle-left; }
+.kit-toolbar #MiniBack { position: absolute; right: 0; top: 0; }
 .kit-board Button.kit-link, .kit-footer .narration-controls Button, .kit-extras .narration-controls Button {
     min-height: 46px; margin: 0; padding: 0 8px; background-image: none; background-color: transparent;
     border-width: 1px; border-color: transparent; border-radius: 8px; color: var(--accent); font-size: 17px;

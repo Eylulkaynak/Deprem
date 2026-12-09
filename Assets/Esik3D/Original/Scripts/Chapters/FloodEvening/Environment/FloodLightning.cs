@@ -158,9 +158,10 @@ namespace AfetUyanisi.Chapters.FloodEvening
         {
             if (hintShown || hud == null || hud.IsToastShowing || !FloodEveningHub.FreeRoam) return;
             hintShown = true;
-            hud.ShowToast("ŞİMŞEK", FloodEveningSettings.LightningEnabled
-                ? "Parlamalar rahatsız ediyorsa [L] ile kapatabilirsin."
-                : "Şimşek parlaması kapalı. [L] ile açabilirsin.", FloodEveningHud.ToastKind.Info, 3f);
+            string hint = Application.isMobilePlatform
+                ? "Parlamayı duraklatma menüsünden ayarlayabilirsin."
+                : "Parlamayı [L] tuşuyla açıp kapatabilirsin.";
+            hud.ShowToast("ŞİMŞEK", hint, FloodEveningHud.ToastKind.Info, 3f);
         }
 
         /// <summary>Işığa duyarlılık ayarını değiştirir; kapatılırsa süren parlama hemen söner.</summary>
@@ -170,7 +171,8 @@ namespace AfetUyanisi.Chapters.FloodEvening
             FloodEveningSettings.LightningEnabled = on;
             if (!on) RestoreLight();
             hintShown = true;
-            if (hud != null) hud.ShowToast("ŞİMŞEK PARLAMASI " + (on ? "AÇIK" : "KAPALI"), on ? "[L] ile kapatabilirsin." : "Gök gürültüsü duyulur, ekran aydınlanmaz. [L] ile açabilirsin.", FloodEveningHud.ToastKind.Info, 2.5f);
+            if (hud != null) hud.ShowToast("ŞİMŞEK PARLAMASI " + (on ? "AÇIK" : "KAPALI"),
+                on ? "Şimşek ışığı gösteriliyor." : "Gök gürültüsü duyulur, ekran aydınlanmaz.", FloodEveningHud.ToastKind.Info, 2.5f);
             if (logStrikes) Debug.Log("[FE] şimşek parlaması " + (on ? "açık" : "kapalı"), this);
         }
 

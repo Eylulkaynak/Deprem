@@ -70,11 +70,15 @@ namespace Deprem.Learning.Tests
             var enabled = EditorBuildSettings.scenes.Where(s => s.enabled).ToArray();
             Assert.That(enabled.Length, Is.EqualTo(MinigameSceneCatalog.OrderedScenePaths.Length));
             Assert.That(enabled[0].path, Is.EqualTo(Editor.LearningAppBuilder.ScenePath));
-            foreach (string route in new[] { "adventure", "minigames", "esik", "next-wave", "seweriously-flooded" })
+            foreach (string route in new[] { "adventure", "esik", "next-wave" })
                 Assert.That(enabled.Any(s => Path.GetFileNameWithoutExtension(s.path) == LearningGameBridge.RouteScene(route)), Is.True, route);
             Assert.That(enabled.Select(scene => scene.path), Is.EqualTo(MinigameSceneCatalog.OrderedScenePaths));
+            Assert.That(enabled.Any(scene => scene.path == MinigameSceneCatalog.FiretruckPath), Is.False);
+            Assert.That(LearningGameBridge.RouteScene("minigames"), Is.Null);
             Assert.That(enabled.Any(scene => Path.GetFileNameWithoutExtension(scene.path) == "Minigame_AidDesk"), Is.False);
             Assert.That(enabled.Any(scene => scene.path == MinigameSceneCatalog.QuakeWorkshopPath), Is.False);
+            Assert.That(enabled.Any(scene => Path.GetFileNameWithoutExtension(scene.path) == "SeweriouslyFlooded"), Is.False);
+            Assert.That(LearningGameBridge.RouteScene("seweriously-flooded"), Is.Null);
             Assert.That(LearningGameBridge.RouteScene("aid-desk"), Is.Null);
             Assert.That(LearningGameBridge.RouteScene("quake-workshop"), Is.Null);
             Assert.That(enabled.Count(scene => scene.path.StartsWith("Assets/Esik/Scenes/")), Is.EqualTo(5));
@@ -126,7 +130,7 @@ namespace Deprem.Learning.Tests
             Assert.That(s.Data.Active.courseScores.Single().best, Is.EqualTo(60));
             s.AddProfile("Efe"); s.Data.Active.CompleteCourse("adult-0", DateTime.Today, 20);
             var id = s.Data.Active.id;
-            s.Data.Active.ResetLearning(); Assert.That(s.Save(), Is.True);
+            Assert.That(s.ResetLearning(), Is.True);
             var read = new LearningProgress(path).Data;
             Assert.That(read.Active.id, Is.EqualTo(id)); Assert.That(read.Active.name, Is.EqualTo("Efe"));
             Assert.That(read.Active.xp, Is.Zero); Assert.That(read.Active.courseScores, Is.Empty);
@@ -185,6 +189,27 @@ namespace Deprem.Learning.Tests
             Assert.That(restored.Data.Active.name, Is.EqualTo("Ada")); Assert.That(restored.Save(), Is.True);
             Assert.That(File.Exists(path + ".corrupt"), Is.True);
             Assert.That(new LearningProgress(path).Data.Active.name, Is.EqualTo("Ada"));
+        }
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ResetRemovesOldPlansFromRecoveryFiles(bool allProfiles)
+        {
+            string path = Path.Combine(directory, "save.json");
+            var store = new LearningProgress(path);
+            store.Data.Active.Plan("notes").value = "first profile";
+            store.AddProfile("Efe");
+            store.Data.Active.Plan("notes").value = "second profile";
+            Assert.That(store.Save(), Is.True);
+            File.Copy(path, path + ".corrupt");
+
+            Assert.That(store.ResetLearning(allProfiles), Is.True);
+            Assert.That(File.Exists(path + ".corrupt"), Is.False);
+            File.WriteAllText(path, "{broken");
+
+            var recovery = new LearningProgress(path).Data;
+            Assert.That(recovery.Active.name, Is.EqualTo("Efe"));
+            Assert.That(recovery.Active.plan, Is.Empty);
+            Assert.That(recovery.profiles[0].Plan("notes").value, Is.EqualTo(allProfiles ? "" : "first profile"));
         }
         [Test] public void EmptyProfileNameIsRejectedWithoutChangingActiveProfile()
         {

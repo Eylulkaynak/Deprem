@@ -1,6 +1,6 @@
 # Yan Yana’yı iPhone’da deneme
 
-Bu dalın Android sürümüyle aynı on sahneyi iPhone’a kurmak için Mac’te aşağıdaki adımları izle. Uygulama eğitim ana ekranıyla açılır.
+Android sürümüyle aynı oyunları iOS 15 veya üzerini kullanan bir iPhone’a kurmak için Mac’te aşağıdaki adımları izle. Uygulama eğitim ana ekranıyla açılır.
 
 ## Mac’i hazırla
 
@@ -34,6 +34,6 @@ Betik her çalıştırmada `Builds/DepremApp/iPhone-…` altında yeni bir klas�
 
 ## Yan Yana girişini kontrol et
 
-- **Oyunlar → 3D Maceralar → Yan Yana** kartını aç. Kapakta iki çocuğun elindeki harita, oyun başlığı ve ana düğme görünmeli. **Oyunlar** düğmesi listeye dönmeli.
+- **Oyunlar → Yan Yana** kartını aç. Kapakta iki çocuğun elindeki harita, oyun başlığı ve ana düğme görünmeli. Ev düğmesi oyun listesine dönmeli.
 - İlk oyunda **Başla** ile eve geç. Bir kayıt noktasından sonra tekrar girip **Devam et** ile aynı noktaya döndüğünü kontrol et. **Yeni oyun** ilerlemeyi baştan başlatır.
 - Bir kez uygulamayı tamamen kapatıp yeniden aç, bir kez de ana menüden geri dönerek dene. Karttan kapağa ve ana düğmeden ilk oynanabilir kareye geçen süreleri ayrı ölç. Yükleme sırasında belirgin bir duraklama görürsen iPhone modeliyle iOS sürümünü de not et.

@@ -34,4 +34,6 @@ afet,hazırlık,deprem çantası,aile planı,tahliye,güvenlik,eğitim,mini oyun
 
 > The app is in Turkish. It opens directly into the child learning path. Use “Yetişkin modu” at the top to switch to adult lessons, and “Çocuk modu” to switch back. The lessons, daily review, family preparedness plan and single-player games are available without a sign-in.
 >
+> Open “Oyunlar” for the learning games, Yan Yana, Eşik, Sonraki Dalga, Kâğıt Üstünde and Yeniden Yaz. The house button returns to the game list. Kâğıt Üstünde and Yeniden Yaz are bundled offline games.
+>
 > To review the quiz rooms, open “Arkadaşlar” → “Arkadaşınla yarış”. Choose “Oda aç”, select a category, and use “Yöneticisiz” for two devices. On the second device choose “Koda katıl” and enter the room code. Tap “Hazırım” on both devices. After the countdown both devices see the same question. Players appear by number and the room expires automatically.

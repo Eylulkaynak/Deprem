@@ -6,10 +6,39 @@
 <link rel="icon" href="data:,">
 <title>Yeniden Yaz</title>
 <style>
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#10181e;color:#f0ecd7;font:15px system-ui,sans-serif}body{display:flex;flex-direction:column}
-header{flex:none;display:flex;align-items:center;gap:5px;min-height:36px;padding:env(safe-area-inset-top) max(5px,env(safe-area-inset-right)) 0 max(5px,env(safe-area-inset-left));background:#15212a;border-bottom:1px solid #395161;z-index:1}
-button,a{background:none;color:#f0ecd7;border:0;padding:7px 10px;min-height:35px;font:inherit;text-decoration:none;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #f6c865}
-#zoom{margin-left:auto}#zoom-note{font-size:12px;color:#d3c69f}main{flex:1;min-height:0;position:relative;overflow:hidden;margin:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+*{box-sizing:border-box}:root{--game-background:#10181e}
+/* Keep the playfield visible below the same controls on phones and tablets. */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body {
+  display: grid; box-sizing: border-box;
+  grid-template: "tools" auto "stage" minmax(0, 1fr) / minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--game-background); color: #f1eee4; font: 15px system-ui, sans-serif;
+}
+@supports (height: 100dvh) { body { height: 100dvh; } }
+#tools {
+  grid-area: tools; display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; background: var(--game-background);
+}
+#tools button, #tools a {
+  box-sizing: border-box; min-width: 44px; min-height: 44px; display: grid; place-items: center;
+  padding: 2px 6px; color: inherit; border: 0; border-radius: 6px; background: transparent;
+  font: 600 14px system-ui, sans-serif; text-decoration: none; cursor: pointer; touch-action: manipulation;
+}
+#tools [aria-pressed="true"] { color: #242116; background: #e2c478; }
+#tools .game-home {
+  width: 56px; min-height: 48px; margin-left: auto; border: 2px solid transparent;
+  border-radius: 12px; background: #22599a;
+}
+#tools .game-home::before {
+  content: ""; width: 28px; height: 28px; background: #fff8e3;
+  clip-path: polygon(9% 46%, 50% 11%, 91% 46%, 80% 46%, 80% 88%, 59% 88%, 59% 61%, 41% 61%, 41% 88%, 20% 88%, 20% 46%);
+}
+#tools .game-home:active { background: #12385f; }
+#tools :focus-visible { outline: 2px solid #f6c865; outline-offset: -2px; }
+#tools [hidden] { display: none; }
+#desk { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+#zoom-note{font-size:11px;text-align:center;color:#d3c69f;max-width:58px}
 canvas{position:absolute;display:block;outline:none;touch-action:none;transform-origin:top left}
 #status{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;pointer-events:none;background:#10181e}
 dialog{width:min(540px,92vw);max-height:82vh;background:#192933;color:#f0ecd7;border:1px solid #718388;border-radius:6px;padding:14px 18px}dialog::backdrop{background:#080e12bd}
@@ -18,8 +47,13 @@ dialog h1{font-size:1.2rem;margin:0 0 8px}dialog p{margin:8px 0}details{margin:8
 </style>
 </head>
 <body>
-<header><a href="deprem-jam://close" aria-label="Oyunlara dön">‹ Oyunlar</a><button id="zoom" aria-label="Görünümü iki kat büyüt" aria-pressed="false">2×</button><span id="zoom-note" hidden>İki parmakla kaydır</span><button id="credits">Künye</button></header>
-<main><canvas id="game" tabindex="0" aria-label="Yeniden Yaz oyun alanı"></canvas><div id="status" role="status">Yeniden Yaz açılıyor…</div></main>
+<header id="tools">
+  <button id="zoom" aria-label="Görünümü iki kat büyüt" aria-pressed="false">2×</button>
+  <span id="zoom-note" hidden>İki parmakla kaydır</span>
+  <button id="credits">Künye</button>
+  <a class="game-home" href="deprem-jam://close" aria-label="Oyunlara dön"></a>
+</header>
+<main id="desk"><canvas id="game" tabindex="0" aria-label="Yeniden Yaz oyun alanı"></canvas><div id="status" role="status">Yeniden Yaz açılıyor…</div></main>
 <dialog id="info"><h1>Rewrite it</h1><p>PixelSpark Games · Civil Game Jam</p><p>Godot 4.6 ile hazırlanmıştır. Telefon sürümünde etkinlik fotoğrafları ve müzik sıkıştırıldı, açılışa dokunarak geçme eklendi.</p><p>Kaynak depo: github.com/barissahin06/civil-game-jam · 19ad657</p><details><summary>Rewrite it · Apache 2.0</summary><pre>                                 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -3586,7 +3620,7 @@ if (typeof window !== 'undefined') {
 const statusLabel=document.getElementById('status');
 async function play(){
   if (typeof Engine==='undefined' || !window.WebAssembly || !document.createElement('canvas').getContext('webgl2')) {
-    throw new Error('Bu cihaz WebGL 2 oyunlarını açamıyor. Oyunlar düğmesiyle geri dönebilirsin.');
+    throw new Error('Bu cihaz WebGL 2 oyunlarını açamıyor. Ev düğmesiyle oyun listesine dönebilirsin.');
   }
   const missing=Engine.getMissingFeatures({threads:false});
   if (missing.length) throw new Error('Bu cihazın WebGL 2 destekleyen bir oyun görünümüne ihtiyacı var.');

@@ -19,12 +19,16 @@ namespace AfetUyanisi.Core
         public static bool GameplayLocked { get; set; }
 
         private static int unlockDepth;
+        private static Vector2 joystickMove;
+        private static int joystickDropFrame, joystickCoverFrame;
+        private const float DirectionThreshold = .5f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             GameplayLocked = false;
             unlockDepth = 0;
+            ResetJoystick();
         }
 
         /// <summary>Kilit açıkken bile okur (yalnızca duraklatma menüsü): GameInput.ReadUnlocked(() => GameInput.BackPressed).</summary>
@@ -37,29 +41,45 @@ namespace AfetUyanisi.Core
 
         private static bool Locked => GameplayLocked && unlockDepth == 0;
 
+        internal static void SetJoystickMove(Vector2 move)
+        {
+            // The UI event may arrive after gameplay Update. Deliver gesture edges next frame.
+            if (move.y <= -DirectionThreshold && joystickMove.y > -DirectionThreshold)
+                joystickDropFrame = Time.frameCount + 1;
+            if (move.x <= -DirectionThreshold && joystickMove.x > -DirectionThreshold)
+                joystickCoverFrame = Time.frameCount + 1;
+            joystickMove = move;
+        }
+
+        internal static void ResetJoystick()
+        {
+            joystickMove = Vector2.zero;
+            joystickDropFrame = joystickCoverFrame = -1;
+        }
+
         /// <summary>
-        /// İzometrik yürüme: W/A/S/D veya ok tuşları, ekran yönünde 8 yön. Uzunluğu en fazla 1 (çaprazda normalize).
+        /// İzometrik yürüme: joystick, W/A/S/D veya ok tuşları. Vektörün uzunluğu 1'i geçmez.
         /// </summary>
         public static Vector2 MoveVector
         {
             get
             {
-                var v = new Vector2(MoveX, 0f);
+                var v = new Vector2(MoveX, GameplayLocked ? 0f : joystickMove.y);
                 if (Held(Key.W) || Held(Key.UpArrow)) v.y += 1f;
                 if (Held(Key.S) || Held(Key.DownArrow)) v.y -= 1f;
                 return v.sqrMagnitude > 1f ? v.normalized : v;
             }
         }
 
-        /// <summary>Yatay yürüme yönü: -1 sol, 0 dur, +1 sağ (A/D veya ←/→).</summary>
+        /// <summary>Yatay hareket: joystick, A/D veya ←/→ ile -1 ile +1 arası.</summary>
         public static float MoveX
         {
             get
             {
-                float x = 0f;
+                float x = GameplayLocked ? 0f : joystickMove.x;
                 if (Held(Key.A) || Held(Key.LeftArrow)) x -= 1f;
                 if (Held(Key.D) || Held(Key.RightArrow)) x += 1f;
-                return x;
+                return Mathf.Clamp(x, -1f, 1f);
             }
         }
 
@@ -119,7 +139,7 @@ namespace AfetUyanisi.Core
             {
                 var mouse = Mouse.current;
                 var touch = Touchscreen.current?.primaryTouch;
-                return !Locked && ((touch != null && touch.press.wasPressedThisFrame) ||
+                return !Locked && ((touch != null && touch.press.wasPressedThisFrame && !UI.PhoneJoystick.Captures(touch)) ||
                     (mouse != null && mouse.leftButton.wasPressedThisFrame));
             }
         }
@@ -177,7 +197,7 @@ namespace AfetUyanisi.Core
             {
                 var mouse = Mouse.current;
                 var touch = Touchscreen.current?.primaryTouch;
-                return !Locked && ((touch != null && touch.press.isPressed) ||
+                return !Locked && ((touch != null && touch.press.isPressed && !UI.PhoneJoystick.Captures(touch)) ||
                     (mouse != null && mouse.leftButton.isPressed));
             }
         }
@@ -196,9 +216,9 @@ namespace AfetUyanisi.Core
         }
 
         // Deprem: Çök – Kapan – Tutun
-        public static bool DropPressed => Pressed(Key.S);
-        public static bool CoverPressed => Pressed(Key.A);
-        public static bool HoldHeld => Held(Key.D);
+        public static bool DropPressed => Pressed(Key.S) || (!GameplayLocked && joystickDropFrame == Time.frameCount);
+        public static bool CoverPressed => Pressed(Key.A) || (!GameplayLocked && joystickCoverFrame == Time.frameCount);
+        public static bool HoldHeld => Held(Key.D) || (!GameplayLocked && joystickMove.x >= DirectionThreshold);
 
         private static bool EnterPressed => Pressed(Key.Enter) || Pressed(Key.NumpadEnter);
 

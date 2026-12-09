@@ -2,7 +2,9 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
+using AfetUyanisi.Core;
 using AfetUyanisi.Menu;
+using AfetUyanisi.UI;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -60,6 +62,42 @@ namespace Deprem.Learning.Editor
                 UnityEngine.Object.FindFirstObjectByType<AfetUyanisi.UI.GameSettingsRuntime>() ||
                 UnityEngine.Object.FindFirstObjectByType<AfetUyanisi.Core.GameAudioRuntime>())
                 throw new InvalidOperationException("Eşik managers remained in the education app.");
+        }
+
+        internal static void CheckPhoneJoystick()
+        {
+            var joystick = UnityEngine.Object.FindFirstObjectByType<PhoneJoystick>(FindObjectsInactive.Include);
+            if (joystick == null) throw new InvalidOperationException("Missing phone joystick in Eşik.");
+            bool wasActive = joystick.gameObject.activeSelf;
+            joystick.gameObject.SetActive(true);
+            try
+            {
+                Canvas.ForceUpdateCanvases();
+                var rect = joystick.rectTransform;
+                Vector2 Point(Vector2 step) => RectTransformUtility.WorldToScreenPoint(null,
+                    rect.TransformPoint(rect.rect.center + step * (rect.rect.width * .29f)));
+                var primary = new PointerEventData(EventSystem.current) { pointerId = 1, position = Point(Vector2.zero) };
+                joystick.OnPointerDown(primary);
+                if (GameInput.MoveVector != Vector2.zero) throw new InvalidOperationException("The joystick center should be neutral.");
+                primary.position = Point(new Vector2(.6f, 0));
+                joystick.OnDrag(primary);
+                if (GameInput.MoveX <= .3f || GameInput.MoveX >= .8f) throw new InvalidOperationException("Expected analog movement.");
+                var other = new PointerEventData(EventSystem.current) { pointerId = 2, position = Point(Vector2.left) };
+                joystick.OnPointerDown(other);
+                joystick.OnPointerUp(other);
+                if (GameInput.MoveX <= 0f) throw new InvalidOperationException("A second touch stole the joystick.");
+                primary.position = Point(new Vector2(2f, 2f));
+                joystick.OnDrag(primary);
+                var direction = GameInput.MoveVector;
+                if (direction.x < .6f || direction.y < .6f || direction.sqrMagnitude > 1.01f)
+                    throw new InvalidOperationException("Joystick diagonal was not normalized.");
+                joystick.OnPointerUp(primary);
+                if (GameInput.MoveVector != Vector2.zero) throw new InvalidOperationException("Movement continued after releasing the joystick.");
+                joystick.OnPointerDown(primary);
+                joystick.gameObject.SetActive(false);
+                if (GameInput.MoveVector != Vector2.zero) throw new InvalidOperationException("Movement continued after hiding the joystick.");
+            }
+            finally { joystick.gameObject.SetActive(wasActive); }
         }
     }
 }

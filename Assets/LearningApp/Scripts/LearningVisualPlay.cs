@@ -37,8 +37,7 @@ namespace Deprem.Learning
                 for (int j = 0; j < tray.childCount; j++) tray[j].EnableInClassList("won", j < (result?.stars ?? 0));
             }
             var extra = Box(body, "extra-games");
-            Text(extra, "Oyun Maratonu", "section-title");
-            void Adventure(string title, string description, string icon, string route)
+            void Game(string title, string description, string icon, string route)
             {
                 var card = Button(extra, "", () => OpenGame(route), "visual-adventure row", "Play_" + title);
                 Art(card, icon);
@@ -46,14 +45,11 @@ namespace Deprem.Learning
                 Text(copy, title, "path-name"); Text(copy, description, "small");
                 Symbol(card, "play");
             }
-            Adventure("Eşik", "Deprem ve selde ailenle yolunu bul.", "item-map", "esik");
-            Adventure("Sonraki Dalga", "Şehrini yaklaşan afete karşı hazırla.", "field-house", "next-wave");
-            Adventure("Kâğıt Üstünde", "Binaların belgelerini incele ve kararını kaşele.", "item-book", "kagit-ustunde");
-            Adventure("Sel Nöbeti", "Izgaraları temizle, sokağı selden koru.", "item-water", "seweriously-flooded");
-            Adventure("Yeniden Yaz", "Şehirleri afetlere hazırla, yardım ekiplerini yönlendir.", "item-meet-family", "rewrite-it");
-            Text(extra, "Üç Boyutlu Maceralar", "section-title");
-            Adventure("Yan Yana", "Ailenle hazırlan, birlikte güvenliğe ulaş.", "item-meet-family", "adventure");
-            Adventure("Acil Rota", "İtfaiye aracıyla engelleri aş.", "fire-engine", "minigames");
+            Game("Yan Yana", "Ailenle hazırlan, birlikte güvenliğe ulaş.", "item-meet-family", "adventure");
+            Game("Eşik", "Deprem ve selde ailenle yolunu bul.", "item-map", "esik");
+            Game("Sonraki Dalga", "Şehrini yaklaşan afete karşı hazırla.", "field-house", "next-wave");
+            Game("Kâğıt Üstünde", "Binaların belgelerini incele ve kararını kaşele.", "item-book", "kagit-ustunde");
+            Game("Yeniden Yaz", "Şehirleri afetlere hazırla, yardım ekiplerini yönlendir.", "item-meet-family", "rewrite-it");
             AddOnlineGameEntry();
         }
 

@@ -24,15 +24,13 @@ public static class MinigameSceneCatalog
     {
         AppPath,
         AdventurePath,
-        FiretruckPath,
         "Assets/Esik/Scenes/MainMenu.unity",
         "Assets/Esik/Scenes/EarthquakeHome.unity",
         "Assets/Esik/Scenes/FloodSchool.unity",
         "Assets/Esik/Scenes/FloodEvening.unity",
         "Assets/Esik/Scenes/GameEnd.unity",
         "Assets/JamGames/NextWave/Scenes/NextWaveMenu.unity",
-        "Assets/JamGames/NextWave/Scenes/NextWaveCards.unity",
-        "Assets/JamGames/SeweriouslyFlooded/Scenes/SeweriouslyFlooded.unity"
+        "Assets/JamGames/NextWave/Scenes/NextWaveCards.unity"
     };
 
     public static void PublishBuildSettings()
