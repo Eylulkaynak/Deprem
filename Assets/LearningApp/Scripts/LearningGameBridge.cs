@@ -76,7 +76,8 @@ namespace Deprem.Learning
         private void BuildOverlay(Font font)
         {
             var root = document.rootVisualElement; root.pickingMode = PickingMode.Ignore;
-            root.style.flexGrow = 1; if (font != null) root.style.unityFont = font;
+            root.style.flexGrow = 1;
+            if (font != null) { root.style.unityFont = font; root.style.unityFontDefinition = FontDefinition.FromFont(font); }
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/LearningStyles"));
             returnButton = new Button(RequestReturn) { text = "‹  Eğitime dön", name = "ReturnToLearning" };
             returnButton.AddToClassList("compact");

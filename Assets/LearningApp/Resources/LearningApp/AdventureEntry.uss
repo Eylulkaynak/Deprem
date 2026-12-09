@@ -9,7 +9,7 @@
 .adventure-row { flex-direction: row; align-items: center; }
 .adventure-entry .adventure-play, .adventure-entry .adventure-new { min-height: 66px; margin: 0; border-radius: 13px; }
 .adventure-entry .adventure-play { flex-grow: 1; flex-direction: row; align-items: center; justify-content: space-between; padding: 0 23px; background-color: #ffdc9f; color: #16393a; }
-.adventure-play > Label { font-size: 25px; -unity-font-style: bold; color: #16393a; }
+.adventure-play > Label { font-size: 25px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; color: #16393a; }
 .adventure-entry .adventure-new { margin-left: 14px; padding: 0 17px; font-size: 20px; color: #fff1ce; background-color: #1f4d50; border-width: 1px; border-color: #86a09a; }
 .adventure-entry Button:active { background-color: #d9bd8b; }
 .adventure-loading { display: none; height: 66px; justify-content: center; }

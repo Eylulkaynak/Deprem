@@ -4,19 +4,22 @@
     <ui:VisualElement name="HeaderMenuCard" class="toolbar-menu-card">
       <ui:VisualElement class="toolbar-menu-heading">
         <ui:Label text="Menü" class="toolbar-menu-title" picking-mode="Ignore" />
-        <ui:Button name="CloseHeaderMenu" text="×" tooltip="Menüyü kapat" class="toolbar-menu-close" />
+        <ui:Button name="CloseHeaderMenu" tooltip="Menüyü kapat" class="toolbar-menu-close"><ui:VisualElement class="ui-icon icon-close" picking-mode="Ignore" /></ui:Button>
       </ui:VisualElement>
       <ui:Button name="Ayarlar" class="toolbar-menu-row">
+        <ui:VisualElement class="ui-icon icon-settings menu-row-icon" picking-mode="Ignore" />
         <ui:Label text="Ayarlar" class="menu-row-title" picking-mode="Ignore" />
-        <ui:Label text="›" class="menu-row-arrow" picking-mode="Ignore" />
+        <ui:VisualElement class="ui-icon icon-arrow menu-row-arrow" picking-mode="Ignore" />
       </ui:Button>
       <ui:Button name="Rozet albümü" class="toolbar-menu-row">
+        <ui:VisualElement class="ui-icon icon-medal menu-row-icon" picking-mode="Ignore" />
         <ui:Label text="Rozet albümü" class="menu-row-title" picking-mode="Ignore" />
         <ui:Label name="MenuBadgeCount" class="menu-badge-count" picking-mode="Ignore" />
       </ui:Button>
       <ui:Button name="ModeSwitch" class="toolbar-menu-row">
+        <ui:VisualElement class="ui-icon icon-swap menu-row-icon" picking-mode="Ignore" />
         <ui:Label name="MenuModeAction" class="menu-row-title" picking-mode="Ignore" />
-        <ui:Label text="›" class="menu-row-arrow" picking-mode="Ignore" />
+        <ui:VisualElement class="ui-icon icon-arrow menu-row-arrow" picking-mode="Ignore" />
       </ui:Button>
     </ui:VisualElement>
   </ui:VisualElement>

@@ -176,23 +176,22 @@ namespace Deprem.Learning
             if (pause) narrator.Pause(); else narrator.UnPause();
         }
 
-        private void AddNarrationSettings()
+        private void AddNarrationSettings(VisualElement page)
         {
-            Text(body, "Sesli anlatım", "section-title");
-            Text(body, "Türkçe kadın sesi · Çevrimdışı dinlenir", "small");
-            Text(body, "Anlatıcı sesi yapay zekâyla oluşturulmuştur.", "small");
-            var enabled = new Toggle("Sesli anlatımı aç") { value = Profile.voiceEnabled, name = "VoiceEnabled" }; body.Add(enabled);
-            enabled.RegisterValueChangedCallback(e => { Profile.voiceEnabled = e.newValue; if (!e.newValue) StopNarration(); Save(); });
-            var autoplay = new Toggle("Çocuk modunda kendiliğinden oku") { value = Profile.voiceAutoplay, name = "VoiceAutoplay" }; body.Add(autoplay);
-            autoplay.RegisterValueChangedCallback(e => { Profile.voiceAutoplay = e.newValue; if (!e.newValue) StopNarration(); Save(); });
-            var volume = new Slider("Anlatıcı ses düzeyi", 0, 1) { value = Profile.voiceVolume, name = "VoiceVolume" }; body.Add(volume);
-            volume.RegisterValueChangedCallback(e => { Profile.voiceVolume = e.newValue; UpdateNarrationMix(); });
-            volume.RegisterCallback<PointerCaptureOutEvent>(_ => Save());
-            Button(body, "Sesi dinle", () => {
+            var group = SettingsGroup(page, "SESLİ ANLATIM");
+            var enabled = SettingsSwitch(group, "narration", "Sesli anlatım", "Türkçe kadın sesi · Çevrimdışı dinlenir", Profile.voiceEnabled,
+                value => { Profile.voiceEnabled = value; if (!value) StopNarration(); Save(); UpdateNarrationControls(); }, "VoiceEnabled");
+            SettingsSwitch(group, "play", "Kendiliğinden oku", "Çocuk modunda sayfa açılınca başlar", Profile.voiceAutoplay,
+                value => { Profile.voiceAutoplay = value; if (!value) StopNarration(); Save(); }, "VoiceAutoplay");
+            SettingsSlider(group, "volume", "Anlatıcı ses düzeyi", Profile.voiceVolume, "VoiceVolume",
+                value => { Profile.voiceVolume = value; UpdateNarrationMix(); });
+            var preview = Box(group, "settings-preview");
+            Button(preview, "Sesi dinle", () => {
                 Narrate(new[] { "Merhaba. Bugün seninle birlikte öğreneceğiz. Acele etmene gerek yok." }, false);
                 PlayNarration();
-            }, "secondary", "VoicePreview", false);
-            NarrationControls(body);
+            }, "secondary compact", "VoicePreview", false);
+            NarrationControls(preview);
+            Text(page, "Anlatıcı sesi yapay zekâyla oluşturulmuştur.", "settings-note");
         }
     }
 }

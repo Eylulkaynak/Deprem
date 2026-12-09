@@ -9,10 +9,10 @@
 }
 .badge-notice.notice-visible { opacity: 1; top: 0; }
 .badge-notice-medal, .goal-medal { flex-shrink: 0; align-items: center; justify-content: center; width: 48px; height: 48px; margin-right: 12px; border-radius: 24px; }
-.badge-notice-medal { background-color: #ffebbe; }
+.badge-notice-medal { background-color: #fdd9c0; }
 .badge-notice-art, .goal-art { width: 32px; height: 32px; }
 .badge-notice-copy, .goal-copy { flex-grow: 1; flex-basis: 0; min-width: 0; }
-.badge-notice-caption, .goal-caption, .goal-count { font-size: 13px; -unity-font-style: bold; }
+.badge-notice-caption, .goal-caption, .goal-count { font-size: 13px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .badge-notice-caption { color: var(--ochre); }
 .badge-notice-title, .goal-title { font-size: 21px; color: var(--ink); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }
 .safe-area .menu-backdrop { background-color: var(--paper); background-image: none; }
@@ -28,7 +28,8 @@
     color: var(--ink); font-size: 24px; letter-spacing: -0.6px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf");
 }
 .hud-streak { height: 42px; flex-direction: row; align-items: center; }
-.hud-flame { flex-shrink: 0; width: 23px; height: 28px; margin-right: 4px; background-image: url("JourneyArt/ember.png"); -unity-background-scale-mode: scale-to-fit; }
+.hud-flame { flex-shrink: 0; width: 22px; height: 22px; margin-right: 4px; background-image: url("Icons/streak-fill.png"); -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #b9c0d0; }
+.active-streak .hud-flame { -unity-background-image-tint-color: var(--highlight); }
 .hud-days { color: var(--muted); font-size: 17px; white-space: nowrap; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }
 .journey-screen .active-streak .hud-flame { top: 0; transition-property: top; transition-duration: 1.4s; transition-timing-function: ease-in-out; }
 .journey-screen.backdrop-drift .active-streak .hud-flame { top: -2px; }
@@ -46,7 +47,7 @@
 .toolbar-menu-dot { display: none; position: absolute; width: 8px; height: 8px; right: -2px; top: -1px; border-radius: 4px; background-color: #efa375; }
 .has-unread-badges .toolbar-menu-dot { display: flex; }
 
-.safe-area .modal-layer.toolbar-menu-open { padding: 0; justify-content: flex-start; align-items: center; background-color: rgba(23,37,58,0.30); }
+.safe-area .modal-layer.toolbar-menu-open { padding: 0; justify-content: flex-start; align-items: center; background-color: rgba(20,31,61,0.30); }
 .toolbar-menu-anchor { width: 100%; max-width: 650px; margin-top: 64px; padding: 0 4%; align-items: flex-end; }
 .toolbar-menu-open Button.toolbar-menu-scrim, .toolbar-menu-open Button.toolbar-menu-scrim:hover, .toolbar-menu-open Button.toolbar-menu-scrim:active {
     position: absolute; top: 0; right: 0; bottom: 0; left: 0; min-height: 0; margin: 0; padding: 0; border-width: 0;
@@ -74,11 +75,11 @@
 .safe-area .bottom-nav { height: 72px; min-height: 72px; padding: 1px 3% 3px; border-top-width: 1px; border-top-color: var(--soft-line); background-color: var(--surface); }
 .bottom-nav Button.nav-button { margin: 0 2px; padding: 0; min-height: 44px; border-width: 0; border-radius: 4px; background-color: transparent; color: var(--muted); }
 .bottom-nav .nav-icon-well, .bottom-nav .active .nav-icon-well { margin: 0; width: 42px; height: 32px; background-color: transparent; }
-.source-nav-icon { width: 37px; height: 37px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #63778d; }
-.nav-education { background-image: url("SourceSkin/nav-education.png"); }
-.nav-games { background-image: url("SourceSkin/nav-games.png"); }
-.nav-family { background-image: url("SourceSkin/nav-family.png"); }
-.nav-profile { background-image: url("SourceSkin/nav-profile.png"); }
+.source-nav-icon { width: 27px; height: 27px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #8a93a8; }
+.nav-education { background-image: url("Icons/education.png"); }
+.nav-games { background-image: url("Icons/games.png"); }
+.nav-family { background-image: url("Icons/family.png"); }
+.nav-profile { background-image: url("Icons/profile.png"); }
 .bottom-nav Button.nav-button.active { color: var(--accent); background-color: transparent; }
 .active .source-nav-icon { -unity-background-image-tint-color: var(--accent); }
 .bottom-nav .nav-label { font-size: 14px; }
@@ -108,22 +109,22 @@
 .map-navigation-dock { display: none; }
 .journey-screen .map-navigation-dock { display: flex; flex-shrink: 0; }
 .city-rail { height: 48px; background-color: var(--surface); border-bottom-width: 1px; border-bottom-color: var(--soft-line); padding: 0 3%; }
-.city-rail-line { position: absolute; top: 11px; left: 12%; right: 12%; height: 3px; background-color: #d0dbdf; }
+.city-rail-line { position: absolute; top: 11px; left: 12%; right: 12%; height: 3px; background-color: #d0d4df; }
 .city-links { flex-direction: row; align-items: stretch; height: 100%; }
 .city-links Button.city-link {
     align-items: center; justify-content: flex-start; flex-grow: 1; flex-basis: 0; min-width: 0;
     min-height: 44px; margin: 0; padding: 4px 0 0; border-width: 0; border-radius: 10px; background-color: transparent;
 }
-.city-bead { width: 16px; height: 16px; margin-bottom: 2px; border-width: 2px; border-color: #91a5ac; border-radius: 8px; background-color: white; }
-.city-done .city-bead { border-color: #287260; background-color: #95ce96; }
-.city-selected .city-bead { border-color: var(--accent); border-width: 4px; background-color: #ffcf70; }
+.city-bead { width: 16px; height: 16px; margin-bottom: 2px; border-width: 2px; border-color: #8d96b0; border-radius: 8px; background-color: white; }
+.city-done .city-bead { border-color: #223978; background-color: #98a6cb; }
+.city-selected .city-bead { border-color: var(--accent); border-width: 4px; background-color: #fbac74; }
 .city-link-name { font-size: 14px; color: var(--muted); white-space: nowrap; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }
 .city-selected .city-link-name { color: var(--accent); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Bold.ttf"); }
-.city-links Button.city-link:focus { background-color: rgba(52,129,113,0.13); }
+.city-links Button.city-link:focus { background-color: rgba(46,70,135,0.13); }
 .map-heading { flex-direction: row; align-items: center; justify-content: space-between; margin: 0; padding: 3px 4%; border-top-width: 1px; border-top-color: var(--soft-line); background-color: var(--surface); }
 .journey-screen Button.map-index-link {
     height: 44px; min-height: 44px; padding: 0 6px; margin: 0; align-self: center;
-    background-color: transparent; border-width: 0; color: var(--accent); font-size: 15px; -unity-font-style: bold;
+    background-color: transparent; border-width: 0; color: var(--accent); font-size: 15px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal;
 }
 .journey-screen Button.map-index-link:hover, .journey-screen Button.map-index-link:focus { background-color: var(--tint); }
 .safe-area Button.personal-review-entry {
@@ -134,26 +135,26 @@
 .personal-review-entry .review-entry-copy { flex-grow: 1; flex-basis: 0; min-width: 0; }
 .safe-area Button.personal-review-entry .path-name { margin: 0; padding: 0; color: var(--ink); -unity-text-align: middle-left; }
 .personal-review-entry .small { color: var(--muted); white-space: normal; -unity-text-align: middle-left; }
-.personal-review-entry .review-start { flex-shrink: 0; margin-left: 8px; color: var(--accent); -unity-font-style: bold; -unity-text-align: middle-right; }
+.personal-review-entry .review-start { flex-shrink: 0; margin-left: 8px; color: var(--accent); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; -unity-text-align: middle-right; }
 .daily-review-slot { align-self: stretch; }
 .safe-area Button.daily-review-entry { border-left-width: 4px; border-left-color: var(--accent); }
 .safe-area Button.daily-review-entry:disabled { opacity: 1; background-color: var(--surface); border-left-color: var(--line); }
 .map-heading .map-daily { flex-grow: 1; flex-basis: 0; margin: 0 6px; }
 .map-heading .map-daily Button.daily-review-entry {
     min-height: 44px; margin: 0; padding: 1px 6px; flex-direction: column; align-items: center; justify-content: center;
-    border-radius: 7px; border-width: 0; background-color: #ecf2da;
+    border-radius: 7px; border-width: 0; background-color: #dae0f2;
 }
 .map-heading .map-daily Button.daily-review-entry:disabled { background-color: transparent; }
 .map-heading .review-entry-copy { flex-grow: 0; flex-basis: auto; }
-.map-heading .map-daily .path-name { font-size: 15px; color: #235d50; -unity-text-align: middle-center; }
+.map-heading .map-daily .path-name { font-size: 15px; color: #1f3061; -unity-text-align: middle-center; }
 .map-heading .map-daily #DailyReviewTopics { display: none; }
-.map-heading .map-daily .review-start { margin: 0; font-size: 12px; color: #246357; -unity-text-align: middle-center; }
+.map-heading .map-daily .review-start { margin: 0; font-size: 12px; color: #1f3368; -unity-text-align: middle-center; }
 .map-review-empty { display: none; }
-.map-heading .map-daily Button.daily-review-entry:disabled .map-review-empty { display: flex; font-size: 12px; color: #626357; }
+.map-heading .map-daily Button.daily-review-entry:disabled .map-review-empty { display: flex; font-size: 12px; color: #4e576c; }
 .map-heading Button.map-badge-goal {
     width: 31%; min-height: 44px; padding: 2px 0 2px 9px; margin: 0; align-items: center; justify-content: center; flex-direction: row;
     border-width: 0; border-left-width: 1px; border-left-color: var(--soft-line); border-radius: 0; background-color: transparent;
-    -unity-text-align: middle-left; -unity-font-style: normal;
+    -unity-text-align: middle-left; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Regular.ttf"); -unity-font-style: normal;
 }
 .map-heading Button.map-badge-goal:hover, .map-heading Button.map-badge-goal:focus { border-left-color: var(--accent); background-color: var(--tint); }
 .goal-link { flex-direction: row; align-items: center; }
@@ -163,44 +164,44 @@
 .goal-caption { color: var(--muted); font-size: 14px; }
 .map-badge-goal .goal-art { width: 25px; height: 25px; flex-shrink: 0; margin-right: 6px; }
 .map-badge-goal .map-goal-text { min-width: 0; flex-grow: 1; flex-basis: 0; align-items: flex-start; }
-.map-badge-goal .goal-caption { font-size: 11px; color: #626357; }
-.map-badge-goal .goal-title { font-size: 15px; color: #3b4e45; -unity-text-align: middle-left; }
-.map-badge-goal .goal-remaining { font-size: 11px; color: #626357; -unity-text-align: middle-left; }
+.map-badge-goal .goal-caption { font-size: 11px; color: #4e576c; }
+.map-badge-goal .goal-title { font-size: 15px; color: #2a385f; -unity-text-align: middle-left; }
+.map-badge-goal .goal-remaining { font-size: 11px; color: #4e576c; -unity-text-align: middle-left; }
 .map-badge-goal .goal-progress { display: none; }
 .goal-remaining { color: var(--muted); font-size: 15px; }
 .goal-progress { margin-top: 5px; }
 .goal-track { flex-grow: 1; height: 3px; margin-right: 8px; background-color: var(--soft-line); }
 .goal-fill { height: 100%; background-color: var(--accent); }
 .goal-count { font-size: 13px; color: var(--muted); }
-.map-city { --city-ink: #185d5a; --city-ground: #f4f8ef; --stop-height: 136px; background-color: var(--city-ground); }
+.map-city { --city-ink: #162a5f; --city-ground: #eff1f8; --stop-height: 136px; background-color: var(--city-ground); }
 .city-sign-area { padding: 7px 4% 0; }
-.city-banner { flex-direction: row; align-items: center; padding: 6px 13px; min-height: 62px; border-width: 1px; border-bottom-width: 3px; border-color: #d2ded8; border-radius: 16px; background-color: #fffffa; }
+.city-banner { flex-direction: row; align-items: center; padding: 6px 13px; min-height: 62px; border-width: 1px; border-bottom-width: 3px; border-color: #d1d5df; border-radius: 16px; background-color: #ffffff; }
 .city-compass { flex-shrink: 0; width: 37px; height: 37px; margin-right: 11px; background-image: url("JourneyArt/compass.png"); -unity-background-scale-mode: scale-to-fit; }
 .city-heading { flex-grow: 1; flex-basis: 0; padding-right: 6px; }
 .city-name { font-size: 25px; color: var(--city-ink); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Bold.ttf"); }
-.city-place { font-size: 14px; color: #52625f; }
+.city-place { font-size: 14px; color: #384a7c; }
 .city-progress { min-width: 82px; align-items: flex-end; }
 .city-count { color: var(--city-ink); font-size: 15px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }
-.city-track { width: 81px; height: 6px; margin-top: 5px; border-radius: 3px; background-color: #dfe6e0; overflow: hidden; }
+.city-track { width: 81px; height: 6px; margin-top: 5px; border-radius: 3px; background-color: #dadfeb; overflow: hidden; }
 .city-fill { height: 100%; border-radius: 3px; background-color: var(--city-ink); }
 .city-stops { padding: 16px 0 8px; }
-.city-girne { --city-ink: #1c6765; --city-ground: #f0f7f2; }
+.city-girne { --city-ink: #192f6a; --city-ground: #f0f2f7; }
 .city-girne .scenery-0 .map-landmark { background-image: url("MapArt/Girne-1.png"); }
 .city-girne .scenery-1 .map-landmark { background-image: url("MapArt/Girne-2.png"); }
 .city-girne .scenery-4 .map-landmark { background-image: url("MapArt/Girne-3.png"); }
-.city-magusa { --city-ink: #87452d; --city-ground: #fcf5e8; }
+.city-magusa { --city-ink: #1d3372; --city-ground: #eef0f6; }
 .city-magusa .scenery-0 .map-landmark { background-image: url("MapArt/Magusa-1.png"); }
 .city-magusa .scenery-1 .map-landmark { background-image: url("MapArt/Magusa-2.png"); }
 .city-magusa .scenery-4 .map-landmark { background-image: url("MapArt/Magusa-3.png"); }
-.city-lefkosa { --city-ink: #79445b; --city-ground: #faf3ee; }
+.city-lefkosa { --city-ink: #3b4e82; --city-ground: #f0f3f8; }
 .city-lefkosa .scenery-0 .map-landmark { background-image: url("MapArt/Lefkosa-1.png"); }
 .city-lefkosa .scenery-1 .map-landmark { background-image: url("MapArt/Lefkosa-2.png"); }
 .city-lefkosa .scenery-4 .map-landmark { background-image: url("MapArt/Lefkosa-3.png"); }
-.city-guzelyurt { --city-ink: #42622f; --city-ground: #f4f8e9; }
+.city-guzelyurt { --city-ink: #2b3b66; --city-ground: #e9edf8; }
 .city-guzelyurt .scenery-0 .map-landmark { background-image: url("MapArt/Guzelyurt-1.png"); }
 .city-guzelyurt .scenery-1 .map-landmark { background-image: url("MapArt/Guzelyurt-2.png"); }
 .city-guzelyurt .scenery-4 .map-landmark { background-image: url("MapArt/Guzelyurt-3.png"); }
-.city-lefke { --city-ink: #3e624d; --city-ground: #eff5ec; }
+.city-lefke { --city-ink: #32426e; --city-ground: #eceef5; }
 .city-lefke .scenery-0 .map-landmark { background-image: url("MapArt/Lefke-1.png"); }
 .city-lefke .scenery-1 .map-landmark { background-image: url("MapArt/Lefke-2.png"); }
 .city-lefke .scenery-4 .map-landmark { background-image: url("MapArt/Lefke-3.png"); }
@@ -216,11 +217,11 @@
 }
 .journey-road .trail-ink {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;
-    background-image: url("JourneyArt/footpath.png"); -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: #b7a886;
+    background-image: url("JourneyArt/footpath.png"); -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: #8b97b2;
 }
 .map-right .journey-road { scale: -1 1; }
-.map-current .trail-ink { -unity-background-image-tint-color: #ca8c49; }
-.map-complete .trail-ink { -unity-background-image-tint-color: #508666; }
+.map-current .trail-ink { -unity-background-image-tint-color: #ca7f49; }
+.map-complete .trail-ink { -unity-background-image-tint-color: #505e86; }
 
 .trail-light { display: none; position: absolute; }
 .map-current .trail-light {
@@ -239,43 +240,43 @@
 .scenery-2 .map-landmark, .scenery-3 .map-landmark, .scenery-5 .map-landmark { top: 12px; height: 73px; }
 .journey-node {
     flex-shrink: 0; width: 56px; height: 46px; align-items: center; justify-content: center; margin: 0;
-    border-width: 2px; border-bottom-width: 4px; border-radius: 23px; border-color: #a9b8ad; background-color: #fffdf2;
+    border-width: 2px; border-bottom-width: 4px; border-radius: 23px; border-color: #a2aabf; background-color: #f6f8fb;
 }
 .lesson-map .map-current Button.map-stop {
     flex-direction: row; align-items: center; justify-content: flex-start; width: 52%; max-width: 52%;
     height: auto; min-height: 82px; padding: 10px 14px; margin-top: 4px;
-    border-width: 0; border-bottom-width: 5px; border-bottom-color: #153d6a; border-radius: 22px; background-color: var(--accent);
+    border-width: 0; border-bottom-width: 5px; border-bottom-color: #182d67; border-radius: 22px; background-color: var(--accent);
 }
 .lesson-map .map-current Button.map-stop:hover { background-color: var(--accent-hover); }
-.lesson-map .map-current Button.map-stop:focus { border-width: 2px; border-bottom-width: 5px; border-color: #0c344e; }
+.lesson-map .map-current Button.map-stop:focus { border-width: 2px; border-bottom-width: 5px; border-color: #112049; }
 .map-current .journey-node {
     width: 50px; height: 50px; border-radius: 25px; border-width: 2px; border-bottom-width: 4px;
-    border-color: #df9839; background-color: #ffd172; top: 0;
+    border-color: #df7e39; background-color: #fbad76; top: 0;
     transition-property: top; transition-duration: 0.6s; transition-timing-function: ease-in-out;
 }
 .map-current.map-pulse .journey-node { top: -3px; }
-.map-complete .journey-node { border-color: #29685b; background-color: #40927a; }
-.journey-node .node-number { font-size: 24px; color: #5b6d62; -unity-text-align: middle-center; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Bold.ttf"); }
-.map-current .node-number { color: #653616; }
-.map-complete .node-number { color: #fff9e4; }
+.map-complete .journey-node { border-color: #24386d; background-color: #405692; }
+.journey-node .node-number { font-size: 24px; color: #3e528a; -unity-text-align: middle-center; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Bold.ttf"); }
+.map-current .node-number { color: #653716; }
+.map-complete .node-number { color: #edf0f6; }
 .stop-caption { width: 100%; align-items: center; margin-top: 3px; }
 .map-current .stop-caption { flex-grow: 1; flex-basis: 0; min-width: 0; width: auto; margin: 0 0 0 10px; align-items: flex-start; }
-.stop-caption .map-unit { margin: 0; font-size: 20px; color: #233e38; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
+.stop-caption .map-unit { margin: 0; font-size: 20px; color: #1e2843; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .map-current .stop-caption .map-unit { font-size: 23px; color: white; -unity-text-align: middle-left; }
 .stop-action { flex-direction: row; align-items: center; }
-.stop-caption .map-status { margin-top: 1px; font-size: 14px; color: #485d51; }
-.map-current .map-status { margin-top: 0; font-size: 16px; color: #fff4c9; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }
-.stop-arrow { display: none; width: 8px; height: 8px; margin: 2px 1px 0 5px; border-top-width: 2px; border-right-width: 2px; border-color: #fff4c9; rotate: 45deg; }
+.stop-caption .map-status { margin-top: 1px; font-size: 14px; color: #334472; }
+.map-current .map-status { margin-top: 0; font-size: 16px; color: #fee0ca; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }
+.stop-arrow { display: none; width: 8px; height: 8px; margin: 2px 1px 0 5px; border-top-width: 2px; border-right-width: 2px; border-color: #dfe2e9; rotate: 45deg; }
 .map-current .stop-arrow { display: flex; }
 .stop-lock { display: none; width: 12px; height: 14px; margin-right: 4px; align-items: center; justify-content: center; }
 .map-stop:disabled .stop-lock { display: flex; }
-.lock-arch { width: 8px; height: 7px; border-width: 1px; border-color: #64766e; border-radius: 4px; }
-.lock-base { width: 11px; height: 7px; margin-top: -3px; border-radius: 2px; background-color: #64766e; }
-.map-complete .map-status { color: #306450; }
-.map-stop:disabled .stop-caption .map-unit { color: #495b4f; }
-.map-stop:disabled .stop-caption .map-status { color: #5f665b; }
+.lock-arch { width: 8px; height: 7px; border-width: 1px; border-color: #576383; border-radius: 4px; }
+.lock-base { width: 11px; height: 7px; margin-top: -3px; border-radius: 2px; background-color: #576383; }
+.map-complete .map-status { color: #2c3c68; }
+.map-stop:disabled .stop-caption .map-unit { color: #334371; }
+.map-stop:disabled .stop-caption .map-status { color: #515a70; }
 .map-complete Button.map-stop:hover .map-unit, .map-complete Button.map-stop:focus .map-unit { color: var(--city-ink); }
-.arcade-heading, .level-name, .level-number, .level-summary Label, .arcade-button, .source-result-heading, .score-caption, .source-player-name, .friends-heading, .award-ribbon { -unity-font: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
+.arcade-heading, .level-name, .level-number, .level-summary Label, .arcade-button, .source-result-heading, .score-caption, .source-player-name, .friends-heading, .award-ribbon { -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .arcade-heading { margin: 17px 26px 4px; font-size: 29px; color: var(--ink); -unity-text-align: middle-left; }
 .level-summary { height: 34px; margin: 0 26px 14px; flex-direction: row; align-items: center; }
 .level-count, .level-total { font-size: 15px; color: var(--muted); }
@@ -308,26 +309,26 @@
 .safe-area Button.arcade-button:focus { border-width: 2px; border-color: var(--focus); }
 .safe-area Button.orange-skin, .safe-area Button.blue-skin { border-color: var(--line); color: var(--ink); background-color: var(--surface); }
 .safe-area Button.orange-skin:hover, .safe-area Button.blue-skin:hover { background-color: var(--tint); }
-.safe-area Button.red-skin { border-color: #cda991; color: #854833; background-color: #f9eade; }
+.safe-area Button.red-skin { border-color: #f0c4bd; color: var(--danger); background-color: var(--danger-soft); }
 .safe-area Button.arcade-button:disabled { color: var(--muted); border-color: var(--line); background-color: var(--paper); opacity: 1; }
-.safe-area .modal-layer { background-color: rgba(23,37,58,0.49); }
+.safe-area .modal-layer { background-color: rgba(20,31,61,0.49); }
 .safe-area .course-preview { width: 410px; max-width: 96%; min-height: 340px; padding: 22px 20px; border-radius: 16px; border-width: 1px; border-bottom-width: 3px; border-color: var(--line); background-color: var(--surface); align-items: center; justify-content: space-around; }
 .preview-well, .lesson-illustration { width: 112px; height: 112px; align-items: center; justify-content: center; background-color: transparent; }
 .preview-well .preview-icon { width: 100px; height: 100px; }
 .story-window.has-story-art {
     background-size: cover; background-position: center; background-repeat: no-repeat;
-    border-width: 1px; border-color: #c3b991; border-radius: 18px; overflow: hidden;
+    border-width: 1px; border-color: #99a3bb; border-radius: 18px; overflow: hidden;
 }
 .course-preview .preview-well.has-story-art {
     align-self: stretch; width: auto; height: 174px; padding: 0; margin: 2px 0 11px;
 }
-.preview-name { color: var(--ink); font-size: 26px; -unity-font-style: bold; -unity-text-align: middle-center; }
+.preview-name { color: var(--ink); font-size: 26px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; -unity-text-align: middle-center; }
 .preview-description { color: var(--ink); font-size: 17px; -unity-text-align: middle-center; }
 .safe-area Button.preview-close { position: absolute; top: 8px; right: 8px; height: 44px; width: 44px; min-height: 44px; margin: 0; padding: 0; border-radius: 8px; border-width: 1px; border-color: var(--line); background-color: var(--surface); color: var(--ink); font-size: 22px; }
 .child-lesson .header, .unit-complete .header, .result-screen .header { display: none; }
 .lesson-viewport { display: none; flex-grow: 1; flex-basis: 0; min-height: 0; padding: 10px 22px 6px; }
-.child-lesson .lesson-viewport.child-review-viewport { padding: 9px 22px 6px; background-color: #fff8e9; }
-.child-lesson .lesson-viewport.child-story-viewport { background-color: #fff9ed; }
+.child-lesson .lesson-viewport.child-review-viewport { padding: 9px 22px 6px; background-color: #f0f3f8; }
+.child-lesson .lesson-viewport.child-story-viewport { background-color: #f3f5f9; }
 .child-lesson .body, .adult-reader .body, .unit-complete .body { display: none; }
 .child-lesson .lesson-viewport, .adult-reader .lesson-viewport, .unit-complete .lesson-viewport { display: flex; }
 .lesson-viewport > TemplateContainer, .lesson-frame, .unit-poster { flex-grow: 1; min-height: 0; }
@@ -335,14 +336,14 @@
 .lesson-toolbar { flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0; }
 .reader-kicker,.reader-heading { -unity-text-align: middle-center; color: var(--ink); }
 .reader-kicker { flex-grow: 1; font-size: 19px; }
-.reader-heading { font-size: 29px; -unity-font-style: bold; }
+.reader-heading { font-size: 29px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .lesson-controls, .lesson-tools-end { width: 102px; flex-direction: row; align-items: center; }
 .lesson-tools-end { justify-content: flex-end; }
 .lesson-toolbar Button { width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; }
 .lesson-controls .lesson-tool { margin-right: 5px; color: var(--accent); background-color: var(--surface); border-width: 1px; border-radius: 8px; border-color: var(--line); font-size: 23px; -unity-text-align: middle-center; }
-.lesson-toolbar .reader-settings { background-color: transparent; border-width: 0; background-image: url("SourceSkin/settings.png"); -unity-background-scale-mode: scale-to-fit; }
+.lesson-toolbar .reader-settings { background-color: transparent; border-width: 0; background-image: url("Icons/settings.png"); -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: var(--accent); }
 .reader-stats { flex-direction: row; justify-content: space-between; align-items: center; padding: 2px 12px; }
-.reader-hearts { color: #a85643; font-size: 24px; -unity-font-style: bold; }
+.reader-hearts { color: #a85643; font-size: 24px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .reader-points,.reader-section { color: var(--ink); font-size: 18px; }
 .reader-dots { height: 22px; flex-direction: row; align-items: center; justify-content: center; }
 .reader-dot { width: 14px; height: 14px; border-radius: 7px; border-width: 2px; border-color: var(--line); margin: 0 4px; background-color: white; }
@@ -350,7 +351,7 @@
 .lesson-paper { flex-grow: 1; flex-basis: 0; min-height: 0; margin: 6px 0; padding: 20px 24px; align-items: stretch; justify-content: center; }
 .lesson-illustration { align-self: center; width: 112px; height: 112px; }
 .lesson-illustration .lesson-item { width: 75%; height: 75%; }
-.lesson-name { font-size: 26px; color: var(--ink); -unity-font-style: bold; -unity-text-align: middle-center; margin: 12px 0; }
+.lesson-name { font-size: 26px; color: var(--ink); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; -unity-text-align: middle-center; margin: 12px 0; }
 .lesson-paragraph,.lesson-task { font-size: 19px; color: var(--ink); white-space: normal; -unity-text-align: middle-center; }
 .child-lesson .lesson-illustration { width: 160px; height: 148px; max-height: 23%; flex-shrink: 1; }
 .child-lesson .lesson-copy { justify-content: center; margin: 5px 4px 10px; }
@@ -359,8 +360,8 @@
 .lesson-viewport .narration-controls Button { margin: 0 8px 0 0; }
 .lesson-viewport .narration-status { margin: 0; }
 .adult-reader .lesson-viewport { padding-top: 0; }
-.adult-reader .reader-kicker { font-size: 23px; -unity-font-style: bold; color: var(--ink); }
-.adult-reader .reader-heading { font-size: 14px; -unity-font-style: normal; }
+.adult-reader .reader-kicker { font-size: 23px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; color: var(--ink); }
+.adult-reader .reader-heading { font-size: 14px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Regular.ttf"); -unity-font-style: normal; }
 .adult-reader .reader-meter { margin: 6px 20px 3px; }
 .adult-reader .progress-track { margin-bottom: 0; }
 .adult-reader .reader-stats { margin: 0 4px; }
@@ -373,7 +374,7 @@
 .adult-reader .lesson-question .lesson-copy { flex-grow: 0; }
 .adult-reader .lesson-question #Choices, .adult-reader .lesson-question #Feedback { flex-shrink: 0; }
 .adult-reader .lesson-paragraph,.adult-reader .lesson-task { -unity-text-align: middle-left; font-size: 17px; color: var(--ink); margin: 5px 0; }
-.adult-reader .reader-bullet { padding-left: 10px; -unity-font-style: bold; }
+.adult-reader .reader-bullet { padding-left: 10px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .adult-reader .lesson-task { padding: 6px 10px; border-width: 1px; border-radius: 9px; border-color: var(--line); background-color: var(--tint); }
 .reader-actions { flex-direction: row; justify-content: space-around; }
 .lesson-footer { flex-shrink: 0; }
@@ -391,19 +392,19 @@
 .result-poster .result-star, .result-poster .center-star { margin: 0 5px; width: 52px; height: 52px; }
 .result-illustration { position: absolute; top: 223px; width: 152px; height: 146px; align-items: center; justify-content: center; }
 .result-illustration .result-item { width: 140px; height: 140px; }
-.result-poster .result-message { position: absolute; top: 367px; left: 12px; right: 12px; font-size: 26px; -unity-text-align: middle-center; -unity-font: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); color: #2ea552; -unity-text-outline-width: 1px; -unity-text-outline-color: #22693c; }
+.result-poster .result-message { position: absolute; top: 367px; left: 12px; right: 12px; font-size: 26px; -unity-text-align: middle-center; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); color: #2ea552; -unity-text-outline-width: 1px; -unity-text-outline-color: #22693c; }
 .score-plate, .time-plate { position: absolute; top: 447px; width: 300px; height: 108px; align-items: center; justify-content: center; -unity-background-scale-mode: scale-to-fit; }
 .score-plate { background-image: url("SourceSkin/score-plate.png"); }
 .time-plate { top: 565px; background-image: url("SourceSkin/time-plate.png"); }
 .score-caption { font-size: 18px; color: var(--ink); }
-.result-number { font-size: 30px; -unity-font: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); color: white; -unity-text-outline-width: 0; -unity-text-outline-color: var(--ink); }
+.result-number { font-size: 30px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); color: white; -unity-text-outline-width: 0; -unity-text-outline-color: var(--ink); }
 .result-actions { align-items: center; }
 .result-actions Button.arcade-button { width: 220px; height: 60px; margin: 17px 0 5px; }
 .result-screen .result-metrics { margin: 22px 20px 0; justify-content: center; background-color: rgba(255,255,255,0.90); border-radius: 14px; }
 .result-screen .result-cell { width: 33%; }
 .safe-area .modal.award-sheet { width: 306px; max-width: 92%; min-height: 362px; padding: 22px 18px 46px; align-items: center; justify-content: space-around; border-width: 4px; border-color: var(--line); border-radius: 25px; background-color: var(--surface); }
 .award-ribbon { font-size: 25px; color: var(--ink); background-color: var(--tint); min-width: 206px; border-radius: 12px; -unity-text-align: middle-center; padding: 4px; }
-.award-sheet .award-medal { width: 116px; height: 116px; margin: 8px; border-radius: 60px; border-width: 4px; border-color: #eeb23e; background-color: #fff3bd; }
+.award-sheet .award-medal { width: 116px; height: 116px; margin: 8px; border-radius: 60px; border-width: 4px; border-color: #ee873e; background-color: #fdd9bf; }
 .award-sheet .award-medal .badge-art { width: 80px; height: 80px; }
 .award-sheet .title { font-size: 24px; margin: 0; }
 .award-sheet .paragraph { -unity-text-align: middle-center; color: var(--muted); font-size: 16px; margin: 4px; }
@@ -419,11 +420,11 @@
 .player-counts { margin-top: 12px; padding-top: 8px; border-top-width: 1px; border-top-color: var(--soft-line); }
 .player-value { color: var(--ochre); font-size: 18px; }
 .player-symbol { width: 24px; height: 24px; margin-right: 5px; -unity-background-scale-mode: scale-to-fit; }
-.symbol-star { background-image: url("Art/icon-star.png"); }
-.symbol-cup { background-image: url("SourceSkin/profile-cup.png"); }
-.symbol-fire { background-image: url("JourneyArt/ember.png"); }
-.symbol-guide { background-image: url("FieldItems/item-book.png"); }
-.symbol-settings { background-image: url("Art/icon-menu-settings.png"); }
+.symbol-star { background-image: url("Icons/star-fill.png"); -unity-background-image-tint-color: #ffab1a; }
+.symbol-cup { background-image: url("Icons/medal.png"); -unity-background-image-tint-color: var(--highlight); }
+.symbol-fire { background-image: url("Icons/streak-fill.png"); -unity-background-image-tint-color: var(--highlight); }
+.symbol-guide { background-image: url("Icons/guide.png"); -unity-background-image-tint-color: var(--accent); }
+.symbol-settings { background-image: url("Icons/settings.png"); -unity-background-image-tint-color: var(--accent); }
 .safe-area Button.profile-menu { width: 100%; max-width: 100%; height: 56px; margin: 0 0 8px; padding: 0 48px 0 57px; border-width: 1px; border-radius: 9px; border-color: var(--line); background-color: var(--surface); color: var(--ink); -unity-text-align: middle-left; font-size: 19px; }
 .safe-area Button.profile-menu:hover, .safe-area Button.profile-menu:focus { border-color: var(--focus); background-color: var(--tint); }
 .profile-menu-icon { position: absolute; left: 13px; top: 10px; width: 33px; height: 33px; -unity-background-scale-mode: scale-to-fit; }
@@ -445,7 +446,7 @@
     border-width: 0; border-radius: 0;
 }
 .friends-screen .page-switch Button.selected {
-    border-bottom-width: 3px; border-bottom-color: var(--accent); -unity-font-style: bold;
+    border-bottom-width: 3px; border-bottom-color: var(--accent); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal;
     color: var(--accent);
 }
 .friends-screen .page-switch Button:focus { background-color: var(--tint); }
@@ -471,7 +472,7 @@
     margin: 0 0 9px; padding: 0 14px; border-radius: 10px; background-color: var(--surface);
     border-width: 1px; border-color: var(--line);
 }
-.page-disclosure > .unity-foldout__toggle { min-height: 49px; margin: 0; -unity-font-style: bold; font-size: 17px; color: var(--ink); }
+.page-disclosure > .unity-foldout__toggle { min-height: 49px; margin: 0; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; font-size: 17px; color: var(--ink); }
 .page-disclosure > .unity-foldout__content { margin: 0; padding: 2px 0 10px; }
 .page-disclosure .unity-foldout__text { color: var(--ink); }
 .profile-links {
@@ -483,23 +484,10 @@
 }
 .profile-links .profile-menu-icon { left: 6px; width: 29px; height: 29px; }
 .safe-area .profile-links Button.profile-menu:hover { background-color: var(--tint); }
-.settings-screen .header { display: none; }
-.settings-screen .body .unity-scroll-view__content-container { padding: 16px 24px 24px; }
 .preferences-sheet { width: 100%; align-self: center; align-items: stretch; padding: 16px 20px; margin: 0 0 20px; border-width: 1px; border-radius: 12px; border-color: var(--line); background-color: var(--surface); }
-.preferences-sheet .friends-heading { font-size: 27px; margin-bottom: 8px; }
-.preferences-sheet .preferences-toggle { align-self: stretch; height: 46px; margin: 0; padding: 0; }
-.preferences-toggle .unity-toggle__input { flex-direction: row-reverse; justify-content: space-between; align-items: center; margin: 0; border-bottom-width: 1px; border-bottom-color: var(--soft-line); }
-.preferences-toggle .unity-toggle__checkmark { width: 24px; height: 24px; margin-right: 3px; border-radius: 5px; border-width: 1px; border-color: var(--line); background-color: var(--surface); }
-.preferences-toggle:checked .unity-toggle__checkmark { border-color: var(--accent); background-color: var(--accent); -unity-background-image-tint-color: white; }
-.preferences-toggle .unity-toggle__text { flex-grow: 1; font-size: 17px; color: var(--ink); }
-.preferences-sheet .unity-slider, .preferences-sheet .unity-popup-field { align-self: stretch; min-height: 44px; margin: 2px 0; }
-.preferences-sheet #ReminderStatus { font-size: 13px; margin: 0 0 4px; color: var(--muted); }
 .preferences-sheet Button.arcade-button { height: 46px; width: 100%; font-size: 17px; margin: 6px 0 0; }
-.settings-actions { width: 100%; justify-content: space-between; }
-.settings-actions Button.arcade-button { width: 48.5%; }
-.settings-screen .body .unity-base-field__label, .preferences-sheet .unity-base-field__label { color: var(--ink); }
 .round-intro.modal { width: 425px; max-width: 95%; align-items: center; padding: 18px 22px; background-color: var(--surface); border-width: 3px; border-color: var(--line); }
-.round-intro .title { font-size: 30px; -unity-font: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); color: var(--ink); margin: 0; }
+.round-intro .title { font-size: 30px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); color: var(--ink); margin: 0; }
 .round-intro .paragraph { -unity-text-align: middle-center; color: var(--accent); margin: 0 0 9px; }
 .demo-examples { width: 100%; padding: 8px; border-radius: 24px; border-width: 1px; border-color: var(--line); background-color: rgba(255,255,255,0.82); }
 .demo-examples .intro-demo { height: 94px; margin: 4px; background-color: #effaf2; border-width: 1px; border-color: #acdbb6; border-radius: 20px; }
@@ -526,7 +514,7 @@
 .intro-open .mini-stage, .intro-open #MiniHelp, .intro-open #MiniFeedback, .intro-open #MiniProgress, .intro-open .narration-controls { visibility: hidden; }
 .round-intro .demo-sign { width: 30px; height: 30px; margin: 0 20px; }
 .intro-open .modal.round-intro { min-height: 420px; justify-content: space-around; }
-.arcade-heading, .source-result-heading, .safe-area Button.arcade-button, .result-number { -unity-font-style: bold; }
+.arcade-heading, .source-result-heading, .safe-area Button.arcade-button, .result-number { -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .child-lesson .lesson-paper, .guide-sheet { background-color: var(--surface); border-width: 1px; border-radius: 14px; border-color: var(--line); }
 .guide-screen .header, .album-screen .header, .unit-complete .header, .album-screen .backdrop-band, .guide-screen .backdrop-band { display: none; }
 .guide-screen .body .unity-scroll-view__content-container { padding: 16px 24px 22px; }
@@ -555,7 +543,7 @@
 .album-counter { font-size: 16px; color: var(--ochre); }
 .album-row { min-height: 78px; margin: 0 0 9px; padding: 6px 16px; flex-direction: row; align-items: center; background-color: var(--surface); border-width: 2px; border-radius: 20px; border-color: var(--line); }
 .album-row.badge-locked { opacity: 1; background-color: var(--tint); border-color: var(--line); }
-.album-medal { width: 55px; height: 55px; margin-right: 13px; align-items: center; justify-content: center; border-radius: 29px; border-width: 3px; border-color: white; background-color: #ffe5a2; }
+.album-medal { width: 55px; height: 55px; margin-right: 13px; align-items: center; justify-content: center; border-radius: 29px; border-width: 3px; border-color: white; background-color: #fdc9a4; }
 .badge-locked .album-medal { background-color: var(--tint); }
 .album-medal .badge-art { margin: 0; width: 36px; height: 36px; }
 .badge-locked .album-medal .badge-art { opacity: 0.6; }
@@ -569,10 +557,10 @@
 .album-footer { margin: 16px 0 0; }
 .album-footer Button.arcade-button { width: 46%; height: 48px; }
 .unit-sheet { flex-grow: 1; min-height: 0; align-items: center; padding: 12px 18px; justify-content: space-evenly; background-color: var(--surface); border-width: 1px; border-bottom-width: 3px; border-color: var(--line); border-radius: 14px; }
-.unit-medal { width: 84px; height: 84px; align-items: center; justify-content: center; border-width: 1px; border-radius: 42px; border-color: #e3cf96; background-color: #fff5d9; }
+.unit-medal { width: 84px; height: 84px; align-items: center; justify-content: center; border-width: 1px; border-radius: 42px; border-color: #e3b696; background-color: #fee9da; }
 .unit-star { width: 57px; height: 57px; background-image: url("Art/icon-star.png"); -unity-background-scale-mode: scale-to-fit; }
-.unit-heading { font-size: 37px; -unity-font-style: bold; color: var(--ink); }
-.unit-points { -unity-text-align: middle-center; font-size: 23px; -unity-font-style: bold; color: var(--ink); }
+.unit-heading { font-size: 37px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; color: var(--ink); }
+.unit-points { -unity-text-align: middle-center; font-size: 23px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; color: var(--ink); }
 .unit-unlock { color: var(--accent); background-color: var(--tint); border-radius: 6px; font-size: 18px; padding: 4px 12px; }
 .unit-sheet Button.arcade-button { width: 68%; max-width: 300px; height: 54px; font-size: 20px; }
 .unit-sheet .reward-value { margin: 0; font-size: 25px; }
@@ -584,13 +572,13 @@
 .unit-stats .stat { margin: 0 3px; padding: 6px; }
 .unit-links { --lesson-button-face: var(--surface); --lesson-button-ink: var(--ink); --lesson-button-edge: var(--line); --lesson-button-hover: var(--tint); --lesson-button-pressed: var(--selected); --lesson-button-focus: var(--focus); flex-direction: row; justify-content: center; margin-bottom: 9px; }
 .unit-links Button.arcade-button { flex-grow: 1; flex-basis: 0; max-width: 48%; height: 48px; padding: 0 8px; margin: 0 3px; font-size: 16px; }
-.journey-screen .modal-layer { background-color: rgba(23,37,58,0.49); }
+.journey-screen .modal-layer { background-color: rgba(20,31,61,0.49); }
 .child-lesson .lesson-question .lesson-illustration { display: none; }
 .child-lesson .lesson-question .lesson-name { -unity-text-align: middle-center; font-size: 24px; margin: 0 0 6px; padding: 6px; color: var(--ink); }
 .child-lesson .lesson-question .lesson-copy { flex-grow: 0; margin: 0 0 7px; }
 .child-lesson .lesson-answered .lesson-copy { display: none; }
 .quiz-hint { min-height: 52px; padding: 5px 12px; border-width: 2px; border-radius: 16px; border-color: var(--line); background-color: #fff; }
-.quiz-hint-icon { width: 36px; height: 36px; margin-right: 9px; -unity-text-align: middle-center; -unity-font-style: bold; border-radius: 18px; background-color: var(--tint); color: var(--accent); }
+.quiz-hint-icon { width: 36px; height: 36px; margin-right: 9px; -unity-text-align: middle-center; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; border-radius: 18px; background-color: var(--tint); color: var(--accent); }
 .quiz-learn { flex-shrink: 1; font-size: 15px; color: var(--ink); }
 .lesson-frame .choice { min-height: 46px; margin: 2px 0; padding: 5px 12px; border-width: 2px; border-color: var(--line); border-radius: 15px; background-color: #fff; color: var(--ink); }
 .child-lesson .choice .art { width: 44px; height: 44px; }
@@ -608,8 +596,9 @@
 .adult .guide-heading, .adult .guide-point-text, .adult .guide-index, .adult .guide-tag, .adult .source-player-name, .adult .album-name { -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }
 .partner-panel Button.partner { padding: 4px; min-height: 0; margin: 0; }
 
-.profile-menu-icon.symbol-family { background-image: url("SourceSkin/nav-family.png"); -unity-background-image-tint-color: var(--accent); }
-.profile-menu-icon.symbol-plan { background-image: url("FieldItems/item-map.png"); }
+.profile-menu-icon.symbol-family { background-image: url("Icons/family.png"); -unity-background-image-tint-color: var(--accent); }
+.profile-menu-icon.symbol-cup { background-image: url("Icons/board.png"); -unity-background-image-tint-color: var(--accent); }
+.profile-menu-icon.symbol-plan { background-image: url("Icons/checklist.png"); -unity-background-image-tint-color: var(--accent); }
 .course-preview .start-glyph { display: none; }
 .course-preview Button.arcade-button { width: 238px; height: 54px; font-size: 20px; }
 
@@ -652,7 +641,7 @@
 .lesson-index-screen .hero-badge { padding: 2px 4px; rotate: 0; background-color: transparent; color: var(--ochre); }
 .lesson-index-screen Button.hero-action { margin-top: 6px; min-height: 52px; padding: 8px 14px; border-radius: 8px; background-color: var(--accent); color: var(--surface); }
 .lesson-index-screen .hero-action Label { color: var(--surface); }
-.lesson-index-screen .hero-action .action-caption { margin: 0; color: #ebf3fc; }
+.lesson-index-screen .hero-action .action-caption { margin: 0; color: #edf1fa; }
 .lesson-index-screen .dashboard-stats { margin: 0 0 17px; padding: 6px 0 12px; border-width: 0; border-bottom-width: 1px; border-radius: 0; background-color: transparent; }
 .lesson-index-screen .progress-fill { background-color: var(--accent); }
 .lesson-index-screen .progress-track { background-color: var(--soft-line); }

@@ -50,7 +50,10 @@ namespace Deprem.Learning
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/Online"));
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/FamilyStyles"));
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/SourceLook"));
-            if (bodyFont != null) root.style.unityFont = bodyFont;
+            root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/Icons"));
+            root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/MobileShell"));
+            // The theme's own font definition outranks unityFont, so the body font is set as a definition too.
+            if (bodyFont != null) { root.style.unityFont = bodyFont; root.style.unityFontDefinition = FontDefinition.FromFont(bodyFont); }
             safeArea = root.Q("SafeArea"); header = root.Q("Header");
             menuBackdrop = root.Q("MenuBackdrop");
             backdropMotion = safeArea.schedule.Execute(() => safeArea.ToggleInClassList("backdrop-drift")).Every(5400);
@@ -211,7 +214,7 @@ namespace Deprem.Learning
             safeArea.RemoveFromClassList("intro-open");
             if (screenLook != null) safeArea.RemoveFromClassList(screenLook);
             screenLook = null;
-            header.RemoveFromClassList("source-hud");
+            header.RemoveFromClassList("source-hud"); header.RemoveFromClassList("page-bar");
             modalLayer.RemoveFromClassList("toolbar-menu-open");
             header.Clear(); body.Clear(); lessonViewport.Clear(); nav.Clear(); modalLayer.Clear(); modalLayer.style.display = DisplayStyle.None;
             root.Q("App").SetEnabled(true);
@@ -350,7 +353,11 @@ namespace Deprem.Learning
                 frame.Q<Button>("LessonSettings").clicked += () => {
                     PlayCue(clickTone);
                     var sheet = Modal("", ""); sheet.Clear(); sheet.AddToClassList("preferences-sheet");
-                    AddPreferences(sheet);
+                    Text(sheet, "Ayarlar", "friends-heading");
+                    var choices = new ScrollView(ScrollViewMode.Vertical) { name = "LessonPreferences" };
+                    choices.verticalScrollerVisibility = ScrollerVisibility.Hidden; choices.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+                    sheet.Add(choices);
+                    AddPreferences(choices.contentContainer);
                     Button(sheet, "Tamam", CloseModal, "arcade-button blue-skin", "CloseLessonSettings");
                 };
                 if (adultCourse)
@@ -743,74 +750,131 @@ namespace Deprem.Learning
             }, "green", "AddProfile");
             Text(body, "Aile sıralaması bu cihazdaki gerçek ilerlemeyi gösterir.", "small");
         }
+        // Settings are grouped cards of full-width rows, the way phone settings screens are laid out.
+        private VisualElement SettingsGroup(VisualElement parent, string caption)
+        {
+            if (!string.IsNullOrEmpty(caption)) Text(parent, caption, "settings-caption");
+            return Box(parent, "settings-group");
+        }
+        private VisualElement SettingsRow(VisualElement group, string icon, string title, string detail = null)
+        {
+            var row = Box(group, "settings-row");
+            if (group.childCount == 1) row.AddToClassList("settings-first");
+            Icon(Box(row, "settings-icon-well"), icon);
+            var copy = Box(row, "settings-copy"); copy.pickingMode = PickingMode.Ignore;
+            Text(copy, title, "settings-title").pickingMode = PickingMode.Ignore;
+            var note = Text(copy, detail ?? "", "settings-detail"); note.pickingMode = PickingMode.Ignore;
+            note.style.display = string.IsNullOrEmpty(detail) ? DisplayStyle.None : DisplayStyle.Flex;
+            return row;
+        }
+        // The Toggle is an unseen layer over the whole row (the touch target, and the named value that saves and
+        // checks read); the track and thumb beside the text are drawn here so they never depend on the theme's checkbox.
+        private Toggle SettingsSwitch(VisualElement group, string icon, string title, string detail, bool current, Action<bool> change, string name)
+        {
+            var row = SettingsRow(group, icon, title, detail); row.AddToClassList("settings-switch-row");
+            var track = Box(row, "switch-track"); track.pickingMode = PickingMode.Ignore;
+            Box(track, "switch-thumb").pickingMode = PickingMode.Ignore;
+            var toggle = new Toggle { value = current, name = name, tooltip = title };
+            toggle.AddToClassList("settings-switch");
+            row.Add(toggle);
+            row.EnableInClassList("switch-on", current);
+            toggle.RegisterValueChangedCallback(e => row.EnableInClassList("switch-on", e.newValue));
+            if (change != null) toggle.RegisterValueChangedCallback(e => { PlayCue(clickTone); change(e.newValue); });
+            return toggle;
+        }
+        private Button SettingsLink(VisualElement group, string icon, string title, string detail, Action action, string name)
+        {
+            var button = Button(group, "", action, "settings-row settings-link", name);
+            if (group.childCount == 1) button.AddToClassList("settings-first");
+            button.tooltip = title;
+            Icon(Box(button, "settings-icon-well"), icon);
+            var copy = Box(button, "settings-copy"); copy.pickingMode = PickingMode.Ignore;
+            Text(copy, title, "settings-title").pickingMode = PickingMode.Ignore;
+            if (!string.IsNullOrEmpty(detail)) Text(copy, detail, "settings-detail").pickingMode = PickingMode.Ignore;
+            Icon(button, "arrow", "settings-chevron");
+            return button;
+        }
+        private Slider SettingsSlider(VisualElement group, string icon, string title, float current, string name, Action<float> change)
+        {
+            var row = SettingsRow(group, icon, title); row.AddToClassList("settings-slider-row");
+            var amount = Text(row, Mathf.RoundToInt(current * 100) + "%", "settings-value");
+            var slider = new Slider(0, 1) { value = current, name = name, fill = true, tooltip = title };
+            slider.AddToClassList("settings-slider"); group.Add(slider);
+            slider.RegisterValueChangedCallback(e => { amount.text = Mathf.RoundToInt(e.newValue * 100) + "%"; change(e.newValue); });
+            slider.RegisterCallback<PointerCaptureOutEvent>(_ => Save());
+            return slider;
+        }
         private void AddPreferences(VisualElement sheet)
         {
-            Text(sheet, "Ayarlar", "friends-heading");
-            void Switch(string label, bool current, Action<bool> change)
-            {
-                var toggle = new Toggle { value = current, text = label + (current ? " Açık" : " Kapalı") };
-                toggle.AddToClassList("preferences-toggle"); sheet.Add(toggle);
-                toggle.RegisterValueChangedCallback(e => {
-                    toggle.text = label + (e.newValue ? " Açık" : " Kapalı"); change(e.newValue); Save();
-                });
-            }
-            Switch("Müzik", store.Data.music, value => { store.Data.music = value; ApplyAudio(); });
-            Switch("Efekt", store.Data.effects, value => store.Data.effects = value);
+            var sound = SettingsGroup(sheet, "SES");
+            SettingsSwitch(sound, "music", "Müzik", null, store.Data.music, value => { store.Data.music = value; ApplyAudio(); Save(); }, "MusicEnabled");
+            SettingsSwitch(sound, "effects", "Ses efektleri", null, store.Data.effects, value => { store.Data.effects = value; Save(); }, "EffectsEnabled");
+            SettingsSlider(sound, "volume", "Ses düzeyi", store.Data.volume, "MasterVolume", value => { store.Data.volume = value; ApplyAudio(); });
             AddReminderSettings(sheet);
-            var volume = new Slider("Ses", 0, 1) { value = store.Data.volume }; sheet.Add(volume);
-            volume.label = "Ses " + Mathf.RoundToInt(volume.value * 100) + "%";
-            volume.RegisterValueChangedCallback(e => { store.Data.volume = e.newValue; volume.label = "Ses " + Mathf.RoundToInt(e.newValue * 100) + "%"; ApplyAudio(); });
-            volume.RegisterCallback<PointerCaptureOutEvent>(_ => Save());
         }
         private void ShowSettings()
         {
             ResetPage("Ayarlar", "Ses, hatırlatma ve profil tercihleri", false); backAction = ShowProfile;
             SetScreenLook("settings-screen");
-            var sheet = Box(body, "preferences-sheet");
-            AddPreferences(sheet);
-            Button(sheet, "İlerlemeyi Sıfırla", ConfirmLearningReset, "arcade-button red-skin", "ResetLearning");
-            var buttons = Box(sheet, "row settings-actions");
-            Button(buttons, "Hakkında", ShowAbout, "arcade-button green-skin", "AboutApp");
-            Button(buttons, "Tamam", () => backAction(), "arcade-button blue-skin", "Geri dön");
-            Text(body, "Profil ve seslendirme", "section-title");
-            var name = new TextField("Görünen ad") { value = Profile.name, maxLength = 24 }; body.Add(name);
-            Button(body, "Adımı kaydet", () => {
+            header.Q<Button>("PageBack").name = "Geri dön";
+            var page = Box(body, "settings-page");
+            AddPreferences(page);
+
+            var identity = SettingsGroup(page, "PROFİL");
+            var nameRow = Box(identity, "settings-field-row");
+            var name = new TextField("Görünen ad") { value = Profile.name, maxLength = 24, name = "DisplayName" }; nameRow.Add(name);
+            var saveName = Button(nameRow, "Kaydet", () => {
                 if (string.IsNullOrWhiteSpace(name.value)) return;
                 Profile.name = name.value.Trim(); Save(); Notice("Kaydedildi", "Profil adın güncellendi.");
-            }, "secondary");
-            AddNarrationSettings();
-            EnsureOnlineProfile();
-            AddRaceAccountControls(body);
-            Button(body, "Gizlilik politikası", () => ShowLegal("gizlilik", "Gizlilik politikası", ShowSettings), "secondary", "PrivacyPolicy");
+            }, "settings-inline-action", "Adımı kaydet");
+            saveName.tooltip = "Adımı kaydet";
+
+            AddNarrationSettings(page);
+
+            var app = SettingsGroup(page, "UYGULAMA");
+            SettingsLink(app, "info", "Hakkında", "Sürüm " + Application.version, ShowAbout, "AboutApp");
+            SettingsLink(app, "shield", "Gizlilik politikası", null, () => ShowLegal("gizlilik", "Gizlilik politikası", ShowSettings), "PrivacyPolicy");
+
+            var data = SettingsGroup(page, "VERİ");
+            SettingsLink(data, "reset", "İlerlemeyi sıfırla", Profile.name + " profilinin dersleri, oyunları ve rozetleri", ConfirmLearningReset, "ResetLearning")
+                .AddToClassList("settings-danger");
             if (store.Data.profiles.Count > 1)
-                Button(body, "Cihazdaki tüm öğrenme verilerini sıfırla", () => Confirm("Tüm profillerin ilerlemesi silinsin mi?",
+                SettingsLink(data, "trash", "Tüm profilleri sıfırla", "Bu cihazdaki bütün öğrenme verileri", () => Confirm("Tüm profillerin ilerlemesi silinsin mi?",
                     "Bu cihazdaki tüm profillerin dersleri, oyunları, rozetleri, planları ve cihaz içi hedefleri silinecek. Profil adları, bağlantılar ve ayarlar korunur.",
                     "Tüm öğrenme verilerini sıfırla", () => {
                         foreach (var profile in store.Data.profiles) { profile.ResetLearning(); familyService?.MarkDirty(profile.id); }
                         Save(); ShowTab("education");
-                    }), "secondary", "ResetDeviceLearning");
+                    }), "ResetDeviceLearning").AddToClassList("settings-danger");
+            EnsureOnlineProfile();
+            AddRaceAccountControls(page);
+
+            var mark = Box(page, "settings-footer");
+            AddInstitutionLogo(mark);
+            Text(mark, "Deprem Kahramanları · Sürüm " + Application.version, "settings-version");
         }
         private void ConfirmLearningReset() => Confirm("Öğrenme verileri silinsin mi?",
             Profile.name + " için dersler, oyun sonuçları, rozetler, hazırlık planı ve cihaz içi hedefler silinecek.",
             "Bu profili sıfırla", () => { Profile.ResetLearning(); Save(); ShowTab("education"); });
         private void AddReminderSettings(VisualElement sheet)
         {
-            var toggle = new Toggle { name = "DailyReminder", value = store.Data.remindersEnabled };
-            toggle.text = "Hatırlatma " + (toggle.value ? "Açık" : "Kapalı"); toggle.AddToClassList("preferences-toggle");
-            var hours = Enumerable.Range(7, 16).Select(h => h.ToString("00") + ":00").ToList();
-            var hour = new DropdownField("Saat", hours, store.Data.reminderHour - 7) { name = "ReminderHour" };
-            sheet.Add(toggle); sheet.Add(hour); hour.SetEnabled(toggle.value);
-            var status = Text(sheet, "", "small"); status.name = "ReminderStatus";
-            void Refresh()
+            var group = SettingsGroup(sheet, "HATIRLATMA");
+            var toggle = SettingsSwitch(group, "bell", "Günlük hatırlatma", "Kapalı", store.Data.remindersEnabled, null, "DailyReminder");
+            var status = toggle.parent.Q<Label>(className: "settings-detail"); status.name = "ReminderStatus";
+            var hourRow = SettingsRow(group, "clock", "Hatırlatma saati"); hourRow.AddToClassList("settings-hour-row");
+            var chosen = Text(hourRow, "", "settings-value");
+            var hour = new LearningHourPicker(7, 22, store.Data.reminderHour) { name = "ReminderHour" };
+            group.Add(hour);
+            void Show()
             {
-                hour.SetEnabled(toggle.value);
-                toggle.text = "Hatırlatma " + (toggle.value ? "Açık" : "Kapalı");
+                hour.SetEnabled(toggle.value); hourRow.SetEnabled(toggle.value);
+                hour.style.display = toggle.value ? DisplayStyle.Flex : DisplayStyle.None;
+                chosen.text = hour.value;
                 status.text = toggle.value ? "Her gün yerel saatle " + hour.value : "Kapalı";
-                ApplyLearningReminder(); Save();
             }
-            status.text = toggle.value ? "Her gün yerel saatle " + hour.value : "Kapalı";
-            toggle.RegisterValueChangedCallback(e => { store.Data.remindersEnabled = e.newValue; Refresh(); });
-            hour.RegisterValueChangedCallback(_ => { store.Data.reminderHour = hour.index + 7; Refresh(); });
+            void Refresh() { Show(); ApplyLearningReminder(); Save(); }
+            Show();
+            toggle.RegisterValueChangedCallback(e => { PlayCue(clickTone); store.Data.remindersEnabled = e.newValue; Refresh(); });
+            hour.changed += index => { PlayCue(clickTone); store.Data.reminderHour = index + 7; Refresh(); };
         }
 #if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
         private const int ReminderId = 4201;
@@ -851,8 +915,10 @@ namespace Deprem.Learning
             {
                 NotificationCenter.CancelScheduledNotification(ReminderId);
                 store.Data.remindersEnabled = false; store.Save();
-                root.Q<Toggle>("DailyReminder")?.SetValueWithoutNotify(false);
-                root.Q("ReminderHour")?.SetEnabled(false);
+                var reminder = root.Q<Toggle>("DailyReminder");
+                if (reminder != null) { reminder.SetValueWithoutNotify(false); reminder.parent.RemoveFromClassList("switch-on"); }
+                var picker = root.Q("ReminderHour");
+                if (picker != null) { picker.SetEnabled(false); picker.style.display = DisplayStyle.None; }
                 var label = root.Q<Label>("ReminderStatus");
                 if (label != null) label.text = "Bildirim izni kapalı. Telefon ayarlarından açabilirsin.";
             }
@@ -957,6 +1023,7 @@ namespace Deprem.Learning
             {
                 var value = Profile.Plan(item.key + ":check");
                 var toggle = new Toggle(item.label) { value = value.done, name = "Check_" + item.key }; body.Add(toggle);
+                toggle.AddToClassList("check-row");
                 toggle.RegisterValueChangedCallback(e => { value.done = e.newValue; UpdateCompletion(); Save(); });
             }
             Button(body, "Planımı kaydet", () => { if (Save()) Notice("Planın kaydedildi", "Bilgilerin bu cihazda, seçili profilinde saklanıyor."); }, "green");

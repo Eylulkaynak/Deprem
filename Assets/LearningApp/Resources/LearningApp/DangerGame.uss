@@ -29,7 +29,7 @@
 .danger-name { font-size: 17px; margin: 2px 1px 0; }
 .danger-mark {
     display: none; position: absolute; top: 4px; right: 4px; border-radius: 7px; margin: 0; padding: 1px 6px;
-    color: var(--surface); font-size: 13px; -unity-font-style: bold; -unity-text-align: middle-center;
+    color: var(--surface); font-size: 13px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; -unity-text-align: middle-center;
 }
 .danger-cell Button.danger-card:disabled { opacity: 1; }
 .danger-cell Button.danger-found:disabled { background-color: #ecf1df; border-color: #819b74; }
@@ -53,7 +53,7 @@
 }
 .danger-risk-panel { margin-right: 3px; border-color: #c9ac8d; background-color: #fbefdd; }
 .danger-safe-panel { margin-left: 3px; border-color: #a5b599; background-color: #edf1e2; }
-.danger-category { margin: 0; padding: 0; flex-shrink: 0; font-size: 15px; -unity-text-align: middle-center; -unity-font-style: bold; }
+.danger-category { margin: 0; padding: 0; flex-shrink: 0; font-size: 15px; -unity-text-align: middle-center; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .danger-risk-panel .danger-category { color: #865437; }
 .danger-safe-panel .danger-category { color: #42604a; }
 .danger-review-art { flex-grow: 1; flex-basis: 0; min-height: 0; }

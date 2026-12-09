@@ -134,7 +134,9 @@ namespace Deprem.Learning
         private void AddRaceAccountControls(VisualElement parent)
         {
             if (!online.HasSavedAccount) return;
-            var status = Text(parent, online.DeletionPending ? "Silme isteği bekliyor. İnternet bağlantısıyla yeniden gönderebilirsin." : "", "small");
+            bool settings = parent.ClassListContains("settings-page");
+            var group = settings ? SettingsGroup(parent, "ÇEVRİMİÇİ YARIŞ") : parent;
+            var status = Text(parent, online.DeletionPending ? "Silme isteği bekliyor. İnternet bağlantısıyla yeniden gönderebilirsin." : "", settings ? "settings-note" : "small");
             status.name = "RaceDeletionStatus";
             void Erase()
             {
@@ -145,9 +147,11 @@ namespace Deprem.Learning
                     Notice("Yarış hesabın silindi", "Yarış odaların, sonuçların ve sıralama kaydın silindi. Derslerin ve yıldızların bu cihazda duruyor.");
                 });
             }
-            Button(parent, online.DeletionPending ? "Silme isteğini yeniden gönder" : "Yarış hesabımı sil", () =>
-                Confirm("Yarış hesabın silinsin mi?", "Bu profilin yarış odaları, sonuçları ve sıralama kaydı kalıcı olarak silinir. Derslerine çevrimdışı devam edebilirsin.",
-                        "Yarış hesabımı sil", Erase), "secondary", "DeleteRaceAccount");
+            string title = online.DeletionPending ? "Silme isteğini yeniden gönder" : "Yarış hesabımı sil";
+            void Ask() => Confirm("Yarış hesabın silinsin mi?", "Bu profilin yarış odaları, sonuçları ve sıralama kaydı kalıcı olarak silinir. Derslerine çevrimdışı devam edebilirsin.",
+                "Yarış hesabımı sil", Erase);
+            if (settings) SettingsLink(group, "trash", title, "Yarış odaların ve sıralama kaydın silinir", Ask, "DeleteRaceAccount").AddToClassList("settings-danger");
+            else Button(parent, title, Ask, "secondary", "DeleteRaceAccount");
         }
         private void ShowPracticeFriends()
         {

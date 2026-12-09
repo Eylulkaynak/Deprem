@@ -25,7 +25,7 @@
 .quiz-choice-label { flex-grow: 1; flex-basis: 0; min-width: 0; font-size: 22px; padding: 0; margin: 0 11px; }
 .quiz-choice-mark {
     flex-shrink: 0; width: 23px; height: 23px; border-width: 2px; border-color: var(--line); border-radius: 12px;
-    padding: 0; margin: 0; font-size: 17px; -unity-font-style: bold; -unity-text-align: middle-center;
+    padding: 0; margin: 0; font-size: 17px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; -unity-text-align: middle-center;
 }
 .quiz-choices Button.quiz-choice:disabled { opacity: 1; background-color: var(--paper); border-color: var(--line); }
 .quiz-choice:disabled .quiz-choice-art { opacity: 0.53; }

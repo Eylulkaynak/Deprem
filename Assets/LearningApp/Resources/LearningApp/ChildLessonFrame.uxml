@@ -2,10 +2,10 @@
   <Style src="ChildLesson.uss" />
   <ui:VisualElement class="study-page">
     <ui:VisualElement class="study-toolbar">
-      <ui:Button name="LeaveLesson" text="‹" tooltip="Derse ara ver" class="study-back" />
+      <ui:Button name="LeaveLesson" tooltip="Derse ara ver" class="study-back"><ui:VisualElement class="ui-icon icon-back" picking-mode="Ignore" /></ui:Button>
       <ui:VisualElement name="Dots" class="study-progress" />
       <ui:Label name="Hearts" class="study-hearts" />
-      <ui:Button name="LessonSettings" text="Ayarlar" tooltip="Ders ayarları" class="study-settings" />
+      <ui:Button name="LessonSettings" tooltip="Ders ayarları" class="study-settings"><ui:VisualElement class="ui-icon icon-settings" picking-mode="Ignore" /></ui:Button>
     </ui:VisualElement>
     <ui:VisualElement name="Card" class="study-card">
       <ui:VisualElement class="study-context">

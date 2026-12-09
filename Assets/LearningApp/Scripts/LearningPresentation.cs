@@ -81,66 +81,47 @@ namespace Deprem.Learning
             safeArea.AddToClassList(style);
         }
 
-        // One small vector icon set keeps navigation and status symbols consistent at every DPI.
+        // One vector icon set (LearningIconPaths, built with the HD PNG icons) keeps symbols crisp at every DPI.
         private VisualElement LineIcon(VisualElement parent, string symbol, string classes = "")
         {
             var icon = Box(parent, "line-icon " + classes);
             icon.pickingMode = PickingMode.Ignore;
+            if (!LearningIconPaths.All.TryGetValue(symbol, out var parts)) parts = LearningIconPaths.All["arrow"];
             icon.generateVisualContent += context => {
                 var painter = context.painter2D;
                 float unit = Mathf.Min(icon.contentRect.width, icon.contentRect.height) / 24f;
+                if (unit <= 0) return;
                 var origin = icon.contentRect.center - new Vector2(12, 12) * unit;
-                painter.strokeColor = icon.resolvedStyle.color;
-                painter.lineWidth = 1.7f * unit;
-                void Line(params Vector2[] points)
+                painter.strokeColor = painter.fillColor = icon.resolvedStyle.color;
+                painter.lineWidth = 1.9f * unit;
+                painter.lineJoin = LineJoin.Round; painter.lineCap = LineCap.Round;
+                foreach (string part in parts)
                 {
-                    painter.BeginPath(); painter.MoveTo(origin + points[0] * unit);
-                    for (int i = 1; i < points.Length; i++) painter.LineTo(origin + points[i] * unit);
-                    painter.Stroke();
-                }
-                void Ring(float x, float y, float radius)
-                {
-                    var points = new Vector2[33];
-                    for (int i = 0; i <= 32; i++)
+                    var tokens = part.Split(' ');
+                    int at = 1;
+                    Vector2 Next() => origin + new Vector2(
+                        float.Parse(tokens[at++].TrimStart('M', 'L', 'C'), System.Globalization.CultureInfo.InvariantCulture),
+                        float.Parse(tokens[at++], System.Globalization.CultureInfo.InvariantCulture)) * unit;
+                    painter.BeginPath();
+                    while (at < tokens.Length)
                     {
-                        float angle = i * Mathf.PI / 16;
-                        points[i] = new Vector2(x + Mathf.Cos(angle) * radius, y + Mathf.Sin(angle) * radius);
+                        char command = tokens[at][0];
+                        if (command == 'Z') { painter.ClosePath(); at++; }
+                        else if (command == 'M') painter.MoveTo(Next());
+                        else if (command == 'L') painter.LineTo(Next());
+                        else { var first = Next(); var second = Next(); painter.BezierCurveTo(first, second, Next()); }
                     }
-                    Line(points);
-                }
-                switch (symbol)
-                {
-                    case "education":
-                        Line(new(12, 6), new(8, 4), new(3, 4), new(3, 18), new(8, 18), new(12, 20), new(16, 18), new(21, 18), new(21, 4), new(16, 4), new(12, 6), new(12, 20)); break;
-                    case "games":
-                        Line(new(7, 6), new(17, 6), new(20, 9), new(22, 17), new(20, 19), new(16, 15), new(8, 15), new(4, 19), new(2, 17), new(4, 9), new(7, 6));
-                        Line(new(5, 11), new(11, 11)); Line(new(8, 8), new(8, 14)); Ring(16, 10, 0.7f); Ring(19, 12, 0.7f); break;
-                    case "family":
-                        Ring(9, 7, 3); Ring(18, 9, 2.5f);
-                        Line(new(2, 21), new(2, 18), new(4, 14), new(9, 13), new(14, 14), new(16, 18), new(16, 21));
-                        Line(new(17, 14), new(20, 15), new(22, 18), new(22, 21)); break;
-                    case "profile":
-                        Ring(12, 8, 4); Line(new(4, 21), new(4, 18), new(7, 15), new(17, 15), new(20, 18), new(20, 21)); break;
-                    case "xp":
-                        Line(new(14, 2), new(4, 14), new(11, 14), new(10, 22), new(20, 10), new(13, 10), new(14, 2)); break;
-                    case "streak":
-                        Line(new(12, 2), new(7, 9), new(7, 13), new(4, 11), new(4, 16), new(7, 21), new(16, 21), new(20, 17), new(20, 12), new(17, 7), new(15, 11), new(15, 7), new(12, 2)); break;
-                    case "stars":
-                        var points = new Vector2[11];
-                        for (int i = 0; i <= 10; i++)
-                        {
-                            float angle = (i * 36 - 90) * Mathf.Deg2Rad;
-                            float radius = i % 2 == 0 ? 10 : 4.8f;
-                            points[i] = new Vector2(12 + Mathf.Cos(angle) * radius, 12 + Mathf.Sin(angle) * radius);
-                        }
-                        Line(points); break;
-                    case "lock":
-                        Line(new(7, 11), new(7, 7), new(9, 4), new(15, 4), new(17, 7), new(17, 11));
-                        Line(new(5, 11), new(19, 11), new(19, 21), new(5, 21), new(5, 11)); Line(new(12, 15), new(12, 18)); break;
-                    case "check": Line(new(4, 12), new(10, 18), new(21, 6)); break;
-                    default: Line(new(9, 5), new(16, 12), new(9, 19)); break;
+                    if (tokens[0] == "F") painter.Fill(); else painter.Stroke();
                 }
             };
+            return icon;
+        }
+
+        // The same symbols as tintable HD bitmaps, for places styled only from USS.
+        private VisualElement Icon(VisualElement parent, string symbol, string classes = "")
+        {
+            var icon = Box(parent, "ui-icon icon-" + symbol + " " + classes);
+            icon.pickingMode = PickingMode.Ignore;
             return icon;
         }
 
@@ -233,6 +214,10 @@ namespace Deprem.Learning
             EnterPageMotion();
             if (toolbarReturn == null)
             {
+                // Sub-pages get a phone-style bar: back, title, and the small mode chip.
+                header.AddToClassList("page-bar");
+                var back = Button(header, "", () => backAction?.Invoke(), "page-back", "PageBack");
+                back.tooltip = "Geri"; Icon(back, "back");
                 var identity = Box(header, "identity grow");
                 Text(identity, title, "header-title");
                 Text(identity, subtitle, "header-subtitle");
@@ -270,7 +255,7 @@ namespace Deprem.Learning
                 button.tooltip = names[i];
                 button.EnableInClassList("active", key == tab);
                 var iconWell = Box(button, "nav-icon-well");
-                Box(iconWell, "source-nav-icon nav-" + key).pickingMode = PickingMode.Ignore;
+                Box(iconWell, "source-nav-icon nav-" + key + " icon-" + key).pickingMode = PickingMode.Ignore;
                 Text(button, names[i], "nav-label"); Box(button, "nav-indicator").pickingMode = PickingMode.Ignore;
             }
         }

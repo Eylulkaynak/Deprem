@@ -58,6 +58,6 @@
       <ui:Button name="Hazırlık planım" class="profile-tool profile-tool-last"><ui:VisualElement class="tool-art tool-plan" picking-mode="Ignore" /><ui:Label text="Hazırlık planım" picking-mode="Ignore" /></ui:Button>
     </ui:VisualElement>
     <ui:VisualElement name="ProfileDetails" />
-    <ui:Button name="Ses ve profil ayarları" text="Ayarlar" class="profile-settings" />
+    <ui:Button name="Ses ve profil ayarları" tooltip="Ayarlar" class="profile-settings"><ui:VisualElement class="tool-art tool-settings" picking-mode="Ignore" /><ui:Label text="Ayarlar" picking-mode="Ignore" /><ui:VisualElement class="tool-chevron" picking-mode="Ignore" /></ui:Button>
   </ui:VisualElement>
 </ui:UXML>

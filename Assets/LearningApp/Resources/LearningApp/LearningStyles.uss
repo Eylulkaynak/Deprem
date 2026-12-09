@@ -1,18 +1,27 @@
 /* Shared surfaces, typography and controls for both profiles and all mini-games. */
 :root {
+    /* KTMMOB İnşaat Mühendisleri Odası kurumsal renkleri: amblem laciverti, site laciverti ve turuncu vurgu. */
     --brand-blue: #192169;
-    --ink: #203249; --muted: #536579; --paper: #f2f5f8; --surface: #ffffff; --line: #c6d1dc;
-    --accent: #22599a; --accent-hover: #19497f; --accent-pressed: #12385f; --focus: #316aa7;
-    --tint: #e7f0fa; --selected: #d7e8fa; --soft-line: #dce3eb; --emphasis: var(--surface);
-    --clay: #9c4931; --ochre: #76551d;
+    --ink: #1b2232; --muted: #5d667a; --paper: #f3f5f9; --surface: #ffffff; --line: #d3d9e4;
+    --accent: #1d3372; --accent-hover: #192a57; --accent-pressed: #131f43; --focus: #4a63b0;
+    --tint: #eaeef8; --selected: #d8e0f3; --soft-line: #e4e8f0; --emphasis: var(--surface);
+    --highlight: #f97a1f; --highlight-deep: #c2570c; --highlight-soft: #fff1e3;
+    --success: #1f7a4d; --success-soft: #e3f4ea; --danger: #b3382c; --danger-soft: #fdece8;
+    --clay: #c2570c; --ochre: #a4500e;
 }
-.safe-area { flex-grow: 1; background-color: var(--paper); color: var(--ink); }
+/* Oyunların içi kendi renklerini korur. */
+.bag-round, .bag-reward, .intro-open {
+    --ink: #203249; --muted: #536579; --paper: #f2f5f8; --line: #c6d1dc;
+    --accent: #22599a; --accent-hover: #19497f; --accent-pressed: #12385f; --focus: #316aa7;
+    --tint: #e7f0fa; --selected: #d7e8fa; --soft-line: #dce3eb; --clay: #9c4931; --ochre: #76551d;
+}
+.safe-area { flex-grow: 1; background-color: var(--paper); color: var(--ink); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Regular.ttf"); -unity-font-style: normal; }
 .app { flex-grow: 1; width: 100%; max-width: 650px; align-self: center; }
 .menu-backdrop { position: absolute; top: 0; bottom: 0; left: 0; right: 0; overflow: hidden; background-color: var(--paper); }
 .backdrop-band { position: absolute; left: -18%; width: 145%; height: 10%; rotate: -13deg; transition-property: translate; transition-duration: 4.3s; transition-timing-function: ease-in-out; }
-.band-mint { top: 14%; background-color: rgba(112,210,200,0.13); }
-.band-sun { top: 48%; background-color: rgba(251,207,115,0.14); transition-duration: 4.8s; }
-.band-blue { top: 77%; background-color: rgba(131,182,238,0.15); transition-duration: 4.5s; }
+.band-mint { top: 14%; background-color: rgba(123,143,199,0.13); }
+.band-sun { top: 48%; background-color: rgba(169,177,197,0.14); transition-duration: 4.8s; }
+.band-blue { top: 77%; background-color: rgba(156,171,213,0.15); transition-duration: 4.5s; }
 .backdrop-drift .band-mint, .backdrop-drift .band-blue { translate: 7% -18%; }
 .backdrop-drift .band-sun { translate: -7% 18%; }
 .adult .menu-backdrop { background-color: var(--paper); }
@@ -20,7 +29,7 @@
 .adult .band-sun { left: 32%; }
 .paper-rules { display: none; position: absolute; left: 4%; right: 4%; top: 9%; bottom: 5%; justify-content: space-around; }
 .adult .paper-rules { display: flex; }
-.paper-rules > VisualElement { height: 1px; background-color: rgba(33,86,83,0.055); }
+.paper-rules > VisualElement { height: 1px; background-color: rgba(29,45,90,0.055); }
 .paper-columns { flex-direction: row; }
 .paper-columns > VisualElement { width: 1px; height: 100%; }
 Label { white-space: normal; flex-shrink: 0; margin: 0; padding: 0; }
@@ -28,11 +37,11 @@ Label { white-space: normal; flex-shrink: 0; margin: 0; padding: 0; }
 .identity { align-items: flex-start; }
 .institution-logo { width: 226px; max-width: 100%; height: 46px; }
 .header-subtitle { font-size: 10px; color: var(--muted); margin-top: 3px; letter-spacing: 0.4px; }
-.header-title { font-size: 23px; -unity-font-style: bold; color: var(--ink); }
+.header-title { font-size: 23px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; color: var(--ink); }
 .header .compact { background-color: var(--paper); border-color: var(--line); padding: 9px 15px; border-radius: 22px; }
 .header .header-shortcut { width: 44px; min-width: 44px; height: 44px; min-height: 44px; flex-shrink: 0; align-items: center; justify-content: center; padding: 0; margin: 0 0 0 5px; background-color: var(--paper); border-color: var(--line); border-width: 1px; border-radius: 22px; }
 .shortcut-art { width: 24px; height: 24px; }
-.lesson-map { border-radius: 20px; background-color: #e9f2ef; margin-top: 12px; padding: 12px 4px; }
+.lesson-map { border-radius: 20px; background-color: #e8ebf3; margin-top: 12px; padding: 12px 4px; }
 .map-step { height: 148px; align-items: flex-start; }
 .map-right .map-step { align-items: flex-end; }
 .map-step Button.map-stop { align-items: center; justify-content: flex-start; width: 48%; height: 138px; padding: 5px; margin: 0; background-color: rgba(0,0,0,0); border-width: 0; }
@@ -41,15 +50,15 @@ Label { white-space: normal; flex-shrink: 0; margin: 0; padding: 0; }
 .map-step Button.map-stop:disabled { opacity: 1; }
 .map-stop:disabled .map-disc { opacity: 0.58; }
 .map-stop:disabled .map-unit, .map-stop:disabled .map-status { color: var(--muted); }
-.map-complete .map-disc { border-color: #4b9779; background-color: #d5eae0; }
-.map-current .map-disc { border-color: #b87721; background-color: #fff2c9; transition-property: scale; transition-duration: 0.6s; transition-timing-function: ease-in-out; }
+.map-complete .map-disc { border-color: #4b5f97; background-color: #d5dbea; }
+.map-current .map-disc { border-color: #b86021; background-color: #fee0ca; transition-property: scale; transition-duration: 0.6s; transition-timing-function: ease-in-out; }
 .map-current.map-pulse .map-disc { scale: 1.06 1.06; }
-.map-unit { -unity-text-align: middle-center; -unity-font-style: bold; font-size: 18px; color: var(--ink); margin-top: 4px; }
+.map-unit { -unity-text-align: middle-center; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; font-size: 18px; color: var(--ink); margin-top: 4px; }
 .map-status { -unity-text-align: middle-center; font-size: 14px; color: var(--muted); }
 .map-trail { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 .map-right .map-trail { scale: -1 1; }
-.trail-dot { position: absolute; width: 8px; height: 8px; border-radius: 4px; background-color: #99bcb1; }
-.map-complete .trail-dot { background-color: #63a48e; }
+.trail-dot { position: absolute; width: 8px; height: 8px; border-radius: 4px; background-color: #9ba3ba; }
+.map-complete .trail-dot { background-color: #6374a4; }
 .dot-a { left: 36%; top: 37px; } .dot-b { left: 42%; top: 42px; } .dot-c { left: 48%; top: 51px; }
 .dot-d { left: 54%; top: 64px; } .dot-e { left: 60%; top: 82px; } .dot-f { left: 66%; top: 104px; } .dot-g { left: 71%; top: 130px; }
 .body { flex-grow: 1; }
@@ -63,12 +72,12 @@ Label { white-space: normal; flex-shrink: 0; margin: 0; padding: 0; }
 .star-enter.revealed { visibility: visible; opacity: 1; top: 0; }
 .round-result { margin: 8px 0 0; border-radius: 22px; background-color: #fff; overflow: hidden; }
 .result-crown { align-items: center; justify-content: center; background-color: var(--tint); padding: 20px 14px 16px; overflow: hidden; }
-.result-game { color: var(--ink); font-size: 21px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: normal; }
+.result-game { color: var(--ink); font-size: 21px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; -unity-text-align: middle-center; white-space: normal; }
 .result-stars { height: 96px; flex-direction: row; align-items: center; justify-content: center; }
 .result-star { width: 58px; height: 58px; margin: 10px 3px 0; background-image: url("Art/icon-star.png"); -unity-background-scale-mode: scale-to-fit; }
 .center-star { width: 76px; height: 76px; margin-top: 0; }
-.empty-star { -unity-background-image-tint-color: #63778d; opacity: 0.24; }
-.result-score { color: var(--ink); font-size: 38px; -unity-font-style: bold; }
+.empty-star { -unity-background-image-tint-color: #606d90; opacity: 0.24; }
+.result-score { color: var(--ink); font-size: 38px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .result-message, .result-note { white-space: normal; -unity-text-align: middle-center; color: var(--ink); font-size: 16px; }
 .result-note { padding: 10px 0 4px; }
 .intro-demo { justify-content: center; align-items: center; height: 118px; }
@@ -78,30 +87,30 @@ Label { white-space: normal; flex-shrink: 0; margin: 0; padding: 0; }
 .demo-enter.revealed .demo-item { translate: 0 0; opacity: 1; }
 .result-metrics { flex-direction: row; flex-wrap: wrap; padding: 12px 6px; }
 .result-cell { width: 25%; align-items: center; padding: 4px 1px; }
-.metric-value { color: var(--ink); font-size: 22px; -unity-font-style: bold; }
+.metric-value { color: var(--ink); font-size: 22px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .metric-label { color: var(--muted); font-size: 14px; white-space: normal; -unity-text-align: middle-center; }
 .mini-clock { font-size: 15px; color: var(--muted); -unity-text-align: middle-center; }
 .badge-announcement { border-radius: 14px; padding: 12px 18px; margin: 8px 0; background-color: var(--tint); }
 .badge-announcement .line-icon, .badge-card .line-icon { width: 20px; height: 20px; margin-right: 10px; }
 .badge-locked { opacity: 0.68; }
 .badge-chips { flex-direction: row; flex-wrap: wrap; }
-.badge-chip { flex-direction: row; align-items: center; margin: 5px 8px 2px 0; padding: 3px 7px; border-radius: 9px; background-color: #f5f8fb; }
+.badge-chip { flex-direction: row; align-items: center; margin: 5px 8px 2px 0; padding: 3px 7px; border-radius: 9px; background-color: #f5f7fb; }
 .badge-chip .small { color: var(--ochre); margin: 0; }
 .badge-art { width: 34px; height: 34px; margin-right: 10px; }
 .badge-chip .badge-art { width: 23px; height: 23px; margin-right: 5px; }
 .award-sheet { align-items: stretch; }
 .award-sheet > .eyebrow, .award-sheet > .title, .award-sheet > .paragraph { -unity-text-align: middle-center; }
-.award-medal { align-self: center; justify-content: center; align-items: center; height: 146px; width: 146px; border-radius: 73px; background-color: #fff1cc; margin: 16px 0; }
+.award-medal { align-self: center; justify-content: center; align-items: center; height: 146px; width: 146px; border-radius: 73px; background-color: #fee1cd; margin: 16px 0; }
 .award-medal .badge-art { width: 92px; height: 92px; margin: 0; }
 .unseen-dot { position: absolute; right: 2px; top: 1px; width: 10px; height: 10px; border-radius: 5px; background-color: #c05c35; }
 .result-confetti { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
 .ribbon { position: absolute; top: 27%; width: 7px; height: 14px; border-radius: 3px; opacity: 0; }
-.ribbon-a { left: 8%; background-color: #77a896; rotate: -25deg; }
-.ribbon-b { left: 18%; top: 13%; background-color: #e5a747; rotate: 37deg; }
-.ribbon-c { left: 27%; background-color: #84acc4; rotate: -42deg; }
+.ribbon-a { left: 8%; background-color: #7784a8; rotate: -25deg; }
+.ribbon-b { left: 18%; top: 13%; background-color: #e58947; rotate: 37deg; }
+.ribbon-c { left: 27%; background-color: #8797c1; rotate: -42deg; }
 .ribbon-d { left: 74%; top: 17%; background-color: #e9b3ab; rotate: -18deg; }
-.ribbon-e { left: 85%; background-color: #86ada7; rotate: 48deg; }
-.ribbon-f { left: 93%; top: 12%; background-color: #eaba61; rotate: -49deg; }
+.ribbon-e { left: 85%; background-color: #8791ac; rotate: 48deg; }
+.ribbon-f { left: 93%; top: 12%; background-color: #ea9a61; rotate: -49deg; }
 .confetti-burst .ribbon { opacity: 1; translate: 0 -18px; transition-property: opacity, translate, rotate; transition-duration: 1.2s; transition-timing-function: ease-in; }
 .confetti-burst.revealed .ribbon { opacity: 0; translate: 0 92px; rotate: 126deg; }
 .scene-curtain { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; align-items: center; justify-content: center; background-color: #192169; }
@@ -118,12 +127,12 @@ Label { white-space: normal; flex-shrink: 0; margin: 0; padding: 0; }
 .app-startup .unity-progress-bar { width: 180px; max-width: 48%; height: 8px; margin: 0; }
 .app-startup .unity-progress-bar__background { height: 8px; border-width: 0; border-radius: 4px; background-color: #454f88; overflow: hidden; }
 .app-startup .unity-progress-bar__progress { border-width: 0; border-radius: 4px; background-color: #d5e6ff; }
-.title, .hero-title, .section-title, .path-name, .chapter-title, .stat-value, .action-title, .greeting-title, .lesson-title { -unity-font: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: bold; }
+.title, .hero-title, .section-title, .path-name, .chapter-title, .stat-value, .action-title, .greeting-title, .lesson-title { -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .title { font-size: 32px; margin-bottom: 10px; color: var(--ink); }
-.subtitle { font-size: 17px; color: var(--muted); margin-bottom: 20px; -unity-font-style: normal; }
-.eyebrow { font-size: 10px; -unity-font-style: bold; color: var(--accent); margin-bottom: 8px; letter-spacing: 1.4px; }
-.paragraph { font-size: 21px; margin-bottom: 20px; color: var(--ink); -unity-font-style: normal; }
-.small { font-size: 14px; color: var(--muted); margin-bottom: 5px; -unity-font-style: normal; }
+.subtitle { font-size: 17px; color: var(--muted); margin-bottom: 20px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Regular.ttf"); -unity-font-style: normal; }
+.eyebrow { font-size: 10px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; color: var(--accent); margin-bottom: 8px; letter-spacing: 1.4px; }
+.paragraph { font-size: 21px; margin-bottom: 20px; color: var(--ink); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Regular.ttf"); -unity-font-style: normal; }
+.small { font-size: 14px; color: var(--muted); margin-bottom: 5px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Regular.ttf"); -unity-font-style: normal; }
 .row { flex-direction: row; align-items: center; }
 .spread { justify-content: space-between; }
 .grow { flex-grow: 1; flex-shrink: 1; min-width: 0; }
@@ -132,16 +141,16 @@ Label { white-space: normal; flex-shrink: 0; margin: 0; padding: 0; }
 .greeting-title { font-size: 26px; }
 .greeting-caption { font-size: 15px; color: var(--muted); margin-top: 4px; }
 .hero { background-color: var(--accent); border-width: 0; padding: 24px; overflow: hidden; border-radius: 26px; }
-.hero .eyebrow { color: #ebf3fc; font-size: 10px; margin-bottom: 12px; }
+.hero .eyebrow { color: #edf1fa; font-size: 10px; margin-bottom: 12px; }
 .hero .title { font-size: 33px; color: #ffffff; margin-bottom: 12px; }
-.hero .subtitle { font-size: 16px; color: #ebf3fc; margin-bottom: 20px; }
+.hero .subtitle { font-size: 16px; color: #edf1fa; margin-bottom: 20px; }
 .hero-art-well { width: 150px; height: 176px; flex-shrink: 0; margin-left: 8px; justify-content: center; align-items: center; }
-.hero-orbit { position: absolute; width: 142px; height: 142px; border-radius: 71px; background-color: #426b55; border-width: 1px; border-color: #79917a; }
+.hero-orbit { position: absolute; width: 142px; height: 142px; border-radius: 71px; background-color: #364777; border-width: 1px; border-color: #6d7a9d; }
 .hero-art { width: 134px; height: 154px; rotate: 5deg; margin-bottom: 12px; }
 .hero-badge { position: absolute; bottom: 1px; background-color: var(--tint); border-radius: 12px; padding: 6px 11px; color: var(--accent); rotate: -5deg; }
 .hero-badge .line-icon { width: 16px; height: 16px; margin-right: 4px; }
-.hero-badge-text { font-size: 12px; -unity-font-style: bold; }
-Button { border-width: 1px; border-color: transparent; border-radius: 15px; padding: 14px 18px; margin: 0 0 12px; background-color: var(--accent); color: white; font-size: 18px; -unity-font-style: bold; min-height: 56px; white-space: normal; transition-property: background-color; transition-duration: 0.12s; }
+.hero-badge-text { font-size: 12px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
+Button { border-width: 1px; border-color: transparent; border-radius: 15px; padding: 14px 18px; margin: 0 0 12px; background-color: var(--accent); color: white; font-size: 18px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; min-height: 56px; white-space: normal; transition-property: background-color; transition-duration: 0.12s; }
 Button:hover { background-color: var(--accent-hover); }
 Button:active { background-color: var(--accent-hover); }
 Button:focus { border-color: var(--focus); }
@@ -159,7 +168,7 @@ Button:disabled { opacity: 0.55; }
 .hero-action:active { background-color: var(--selected); }
 .hero-action Label { color: var(--accent); }
 .action-title { font-size: 19px; }
-.hero-action .action-caption { font-size: 12px; margin-top: 4px; color: var(--muted); -unity-font-style: normal; }
+.hero-action .action-caption { font-size: 12px; margin-top: 4px; color: var(--muted); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Regular.ttf"); -unity-font-style: normal; }
 .line-icon { width: 24px; height: 24px; flex-shrink: 0; }
 .action-arrow { width: 25px; height: 25px; margin-left: 12px; }
 .stats { margin-bottom: 24px; }
@@ -180,7 +189,7 @@ Button:disabled { opacity: 0.55; }
 .progress-fill { height: 100%; border-radius: 3px; background-color: var(--accent); transition-property: width; transition-duration: 0.22s; }
 .chapter { margin-bottom: 26px; }
 .chapter-header { padding: 0 0 12px; margin-bottom: 2px; }
-.chapter-number { width: 42px; height: 42px; border-radius: 13px; background-color: var(--tint); -unity-text-align: middle-center; font-size: 16px; -unity-font-style: bold; color: var(--accent); margin-right: 12px; }
+.chapter-number { width: 42px; height: 42px; border-radius: 13px; background-color: var(--tint); -unity-text-align: middle-center; font-size: 16px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; color: var(--accent); margin-right: 12px; }
 .chapter-title { font-size: 18px; color: var(--ink); margin-bottom: 3px; }
 .chapter-header .small { font-size: 12px; color: var(--muted); margin-bottom: 0; }
 .path-row { flex-direction: row; align-items: center; min-height: 100px; padding: 12px 14px; margin: 0; border-width: 1px; border-color: var(--line); border-radius: 18px; background-color: var(--surface); color: var(--ink); -unity-text-align: middle-left; }
@@ -192,7 +201,7 @@ Button:disabled { opacity: 0.55; }
 .path-node.completed { background-color: var(--tint); }
 .path-art { width: 58px; height: 58px; }
 .path-name { font-size: 21px; margin-bottom: 3px; }
-.step-label { font-size: 9px; -unity-font-style: bold; letter-spacing: 0.8px; color: var(--accent); margin-bottom: 4px; }
+.step-label { font-size: 9px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; letter-spacing: 0.8px; color: var(--accent); margin-bottom: 4px; }
 .path-locked:disabled { opacity: 1; background-color: var(--paper); border-color: var(--line); }
 .path-locked .step-label, .path-locked .path-name, .path-locked .small, .path-locked .path-status { color: var(--muted); }
 .path-locked .path-node { opacity: 0.55; }
@@ -220,7 +229,7 @@ Button:disabled { opacity: 0.55; }
 .feedback { padding: 20px; border-radius: 18px; background-color: var(--tint); margin-top: 14px; border-width: 1px; border-color: var(--line); }
 .feedback.wrong { background-color: #f9e8dd; border-color: #d8b19e; }
 .feedback Button { margin-bottom: 0; }
-.modal-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(23, 37, 58, 0.49); align-items: center; justify-content: center; padding: 24px; }
+.modal-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(20,31,61,0.49); align-items: center; justify-content: center; padding: 24px; }
 .modal { width: 100%; max-width: 480px; max-height: 94%; background-color: var(--paper); border-radius: 26px; padding: 28px; border-width: 1px; border-color: var(--line); }
 .modal .title { font-size: 28px; }
 .about-sheet { padding: 18px 22px; }
@@ -237,7 +246,7 @@ Button:disabled { opacity: 0.55; }
 .done { opacity: 0.4; }
 .reward-emblem { align-self: center; align-items: center; justify-content: center; width: 176px; height: 176px; border-radius: 88px; background-color: var(--tint); margin: 28px 0 16px; }
 .reward-star { width: 122px; height: 122px; }
-.reward-value { font-size: 38px; color: var(--accent); -unity-font-style: bold; align-self: center; margin-bottom: 22px; }
+.reward-value { font-size: 38px; color: var(--accent); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; align-self: center; margin-bottom: 22px; }
 .profile-card { background-color: var(--tint); align-items: stretch; }
 .profile-avatar { width: 72px; height: 72px; align-self: center; align-items: center; justify-content: center; border-radius: 36px; background-color: var(--selected); color: var(--accent); margin-bottom: 12px; }
 .profile-avatar .line-icon { width: 36px; height: 36px; }
@@ -247,7 +256,7 @@ Button:disabled { opacity: 0.55; }
 .profile-action Label { font-size: 17px; }
 .family-card { padding: 20px; }
 .family-card.active-family { border-color: var(--line); background-color: var(--tint); }
-.family-avatar { width: 50px; height: 50px; border-radius: 17px; background-color: var(--selected); color: var(--accent); -unity-text-align: middle-center; font-size: 22px; -unity-font-style: bold; margin-right: 14px; }
+.family-avatar { width: 50px; height: 50px; border-radius: 17px; background-color: var(--selected); color: var(--accent); -unity-text-align: middle-center; font-size: 22px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; margin-right: 14px; }
 .family-card .compact { margin-top: 16px; }
 .guide-card { background-color: var(--tint); }
 .guide-card Button { margin-bottom: 0; }

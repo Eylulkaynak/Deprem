@@ -1,7 +1,7 @@
 .completion-page { flex-grow: 1; min-height: 0; padding: 0 12px; }
 .completion-body { flex-basis: 0; flex-grow: 1; min-height: 0; align-items: center; justify-content: center; padding: 4px 0; }
 .completion-emblem { flex-shrink: 1; width: 180px; height: 170px; max-height: 32%; margin: 0 0 12px; }
-.completion-illustration { flex-grow: 1; align-items: center; justify-content: center; background-color: #e2edef; border-radius: 96px; }
+.completion-illustration { flex-grow: 1; align-items: center; justify-content: center; background-color: #e2e5ef; border-radius: 96px; }
 .completion-art { width: 86%; height: 86%; }
 .completion-check { position: absolute; right: 0; bottom: 2px; width: 40px; height: 40px; padding: 0; border-radius: 21px; border-width: 3px; border-color: var(--paper); background-color: #35725c; color: white; font-size: 24px; -unity-text-align: middle-center; }
 .illustrated-completion .completion-emblem { width: 100%; max-width: 550px; height: 340px; max-height: 48%; }
@@ -9,13 +9,13 @@
 .completion-course { font-size: 18px; color: var(--muted); -unity-text-align: middle-center; }
 .completion-title { font-size: 37px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-text-align: middle-center; color: var(--ink); }
 .completion-unlock { font-size: 17px; color: var(--muted); -unity-text-align: middle-center; }
-.completion-xp { margin-top: 9px; padding: 3px 13px; border-radius: 12px; background-color: #e0efe3; color: #2e6547; font-size: 20px; -unity-font-style: bold; }
+.completion-xp { margin-top: 9px; padding: 3px 13px; border-radius: 12px; background-color: #e0efe3; color: #2e6547; font-size: 20px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .completion-stats { flex-direction: row; flex-shrink: 0; width: 100%; padding: 9px 0; margin: 12px 0 5px; border-top-width: 1px; border-bottom-width: 1px; border-color: var(--line); }
 .completion-stats .stat { margin: 0; padding: 0 3px; border-width: 0; background-color: transparent; }
 .completion-stats .stat-value { font-size: 24px; color: var(--ink); }
 .completion-stats .small { font-size: 14px; color: var(--muted); }
 .completion-footer { flex-shrink: 0; }
-.completion-footer Button.completion-primary { width: 100%; min-height: 52px; margin: 0; border-width: 0; border-bottom-width: 3px; border-color: #184779; border-radius: 12px; background-color: var(--accent); color: white; font-size: 20px; -unity-font-style: bold; }
+.completion-footer Button.completion-primary { width: 100%; min-height: 52px; margin: 0; border-width: 0; border-bottom-width: 3px; border-color: #1c3475; border-radius: 12px; background-color: var(--accent); color: white; font-size: 20px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .completion-footer Button.completion-primary:hover { background-color: var(--accent-hover); }
 .completion-footer Button.completion-primary:active { background-color: var(--accent-pressed); }
 .completion-links { flex-direction: row; justify-content: center; }
@@ -31,11 +31,11 @@
 .daily-summary-score { margin: 2px 0 16px; }
 .summary-group { margin: 0 2px 12px; padding: 12px 16px 16px; border-radius: 14px; }
 .summary-recalled { background-color: #e7f4ed; }
-.summary-tomorrow { background-color: #e8f1fa; }
-.summary-heading { font-size: 19px; -unity-font-style: bold; white-space: normal; }
+.summary-tomorrow { background-color: #e9edf9; }
+.summary-heading { font-size: 19px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; white-space: normal; }
 .summary-recalled .summary-heading { color: #236044; }
-.summary-tomorrow .summary-heading { color: #245782; }
+.summary-tomorrow .summary-heading { color: #203b86; }
 .summary-topic { margin-top: 8px; }
-.summary-skill { font-size: 18px; -unity-font-style: bold; color: var(--ink); white-space: normal; }
+.summary-skill { font-size: 18px; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; color: var(--ink); white-space: normal; }
 .summary-reminder { font-size: 17px; color: var(--ink); white-space: normal; }
 .daily-summary .completion-footer { padding-top: 4px; }

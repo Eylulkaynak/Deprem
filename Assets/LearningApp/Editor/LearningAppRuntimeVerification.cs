@@ -3160,7 +3160,7 @@ namespace Deprem.Learning.Editor
             int xp = App.ActiveProfile.xp;
             foreach (string id in bag.correctItems) Press("Tile_" + id);
             Check(App.ActiveProfile.challenges.Single().finished && App.ActiveProfile.xp == xp && UI.Q("NewBadges") == null, "Offline challenge or replay reward incorrect");
-            App.ShowTab("profile"); Press("Ses ve profil ayarları"); UI.Q<Toggle>("DailyReminder").value = true; UI.Q<DropdownField>("ReminderHour").index = 14;
+            App.ShowTab("profile"); Press("Ses ve profil ayarları"); UI.Q<Toggle>("DailyReminder").value = true; UI.Q<LearningHourPicker>("ReminderHour").index = 14;
             Press("AboutApp"); Press("Kapat"); Press("ResetLearning"); Press("Vazgeç");
             var disk = new LearningProgress(LearningProgress.Current.SavePath).Data;
             Check(disk.remindersEnabled && disk.reminderHour == 21 && disk.Active.badges.All(b => b.seen) && disk.Active.challenges.Single().finished && disk.Active.xp == xp, "Disk reopen lost preferences or rewards");
