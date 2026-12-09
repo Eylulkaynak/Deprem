@@ -42,8 +42,14 @@ namespace Deprem.Learning
         {
             var view = Resources.Load<VisualTreeAsset>("LearningApp/FriendsLanding").Instantiate();
             body.Add(view);
+            view.Q<Image>("FriendsArt").image = Resources.Load<Texture2D>("LearningApp/Profile/ChildPortrait");
+            if (Profile.adult)
+            {
+                view.Q<Label>("FriendsHeroTitle").text = "Arkadaşlarınla öğren";
+                view.Q<Label>("FriendsHeroText").text = "Aynı cihazda oyunun puan hedeflerine karşı oynayın.";
+            }
             view.Q<Label>("PracticeCode").text = "Kodun  AF-" + (PracticeHash(Profile.id) % 10000).ToString("0000");
-            view.Q<Button>("LocalChallenges").clicked += ShowPracticeFriends;
+            view.Q<Button>("LocalChallenges").clicked += () => { PlayCue(clickTone); ShowPracticeFriends(); };
             view.Q<Label>("FriendsEmpty").style.display = Profile.practiceFriends.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
             foreach (var friend in Profile.practiceFriends)
             {
@@ -51,11 +57,22 @@ namespace Deprem.Learning
                     ShowPracticeFriends();
                     body.schedule.Execute(() => { var entry = body.Q("Practice_" + friend.id); if (entry != null) body.ScrollTo(entry); });
                 }, "friend-list-row", "PracticeFriend_" + friend.id);
-                Text(row, friend.name, "friend-name grow");
+                row.tooltip = friend.name;
+                FriendAvatar(row, friend.id, friend.name);
+                var copy = Box(row, "grow friend-copy");
+                Text(copy, friend.name, "friend-name");
                 var match = Profile.challenges.FirstOrDefault(c => c.friendId == friend.id);
-                if (match != null) Text(row, match.finished ? match.score + " puan" : "Hedef " + match.target, "small");
-                LineIcon(row, "arrow");
+                if (match != null) Text(copy, match.finished ? match.score + " puan" : "Hedef " + match.target + " puan", "friend-detail");
+                Icon(Box(row, "adventure-go"), "play-fill");
             }
+        }
+        // A coloured initial stands in for a photo, so children find a friend by colour and letter.
+        private Label FriendAvatar(VisualElement parent, string seed, string name)
+        {
+            string initial = string.IsNullOrEmpty(name) ? "?" : System.Globalization.StringInfo.GetNextTextElement(name).ToUpperInvariant();
+            var avatar = Text(parent, initial, "friend-avatar avatar-tone-" + PracticeHash(seed ?? name ?? "") % 4);
+            avatar.pickingMode = PickingMode.Ignore;
+            return avatar;
         }
 
         private void ShowOnlineScreen(string screen)
@@ -74,12 +91,13 @@ namespace Deprem.Learning
             else
             {
                 var tabs = Box(body, "page-switch");
-                void Tab(string key, string label)
+                void Tab(string key, string label, string icon)
                 {
                     var button = Button(tabs, label, () => ShowOnlineScreen(key), "secondary", "OnlineTab_" + key);
                     button.EnableInClassList("selected", key == screen);
+                    Icon(button, icon, "tab-icon");
                 }
-                Tab("friends", "Arkadaşlar"); Tab("play", "Yarış"); Tab("board", "Sıralamam");
+                Tab("friends", "Arkadaşlar", "family"); Tab("play", "Yarış", "play"); Tab("board", "Sıralamam", "cup");
             }
             onlineStatus = Text(body, "", "online-status"); onlineStatus.name = "OnlineStatus";
             if (!online.MayConnect)
@@ -120,9 +138,10 @@ namespace Deprem.Learning
         {
             if (screen != "friends")
                 Button(body, "Bu cihazdaki arkadaşlar", ShowPracticeFriends, "secondary", "LocalChallenges");
+            if (!Profile.adult) Text(body, "BÜYÜKLER İÇİN", "grown-ups-caption");
             var family = Disclosure(body, "Aile ve profiller", "FriendFamilyOptions");
             FamilyEntryButtons(family);
-            Button(family, "Bu cihazdaki profiller", ShowFamily, "secondary", "LocalFamilyProfiles");
+            Button(family, "Bu cihazdaki profiller", GrownUp(ShowFamily), "secondary", "LocalFamilyProfiles");
             if (online.HasSavedAccount || Application.isEditor || Debug.isDebugBuild)
             {
                 var settings = Disclosure(body, "Bağlantı ayarları", "FriendConnectionOptions");
@@ -143,7 +162,7 @@ namespace Deprem.Learning
                 status.text = "Silme isteği gönderiliyor…";
                 online.DeleteAccount(() => {
                     if (status.panel == null) return;
-                    if (onlineScreen == null) ShowSettings(); else ShowOnlineScreen("friends");
+                    if (onlineScreen == null) OpenSettings(); else ShowOnlineScreen("friends");
                     Notice("Yarış hesabın silindi", "Yarış odaların, sonuçların ve sıralama kaydın silindi. Derslerin ve yıldızların bu cihazda duruyor.");
                 });
             }
@@ -155,18 +174,26 @@ namespace Deprem.Learning
         }
         private void ShowPracticeFriends()
         {
-            ResetPage("Cihaz içi meydan okumalar", "Oyunun belirlediği puan hedefine karşı tek başına oyna.");
+            ResetPage(Profile.adult ? "Cihaz içi meydan okumalar" : "Arkadaşınla oyna", "Oyunun belirlediği puan hedefine karşı tek başına oyna.");
             backAction = () => ShowTab("family");
-            Text(body, "Oyuncu kodun  AF-" + (PracticeHash(Profile.id) % 10000).ToString("0000"), "path-name");
-            var name = new TextField("Arkadaş adı veya kodu") { name = "PracticeName", maxLength = 18 }; body.Add(name);
-            Button(body, "Listeye ekle", () => {
+            // Adding a friend is one row: a plus avatar, the name box and a big add button.
+            var add = Box(body, "practice-add");
+            Text(add, "Arkadaşının adı", "practice-add-title");
+            var line = Box(add, "practice-add-line");
+            Icon(Box(line, "friend-avatar avatar-new"), "plus");
+            var name = new TextField { name = "PracticeName", maxLength = 18 }; line.Add(name);
+            name.AddToClassList("practice-name");
+            name.textEdition.placeholder = "Ad veya kod yaz";
+            Text(add, "Senin kodun  AF-" + (PracticeHash(Profile.id) % 10000).ToString("0000"), "friends-code");
+            var addButton = Button(line, "", () => {
                 var value = (name.value ?? "").Trim();
                 if (value.Length == 0) return;
                 var comparer = StringComparer.Create(new System.Globalization.CultureInfo("tr-TR"), true);
                 if (!Profile.practiceFriends.Any(f => comparer.Equals(f.name, value)))
                     Profile.practiceFriends.Add(new PracticeFriend { id = Guid.NewGuid().ToString("N"), name = value });
                 Save(); ShowPracticeFriends();
-            }, "secondary", "AddPracticeFriend");
+            }, "practice-add-button", "AddPracticeFriend");
+            addButton.tooltip = "Listeye ekle"; Icon(addButton, "check");
             var levels = catalog.Levels(Profile.adult);
             int index = Array.FindIndex(levels, l => !Profile.results.Exists(r => r.id == l.SaveId));
             if (index < 0) index = 0;
@@ -176,9 +203,22 @@ namespace Deprem.Learning
                     levels.Any(l => l.SaveId == c.levelId));
                 var level = active == null ? levels[index] : Array.Find(levels, l => l.SaveId == active.levelId);
                 int target = active?.target ?? PracticeTarget(friend, level.adult, index);
-                var card = Box(body, "card"); card.name = "Practice_" + friend.id; Text(card, friend.name, "path-name");
-                Text(card, level.title + " · Hedef " + target + " puan", "small");
-                Button(card, active == null ? "Meydan oku" : "Meydan okumaya devam et", () => {
+                // Each friend card shows who, which game (as its picture) and the score to beat; the orange button plays.
+                var card = Box(body, "practice-card"); card.name = "Practice_" + friend.id;
+                var top = Box(card, "practice-top");
+                FriendAvatar(top, friend.id, friend.name);
+                Text(top, friend.name, "friend-name grow");
+                var remove = Button(top, "", () => Confirm("Listeden çıkarılsın mı?", friend.name + " ile cihaz içi hedef geçmişi silinecek.", "Çıkar", () => {
+                    Profile.practiceFriends.Remove(friend); Profile.challenges.RemoveAll(c => c.friendId == friend.id); Save(); ShowPracticeFriends();
+                }), "practice-remove", "RemovePractice_" + friend.id);
+                remove.tooltip = "Listeden çıkar"; Icon(remove, "trash");
+                var game = Box(card, "practice-game");
+                Art(Box(game, "practice-art"), level.previewTextureKey, "practice-art-image");
+                var copy = Box(game, "grow practice-copy");
+                Text(copy, level.title, "practice-level");
+                var goalRow = Box(copy, "practice-goal");
+                Icon(goalRow, "star-fill", "practice-goal-star"); Text(goalRow, target + " puan", "practice-target");
+                var play = Button(game, "", () => {
                     if (active == null)
                     {
                         active = new PracticeChallenge { friendId = friend.id, levelId = level.SaveId, target = target };
@@ -192,18 +232,23 @@ namespace Deprem.Learning
                     }
                     StartMiniGame(level);
                     if (miniActive && !miniOnline) ShowPracticeTarget(active);
-                }, "green", "PlayPractice_" + friend.id);
-                Button(card, "Listeden çıkar", () => Confirm("Listeden çıkarılsın mı?", friend.name + " ile cihaz içi hedef geçmişi silinecek.", "Çıkar", () => {
-                    Profile.practiceFriends.Remove(friend); Profile.challenges.RemoveAll(c => c.friendId == friend.id); Save(); ShowPracticeFriends();
-                }), "secondary compact");
+                }, "practice-play", "PlayPractice_" + friend.id);
+                play.tooltip = active == null ? "Meydan oku" : "Meydan okumaya devam et";
+                Icon(play, "play-fill");
             }
-            foreach (var match in Profile.challenges.Where(c => c.finished).Take(3))
+            var finished = Profile.challenges.Where(c => c.finished).Take(3).ToArray();
+            if (finished.Length > 0) Text(body, "Son oyunlar", "practice-history-title");
+            foreach (var match in finished)
             {
-                var card = Box(body, "card"); var friend = Profile.practiceFriends.Find(f => f.id == match.friendId);
-                Text(card, (friend?.name ?? "") + (match.score >= match.target ? " · Hedef geçildi" : " · Hedefe ulaşılamadı"), "path-name");
-                Text(card, match.score + " / " + match.target + " puan · " + match.seconds + " saniye", "small");
+                var friend = Profile.practiceFriends.Find(f => f.id == match.friendId);
+                bool beaten = match.score >= match.target;
+                var row = Box(body, "practice-result"); row.EnableInClassList("beaten", beaten);
+                FriendAvatar(row, friend?.id ?? match.friendId, friend?.name ?? "");
+                var copy = Box(row, "grow practice-copy");
+                Text(copy, (friend?.name ?? "") + (beaten ? " · Hedef geçildi" : " · Hedefe ulaşılamadı"), "practice-level");
+                Text(copy, match.score + " / " + match.target + " puan · " + match.seconds + " saniye", "friend-detail");
+                Icon(Box(row, "practice-result-mark"), beaten ? "check" : "reset");
             }
-            Button(body, "Arkadaşlara dön", backAction, "secondary");
         }
         private static int PracticeTarget(PracticeFriend friend, bool adult, int index)
         {

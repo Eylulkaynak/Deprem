@@ -118,6 +118,8 @@ namespace Deprem.Learning.Editor
         private static IEnumerator Run()
         {
             LearningProgress.UseVerificationStore(Path.GetFullPath(".codex_tmp/learning-app/presentation-" + Guid.NewGuid().ToString("N") + ".json"));
+            // Review runs skip the grown-up question and the shared-device player picker; one check covers both.
+            LearningAppRuntimeVerification.OpenGrownUpArea();
             SceneManager.LoadScene(LearningGameBridge.SceneName);
             yield return new EditorWaitForSeconds(0.7f);
             foreach (var size in new[] { new Vector2Int(1080, 1920), new Vector2Int(1080, 2340), new Vector2Int(750, 1334), new Vector2Int(1536, 2048) })

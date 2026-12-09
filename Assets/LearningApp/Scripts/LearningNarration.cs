@@ -39,6 +39,12 @@ namespace Deprem.Learning
         private const string TryAgainVoice = "Denemeye devam edebilirsin. Öğrenmek için zamanın var.";
         private const string LessonCompleteVoice = "Bu bölümü tamamladın. İstersen biraz dinlenebilir, sonra devam edebilirsin.";
         private const string GameCompleteVoice = "Oyunu tamamladın. Denediğin için teşekkür ederim. İstersen yeniden oynayabiliriz.";
+        // Prepared lines that are spoken only once their recorded clip is installed.
+        private const string LockedLessonVoice = "Bu ders henüz kilitli. Önce turuncu düğmedeki dersi bitirelim.";
+        private const string LockedGameVoice = "Bu oyun henüz kilitli. Önce turuncu çerçeveli oyunu oynayalım.";
+        private const string ParentGateVoice = "Bu bölüm büyükler için. Bir büyüğünü çağır.";
+        private const string WhoIsPlayingVoice = "Kim oynuyor? Kendi resmine dokun.";
+        private bool HasVoice(string line) => narrationResources.ContainsKey(line);
 
         private void InitializeNarration()
         {
@@ -157,9 +163,25 @@ namespace Deprem.Learning
             safeArea?.EnableInClassList("voice-off", !enabled);
             if (!narrationActive && speakingButton != null) { speakingButton.RemoveFromClassList("speaking"); speakingButton = null; }
             narrationReplay?.SetEnabled(enabled && narrationContext.Length > 0);
-            if (narrationReplay != null) narrationReplay.text = narrationActive ? "Baştan dinle" : "Dinle";
+            if (narrationReplay != null) { SetControlText(narrationReplay, narrationActive ? "Baştan dinle" : "Dinle"); narrationReplay.EnableInClassList("speaking-now", narrationActive); }
             narrationStop?.SetEnabled(narrationActive);
             if (narrationStatus != null) narrationStatus.text = !enabled ? "Anlatım kapalı" : narrationActive ? "Dinliyoruz…" : "Kendi hızında";
+        }
+
+        // A picture button keeps its word as a caption beneath the symbol.
+        private static void SetControlText(Button button, string value)
+        {
+            var caption = button.Q<Label>(className: "dock-label");
+            if (caption != null) caption.text = value; else button.text = value;
+        }
+
+        private void DockButton(Button button, string symbol)
+        {
+            if (button == null || button.ClassListContains("dock-button")) return;
+            string caption = button.text; button.text = "";
+            button.AddToClassList("dock-button");
+            Icon(button, symbol, "dock-icon");
+            Text(button, caption, "dock-label").pickingMode = PickingMode.Ignore;
         }
 
         private void UpdateNarrationMix()

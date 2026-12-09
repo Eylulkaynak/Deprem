@@ -234,6 +234,7 @@ const pictures = {
   [glass]: 'quiz-shop-window', [pole]: 'quiz-hold-pole', [bridge]: 'quiz-assembly-bridge', [hazards]: 'quiz-assembly-overhead',
   [below]: 'quiz-under-balcony', [onto]: 'quiz-balcony', [inspect]: 'quiz-assembly-clearance',
   [fetch]: 'quiz-assembly-fetch', 'Eşya almak için hızlıca geri dönmek': 'quiz-assembly-fetch', 'İçine girip eşyalarıma bakarım': 'quiz-assembly-fetch',
+  'Binadan uzaklaşıp yetkili değerlendirmesini beklemek': 'quiz-assembly-clearance', 'Hayır, uzak dururum': 'quiz-stay-away',
   [wait]: 'quiz-stay-away', [away]: 'quiz-stay-away', [back]: 'quiz-reenter-building', [enter]: 'quiz-reenter-building',
   [soon]: 'quiz-reenter-building', 'Hemen içeri girerim': 'quiz-reenter-building', [elevator]: 'item-use-elevator',
   'Asansörle aşağı inmek': 'item-use-elevator',

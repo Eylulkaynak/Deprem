@@ -1,6 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:VisualElement class="map-heading" picking-mode="Ignore">
-    <ui:Button name="CloseLessonMap" text="Ders listesi  ›" class="map-index-link" />
+    <ui:Button name="CloseLessonMap" class="map-index-link" tooltip="Ders listesini aç">
+      <ui:VisualElement class="ui-icon icon-list map-tile-icon" picking-mode="Ignore" />
+      <ui:Label text="Dersler" class="map-tile-label" picking-mode="Ignore" />
+    </ui:Button>
     <ui:VisualElement name="MapDaily" class="map-daily" picking-mode="Ignore" />
     <ui:Button name="MapBadgeGoal" class="map-badge-goal" tooltip="Rozet albümünü aç">
       <ui:Image name="GoalArt" class="goal-art" picking-mode="Ignore" />

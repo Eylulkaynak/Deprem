@@ -154,6 +154,8 @@ namespace Deprem.Learning.Editor
         private static IEnumerator Run()
         {
             LearningProgress.UseVerificationStore(Path.GetFullPath(".codex_tmp/learning-app/visual-" + Guid.NewGuid().ToString("N") + ".json"));
+            // Review runs skip the grown-up question and the shared-device player picker; one check covers both.
+            LearningAppRuntimeVerification.OpenGrownUpArea();
             LearningProgress.Current.Data.music = false; LearningProgress.Current.Data.effects = false;
             SceneManager.LoadScene(LearningGameBridge.SceneName); Dimensions(1080,1920); yield return null;
             var opening = LearningAppRuntimeVerification.WaitForApp(); while (opening.MoveNext()) yield return opening.Current;

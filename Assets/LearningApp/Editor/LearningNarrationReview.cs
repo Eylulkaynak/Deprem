@@ -90,6 +90,8 @@ namespace Deprem.Learning.Editor
         private static IEnumerator Run()
         {
             LearningProgress.UseVerificationStore(Path.GetFullPath(Folder + "/verification-" + Guid.NewGuid().ToString("N") + ".json"));
+            // Review runs skip the grown-up question and the shared-device player picker; one check covers both.
+            LearningAppRuntimeVerification.OpenGrownUpArea();
             SceneManager.LoadScene(LearningGameBridge.SceneName); yield return null;
             var opening = LearningAppRuntimeVerification.WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
             App.StartCourse("child-0"); yield return Wait(1);

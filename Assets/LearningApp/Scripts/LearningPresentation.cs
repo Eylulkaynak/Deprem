@@ -284,6 +284,7 @@ namespace Deprem.Learning
         }
         private void SwitchEducationMode()
         {
+            if (!Profile.adult && !GrownUpOpen) { ShowParentGate(SwitchEducationMode); return; }
             Profile.adult = !Profile.adult;
             Save();
             ShowTab("education");
@@ -298,7 +299,7 @@ namespace Deprem.Learning
             modalLayer.Q<Button>("CloseHeaderMenu").clicked += CloseModal;
             modalLayer.Q<Button>("ModeSwitch").clicked += () => { PlayCue(clickTone); SwitchEducationMode(); };
             var settings = modalLayer.Q<Button>("Ayarlar");
-            settings.clicked += () => { PlayCue(clickTone); ShowSettings(); backAction = returnTo; };
+            settings.clicked += () => { PlayCue(clickTone); RequireGrownUp(() => { OpenSettings(); backAction = returnTo; }); };
             modalLayer.Q<Button>("Rozet albümü").clicked += () => OpenBadgeAlbum(returnTo);
             modalLayer.Q("GrownUpsCaption").style.display = Profile.adult ? DisplayStyle.None : DisplayStyle.Flex;
             QuickSwitch("QuickMusic", () => store.Data.music, on => { store.Data.music = on; ApplyAudio(); });
@@ -365,7 +366,9 @@ namespace Deprem.Learning
                 Profile.hasLessonViewChoice = true; Profile.useLessonMap = true; Save(); ShowTab("education");
             }, "secondary compact", "OpenLessonMap");
 
-            VisualElement chapter = null;
+            // Children see each chapter as three picture cards: play, check and lock read without words.
+            bool pictures = !Profile.adult;
+            VisualElement chapter = null, cards = null, playableCell = null;
             for (int i = 0; i < courses.Length; i++)
             {
                 var item = courses[i]; bool complete = Profile.completed.Contains(item.id);
@@ -377,6 +380,35 @@ namespace Deprem.Learning
                     Text(chapterHeader, (i / 3 + 1).ToString("00"), "chapter-number");
                     var chapterCopy = Box(chapterHeader, "grow");
                     Text(chapterCopy, string.IsNullOrEmpty(item.chapter) ? "Bölüm " + (i / 3 + 1) : item.chapter, "chapter-title");
+                    if (pictures) cards = Box(chapter, "lesson-cards");
+                }
+                if (pictures)
+                {
+                    var cell = Box(cards, "lesson-cell");
+                    var card = Button(cell, "", () => PreviewCourse(item), "lesson-card", "Course_" + item.id);
+                    card.tooltip = item.title + " · " + item.subtitle; card.SetEnabled(unlocked);
+                    card.EnableInClassList("lesson-card-current", unlocked && !complete);
+                    card.EnableInClassList("lesson-card-locked", !unlocked);
+                    Text(card, (i + 1).ToString(), "lesson-card-number");
+                    Art(Box(card, "lesson-card-picture"), item.icon, "lesson-card-art");
+                    Text(card, item.title, "lesson-card-title");
+                    if (complete || !unlocked)
+                        Icon(Box(card, "lesson-card-badge " + (complete ? "stop-done" : "stop-locked")), complete ? "check" : "lock");
+                    if (!unlocked)
+                    {
+                        var lockedCard = card;
+                        Button(cell, "", () => NudgeLockedLesson(lockedCard), "lesson-locked-tap", "CourseLocked_" + item.id, false).tooltip =
+                            item.title + " · önceki ders bitince açılır.";
+                    }
+                    else if (!complete && playableCell == null)
+                    {
+                        playableCell = cell;
+                        var hand = Box(cell, "lesson-hand"); hand.pickingMode = PickingMode.Ignore;
+                        Icon(hand, "hand-fill", "hand-halo"); Icon(hand, "hand", "hand-line");
+                        var pulsing = cell;
+                        pulsing.schedule.Execute(() => pulsing.ToggleInClassList("lesson-pulse")).Every(800);
+                    }
+                    continue;
                 }
                 if (i % 3 != 0) Box(chapter, "path-connector");
                 var row = Button(chapter, "", () => PreviewCourse(item), "path-row", "Course_" + item.id);
@@ -395,6 +427,24 @@ namespace Deprem.Learning
             var guide = Box(body, "card guide-card");
             Button(guide, "Deprem rehberini aç", ShowGuide, "secondary");
             AddInstitutionLogo(Box(body, "institution-footer"));
+
+            void NudgeLockedLesson(Button lockedCard)
+            {
+                PlayCue(clickTone);
+                float[] shake = { -8, 8, -6, 6, -3, 0 };
+                int frame = 0;
+                lockedCard.schedule.Execute(() => {
+                    if (frame < shake.Length) lockedCard.style.translate = new Translate(shake[frame], 0);
+                    frame++;
+                }).Every(55).Until(() => frame > shake.Length);
+                if (HasVoice(LockedLessonVoice)) Narrate(new[] { LockedLessonVoice }, true, 0);
+                if (playableCell == null) return;
+                lockedCard.schedule.Execute(() => {
+                    body.ScrollTo(playableCell);
+                    playableCell.AddToClassList("lesson-call");
+                    playableCell.schedule.Execute(() => playableCell.RemoveFromClassList("lesson-call")).StartingIn(1600);
+                }).StartingIn(380);
+            }
         }
 
         private static void AddInstitutionLogo(VisualElement parent)
@@ -430,13 +480,21 @@ namespace Deprem.Learning
             shortcuts.Q<Button>("MapBadgeGoal").clicked += () => OpenBadgeAlbum(() => ShowTab("education"));
             RefreshMapBadgeGoal();
             AddDailyReviewEntry(shortcuts.Q("MapDaily"), () => ShowTab("education"));
+            // The bottom strip reads as three picture tiles: list, daily practice, next badge.
+            var dailyTile = shortcuts.Q<Button>("StartDailyReview");
+            if (dailyTile != null)
+            {
+                dailyTile.Insert(0, Icon(dailyTile, "reset", "map-tile-icon"));
+                dailyTile.Q<Label>(className: "path-name").text = "Günlük tekrar";
+            }
             AddReviewEntry(map.Q("MapCatchUp"), () => ShowTab("education"));
             var cities = map.Query<TemplateContainer>(className: "map-city").ToList();
             var links = controls.Q("CityLinks");
             var linkTemplate = Resources.Load<VisualTreeAsset>("LearningApp/MapCityLink");
             var stepTemplate = Resources.Load<VisualTreeAsset>("LearningApp/MapStep");
             int first = 0;
-            VisualElement resumeTarget = null;
+            VisualElement resumeTarget = null, playableStep = null;
+            Button playableStop = null;
             for (int i = 0; i < cities.Count; i++)
             {
                 var city = cities[i];
@@ -474,11 +532,24 @@ namespace Deprem.Learning
                     step.Q<Label>("Number").text = (end + 1).ToString();
                     step.Q<Label>("Unit").text = courseOnMap.title;
                     step.Q<Label>("Status").text = done ? "Tamamlandı" : open ? "Dersi aç" : "Kilitli";
+                    // Picture states for children who cannot read: play, check or lock on the disc.
+                    var disc = step.Q("Disc");
+                    if (open && !done) Icon(disc, "play-fill", "stop-play");
+                    else Icon(Box(disc, done ? "stop-badge stop-done" : "stop-badge stop-locked"), done ? "check" : "lock");
                     node.clicked += () => {
                         PlayCue(clickTone);
                         if (Profile.resumeCourse == courseOnMap.id) StartCourse(courseOnMap.id, true);
                         else PreviewCourse(courseOnMap);
                     };
+                    var lane = step.Q(className: "map-step");
+                    if (!open)
+                    {
+                        // A disabled stop cannot answer a tap, so a clear layer answers for it:
+                        // the stop shakes and the route scrolls back to the lesson that is open.
+                        var lockedStop = node;
+                        var tap = Button(lane, "", () => NudgeLockedStop(lockedStop), "map-locked-tap", "MapLocked_" + courseOnMap.id, false);
+                        tap.tooltip = courseOnMap.title + " · önceki ders bitince açılır.";
+                    }
                     if (done) completed++;
                     if (open && Profile.resumeCourse == courseOnMap.id)
                     {
@@ -488,6 +559,9 @@ namespace Deprem.Learning
                     if (open && !done)
                     {
                         resumeTarget ??= end == first ? banner : node;
+                        playableStep ??= step; playableStop ??= node;
+                        var hand = Box(lane, "map-hand"); hand.pickingMode = PickingMode.Ignore;
+                        Icon(hand, "hand-fill", "hand-halo"); Icon(hand, "hand", "hand-line");
                         step.schedule.Execute(() => step.ToggleInClassList("map-pulse")).Every(1500);
                     }
                     end++;
@@ -504,6 +578,23 @@ namespace Deprem.Learning
                 var viewport = body.contentViewport.worldBound;
                 float delta = center ? target.worldBound.center.y - viewport.center.y : target.worldBound.yMin - viewport.yMin;
                 body.scrollOffset = new Vector2(0, body.scrollOffset.y + delta);
+            }
+            void NudgeLockedStop(Button stop)
+            {
+                PlayCue(clickTone);
+                float[] shake = { -8, 8, -6, 6, -3, 0 };
+                int frame = 0;
+                stop.schedule.Execute(() => {
+                    if (frame < shake.Length) stop.style.translate = new Translate(shake[frame], 0);
+                    frame++;
+                }).Every(55).Until(() => frame > shake.Length);
+                if (HasVoice(LockedLessonVoice)) Narrate(new[] { LockedLessonVoice }, true, 0);
+                if (playableStop == null) return;
+                stop.schedule.Execute(() => {
+                    AlignTo(playableStop, true);
+                    playableStep.AddToClassList("map-call");
+                    playableStep.schedule.Execute(() => playableStep.RemoveFromClassList("map-call")).StartingIn(1600);
+                }).StartingIn(380);
             }
             void MarkCity(float offset)
             {
@@ -544,10 +635,11 @@ namespace Deprem.Learning
             int target = finished ? catalog.badges.Length : goal.target;
             card.Q<Label>("GoalCount").text = $"{current} / {target}";
             card.Q("GoalFill").style.width = Length.Percent(100f * current / target);
+            // The tile shows the remaining work as its bar; the words stay in the tooltip for grown-ups.
             var remaining = card.Q<Label>("GoalRemaining");
-            remaining.style.display = finished ? DisplayStyle.None : DisplayStyle.Flex;
             if (!finished) remaining.text = goal.unit == "oyun" && goal.target == 1 && goal.badge.id != "first-step"
                 ? goal.badge.description : $"{target - current} {goal.unit} kaldı";
+            card.tooltip = finished ? "Rozet albümünü aç" : goal.badge.title + " · " + remaining.text;
         }
         private void OpenLessonList()
         {

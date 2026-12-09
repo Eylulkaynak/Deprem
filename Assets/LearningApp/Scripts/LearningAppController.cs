@@ -44,6 +44,7 @@ namespace Deprem.Learning
         private void OnEnable()
         {
             store = LearningProgress.Current;
+            UseShellPanel();
             root = GetComponent<UIDocument>().rootVisualElement;
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/LearningStyles"));
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/VisualPlay"));
@@ -93,10 +94,12 @@ namespace Deprem.Learning
             InitializeFamily();
             ApplyAudio();
             ApplyLearningReminder();
-            LearningGameBridge.Ensure(GetComponent<UIDocument>().panelSettings, bodyFont);
+            LearningGameBridge.Ensure(sourcePanel != null ? sourcePanel : GetComponent<UIDocument>().panelSettings, bodyFont);
             ready = true; startup.style.display = DisplayStyle.None;
             // The splash Timeline can briefly disable and re-enable this document after its first reveal.
-            ShowTab(LearningGameBridge.ReturnedFromGame ? "games" : tab);
+            if (LearningGameBridge.ReturnedFromGame) { playerChosen = true; ShowTab("games"); }
+            else if (ShouldAskWhoIsPlaying) ShowWhoIsPlaying();
+            else ShowTab(tab);
             LearningGameBridge.ReturnedFromGame = false;
             ApplySafeArea();
         }
@@ -127,10 +130,37 @@ namespace Deprem.Learning
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Back();
 #endif
         }
+        // Tablets get their own shell scale: the reference height fills the screen, so pages gain
+        // room instead of being a magnified phone. The mini-game pages and the game overlay keep
+        // the phone scale they were designed and verified with.
+        private PanelSettings sourcePanel, shellPanel;
+        private bool shellGamePage;
+        private void UseShellPanel()
+        {
+            var document = GetComponent<UIDocument>();
+            if (shellPanel != null || document.panelSettings == null) return;
+            sourcePanel = document.panelSettings;
+            shellPanel = Instantiate(sourcePanel); shellPanel.name = sourcePanel.name + " (app shell)";
+            document.panelSettings = shellPanel;
+        }
+        private void OnDestroy() { if (shellPanel != null) Destroy(shellPanel); }
+        private static bool TabletScreen => Screen.width > 0 && (float)Screen.height / Screen.width < 1.62f;
+        private void UseShellScale(bool gamePage)
+        {
+            shellGamePage = gamePage;
+            bool tablet = TabletScreen && !gamePage;
+            if (shellPanel != null)
+            {
+                float match = tablet ? 1f : sourcePanel.match;
+                if (!Mathf.Approximately(shellPanel.match, match)) shellPanel.match = match;
+            }
+            safeArea?.EnableInClassList("tablet", tablet);
+        }
         private void ApplySafeArea()
         {
             lastSafeArea = Screen.safeArea; lastSize = new Vector2Int(Screen.width, Screen.height);
             if (safeArea == null || Screen.width == 0 || Screen.height == 0) return;
+            UseShellScale(shellGamePage);
             float ratio = root.resolvedStyle.width / Screen.width;
             if (float.IsNaN(ratio) || ratio <= 0) return;
             safeArea.EnableInClassList("review-short-screen", lastSafeArea.height * ratio < 820f);
@@ -218,6 +248,7 @@ namespace Deprem.Learning
             modalLayer.RemoveFromClassList("toolbar-menu-open");
             header.Clear(); body.Clear(); lessonViewport.Clear(); nav.Clear(); modalLayer.Clear(); modalLayer.style.display = DisplayStyle.None;
             root.Q("App").SetEnabled(true);
+            UseShellScale(gamePage: false);
             body.scrollOffset = Vector2.zero; backAction = () => ShowTab("education");
             safeArea.EnableInClassList("adult", Profile.adult);
             BuildHeader(title, subtitle, toolbarReturn);
@@ -229,6 +260,7 @@ namespace Deprem.Learning
         }
         public void ShowTab(string value)
         {
+            CloseGrownUpArea();
             if (noticeOwner != null && (noticeOwner != Profile || Profile.badges.Count == 0)) ClearBadgeNotices();
             if (online != null) EnsureOnlineProfile();
             if (familyService?.ParentSignedIn == true) familyService.LockParent();
@@ -373,6 +405,13 @@ namespace Deprem.Learning
                 }
             }
             NarrationControls(frame.Q("Listen"));
+            if (!course.adult)
+            {
+                // Children who cannot read yet find listen, stop and restart by their pictures.
+                frame.AddToClassList("picture-dock");
+                DockButton(narrationReplay, "volume"); DockButton(narrationStop, "stop-fill");
+                if (!reviewing) DockButton(frame.Q<Button>("RestartLesson"), "reset");
+            }
             Narrate(ExerciseVoice(exercise));
             if (childReview)
                 frame.Q("ReviewScene").AddToClassList(catalog.ReviewSceneFor(exercise));
@@ -498,6 +537,8 @@ namespace Deprem.Learning
             check.SetEnabled(false);
             bool pictures = exercise.choices.All(c => !string.IsNullOrEmpty(c.icon));
             choices.EnableInClassList("study-picture-choices", pictures);
+            // A very long word cannot wrap inside a picture card, so the whole set gets a smaller caption.
+            choices.EnableInClassList("study-long-words", pictures && exercise.choices.Any(c => c.label.Split(' ').Any(w => w.Length >= 16)));
             if (!course.adult && !reviewing && pictures && exercise.choices.Length > 3) frame.AddToClassList("study-two-rows");
             if (childReview && exercise.choices.Length >= 4) frame.AddToClassList("review-many-answers");
             int columns = exercise.choices.Length <= 3 ? exercise.choices.Length : 2;
@@ -716,7 +757,7 @@ namespace Deprem.Learning
                 Button(progress, "Ders listesi", () => { tab = "education"; OpenLessonList(); }, "secondary");
             var family = Disclosure(parent, "Aile ve arkadaşlar", "ProfileFamily");
             if (Profile.adult) ProfileMenuAction(family, "Çocukların öğrenme durumu", "Çocukların öğrenme durumu", "family", ShowLocalChildReport);
-            Button(family, "Veli bağlantısı", () => { if (Profile.adult) ShowParentEntry(); else ShowChildConnection(); }, "secondary");
+            Button(family, "Veli bağlantısı", GrownUp(() => { if (Profile.adult) ShowParentEntry(); else ShowChildConnection(); }), "secondary", "ProfileFamilyLink");
             Button(family, "Arkadaşlar ve çevrimiçi yarış", () => ShowTab("family"), "secondary");
             var partners = Box(family, "partner-panel"); Text(partners, "İŞ BİRLİĞİ", "partner-caption");
             var logos = Box(partners, "partner-row");
@@ -728,7 +769,6 @@ namespace Deprem.Learning
             ResetPage("Birlikte öğreniyoruz", "Bu cihazdaki aile profilleri");
             AddFamilyConnectionEntry();
             backAction = () => ShowOnlineScreen("friends");
-            Button(body, "‹ Arkadaşlara dön", backAction, "secondary compact");
             Text(body, "Herkesin kendi yolculuğu.", "title");
             Text(body, "Bir profil seç. Dersler, yıldızlar ve hazırlık planı her kişi için ayrı saklanır.", "subtitle");
             foreach (var profile in store.Data.profiles.OrderByDescending(p => p.xp))
@@ -812,7 +852,8 @@ namespace Deprem.Learning
             SettingsSlider(sound, "volume", "Ses düzeyi", store.Data.volume, "MasterVolume", value => { store.Data.volume = value; ApplyAudio(); });
             AddReminderSettings(sheet);
         }
-        private void ShowSettings()
+        private void ShowSettings() => RequireGrownUp(OpenSettings);
+        private void OpenSettings()
         {
             ResetPage("Ayarlar", "Ses, hatırlatma ve profil tercihleri", false); backAction = ShowProfile;
             SetScreenLook("settings-screen");
@@ -939,10 +980,11 @@ namespace Deprem.Learning
             Button(links, "İçerik ve lisans bildirimleri", () => ShowLegal("atiflar", "İçerik ve lisanslar", ShowSettings), "secondary");
             if (familyService?.ParentVerified == true)
             {
-                Button(links, "Rozet kaynağı ve lisansı", () => Application.OpenURL("https://github.com/twitter/twemoji#license"), "secondary");
-                Button(links, "AFMER", () => Application.OpenURL("https://www.afmer.com.tr/"), "secondary");
-                Button(links, "İnşaat Mühendisleri Odası", () => Application.OpenURL("https://www.ktimo.com.tr/"), "secondary");
-                Button(links, "Lootbag Studios", () => Application.OpenURL("https://www.lootbagstudios.com.tr/"), "secondary");
+                // Leaving the app for a web page always passes the grown-up question first.
+                Button(links, "Rozet kaynağı ve lisansı", GrownUp(() => Application.OpenURL("https://github.com/twitter/twemoji#license")), "secondary");
+                Button(links, "AFMER", GrownUp(() => Application.OpenURL("https://www.afmer.com.tr/")), "secondary");
+                Button(links, "İnşaat Mühendisleri Odası", GrownUp(() => Application.OpenURL("https://www.ktimo.com.tr/")), "secondary");
+                Button(links, "Lootbag Studios", GrownUp(() => Application.OpenURL("https://www.lootbagstudios.com.tr/")), "secondary");
             }
             Button(panel, "Kapat", CloseModal, "green");
         }
@@ -956,7 +998,7 @@ namespace Deprem.Learning
                     Text(body, paragraph, "paragraph");
             else Text(body, "Bu belgeye erişmek için contact@lootbagstudios.net adresine yazabilirsiniz.", "paragraph");
             if (familyService?.ParentVerified == true && familyService.ServiceUrl.StartsWith("https://", StringComparison.Ordinal))
-                Button(body, "Web sayfasını aç", () => Application.OpenURL(familyService.ServiceUrl + "/belgeler/" + file + (file == "atiflar" ? ".txt" : ".html")), "secondary");
+                Button(body, "Web sayfasını aç", GrownUp(() => Application.OpenURL(familyService.ServiceUrl + "/belgeler/" + file + (file == "atiflar" ? ".txt" : ".html"))), "secondary");
             Button(body, "Geri dön", back, "secondary");
         }
         private void ShowLocalBoard()
@@ -969,15 +1011,25 @@ namespace Deprem.Learning
             }).OrderByDescending(s => s.score).ThenByDescending(s => s.stars).ThenByDescending(s => s.count)
                 .ThenBy(s => s.name, StringComparer.Create(new System.Globalization.CultureInfo("tr-TR"), false)).ToList();
             int ownIndex = rows.FindIndex(row => row.id == Profile.id);
-            Text(body, "Sıran " + (ownIndex + 1) + " / " + rows.Count + " · " + rows[ownIndex].score + " puan", "section-title");
+            // A podium list: medal colours for the top three, the player's own row lit, stars as pictures.
+            var summary = Box(body, "board-summary");
+            Icon(Box(summary, "board-cup"), "cup-fill");
+            var place = Box(summary, "grow");
+            Text(place, (ownIndex + 1) + ". sıradasın", "board-place");
+            Text(place, rows[ownIndex].score + " puan · " + rows.Count + " oyuncu", "board-place-detail");
             int rank = 0;
             foreach (var row in rows)
             {
-                var card = Box(body, "card"); Text(card, ++rank + ".  " + row.name, "path-name");
-                Text(card, row.score + " puan · " + row.stars + " yıldız · " + row.count + " oyun", "small");
-                if (rows[0].score > 0) Progress(card, (float)row.score / rows[0].score);
+                var card = Box(body, "board-row"); rank++;
+                card.EnableInClassList("board-self", row.id == Profile.id);
+                Text(card, rank.ToString(), "board-rank" + (rank <= 3 ? " board-rank-" + rank : ""));
+                FriendAvatar(card, row.id, row.name);
+                var copy = Box(card, "grow board-copy");
+                Text(copy, row.name, "board-name");
+                if (rows[0].score > 0) Progress(copy, (float)row.score / rows[0].score);
+                var stars = Box(card, "board-stars"); Icon(stars, "star-fill", "board-star"); Text(stars, row.stars.ToString(), "board-star-count");
+                Text(card, row.score.ToString(), "board-score");
             }
-            Button(body, "Profile dön", ShowProfile, "secondary");
         }
         private void ShowLocalChildReport()
         {
@@ -1012,9 +1064,10 @@ namespace Deprem.Learning
             UpdateCompletion();
             foreach (var field in catalog.planFields)
             {
-                var value = Profile.Plan(field.key); Text(body, field.label, "path-name");
+                var value = Profile.Plan(field.key); Text(body, field.label, "path-name plan-label");
+                Text(body, field.placeholder, "small plan-hint");
                 var input = new TextField { value = value.value, maxLength = 600, multiline = true, name = "Plan_" + field.key }; body.Add(input);
-                Text(body, field.placeholder, "small");
+                input.AddToClassList("plan-field");
                 input.RegisterValueChangedCallback(e => { value.value = e.newValue; UpdateCompletion(); });
                 input.RegisterCallback<FocusOutEvent>(_ => Save());
             }
@@ -1032,7 +1085,8 @@ namespace Deprem.Learning
         private void ShowGuide() => ShowGuideCard(0);
         private void ShowGuideCard(int index)
         {
-            ResetPage("Deprem rehberi", "Önce, sırasında ve sonrasında.", false); backAction = () => ShowTab(tab);
+            ResetPage("Deprem rehberi", "Önce, sırasında ve sonrasında."); backAction = () => ShowTab(tab);
+            header.Q<Button>("PageBack").name = "Geri dön";
             SetScreenLook("guide-screen");
             var guides = catalog.guides.Where(g => g.adult == Profile.adult).ToArray();
             var guide = guides[index];
@@ -1049,12 +1103,16 @@ namespace Deprem.Learning
             }
             frame.Q<Label>("Index").text = (index + 1) + " / " + guides.Length;
             if (!Profile.adult) for (int i = 0; i < guides.Length; i++) Box(frame.Q("Dots"), i == index ? "reader-dot filled" : "reader-dot");
+            // Page turns are big arrows either side of the page dots, so the card works without reading.
             var pages = frame.Q("Pages");
-            Button(pages, "Menü", backAction, "arcade-button blue-skin");
-            Button(pages, "Geri", () => ShowGuideCard(index - 1), "arcade-button orange-skin", "GuidePrevious").SetEnabled(index > 0);
-            Button(pages, "İleri", () => ShowGuideCard(index + 1), "arcade-button green-skin", "GuideNext").SetEnabled(index + 1 < guides.Length);
+            var previous = Button(pages, "", () => ShowGuideCard(index - 1), "guide-turn", "GuidePrevious");
+            previous.tooltip = "Önceki sayfa"; Icon(previous, "back"); previous.SendToBack(); previous.SetEnabled(index > 0);
+            var next = Button(pages, "", () => ShowGuideCard(index + 1), "guide-turn guide-next", "GuideNext");
+            next.tooltip = "Sonraki sayfa"; Icon(next, "arrow"); next.SetEnabled(index + 1 < guides.Length);
             Narrate(new[] { guide.title, guide.summary }.Concat(guide.points), false);
-            NarrationControls(body, "ReadGuide_" + guide.title);
+            NarrationControls(frame.Q("Voice"), "ReadGuide_" + guide.title);
+            narrationReplay.AddToClassList("guide-listen"); Icon(narrationReplay, "volume", "voice-icon");
+            narrationStop.AddToClassList("guide-stop"); Icon(narrationStop, "stop-fill", "voice-icon");
         }
         private void AddDailyReviewEntry(VisualElement parent, Action returnTo, bool showEmpty = true)
         {
@@ -1201,7 +1259,13 @@ namespace Deprem.Learning
             var history = Profile.mistakes.Where(m => m.mode == (Profile.adult ? "adult" : "child"))
                 .OrderByDescending(m => m.lastAt).ToArray();
             var bank = catalog.Questions(Profile.adult);
-            if (history.Length == 0) Text(body, "Bu modda henüz yanlış yanıtın yok.", "paragraph");
+            if (history.Length == 0)
+            {
+                var empty = Box(body, "empty-state"); empty.name = "NoMistakes";
+                Icon(Box(empty, "empty-badge"), "check");
+                Text(empty, Profile.adult ? "Henüz yanlış yanıt yok" : "Hiç yanlışın yok!", "empty-title");
+                Text(empty, Profile.adult ? "Derslerde yanlış verilen yanıtlar burada tekrar için toplanır." : "Yanlış yaparsan burada birlikte tekrar ederiz.", "empty-text");
+            }
             void AddCard(VisualElement parent, LearningMistake mistake)
             {
                 var card = Box(parent, "card");
@@ -1225,37 +1289,61 @@ namespace Deprem.Learning
         {
             var fresh = Profile.badges.Where(e => !e.seen).Select(e => e.id).ToHashSet();
             var ordered = catalog.badges.OrderByDescending(b => fresh.Contains(b.id)).ThenByDescending(b => Profile.badges.Exists(e => e.id == b.id)).ToArray();
-            ResetPage("Başarımlar", "Rozet albümün", false); backAction = ShowProfile; SetScreenLook("album-screen");
-            void Page(int index)
+            int earned = ordered.Count(b => Profile.badges.Exists(e => e.id == b.id));
+            // One scrolling wall of medals: colour means won, a grey medal with a lock means not yet; a tap explains it.
+            ResetPage("Rozet albümü", earned + " / " + ordered.Length + " rozet"); backAction = ShowProfile; SetScreenLook("album-screen");
+            header.Q<Button>("PageBack").name = "Geri dön";
+            var album = Box(body, "badge-album"); album.name = "BadgeAlbum";
+            var hero = Box(album, "album-hero");
+            Icon(Box(hero, "album-cup"), "medal");
+            var meter = Box(hero, "album-meter");
+            var count = Box(meter, "album-count");
+            Text(count, earned.ToString(), "album-counter"); Text(count, " / " + ordered.Length, "album-total");
+            Progress(meter, (float)earned / ordered.Length);
+            var goals = PendingBadgeProgress().ToDictionary(g => g.badge.id);
+            var grid = Box(album, "album-grid");
+            foreach (var badge in ordered)
             {
-                body.Clear(); body.scrollOffset = Vector2.zero; EnterPageMotion();
-                Text(body, "Rozet albümü", "arcade-heading");
-                var meter = Box(body, "album-meter");
-                Progress(meter, (float)Profile.badges.Count / ordered.Length);
-                Text(meter, Profile.badges.Count + " / " + ordered.Length + " rozet", "album-counter");
-                foreach (var badge in ordered.Skip(index * 6).Take(6))
-                {
-                    var record = Profile.badges.Find(e => e.id == badge.id);
-                    var card = Box(body, "badge-card album-row");
-                    var well = Box(card, "album-medal");
-                    BadgeArt(well, badge);
-                    card.EnableInClassList("badge-locked", record == null);
-                    var copy = Box(card, "grow"); Text(copy, badge.title, "album-name"); Text(copy, badge.description, "small");
-                    if (record != null && record.earnedAt > 0) Text(copy, DateTimeOffset.FromUnixTimeSeconds(record.earnedAt).ToLocalTime().ToString("dd.MM.yyyy"), "album-date");
-                    if (fresh.Contains(badge.id)) Text(card, "Yeni", "count-chip");
-                    else LineIcon(card, record == null ? "lock" : "check");
-                }
-                var pages = Box(body, "book-actions album-pages");
-                Button(pages, "Geri", () => Page(index - 1), "arcade-button blue-skin", "PreviousBadges").SetEnabled(index > 0);
-                Text(pages, (index + 1) + " / " + ((ordered.Length + 5) / 6), "small");
-                Button(pages, "İleri", () => Page(index + 1), "arcade-button blue-skin", "NextBadges").SetEnabled((index+1)*6 < ordered.Length);
-                var footer = Box(body, "book-actions album-footer");
-                Button(footer, "Menü", () => backAction(), "arcade-button green-skin", "Geri dön");
-                Button(footer, "Sıfırla", ConfirmLearningReset, "arcade-button red-skin");
+                var record = Profile.badges.Find(e => e.id == badge.id);
+                goals.TryGetValue(badge.id, out var goal);
+                var tile = Button(grid, "", () => ShowBadgeDetail(badge, record, goal), "album-tile", "Badge_" + badge.id);
+                tile.tooltip = badge.title;
+                tile.EnableInClassList("badge-locked", record == null);
+                tile.EnableInClassList("badge-fresh", fresh.Contains(badge.id));
+                var medal = Box(tile, "album-medal"); BadgeArt(medal, badge);
+                if (record == null) Icon(Box(medal, "album-lock"), "lock");
+                else Icon(Box(tile, "album-tick"), "check");
+                if (fresh.Contains(badge.id)) Text(tile, "Yeni", "album-new");
+                Text(tile, badge.title, "album-name");
+                if (record == null && goal.badge != null && goal.target > 1 && goal.current > 0)
+                    Box(Box(tile, "album-progress"), "album-progress-fill").style.width = Length.Percent(100f * goal.current / goal.target);
             }
-            Page(0);
             if (Profile.badges.Any(e => !e.seen))
             { Profile.badges.ForEach(e => e.seen = true); nav.Q("UnseenBadgeDot")?.RemoveFromHierarchy(); Save(); }
+        }
+        private void ShowBadgeDetail(LearningBadge badge, EarnedBadge record, (LearningBadge badge, int current, int target, string unit) goal)
+        {
+            var panel = Modal(badge.title, badge.description);
+            panel.AddToClassList("badge-sheet"); panel.name = "BadgeSheet";
+            var medal = new VisualElement(); medal.AddToClassList("badge-sheet-medal");
+            medal.EnableInClassList("badge-locked", record == null);
+            panel.Insert(0, medal); BadgeArt(medal, badge);
+            if (record == null) Icon(Box(medal, "album-lock"), "lock");
+            var status = Box(panel, "badge-sheet-status");
+            if (record != null)
+            {
+                status.AddToClassList("won");
+                Icon(Box(status, "badge-sheet-tick"), "check");
+                Text(status, record.earnedAt > 0 ? "Kazandın · " + DateTimeOffset.FromUnixTimeSeconds(record.earnedAt).ToLocalTime().ToString("dd.MM.yyyy") : "Kazandın", "badge-sheet-note");
+            }
+            else if (goal.badge != null)
+            {
+                Box(Box(status, "album-progress"), "album-progress-fill").style.width = Length.Percent(100f * goal.current / goal.target);
+                Text(status, goal.current + " / " + goal.target + " " + goal.unit, "badge-sheet-note");
+            }
+            Button(panel, "Tamam", CloseModal, "", "CloseBadge");
+            // Badge names and goals are read aloud once their recorded clips are installed.
+            if (HasVoice(badge.title) && HasVoice(badge.description)) Narrate(new[] { badge.title, badge.description });
         }
         private LearningBadge[] SyncBadges(bool existingSave = false)
         {

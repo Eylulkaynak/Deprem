@@ -52,6 +52,7 @@ namespace Deprem.Learning
         private void BeginMiniGame(LearningLevel level, LearningLevel suppliedRound = null, int seed = 0, OnlinePlayer resume = null)
         {
             ResetPage(level.title, "Deneyerek öğreniyoruz.", false);
+            UseShellScale(gamePage: true);
             header.Q<Button>("ModeSwitch").SetEnabled(false);
             miniOnline = suppliedRound != null; miniRandom = miniOnline ? new System.Random(seed) : null;
             miniQuizSource = !miniOnline && level.type == "quiz" ? level : null;
@@ -136,6 +137,7 @@ namespace Deprem.Learning
             string artName = finished.type switch { "bag" => "BagArt", "sort" => "SortTargets", "match" => "MatchList", "catch" => "CatchHaul", "memory" => "MemoryTrace", _ => null };
             var finishedArt = artName == null ? null : miniStage.Q(artName);
             ResetPage(all ? "Tüm oyunlar tamamlandı!" : "Görev tamamlandı", finished.title, false);
+            UseShellScale(gamePage: true);
             SetScreenLook("bag-reward");
             header.Q<Button>("ModeSwitch").style.display = DisplayStyle.None;
             var panel = Resources.Load<VisualTreeAsset>("LearningApp/BagReward").Instantiate();

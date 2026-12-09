@@ -110,6 +110,11 @@ namespace Deprem.Learning.Editor
             Press("CheckOrder");
         }
         private static void Invoke(string name) => typeof(LearningAppController).GetMethod(name, Private).Invoke(App, null);
+        internal static void OpenGrownUpArea(bool open = true)
+        {
+            typeof(LearningAppController).GetField("parentGateOff", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, open);
+            typeof(LearningAppController).GetField("playerChosen", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, open);
+        }
         internal static IEnumerator WaitForApp()
         {
             // The splash still owns input briefly after Timeline enables the UIDocument.
@@ -122,6 +127,8 @@ namespace Deprem.Learning.Editor
         private static IEnumerator Run()
         {
             LearningProgress.UseVerificationStore(Path.GetFullPath(Folder + "/verification-" + Guid.NewGuid().ToString("N") + ".json"));
+            // Review runs skip the grown-up question and the shared-device player picker; one check covers both.
+            OpenGrownUpArea();
             SceneManager.LoadScene(LearningGameBridge.SceneName); yield return null;
             var opening = WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
             Check(App != null, "App did not start");
@@ -1702,9 +1709,34 @@ namespace Deprem.Learning.Editor
                     "Closing the menu did not restore the map and keyboard focus");
                 results.Add("PASS: toolbar, menu touch targets, dismiss, goal and all course stops at " + size);
             }
-            Press("MapBadgeGoal"); Check(UI.Q("NextBadges") != null, "Map goal did not open the badge album"); Press("Geri dön");
+            Press("MapBadgeGoal"); Check(UI.Q("BadgeAlbum") != null, "Map goal did not open the badge album"); Press("Geri dön");
+            // A child meets a locked stop and the grown-up question exactly as on a device.
+            OpenGrownUpArea(false);
+            Press("MapLocked_child-2"); yield return new EditorWaitForSeconds(.7f);
+            Check(UI.Q("Stop_child-0").ClassListContains("map-call") && !UI.Q<Button>("Map_child-2").enabledInHierarchy &&
+                UI.Q("Stop_child-0").Q(className: "map-hand") != null && UI.Q("Stop_child-2").Q(className: "stop-locked") != null,
+                "A locked stop did not point back to the open lesson");
+            Press("OpenHeaderMenu"); Press("ModeSwitch"); yield return new EditorWaitForSeconds(.3f);
+            Check(UI.Q("ParentGate") != null && !App.ActiveProfile.adult && UI.Q<Button>("GateKey_0") != null && UI.Q<Button>("GateErase") != null,
+                "Adult mode opened without the grown-up question");
+            ScreenCapture.CaptureScreenshot(Folder + "/ebeveyn-kapisi.png"); yield return new EditorWaitForSeconds(.25f);
+            string GateCode() => (string)typeof(LearningAppController).GetField("parentGateCode", Private).GetValue(App);
+            string code = GateCode();
+            Check(code.Length == 3 && code.Distinct().Count() == 3 && UI.Q<Label>("ParentGateQuestion").text.Split('·').Length == 3 &&
+                !UI.Q<Label>("ParentGateQuestion").text.Any(char.IsDigit), "The grown-up question must spell three different digits");
+            foreach (char digit in (code[0] == '9' ? "0" : ((char)(code[0] + 1)).ToString()) + code.Substring(1)) Press("GateKey_" + digit);
+            yield return new EditorWaitForSeconds(.6f);
+            Check(UI.Q("ParentGate") != null && !App.ActiveProfile.adult && GateCode() != code, "A wrong answer opened the grown-up area");
+            Press("GateKey_" + GateCode()[0]); Press("GateErase");
+            foreach (char digit in GateCode()) Press("GateKey_" + digit);
+            Check(App.ActiveProfile.adult && UI.Q("ParentGate") == null, "The right answer did not open adult mode");
+            Press("OpenHeaderMenu"); Press("ModeSwitch"); Check(!App.ActiveProfile.adult && UI.Q("Map_child-0") != null, "Child mode should not ask the grown-up question");
+            Press("OpenHeaderMenu"); Press("Ayarlar"); Check(UI.Q("ParentGate") != null && UI.Q("ReminderHour") == null, "Settings opened without the grown-up question");
+            Press("CloseParentGate"); Check(UI.Q("ParentGate") == null && UI.Q("Map_child-0").enabledInHierarchy, "Leaving the question did not return to the map");
+            OpenGrownUpArea();
+            results.Add("PASS: locked stops point to the open lesson; adult mode and settings wait for a spelled-out grown-up number.");
             Press("OpenHeaderMenu"); Press("Ayarlar"); Check(UI.Q("ReminderHour") != null, "The toolbar did not open settings"); Press("Geri dön");
-            Press("OpenHeaderMenu"); Press("Rozet albümü"); Check(UI.Q("NextBadges") != null, "The menu did not open the badge album"); Press("Geri dön");
+            Press("OpenHeaderMenu"); Press("Rozet albümü"); Check(UI.Q("BadgeAlbum") != null, "The menu did not open the badge album"); Press("Geri dön");
             Press("OpenHeaderMenu"); Press("ModeSwitch"); Check(App.ActiveProfile.adult && App.CurrentCourseId == "adult-0", "The menu did not switch to adult education");
             Press("OpenHeaderMenu"); Check(UI.Q<Label>("MenuModeAction").text == "Çocuk moduna geç", "Adult menu did not offer child mode"); Press("ModeSwitch");
             Check(UI.Q("Map_child-0") != null, "Returning to child mode lost the learning map");
@@ -1723,8 +1755,13 @@ namespace Deprem.Learning.Editor
             Check(scroll.contentViewport.worldBound.Overlaps(lastStop.worldBound), "The last stop is unreachable");
             scroll.scrollOffset = Vector2.zero; yield return new EditorWaitForSeconds(.2f);
             Press("CloseLessonMap"); yield return new EditorWaitForSeconds(.4f);
-            Check(UI.Q<Button>("ContinueJourney") != null && UI.Q<Button>("Course_child-4").enabledInHierarchy, "Course list missed the next lesson");
+            Check(UI.Q<Button>("ContinueJourney") != null && UI.Q<Button>("Course_child-4").enabledInHierarchy &&
+                UI.Q("Course_child-4").ClassListContains("lesson-card-current") && UI.Q("Course_child-4").parent.Q(className: "lesson-hand") != null &&
+                UI.Q("Course_child-0").Q(className: "stop-done") != null && UI.Q<Button>("CourseLocked_child-5") != null && !UI.Q<Button>("Course_child-5").enabledInHierarchy,
+                "Course list missed the next lesson or its picture states");
             ScreenCapture.CaptureScreenshot(Folder + "/ana-ders-listesi.png"); yield return new EditorWaitForSeconds(.25f);
+            Press("CourseLocked_child-5"); yield return new EditorWaitForSeconds(.7f);
+            Check(UI.Q("Course_child-4").parent.ClassListContains("lesson-call"), "A locked lesson card did not point to the open lesson");
             Press("OpenLessonMap"); Check(UI.Q("MapBadgeGoal") != null, "The list did not return to the map");
             results.Add("PASS: current lesson preview, completed markers, updated badge goal, reachable final stop and map/list round trip.");
             var lessons = App.Catalog.Courses(false);
@@ -2582,6 +2619,13 @@ namespace Deprem.Learning.Editor
                         foreach (var picture in artViews)
                             Check(picture.image != null && picture.worldBound.width >= 76 && picture.worldBound.height >= 70,
                                 lesson.id + ": illustration too small " + picture.worldBound);
+                        // Content review: DEPREM_LESSON_SHOTS=1 captures every question of the selected lessons.
+                        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DEPREM_LESSON_SHOTS")))
+                        {
+                            yield return new EditorWaitForSeconds(.3f);
+                            ScreenCapture.CaptureScreenshot(Folder + "/" + lesson.id + "-soru" + step + "-" + size.y + ".png");
+                            yield return new EditorWaitForSeconds(.16f);
+                        }
                         if (lesson.id == "adult-14" && size.y == 1920)
                         {
                             yield return new EditorWaitForSeconds(.45f);
@@ -3080,9 +3124,9 @@ namespace Deprem.Learning.Editor
                     }
                 }
                 Press("Başarımlar");
-                Check(UI.Q("NextBadges")!=null && App.ActiveProfile.badges.All(b=>b.seen), "Badge album did not acknowledge read awards");
+                Check(UI.Q("BadgeAlbum") != null && App.ActiveProfile.badges.All(b=>b.seen), "Badge album did not acknowledge read awards");
                 Press("Geri dön"); Check(UI.Q("ChildProfile")!=null,"Badge album returned to the wrong page");
-                Press("ProfileBadgeGoal"); Check(UI.Q("NextBadges")!=null,"Next badge did not open the album");
+                Press("ProfileBadgeGoal"); Check(UI.Q("BadgeAlbum") != null,"Next badge did not open the album");
                 Press("Geri dön");
                 var initialName=App.ActiveProfile.name;
                 var initialPortrait=UI.Q<Image>("ChildPortrait").image;
@@ -3121,7 +3165,7 @@ namespace Deprem.Learning.Editor
                 Press("Geri dön"); Check(Value("PlayerName")==App.ActiveProfile.name,"Settings lost its return profile");
                 Press("Hazırlık planım"); Check(UI.Q("Plan_meetingPoint")!=null,"Preparation plan did not open");
                 Press("Profile dön"); Press("Deprem rehberi"); Check(UI.Q("GuideTitle")!=null,"Earthquake guide did not open");
-                Press("Menü"); Check(UI.Q("ChildProfile")!=null,"Guide returned to the wrong page");
+                Press("Geri dön"); Check(UI.Q("ChildProfile")!=null,"Guide returned to the wrong page");
             }
             App.ActiveProfile.adult=true; App.ShowTab("profile");
             Check(UI.Q("ChildProfile")==null && UI.Q(className:"source-player")!=null &&
@@ -3134,11 +3178,27 @@ namespace Deprem.Learning.Editor
 
         private static IEnumerator ProfileParity()
         {
+            // Shared device: the picker lists every profile with its picture and continues with the chosen one.
+            var shared = LearningProgress.Current.Data; int playing = shared.activeProfile;
+            var guest = new LearningProfile { name = "Efe", avatar = "efe" }; shared.profiles.Add(guest);
+            var asks = typeof(LearningAppController).GetProperty("ShouldAskWhoIsPlaying", Private);
+            Check(!(bool)asks.GetValue(App), "Review runs should not stop at the player picker");
+            OpenGrownUpArea(false);
+            Check((bool)asks.GetValue(App), "A shared device did not ask who is playing");
+            Invoke("ShowWhoIsPlaying"); yield return new EditorWaitForSeconds(.4f);
+            Check(UI.Query<Button>(className: "who-tile").ToList().Count == shared.profiles.Count && UI.Q("Player_" + playing).ClassListContains("who-last") &&
+                UI.Q("Player_" + playing).worldBound.height >= 120 && UI.Q("OpenHeaderMenu") == null, "The player picker missed a profile or the last player");
+            ScreenCapture.CaptureScreenshot(Folder + "/kim-oynuyor.png"); yield return new EditorWaitForSeconds(.2f);
+            int other = shared.profiles.IndexOf(guest);
+            Press("Player_" + other);
+            Check(shared.activeProfile == other && UI.Q("WhoIsPlaying") == null && !(bool)asks.GetValue(App), "Choosing a player did not continue with that player");
+            OpenGrownUpArea(); shared.activeProfile = playing; shared.profiles.Remove(guest); App.ShowTab("education");
+            results.Add("PASS: the shared-device picker shows every player and continues with the chosen profile.");
             App.ShowTab("profile");
             Check(UI.Q("UnseenBadgeDot") != null, "Unread badge indicator missing");
             Press("Başarımlar");
             Check(App.ActiveProfile.badges.All(b => b.seen), "Album did not acknowledge earned badges");
-            Press("NextBadges"); Press("PreviousBadges");
+            Press("Badge_" + App.Catalog.badges[0].id); Check(UI.Q("BadgeSheet") != null, "Tapping a badge did not explain it"); Press("CloseBadge");
             App.ShowTab("education"); Press("OpenHeaderMenu"); Press("Ayarlar"); yield return new EditorWaitForSeconds(.6f);
             ScreenCapture.CaptureScreenshot(Folder + "/ayarlar.png"); yield return new EditorWaitForSeconds(.2f);
             Press("Geri dön");

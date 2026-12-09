@@ -1,13 +1,21 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-  <ui:VisualElement class="friends-list">
-    <ui:VisualElement class="friends-list-head">
-      <ui:VisualElement class="friends-list-title">
-        <ui:Label text="Bu cihazdaki arkadaşlar" class="friends-heading" />
-        <ui:Label name="PracticeCode" class="small" />
-      </ui:VisualElement>
-      <ui:Button name="LocalChallenges" text="Arkadaş ekle" class="compact"/>
+  <ui:VisualElement class="friends-hero">
+    <ui:Image name="FriendsArt" class="friends-hero-art" picking-mode="Ignore" />
+    <ui:VisualElement class="friends-hero-copy">
+      <ui:Label name="FriendsHeroTitle" text="Arkadaşınla oyna" class="friends-hero-title" />
+      <ui:Label name="FriendsHeroText" text="Aynı oyunu oynayın, puan hedefini geçin." class="friends-hero-text" />
+      <ui:Label name="PracticeCode" class="friends-code" />
     </ui:VisualElement>
-    <ui:Label name="FriendsEmpty" text="Bir arkadaş ekleyip aynı cihazda puan hedeflerine karşı oynayın." class="friend-empty"/>
+  </ui:VisualElement>
+  <ui:Button name="LocalChallenges" class="friends-add">
+    <ui:VisualElement class="friends-add-icon" picking-mode="Ignore">
+      <ui:VisualElement class="ui-icon icon-plus" picking-mode="Ignore" />
+    </ui:VisualElement>
+    <ui:Label text="Arkadaş ekle" class="friends-add-label" picking-mode="Ignore" />
+  </ui:Button>
+  <ui:VisualElement class="friends-list">
+    <ui:Label text="Arkadaşların" class="friends-heading" />
+    <ui:Label name="FriendsEmpty" text="Henüz kimse yok. Yukarıdaki düğmeyle arkadaşını ekle." class="friend-empty" />
     <ui:VisualElement name="PracticeList" />
   </ui:VisualElement>
 </ui:UXML>

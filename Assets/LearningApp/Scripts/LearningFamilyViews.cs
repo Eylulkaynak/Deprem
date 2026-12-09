@@ -76,8 +76,8 @@ namespace Deprem.Learning
         }
         private void FamilyEntryButtons(VisualElement card)
         {
-            Button(card, "Veli panelini aç", ShowParentEntry, "green", "OpenParentPanel");
-            if (!Profile.adult) Button(card, "Velime bağlan", () => ShowChildConnection(), "secondary", "OpenChildConnection");
+            Button(card, "Veli panelini aç", GrownUp(ShowParentEntry), "green", "OpenParentPanel");
+            if (!Profile.adult) Button(card, "Velime bağlan", GrownUp(() => ShowChildConnection()), "secondary", "OpenChildConnection");
         }
         private bool FamilyAvailable()
         {

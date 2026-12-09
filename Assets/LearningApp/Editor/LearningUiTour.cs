@@ -108,6 +108,8 @@ namespace Deprem.Learning.Editor
         private static IEnumerator Run()
         {
             LearningProgress.UseVerificationStore(Path.GetFullPath(".codex_tmp/learning-app/tour-" + Guid.NewGuid().ToString("N") + ".json"));
+            // Review runs skip the grown-up question and the shared-device player picker; one check covers both.
+            LearningAppRuntimeVerification.OpenGrownUpArea();
             Dimensions(1080, 2340);
             SceneManager.LoadScene(LearningGameBridge.SceneName);
             yield return new EditorWaitForSeconds(0.9f);
@@ -123,7 +125,12 @@ namespace Deprem.Learning.Editor
             var steps = new List<(string name, Action act)>
             {
                 ("01-harita", () => App.ShowTab("education")),
-                ("02-menu", () => Press("OpenHeaderMenu")),
+                ("01a-harita-kilitli", () => Press("MapLocked_child-3")),
+                ("01b-ebeveyn-kapisi", () => {
+                    LearningAppRuntimeVerification.OpenGrownUpArea(false);
+                    App.ShowTab("education"); Press("OpenHeaderMenu"); Press("ModeSwitch");
+                }),
+                ("02-menu", () => { Call("CloseModal"); LearningAppRuntimeVerification.OpenGrownUpArea(); Press("OpenHeaderMenu"); }),
                 ("03-ders-listesi", () => { Call("CloseModal"); Call("OpenLessonList"); }),
                 ("04-ders-onizleme", () => {
                     App.ShowTab("education");
@@ -146,8 +153,22 @@ namespace Deprem.Learning.Editor
                 ("10c-oyunlar-kilitli", () => { Call("StopNarration"); Press("Locked_" + App.Catalog.Levels(false)[5].title); }),
                 ("10d-oyunlar-menu", () => { Press("OpenHeaderMenu"); Press("QuickMusic"); }),
                 ("11-arkadaslar", () => { Press("QuickMusic"); Call("CloseModal"); App.ShowTab("family"); }),
-                ("12-cihaz-ici-meydan", () => Call("ShowPracticeFriends")),
+                ("12-cihaz-ici-meydan", () => {
+                    Call("ShowPracticeFriends");
+                    foreach (string friend in new[] { "Ada", "Efe" })
+                    {
+                        UI.Q<TextField>("PracticeName").value = friend;
+                        Press("AddPracticeFriend");
+                    }
+                }),
+                ("12a-arkadas-listesi", () => App.ShowTab("family")),
                 ("13-aile-profilleri", () => Call("ShowFamily")),
+                ("13a-kim-oynuyor", () => {
+                    var data = LearningProgress.Current.Data; int playing = data.activeProfile;
+                    data.profiles.Add(new LearningProfile { name = "Efe", avatar = "efe" });
+                    data.profiles.Add(new LearningProfile { name = "Annem", adult = true });
+                    data.activeProfile = playing; Call("ShowWhoIsPlaying");
+                }),
                 ("14-profil", () => App.ShowTab("profile")),
                 ("15-profil-alt", () => {
                     foreach (var fold in UI.Query<Foldout>().ToList()) fold.value = true;
@@ -162,8 +183,15 @@ namespace Deprem.Learning.Editor
                 ("19-ayarlar-alt", () => ScrollTo(5000)),
                 ("20-hakkinda", () => { ScrollTo(0); Press("AboutApp"); }),
                 ("21-sifirlama-onayi", () => { Call("CloseModal"); Press("ResetLearning"); }),
-                ("22-rozetler", () => { Call("CloseModal"); Call("ShowAchievements"); }),
-                ("23-rehber", () => Call("ShowGuide")),
+                ("22-rozetler", () => {
+                    Call("CloseModal"); Call("SyncBadges", true);
+                    if (App.ActiveProfile.badges.Count > 0) App.ActiveProfile.badges[0].seen = false;
+                    Call("ShowAchievements");
+                }),
+                ("22a-rozet-kilitli", () => Press("Badge_star-collector")),
+                ("22b-rozet-kazanildi", () => { Call("CloseModal"); Press("Badge_first-step"); }),
+                ("23-rehber", () => { Call("CloseModal"); Call("ShowGuide"); }),
+                ("23a-rehber-ileri", () => { Press("GuideNext"); ScrollTo(0); }),
                 ("24-plan", () => Call("ShowPlan")),
                 ("25-siralama", () => Call("ShowLocalBoard")),
                 ("26-hatalarim", () => Call("ShowMistakes")),

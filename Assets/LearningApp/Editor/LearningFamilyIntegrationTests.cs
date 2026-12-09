@@ -68,6 +68,8 @@ namespace Deprem.Learning.Tests
             {
                 LearningFamilyConfig.EditorEndpointOverride = Endpoint;
                 LearningProgress.UseVerificationStore(Path.Combine(temporary, "child.json"));
+                // Review runs skip the grown-up question and the shared-device player picker; one check covers both.
+                Deprem.Learning.Editor.LearningAppRuntimeVerification.OpenGrownUpArea();
                 SceneManager.LoadScene(LearningGameBridge.SceneName);
                 typeof(MobilePortraitGameView).GetMethod("ConfigureAndSelect", BindingFlags.NonPublic | BindingFlags.Static)
                     .Invoke(null, new object[] { 1080, 1920, "Family Review 1080x1920", false });

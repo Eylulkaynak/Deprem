@@ -80,6 +80,8 @@ namespace Deprem.Learning.Editor
         private static IEnumerator Run()
         {
             LearningProgress.UseVerificationStore(Path.Combine(runFolder,"progress.json"));
+            // Review runs skip the grown-up question and the shared-device player picker; one check covers both.
+            LearningAppRuntimeVerification.OpenGrownUpArea();
             SceneManager.LoadScene(LearningGameBridge.SceneName); yield return new EditorWaitForSeconds(.5f);
             Check(App != null,"Native app not loaded");
             App.ActiveProfile.voiceAutoplay = false;

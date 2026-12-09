@@ -136,6 +136,7 @@ namespace Deprem.Learning
                 if (step < shake.Length) card.style.translate = new Translate(shake[step], 0);
                 step++;
             }).Every(55).Until(() => step > shake.Length);
+            if (HasVoice(LockedGameVoice)) Narrate(new[] { LockedGameVoice }, true, 0);
             if (target == null) return;
             body.ScrollTo(target);
             target.AddToClassList("level-call");
