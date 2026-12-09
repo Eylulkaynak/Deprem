@@ -138,7 +138,7 @@ namespace Deprem.Learning
         private void ResetNarrationPage()
         {
             StopNarration(); narrationContext = Array.Empty<string>();
-            narrationReplay = narrationStop = null; narrationStatus = null;
+            narrationReplay = narrationStop = null; narrationStatus = null; speakingButton = null;
         }
 
         private void NarrationControls(VisualElement parent, string replayName = "NarrationReplay")
@@ -154,6 +154,8 @@ namespace Deprem.Learning
         private void UpdateNarrationControls()
         {
             bool enabled = store != null && Profile.voiceEnabled;
+            safeArea?.EnableInClassList("voice-off", !enabled);
+            if (!narrationActive && speakingButton != null) { speakingButton.RemoveFromClassList("speaking"); speakingButton = null; }
             narrationReplay?.SetEnabled(enabled && narrationContext.Length > 0);
             if (narrationReplay != null) narrationReplay.text = narrationActive ? "Baştan dinle" : "Dinle";
             narrationStop?.SetEnabled(narrationActive);

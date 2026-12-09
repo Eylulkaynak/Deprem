@@ -97,8 +97,10 @@ def fmt(v):
 def to_d(cmds): return " ".join(c[0] + " ".join(fmt(v) for v in c[1:]) for c in cmds)
 
 # ---------- icon set: (mode, path) with mode S = stroke, F = fill ----------
-S, F = "S", "F"
+S, F, H = "S", "F", "H"  # H: wide filled stroke, a halo behind outline icons
 FLAME = "M12 21.5 C8.2 21.5 5.5 18.9 5.5 15.2 C5.5 12.6 6.9 10.8 8.3 9.2 C8.7 10.5 9.3 11.3 10.2 11.8 C10 8.3 11 5.2 13.8 2.8 C13.9 5.6 15.1 7.3 16.5 9.2 C17.7 10.8 18.5 12.6 18.5 15.2 C18.5 18.9 15.8 21.5 12 21.5 Z"
+# Pointing hand used to show children where to tap.
+HAND = "M9.5 15.2 V4.8 A1.5 1.5 0 0 1 12.5 4.8 V10.5 A1.5 1.5 0 0 1 15.5 10.5 V11.5 A1.5 1.5 0 0 1 18.5 11.5 V15 C18.5 18.6 16.2 21 12.8 21 H12 C9.9 21 8.6 20.1 7.4 18.4 L4.9 14.8 A1.5 1.5 0 0 1 7.3 13.1 L9.5 15.2 Z"
 ICONS = {
     "education": [(S, "M2.5 9.5 L12 5 L21.5 9.5 L12 14 Z"), (S, "M6.5 11.7 V15.8 C6.5 17.4 9 18.8 12 18.8 C15 18.8 17.5 17.4 17.5 15.8 V11.7"), (S, "M21.5 9.5 V14.8")],
     "games": [(S, rrect(2, 7, 20, 11, 5.5)), (S, "M8 10.3 V14.7 M5.8 12.5 H10.2"), (F, circle(15.3, 14, 1.15)), (F, circle(18.1, 11.1, 1.15))],
@@ -149,6 +151,9 @@ ICONS = {
     "plus": [(S, "M12 5 V19 M5 12 H19")],
     "eye": [(S, "M2.5 12 C5 7.5 8.3 5.5 12 5.5 C15.7 5.5 19 7.5 21.5 12 C19 16.5 15.7 18.5 12 18.5 C8.3 18.5 5 16.5 2.5 12 Z"), (S, circle(12, 12, 3))],
     "doc": [(S, "M7 3.5 H14 L18.5 8 V19 A1.5 1.5 0 0 1 17 20.5 H7 A1.5 1.5 0 0 1 5.5 19 V5 A1.5 1.5 0 0 1 7 3.5 Z"), (S, "M14 3.5 V8 H18.5 M9 12.5 H15 M9 16 H15")],
+    "play-fill": [(F, "M8 5.2 C8 4.4 8.9 3.9 9.6 4.3 L19 10.9 C19.7 11.4 19.7 12.6 19 13.1 L9.6 19.7 C8.9 20.1 8 19.6 8 18.8 Z")],
+    "hand": [(S, HAND), (S, "M12.5 10.5 V13 M15.5 11.5 V13.5")],
+    "hand-fill": [(H, HAND)],
 }
 
 def svg(parts, color="#ffffff", width=2.0):
@@ -156,6 +161,7 @@ def svg(parts, color="#ffffff", width=2.0):
     for mode, d in parts:
         d = to_d(normalize(d))
         if mode == F: body += f'<path d="{d}" fill="{color}" stroke="none"/>'
+        elif mode == H: body += f'<path d="{d}" fill="{color}" stroke="{color}" stroke-width="{width * 2.6}" stroke-linejoin="round"/>'
         else: body += f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>'
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">{body}</svg>'
 

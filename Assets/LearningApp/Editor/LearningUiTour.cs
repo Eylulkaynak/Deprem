@@ -136,7 +136,16 @@ namespace Deprem.Learning.Editor
                 ("08-ders-secim", () => Press("Answer_0")),
                 ("09-oyunlar", () => App.ShowTab("games")),
                 ("10-oyunlar-alt", () => ScrollTo(900)),
-                ("11-arkadaslar", () => App.ShowTab("family")),
+                ("10a-oyunlar-ilerleme", () => {
+                    var levels = App.Catalog.Levels(false);
+                    for (int i = 0; i < 2; i++)
+                        if (!App.ActiveProfile.results.Exists(r => r.id == levels[i].SaveId)) App.ActiveProfile.CompleteGame(levels[i].SaveId, 3 - i, 400, DateTime.Now);
+                    App.ShowTab("games"); ScrollTo(0);
+                }),
+                ("10b-oyunlar-dinle", () => Press("Listen_" + App.Catalog.Levels(false)[2].title)),
+                ("10c-oyunlar-kilitli", () => { Call("StopNarration"); Press("Locked_" + App.Catalog.Levels(false)[5].title); }),
+                ("10d-oyunlar-menu", () => { Press("OpenHeaderMenu"); Press("QuickMusic"); }),
+                ("11-arkadaslar", () => { Press("QuickMusic"); Call("CloseModal"); App.ShowTab("family"); }),
                 ("12-cihaz-ici-meydan", () => Call("ShowPracticeFriends")),
                 ("13-aile-profilleri", () => Call("ShowFamily")),
                 ("14-profil", () => App.ShowTab("profile")),

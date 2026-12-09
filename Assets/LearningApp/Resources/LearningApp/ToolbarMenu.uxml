@@ -6,15 +6,40 @@
         <ui:Label text="Menü" class="toolbar-menu-title" picking-mode="Ignore" />
         <ui:Button name="CloseHeaderMenu" tooltip="Menüyü kapat" class="toolbar-menu-close"><ui:VisualElement class="ui-icon icon-close" picking-mode="Ignore" /></ui:Button>
       </ui:VisualElement>
-      <ui:Button name="Ayarlar" class="toolbar-menu-row">
-        <ui:VisualElement class="ui-icon icon-settings menu-row-icon" picking-mode="Ignore" />
-        <ui:Label text="Ayarlar" class="menu-row-title" picking-mode="Ignore" />
-        <ui:VisualElement class="ui-icon icon-arrow menu-row-arrow" picking-mode="Ignore" />
-      </ui:Button>
+      <!-- Picture switches a child can use without reading: a red line means "off". -->
+      <ui:VisualElement name="QuickSettings" class="menu-quick">
+        <ui:Button name="QuickMusic" tooltip="Müzik" class="quick-tile">
+          <ui:VisualElement class="quick-icon-well" picking-mode="Ignore">
+            <ui:VisualElement class="ui-icon icon-music quick-icon" picking-mode="Ignore" />
+            <ui:VisualElement class="quick-slash" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:Label text="Müzik" class="quick-label" picking-mode="Ignore" />
+        </ui:Button>
+        <ui:Button name="QuickEffects" tooltip="Sesler" class="quick-tile">
+          <ui:VisualElement class="quick-icon-well" picking-mode="Ignore">
+            <ui:VisualElement class="ui-icon icon-bell quick-icon" picking-mode="Ignore" />
+            <ui:VisualElement class="quick-slash" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:Label text="Sesler" class="quick-label" picking-mode="Ignore" />
+        </ui:Button>
+        <ui:Button name="QuickVoice" tooltip="Anlatıcı" class="quick-tile">
+          <ui:VisualElement class="quick-icon-well" picking-mode="Ignore">
+            <ui:VisualElement class="ui-icon icon-narration quick-icon" picking-mode="Ignore" />
+            <ui:VisualElement class="quick-slash" picking-mode="Ignore" />
+          </ui:VisualElement>
+          <ui:Label text="Anlatıcı" class="quick-label" picking-mode="Ignore" />
+        </ui:Button>
+      </ui:VisualElement>
       <ui:Button name="Rozet albümü" class="toolbar-menu-row">
         <ui:VisualElement class="ui-icon icon-medal menu-row-icon" picking-mode="Ignore" />
         <ui:Label text="Rozet albümü" class="menu-row-title" picking-mode="Ignore" />
         <ui:Label name="MenuBadgeCount" class="menu-badge-count" picking-mode="Ignore" />
+      </ui:Button>
+      <ui:Label name="GrownUpsCaption" text="BÜYÜKLER İÇİN" class="menu-caption" picking-mode="Ignore" />
+      <ui:Button name="Ayarlar" class="toolbar-menu-row">
+        <ui:VisualElement class="ui-icon icon-settings menu-row-icon" picking-mode="Ignore" />
+        <ui:Label text="Ayarlar" class="menu-row-title" picking-mode="Ignore" />
+        <ui:VisualElement class="ui-icon icon-arrow menu-row-arrow" picking-mode="Ignore" />
       </ui:Button>
       <ui:Button name="ModeSwitch" class="toolbar-menu-row">
         <ui:VisualElement class="ui-icon icon-swap menu-row-icon" picking-mode="Ignore" />

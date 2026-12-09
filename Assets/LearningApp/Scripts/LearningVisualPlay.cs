@@ -7,51 +7,139 @@ namespace Deprem.Learning
 {
     public sealed partial class LearningAppController
     {
+        // A child who cannot read yet finds the way here by picture, colour, motion and voice:
+        // the next game glows and a hand points at it, locked games shake and send the eye to
+        // the next one, and every open game can explain itself aloud.
         private void ShowVisualGames()
         {
             ResetPage("Oyunlar", "Bir resim seç, oyna.", toolbarReturn: () => ShowTab("games"));
             SetScreenLook("levels-screen");
+            bool child = !Profile.adult;
             var levels = catalog.Levels(Profile.adult);
             int unlocked = Profile.UnlockedGames(levels);
+            int next = Array.FindIndex(levels, l => !Profile.results.Exists(r => r.id == l.SaveId));
+            if (next >= unlocked) next = -1;
             var scores = Profile.results.Where(r => levels.Any(l => l.SaveId == r.id)).ToArray();
             Text(body, "Mini oyunlar", "arcade-heading");
             var summary = Box(body, "level-summary");
-            Text(summary, scores.Length + "/" + levels.Length + " tamamlandı", "level-count");
-            Art(summary, "icon-star", "level-total-star");
-            Text(summary, scores.Sum(r => r.stars) + " yıldız", "level-total");
-            var grid = Box(body, "source-levels");
-            var template = Resources.Load<VisualTreeAsset>("LearningApp/LevelCard");
+            var trail = Box(summary, "level-trail");
+            trail.tooltip = scores.Length + "/" + levels.Length + " tamamlandı";
             for (int i = 0; i < levels.Length; i++)
             {
-                var level = levels[i]; var cell = template.Instantiate(); cell.AddToClassList("level-cell"); grid.Add(cell);
+                var dot = Box(trail, "game-dot"); dot.pickingMode = PickingMode.Ignore;
+                dot.EnableInClassList("game-dot-done", Profile.results.Exists(r => r.id == levels[i].SaveId));
+                dot.EnableInClassList("game-dot-next", i == next);
+            }
+            Text(summary, scores.Length + "/" + levels.Length, "level-count");
+            var starPill = Box(summary, "level-star-pill"); starPill.tooltip = "Toplam yıldız";
+            Art(starPill, "icon-star", "level-total-star");
+            Text(starPill, scores.Sum(r => r.stars).ToString(), "level-total");
+            var grid = Box(body, "source-levels");
+            var template = Resources.Load<VisualTreeAsset>("LearningApp/LevelCard");
+            VisualElement nextCell = null;
+            for (int i = 0; i < levels.Length; i++)
+            {
+                var level = levels[i]; bool open = i < unlocked;
+                var cell = template.Instantiate(); cell.AddToClassList("level-cell"); grid.Add(cell);
                 var card = cell.Q<Button>("Play"); card.name = "Play_" + level.title;
-                card.AddToClassList("level-" + i); card.SetEnabled(i < unlocked);
-                card.tooltip = i < unlocked ? level.title : levels[i-1].title + " tamamlanınca açılır.";
+                card.AddToClassList("level-" + i); card.SetEnabled(open); cell.EnableInClassList("level-locked", !open);
+                card.tooltip = open ? level.title : levels[i-1].title + " tamamlanınca açılır.";
                 card.clicked += () => { PlayCue(clickTone); StartMiniGame(level); };
                 Art(card.Q("Artwork"), level.previewTextureKey, "level-art");
+                card.Q("LockBadge").BringToFront();
                 card.Q<Label>("Number").text = (i + 1).ToString();
                 card.Q<Label>("Title").text = level.title;
                 var result = Profile.results.Find(r => r.id == level.SaveId);
-                card.Q<Label>("Description").text = result != null ? result.score + " puan" : level.shortTitle;
+                var description = card.Q<Label>("Description");
+                description.text = child ? KidCaption(level) : result != null ? result.score + " puan" : level.shortTitle;
+                if (result != null) card.Q("Stars").tooltip = result.score + " puan";
                 var tray = card.Q("Stars");
                 for (int j = 0; j < tray.childCount; j++) tray[j].EnableInClassList("won", j < (result?.stars ?? 0));
+                if (open) AddGameListen(cell, level);
+                else
+                {
+                    // A disabled card cannot answer a tap, so a clear layer on top answers for it.
+                    var locked = Button(cell, "", () => NudgeLockedGame(cell, nextCell), "level-locked-tap", "Locked_" + level.title, false);
+                    locked.tooltip = card.tooltip;
+                }
+                if (i != next) continue;
+                nextCell = cell; cell.AddToClassList("level-next");
+                var halo = new VisualElement { pickingMode = PickingMode.Ignore }; halo.AddToClassList("level-halo");
+                cell.Insert(0, halo);
+                if (child)
+                {
+                    var hand = Box(cell, "level-hand"); hand.pickingMode = PickingMode.Ignore;
+                    Box(hand, "ui-icon icon-hand-fill hand-halo").pickingMode = PickingMode.Ignore;
+                    Box(hand, "ui-icon icon-hand hand-line").pickingMode = PickingMode.Ignore;
+                }
+                bool raised = false;
+                cell.schedule.Execute(() => { raised = !raised; cell.EnableInClassList("level-pulse", raised); }).Every(800);
             }
             var extra = Box(body, "extra-games");
             Text(extra, "3D Maceralar", "section-title");
-            void Adventure(string title, string description, string icon, string route)
+            void Adventure(string title, string description, string kid, string icon, string route)
             {
                 var card = Button(extra, "", () => OpenGame(route), "visual-adventure row", "Play_" + title);
                 Art(card, icon);
                 var copy = Box(card, "grow");
-                Text(copy, title, "path-name"); Text(copy, description, "small");
-                Symbol(card, "play");
+                Text(copy, title, "path-name"); Text(copy, child ? kid : description, "small");
+                var go = Box(card, "adventure-go"); go.pickingMode = PickingMode.Ignore;
+                Icon(go, "play-fill").pickingMode = PickingMode.Ignore;
             }
-            Adventure("Sarsıntı Atölyesi", "Katları kur, destekleri tak ve maketini sarsıntı masasında dene.", "field-house", "quake-workshop");
-            Adventure("Yan Yana", "Ailenle hazırlan, birlikte güvenliğe ulaş.", "item-meet-family", "adventure");
-            Adventure("Eşik", "Deprem ve selde ailenle yolunu bul.", "item-map", "esik");
-            Adventure("Acil Rota", "İtfaiye aracıyla engelleri aş.", "fire-engine", "minigames");
-            Adventure("Yardım Masası", "Komşuna ihtiyacı olan malzemeyi teslim et.", "item-first-aid", "aid-desk");
+            Adventure("Sarsıntı Atölyesi", "Katları kur, destekleri tak ve maketini sarsıntı masasında dene.", "Evini kur, sonra sarsıntıda dene.", "field-house", "quake-workshop");
+            Adventure("Yan Yana", "Ailenle hazırlan, birlikte güvenliğe ulaş.", "Ailenle güvenli yere git.", "item-meet-family", "adventure");
+            Adventure("Eşik", "Deprem ve selde ailenle yolunu bul.", "Ailenle doğru yolu bul.", "item-map", "esik");
+            Adventure("Acil Rota", "İtfaiye aracıyla engelleri aş.", "İtfaiye aracını sür.", "fire-engine", "minigames");
+            Adventure("Yardım Masası", "Komşuna ihtiyacı olan malzemeyi teslim et.", "Komşuna yardım et.", "item-first-aid", "aid-desk");
             AddOnlineGameEntry();
+        }
+
+        // Short captions in a child's words; the catalog's own text stays for adults.
+        private static string KidCaption(LearningLevel level) => level.type switch
+        {
+            "bag" => "Gereken eşyaları bul",
+            "sort" => "Çantaya mı, dışarıya mı?",
+            "match" => "Eşyayı işiyle eşleştir",
+            "quiz" => "Güvenli olanı seç",
+            "danger" => "Tehlikeyi bul",
+            "catch" => "Lazım olanı yakala",
+            "sequence" => "Önce ne, sonra ne?",
+            "memory" => "İzle, aynısına dokun",
+            _ => level.shortTitle
+        };
+
+        // The speaker reads the game's own recorded instruction, so it works offline.
+        private Button speakingButton;
+        private void AddGameListen(VisualElement cell, LearningLevel level)
+        {
+            if (string.IsNullOrWhiteSpace(level.instruction)) return;
+            Button listen = null;
+            listen = Button(cell, "", () => {
+                bool again = speakingButton == listen && IsNarrating;
+                StopNarration();
+                if (again || !Profile.voiceEnabled) return;
+                Narrate(new[] { level.instruction }, false); PlayNarration();
+                if (!IsNarrating) return;
+                speakingButton = listen; listen.AddToClassList("speaking");
+            }, "level-listen", "Listen_" + level.title, false);
+            listen.tooltip = "Nasıl oynanır? Dinle";
+            Icon(listen, "volume").pickingMode = PickingMode.Ignore;
+        }
+
+        private void NudgeLockedGame(VisualElement cell, VisualElement target)
+        {
+            PlayCue(clickTone);
+            var card = cell.Q<Button>(className: "chapter-game");
+            float[] shake = { -8, 8, -6, 6, -3, 0 };
+            int step = 0;
+            card.schedule.Execute(() => {
+                if (step < shake.Length) card.style.translate = new Translate(shake[step], 0);
+                step++;
+            }).Every(55).Until(() => step > shake.Length);
+            if (target == null) return;
+            body.ScrollTo(target);
+            target.AddToClassList("level-call");
+            target.schedule.Execute(() => target.RemoveFromClassList("level-call")).StartingIn(1600);
         }
 
         private void ConfirmMiniRestart() => Confirm("Tura baştan başlansın mı?", miniLevel.title, "Baştan başla", () => {

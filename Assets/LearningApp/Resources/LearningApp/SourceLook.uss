@@ -278,30 +278,73 @@
 .map-complete Button.map-stop:hover .map-unit, .map-complete Button.map-stop:focus .map-unit { color: var(--city-ink); }
 .arcade-heading, .level-name, .level-number, .level-summary Label, .arcade-button, .source-result-heading, .score-caption, .source-player-name, .friends-heading, .award-ribbon { -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal; }
 .arcade-heading { margin: 17px 26px 4px; font-size: 29px; color: var(--ink); -unity-text-align: middle-left; }
-.level-summary { height: 34px; margin: 0 26px 14px; flex-direction: row; align-items: center; }
-.level-count, .level-total { font-size: 15px; color: var(--muted); }
-.level-summary .level-total-star { width: 19px; height: 19px; margin: 0 5px 0 16px; }
-.level-total { color: var(--ochre); }
-.source-levels { flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding: 0 24px; }
-.level-cell { width: 48.5%; height: 173px; flex-shrink: 0; }
+/* Mini oyun kartları: resim büyük, kilit ve sıradaki oyun yazı okumadan anlaşılır. */
+.levels-screen .arcade-heading { margin: 12px 24px 2px; }
+.level-summary { height: 36px; margin: 0 24px 10px; flex-direction: row; align-items: center; }
+.level-trail { flex-direction: row; align-items: center; margin-right: 10px; }
+.game-dot { width: 12px; height: 12px; margin-right: 6px; border-radius: 6px; border-width: 2px; border-color: #c3cad9; background-color: var(--surface); }
+.game-dot.game-dot-done { border-color: var(--success); background-color: var(--success); }
+.game-dot.game-dot-next { width: 16px; height: 16px; border-radius: 8px; border-width: 3px; border-color: var(--highlight); background-color: var(--highlight-soft); }
+.level-count { flex-grow: 1; font-size: 15px; color: var(--muted); }
+.level-star-pill { height: 32px; flex-direction: row; align-items: center; padding: 0 13px 0 9px; border-radius: 17px; background-color: #fff3da; }
+.level-star-pill .level-total-star { width: 23px; height: 23px; margin: 0 6px 0 0; }
+.level-summary .level-total { font-size: 18px; color: var(--highlight-deep); }
+.source-levels { flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding: 0 22px; }
+.level-cell { width: 48.5%; height: 178px; flex-shrink: 0; }
 .source-levels Button.chapter-game {
-    width: 100%; height: 162px; min-height: 0; padding: 8px 6px; margin: 0; align-items: center;
-    border-width: 1px; border-bottom-width: 3px; border-radius: 12px; border-color: var(--line); background-color: var(--surface);
+    width: 100%; height: 170px; min-height: 0; padding: 8px 6px 6px; margin: 0; align-items: center;
+    border-width: 2px; border-bottom-width: 4px; border-radius: 18px; border-color: var(--soft-line); background-color: var(--surface);
+    transition-property: translate; transition-duration: .05s;
 }
-.source-levels Button.chapter-game:disabled { opacity: 1; border-color: var(--line); background-color: var(--paper); }
+.source-levels Button.chapter-game:disabled { opacity: 1; }
+.source-levels .level-locked Button.chapter-game { border-color: var(--soft-line); background-color: #eef1f6; }
 .source-levels Button.chapter-game:hover, .source-levels Button.chapter-game:focus { border-color: var(--focus); background-color: var(--tint); }
-.level-picture { height: 72px; width: 100%; align-items: center; justify-content: center; }
-.level-picture .level-art { width: 75px; height: 68px; }
-.level-number { position: absolute; top: 9px; left: 10px; width: 24px; height: 24px; -unity-text-align: middle-center; color: var(--surface); font-size: 15px; border-radius: 12px; background-color: var(--clay); }
-.chapter-game:disabled .level-number { color: var(--muted); background-color: var(--selected); }
-.level-lock { display: none; position: absolute; top: 9px; right: 8px; font-size: 12px; color: var(--muted); }
-.chapter-game:disabled .level-lock { display: flex; }
-.level-name, .level-description { align-self: stretch; -unity-text-align: middle-center; color: var(--ink); }
-.level-name { font-size: 18px; margin: 2px 0; }
-.level-description { flex-grow: 1; font-size: 14px; color: var(--muted); }
-.level-stars { height: 18px; flex-direction: row; justify-content: center; align-items: center; }
-.level-star { width: 16px; height: 16px; margin: 0 2px; background-image: url("../../../Story/UI/ThirdParty/CartoonUIPack/basic white/star empty.png"); -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: var(--soft-line); }
+.level-picture { height: 82px; width: 100%; align-items: center; justify-content: center; }
+.level-picture .level-art { width: 94px; height: 80px; }
+.level-locked .level-art { opacity: .3; }
+.level-number { position: absolute; top: 9px; left: 10px; width: 28px; height: 28px; -unity-text-align: middle-center; color: var(--surface); font-size: 16px; border-radius: 14px; background-color: var(--clay); }
+.level-locked .level-number { color: var(--muted); background-color: var(--selected); }
+.level-lock { display: none; position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; }
+.level-locked .level-lock { display: flex; }
+.lock-disc { width: 46px; height: 46px; border-radius: 23px; align-items: center; justify-content: center; border-width: 2px; border-color: var(--line); background-color: var(--surface); }
+.lock-disc .ui-icon { width: 27px; height: 27px; -unity-background-image-tint-color: var(--muted); }
+.level-name, .level-description { align-self: stretch; -unity-text-align: middle-center; color: var(--ink); white-space: normal; }
+.level-name { font-size: 17px; margin: 3px 0 0; }
+.level-description { flex-grow: 1; font-size: 13px; color: var(--muted); }
+.level-locked .level-name { color: #7d879c; }
+.level-locked .level-description { color: #9aa3b5; }
+.level-stars { height: 24px; flex-direction: row; justify-content: center; align-items: center; }
+.level-star { width: 22px; height: 22px; margin: 0 2px; background-image: url("Icons/star-fill.png"); -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #dde2eb; }
 .level-star.won { background-image: url("Art/icon-star.png"); -unity-background-image-tint-color: white; }
+/* Sıradaki oyun: turuncu çerçeve, kartın dışında nabız gibi atan bir halka ve onu gösteren el.
+   Halka kartın kendisini büyütmez; kart konumları sabit kalır. */
+.source-levels .level-next Button.chapter-game { border-color: var(--highlight); background-color: #fff8f0; }
+.level-halo { position: absolute; left: -5px; top: -5px; right: -5px; height: 180px; border-width: 3px; border-radius: 22px; border-color: var(--highlight); opacity: .15;
+    transition-property: opacity, scale, border-width; transition-duration: .4s; transition-timing-function: ease-in-out; }
+.level-pulse .level-halo { opacity: .9; scale: 1.015 1.02; }
+.level-call .level-halo { opacity: 1; border-width: 5px; scale: 1.03 1.04; }
+.source-levels .level-call Button.chapter-game { background-color: var(--highlight-soft); }
+.level-hand { position: absolute; top: 46px; left: 50%; margin-left: 12px; width: 50px; height: 50px; rotate: -16deg; transition-property: translate; transition-duration: .4s; transition-timing-function: ease-in-out; }
+.level-hand .ui-icon { position: absolute; left: 0; top: 0; width: 50px; height: 50px; }
+.level-hand .hand-halo { -unity-background-image-tint-color: white; }
+.level-hand .hand-line { -unity-background-image-tint-color: var(--brand-blue); }
+.level-pulse .level-hand { translate: -6px -9px; }
+.level-call .level-hand { translate: -8px -14px; }
+/* Hoparlör: oyunun nasıl oynandığını anlatıcının sesinden dinletir. */
+.safe-area Button.level-listen { position: absolute; top: 5px; right: 5px; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; align-items: center; justify-content: center; border-width: 0; border-radius: 22px; background-color: var(--tint); }
+.safe-area Button.level-listen:hover, .safe-area Button.level-listen:focus { background-color: var(--selected); }
+.level-listen .ui-icon { width: 23px; height: 23px; -unity-background-image-tint-color: var(--accent); }
+.safe-area Button.level-listen.speaking { background-color: var(--highlight); }
+.level-listen.speaking .ui-icon { -unity-background-image-tint-color: white; }
+.voice-off .level-listen { display: none; }
+/* Kilitli kart dokunuşu yakalar: kart sallanır, göz sıradaki oyuna gider. */
+.safe-area Button.level-locked-tap, .safe-area Button.level-locked-tap:hover, .safe-area Button.level-locked-tap:focus, .safe-area Button.level-locked-tap:active {
+    position: absolute; left: 0; top: 0; right: 0; height: 170px; min-height: 0; margin: 0; padding: 0;
+    border-width: 0; border-radius: 18px; background-color: rgba(0, 0, 0, 0); translate: 0 0; scale: 1 1;
+}
+/* 3D maceralarda büyük turuncu oynat düğmesi. */
+.adventure-go { width: 46px; height: 46px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 23px; background-color: var(--highlight); }
+.adventure-go .ui-icon { width: 21px; height: 21px; margin-left: 3px; -unity-background-image-tint-color: white; }
 .extra-games { margin: 12px 22px; }
 .levels-screen .online-entry { margin: 0 22px 18px; }
 .safe-area Button.arcade-button { align-self: center; width: 246px; max-width: 100%; height: 52px; min-height: 44px; margin: 0; padding: 0 12px; border-width: 1px; border-radius: 9px; border-color: var(--accent); background-color: var(--accent); color: var(--surface); font-size: 19px; -unity-text-align: middle-center; }

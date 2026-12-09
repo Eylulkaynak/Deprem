@@ -162,3 +162,20 @@
 .safe-area .toolbar-menu-card { width: 312px; border-radius: 16px; border-bottom-width: 1px; border-color: var(--soft-line); }
 .toolbar-menu-card .menu-row-title { font-size: 17px; white-space: nowrap; }
 .toolbar-menu-card Button.toolbar-menu-row { border-radius: 10px; }
+
+/* ---------- Menü: okumadan kullanılan resimli ses düğmeleri ---------- */
+.menu-quick { flex-direction: row; justify-content: space-between; margin: 0 0 10px; }
+.toolbar-menu-card Button.quick-tile {
+    width: 31%; height: 96px; min-height: 0; margin: 0; padding: 8px 2px 6px; flex-direction: column; align-items: center; justify-content: center;
+    border-width: 2px; border-radius: 16px; border-color: var(--selected); background-color: var(--tint);
+}
+.toolbar-menu-card Button.quick-tile:hover, .toolbar-menu-card Button.quick-tile:focus { border-color: var(--focus); background-color: var(--tint); }
+.quick-icon-well { width: 42px; height: 42px; align-items: center; justify-content: center; }
+.quick-tile .quick-icon { width: 34px; height: 34px; -unity-background-image-tint-color: var(--accent); }
+.quick-slash { display: none; position: absolute; left: 18px; top: -3px; width: 6px; height: 48px; border-radius: 3px; border-width: 1px; border-color: var(--surface); background-color: var(--danger); rotate: -45deg; }
+.quick-label { margin-top: 6px; font-size: 14px; color: var(--accent); -unity-text-align: middle-center; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }
+.toolbar-menu-card Button.quick-tile.quick-off { border-color: var(--line); background-color: var(--paper); }
+.quick-off .quick-icon { -unity-background-image-tint-color: #9aa3b5; }
+.quick-off .quick-slash { display: flex; }
+.quick-off .quick-label { color: #8a93a8; }
+.menu-caption { margin: 12px 9px 2px; font-size: 12px; letter-spacing: 1px; color: var(--muted); -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }

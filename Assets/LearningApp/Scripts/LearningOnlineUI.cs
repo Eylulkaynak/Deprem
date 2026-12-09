@@ -34,7 +34,7 @@ namespace Deprem.Learning
         {
             var card = Box(body, "card online-entry");
             var title = Box(card, "row"); LineIcon(title, "family"); Text(title, "Birlikte oyna", "section-title grow");
-            Text(card, "Arkadaşını ekle, aynı oyunda yarış, sıralamada yerini gör.", "small");
+            Text(card, Profile.adult ? "Arkadaşını ekle, aynı oyunda yarış, sıralamada yerini gör." : "Arkadaşınla aynı oyunu oyna. Kim daha hızlı?", "small");
             Button(card, "Arkadaşınla yarış", () => ShowOnlineScreen("play"), "", "OpenOnlinePlay");
         }
 

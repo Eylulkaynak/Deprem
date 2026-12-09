@@ -1,8 +1,13 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
   <ui:Button name="Play" class="chapter-game">
-    <ui:VisualElement name="Artwork" class="level-picture" picking-mode="Ignore" />
+    <ui:VisualElement name="Artwork" class="level-picture" picking-mode="Ignore">
+      <ui:VisualElement name="LockBadge" class="level-lock" picking-mode="Ignore">
+        <ui:VisualElement class="lock-disc" picking-mode="Ignore">
+          <ui:VisualElement class="ui-icon icon-lock" picking-mode="Ignore" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+    </ui:VisualElement>
     <ui:Label name="Number" class="level-number" picking-mode="Ignore" />
-    <ui:Label text="Kilitli" class="level-lock" picking-mode="Ignore" />
     <ui:Label name="Title" class="level-name" picking-mode="Ignore" />
     <ui:Label name="Description" class="level-description" picking-mode="Ignore" />
     <ui:VisualElement name="Stars" class="level-stars" picking-mode="Ignore">

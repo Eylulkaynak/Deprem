@@ -300,8 +300,19 @@ namespace Deprem.Learning
             var settings = modalLayer.Q<Button>("Ayarlar");
             settings.clicked += () => { PlayCue(clickTone); ShowSettings(); backAction = returnTo; };
             modalLayer.Q<Button>("Rozet albümü").clicked += () => OpenBadgeAlbum(returnTo);
+            modalLayer.Q("GrownUpsCaption").style.display = Profile.adult ? DisplayStyle.None : DisplayStyle.Flex;
+            QuickSwitch("QuickMusic", () => store.Data.music, on => { store.Data.music = on; ApplyAudio(); });
+            QuickSwitch("QuickEffects", () => store.Data.effects, on => store.Data.effects = on);
+            QuickSwitch("QuickVoice", () => Profile.voiceEnabled, on => { Profile.voiceEnabled = on; if (!on) StopNarration(); UpdateNarrationControls(); });
             RefreshProgressIndicators();
-            settings.Focus();
+            modalLayer.Q<Button>("QuickMusic").Focus();
+        }
+        private void QuickSwitch(string name, Func<bool> current, Action<bool> change)
+        {
+            var tile = modalLayer.Q<Button>(name);
+            void Show() { bool on = current(); tile.EnableInClassList("quick-off", !on); tile.tooltip = tile.Q<Label>().text + (on ? " açık" : " kapalı"); }
+            Show();
+            tile.clicked += () => { change(!current()); Save(); Show(); PlayCue(clickTone); };
         }
         private void OpenBadgeAlbum(Action returnTo)
         {
