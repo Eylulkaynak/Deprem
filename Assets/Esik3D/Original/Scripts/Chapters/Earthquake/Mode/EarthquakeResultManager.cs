@@ -263,7 +263,7 @@ namespace AfetUyanisi.Chapters.Earthquake
             }
             if (s.mirrorPenaltyZones.Count > 0) Add("glass");
             if (s.elevatorTried) Add("elevator");
-            if (s.emergencyBagMinigame && !s.emergencyBagPrepared) Add("bagPrep", "Afet çantası: depremden ÖNCE hazırla (su, yiyecek, battaniye, fener).");
+            if (s.emergencyBagMinigame && !s.emergencyBagPrepared) Add("bagPrep", "Afet çantası: depremden ÖNCE hazırla (su, yiyecek, ilk yardım, fener).");
             else if (!s.bagTaken) Add("bag");
             if (!s.bookshelfSecured) Add("bookshelf", "Kitaplık: depremden ÖNCE bir büyüğünle duvara ankraj ve kayışla sabitle.");
             if (s.hazardsTotal > 0 && (float)s.HazardsFound / s.hazardsTotal < fewHazardsRatio) Add("hazards");

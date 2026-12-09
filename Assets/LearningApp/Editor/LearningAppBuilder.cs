@@ -103,7 +103,7 @@ namespace Deprem.Learning.Editor
         public static void Validate()
         {
             var data = LearningCatalog.Load();
-            if (data.Courses(false).Length < 61 || data.Courses(true).Length < 26 || data.Levels(false).Length != 8 || data.Levels(true).Length != 8) throw new InvalidDataException("Learning catalog is incomplete.");
+            if (data.Courses(false).Length < 63 || data.Courses(true).Length < 28 || data.Levels(false).Length != 8 || data.Levels(true).Length != 8) throw new InvalidDataException("Learning catalog is incomplete.");
             foreach (var course in data.courses)
                 foreach (var exercise in course.exercises)
                     if (exercise.kind != "info" && (exercise.choices == null || exercise.choices.Count(c => c.correct) != 1)) throw new InvalidDataException("Invalid question: " + course.id);

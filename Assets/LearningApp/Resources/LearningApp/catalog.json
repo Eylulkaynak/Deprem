@@ -2479,7 +2479,142 @@
           "sceneArt": "story-rescue"
         }
       ],
-      "chapter": "Haberleşme ve dayanışma"
+      "chapter": "Yardım ve ilk yardım"
+    },
+    {
+      "id": "child-16",
+      "title": "Temel İlk Yardım",
+      "subtitle": "Bir yaralı gördüğünde güvenli bir yerden yardım iste.",
+      "icon": "item-first-aid",
+      "adult": false,
+      "exercises": [
+        {
+          "kind": "info",
+          "title": "Önce Haber Ver",
+          "prompt": "",
+          "text": "Yaralı birini gördüğünde önce çevrenin güvenli olup olmadığına bak. Güvenli bir yerden bir büyüğe haber ver. Acil yardım gerekiyorsa 112’ye nerede olduğunu söyle. Ağır yaralı birini kaldırmaya çalışma.",
+          "tip": "",
+          "success": "",
+          "icon": "item-first-aid",
+          "choices": [],
+          "displayText": "Yaralı birini gördüğünde önce çevrenin güvenli olup olmadığına bak. Güvenli bir yerden bir büyüğe haber ver. Acil yardım gerekiyorsa 112’ye nerede olduğunu söyle. Ağır yaralı birini kaldırmaya çalışma.",
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "title": "",
+          "prompt": "Nasıl yardım istersin?",
+          "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "tip": "Onu sen kaldırmaya çalışma. Yardım çağırmayı düşün.",
+          "success": "Çok iyi! Yaralıyı oynatmadan büyüklere haber vermek en güvenlisi.",
+          "icon": "",
+          "choices": [
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "correct": false,
+              "icon": "",
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-lift"
+            },
+            {
+              "label": "Büyüğe ve 112'ye haber veririm",
+              "correct": true,
+              "icon": "",
+              "feedback": ""
+            },
+            {
+              "label": "Eğitimin yoksa ileri müdahale yapmak",
+              "correct": false,
+              "icon": "",
+              "feedback": "İleri müdahale eğitim gerektirir; acil ekip desteği beklenmelidir.",
+              "practiceId": "daily-choice/call-help/safety-untrained"
+            }
+          ],
+          "hint": "Birini yerinden oynatmak görünmeyen bir yarayı nasıl etkileyebilir?",
+          "id": "child-16/q1",
+          "skill": "Yardım çağırma",
+          "reviewSituation": "Sarsıntı geçti. Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
+          "sceneArt": "story-aid",
+          "previousPrompt": "Yanında ağır yaralı biri var ve kımıldayamıyor. Ne yaparsın?",
+          "situation": "Yanında ağır yaralı biri var ve kımıldayamıyor."
+        },
+        {
+          "kind": "question",
+          "title": "",
+          "prompt": "Birinin kolu kanıyor. İlk ne yaparsın?",
+          "text": "En önemli adım sakin kalıp bir yetişkine haber vermektir. Büyükler doğru yardımı düzenler.",
+          "tip": "En önemli adım sakin kalıp bir yetişkine haber vermektir. Büyükler doğru yardımı düzenler.",
+          "success": "En önemli adım sakin kalıp bir yetişkine haber vermektir. Büyükler doğru yardımı düzenler.",
+          "icon": "",
+          "choices": [
+            {
+              "label": "Yaranın üzerine su dökerim",
+              "correct": false,
+              "icon": "",
+              "feedback": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-water"
+            },
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "correct": false,
+              "icon": "",
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-lift"
+            },
+            {
+              "label": "Bir büyük çağırırım",
+              "correct": true,
+              "icon": "",
+              "feedback": ""
+            }
+          ],
+          "hint": "Yakınında yardım isteyebileceğin kim var?",
+          "id": "child-16/q2",
+          "skill": "Yardım çağırma",
+          "situation": "Sarsıntı geçti.",
+          "reviewSituation": "Sarsıntı geçti. Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "title": "",
+          "prompt": "Doğru mu, yanlış mı? Ağır yaralı birini hemen sarsıp uyandırmaya çalışmak gerekir.",
+          "text": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+          "tip": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver.",
+          "success": "Doğru bildin! Yaralıyı sarsmak yerine yardım çağırmak gerekir.",
+          "icon": "",
+          "choices": [
+            {
+              "label": "Yanlış",
+              "correct": true,
+              "icon": "",
+              "feedback": ""
+            },
+            {
+              "label": "Doğru",
+              "correct": false,
+              "icon": "",
+              "feedback": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver.",
+              "practiceId": "daily-choice/avoid-moving/safety-shake"
+            }
+          ],
+          "hint": "Onu hareket ettirmeden çağırabileceğin yardımı düşün.",
+          "id": "child-16/q3",
+          "skill": "Yaralıyı koruma",
+          "reviewSituation": "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "sceneArt": "story-aid",
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Kalabalıkta yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Gece yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Binadan çıkarken yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor."
+          ]
+        }
+      ],
+      "chapter": "Yardım ve ilk yardım"
     },
     {
       "id": "child-17",
@@ -2498,23 +2633,23 @@
           "icon": "item-meet-family",
           "choices": [],
           "displayText": "Komşun sana sesleniyor. Güvenli bir yerde kal ve bir büyüğüne kimin nerede yardıma ihtiyacı olduğunu söyle. Ağır eşyaları taşımayı ekiplere bırak.",
-          "sceneArt": "story-room"
+          "sceneArt": "story-aid"
         },
         {
           "kind": "question",
           "title": "",
-          "prompt": "İlk ne yaparsın?",
+          "prompt": "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var. İlk ne yaparsın?",
           "text": "En önemli adım sakin kalıp bir yetişkine haber vermektir. Büyükler doğru yardımı düzenler.",
           "tip": "Tek başına her şeyi yapamazsın. Önce bir büyüğe haber ver.",
           "success": "Harika! Sakin kalıp bir yetişkine haber vermek herkese yardım eder.",
           "icon": "",
           "choices": [
             {
-              "label": "Tek başıma koşarım",
+              "label": "Panikle koşarak kaçarım",
               "correct": false,
-              "icon": "item-run-door",
+              "icon": "",
               "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
-              "practiceId": "daily-choice/call-help/safety-solo"
+              "practiceId": "daily-choice/call-help/safety-panic"
             },
             {
               "label": "Hiçbir şey yapmam",
@@ -2534,16 +2669,18 @@
           "id": "child-17/q1",
           "skill": "Yardım çağırma",
           "reviewSituation": "Sarsıntı geçti. Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
-          "sceneArt": "story-plaza",
+          "sceneArt": "story-aid",
           "dailySituations": [
             "Sokakta yürürken yardıma ihtiyacı olan insanlar var.",
             "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
             "Yaşlı komşun kapısını açamıyor.",
             "Sallanma durdu. Yaşlı komşun kapısını açamıyor.",
+            "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Kalabalıkta yanında ağır yaralı biri var ve kımıldayamıyor.",
             "Sarsıntı bittiğinde bir büyüğünle birlikte kendini ve çevreni kontrol et."
           ],
-          "dailyPrompt": "İlk ne yaparsın?",
-          "situation": "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var."
+          "dailyPrompt": "İlk ne yaparsın?"
         },
         {
           "kind": "question",
@@ -2579,7 +2716,7 @@
           "id": "child-17/q2",
           "skill": "Yardım çağırma",
           "reviewSituation": "Sarsıntı geçti. Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
-          "sceneArt": "story-room",
+          "sceneArt": "story-aid",
           "previousPrompt": "Yaşlı komşun kapısını açamıyor. Sen ne yaparsın?",
           "situation": "Yaşlı komşun kapısını açamıyor."
         },
@@ -2622,7 +2759,7 @@
           ]
         }
       ],
-      "chapter": "Haberleşme ve dayanışma"
+      "chapter": "Yardım ve ilk yardım"
     },
     {
       "id": "child-18",
@@ -4174,11 +4311,107 @@
         {
           "kind": "info",
           "title": "Özel İhtiyaçlar",
-          "text": "Evden aceleyle çıkman gerekse acil durum çantanı hemen bulabilir misin? Çantaya evde herkesin bildiği ve kolayca ulaşabildiği bir yer seç.",
+          "text": "Evde herkes aynı ilaçları kullanmaz ve aynı yiyecekleri yiyemez. Çantanızı hazırlarken ilaçları, kullanılan cihazları ve bakım ihtiyaçlarını birlikte düşünün.",
           "icon": "item-emergency-bag",
           "choices": [],
           "sceneArt": "story-bag",
-          "displayText": "Evden aceleyle çıkman gerekse acil durum çantanı hemen bulabilir misin? Çantaya evde herkesin bildiği ve kolayca ulaşabildiği bir yer seç."
+          "displayText": "Evde herkes aynı ilaçları kullanmaz ve aynı yiyecekleri yiyemez. Çantanızı hazırlarken ilaçları, kullanılan cihazları ve bakım ihtiyaçlarını birlikte düşünün."
+        },
+        {
+          "kind": "question",
+          "id": "child-29/q1",
+          "prompt": "Hazırlık yaparken evdekilerin hangi ihtiyaçlarını düşünürsün?",
+          "hint": "Gözlük veya ilaç kullanan biri neleri yanında ister?",
+          "text": "Bebek, yaşlı, engelli ve evcil hayvan ihtiyaçları da plana dahil edilmelidir.",
+          "tip": "Bebek, yaşlı, engelli ve evcil hayvan ihtiyaçları da plana dahil edilmelidir.",
+          "success": "Bebek, yaşlı, engelli ve evcil hayvan ihtiyaçları da plana dahil edilmelidir.",
+          "choices": [
+            {
+              "label": "Sadece yetişkinlerin ihtiyaçları",
+              "correct": false,
+              "icon": "",
+              "feedback": "",
+              "practiceId": "daily-choice/access-needs/include-children"
+            },
+            {
+              "label": "Herkesin aynı malzemeye ihtiyaç duyacağı",
+              "correct": false,
+              "icon": "",
+              "feedback": "",
+              "practiceId": "daily-choice/access-needs/individual-needs"
+            },
+            {
+              "label": "Kimin hangi ilaca, cihaza veya bakıma ihtiyacı olduğunu düşünürüm",
+              "correct": true,
+              "icon": "",
+              "feedback": ""
+            }
+          ],
+          "skill": "Kişisel destek",
+          "situation": "Ailenle acil durum çantasına neler koyacağınızı konuşuyorsunuz.",
+          "reviewSituation": "Deprem olduğunda sen ve ailen farklı yerlerde olabilirsiniz. İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+          "dailySituations": [
+            "Ailenle depremden sonra ne yapacağınızı konuşuyorsunuz.",
+            "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+            "Aceleyle çıkmanız gerekirse evdekilerin ilaçlarına ve kullandıkları cihazlara ihtiyaç duyabilirsiniz.",
+            "Ailece acil durum çantası hazırlıyorsunuz.",
+            "Bu çantayı bir büyüğümüzle birlikte, deprem olmadan önce hazırlarız.",
+            "Evdeki eşyalara bakıp hangilerini acil durum çantasına koyacağınızı düşünüyorsunuz.",
+            "Deprem olduğunda sen ve ailen farklı yerlerde olabilirsiniz. İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir."
+          ],
+          "sceneArt": "story-bag",
+          "previousPrompt": "Özel ihtiyaç planı hazırlanırken hangisi mutlaka düşünülmelidir?",
+          "previousDailySituations": [
+            "Ailenle küçük bir plan yapmaya ne dersin?",
+            "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+            "Haydi, çantamızı birlikte hazırlayalım.",
+            "Şimdi evimizdeki eşyalara bakalım. Haydi, çantamızı birlikte hazırlayalım.",
+            "Deprem olduğunda farklı yerlerde olabilirsiniz. İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir."
+          ]
+        },
+        {
+          "kind": "question",
+          "id": "child-29/q2",
+          "prompt": "Doğru mu, yanlış mı? Herkes için aynı çanta yeterlidir.",
+          "hint": "Ailendeki herkes günlük yaşamında aynı eşyaları mı kullanıyor?",
+          "text": "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+          "tip": "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+          "success": "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+          "choices": [
+            {
+              "label": "Yanlış",
+              "correct": true,
+              "icon": "",
+              "feedback": ""
+            },
+            {
+              "label": "Doğru",
+              "correct": false,
+              "icon": "",
+              "feedback": "",
+              "practiceId": "daily-choice/access-needs/individual-needs"
+            }
+          ],
+          "skill": "Kişisel destek",
+          "situation": "Ailece acil durum çantası hazırlıyorsunuz.",
+          "reviewSituation": "Deprem olduğunda sen ve ailen farklı yerlerde olabilirsiniz. İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+          "dailySituations": [
+            "Ailenle depremden sonra ne yapacağınızı konuşuyorsunuz.",
+            "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+            "Aceleyle çıkmanız gerekirse evdekilerin ilaçlarına ve kullandıkları cihazlara ihtiyaç duyabilirsiniz.",
+            "Ailece acil durum çantası hazırlıyorsunuz.",
+            "Bu çantayı bir büyüğümüzle birlikte, deprem olmadan önce hazırlarız.",
+            "Evdeki eşyalara bakıp hangilerini acil durum çantasına koyacağınızı düşünüyorsunuz.",
+            "Deprem olduğunda sen ve ailen farklı yerlerde olabilirsiniz. İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir."
+          ],
+          "sceneArt": "story-bag",
+          "previousDailySituations": [
+            "Ailenle küçük bir plan yapmaya ne dersin?",
+            "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+            "Haydi, çantamızı birlikte hazırlayalım.",
+            "Şimdi evimizdeki eşyalara bakalım. Haydi, çantamızı birlikte hazırlayalım.",
+            "Deprem olduğunda farklı yerlerde olabilirsiniz. İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir."
+          ]
         },
         {
           "kind": "question",
@@ -7331,11 +7564,11 @@
           "icon": "",
           "choices": [
             {
-              "label": "Tek başıma koşarım",
+              "label": "Panikle koşarak kaçarım",
               "correct": false,
-              "icon": "item-run-door",
+              "icon": "",
               "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
-              "practiceId": "daily-choice/call-help/safety-solo"
+              "practiceId": "daily-choice/call-help/safety-panic"
             },
             {
               "label": "Hiçbir şey yapmam",
@@ -7355,7 +7588,7 @@
           "id": "child-53/q3",
           "skill": "Yardım çağırma",
           "reviewSituation": "Sarsıntı geçti. Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
-          "sceneArt": "story-message",
+          "sceneArt": "story-aid",
           "situation": "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
           "previousPrompt": "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var. İlk ne yaparsın?"
         }
@@ -7401,7 +7634,7 @@
               "practiceId": "daily-choice/safe-help/safety-door"
             },
             {
-              "label": "Kapıya doğru koşarım",
+              "label": "Onu kaldırmaya çalışırım",
               "correct": false,
               "icon": "",
               "feedback": "Ağır ve tehlikeli işleri büyükler ve kurtarma ekipleri yapar.",
@@ -7450,6 +7683,182 @@
           "situation": "Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
           "reviewSituation": "Sallanma durdu. Yaşlı komşun kapısını açamıyor.",
           "sceneArt": "story-home"
+        },
+        {
+          "kind": "question",
+          "title": "",
+          "prompt": "Nasıl yardım istersin?",
+          "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "tip": "Onu sen kaldırmaya çalışma. Yardım çağırmayı düşün.",
+          "success": "Çok iyi! Yaralıyı oynatmadan büyüklere haber vermek en güvenlisi.",
+          "icon": "",
+          "choices": [
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "correct": false,
+              "icon": "",
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-lift"
+            },
+            {
+              "label": "Büyüğe ve 112'ye haber veririm",
+              "correct": true,
+              "icon": "",
+              "feedback": ""
+            },
+            {
+              "label": "Eğitimin yoksa ileri müdahale yapmak",
+              "correct": false,
+              "icon": "",
+              "feedback": "İleri müdahale eğitim gerektirir; acil ekip desteği beklenmelidir.",
+              "practiceId": "daily-choice/call-help/safety-untrained"
+            }
+          ],
+          "hint": "Birini yerinden oynatmak görünmeyen bir yarayı nasıl etkileyebilir?",
+          "id": "child-54/q3",
+          "skill": "Yardım çağırma",
+          "reviewSituation": "Sarsıntı geçti. Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
+          "sceneArt": "story-aid",
+          "situation": "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "previousPrompt": "Yanında ağır yaralı biri var ve kımıldayamıyor. Ne yaparsın?"
+        }
+      ]
+    },
+    {
+      "id": "child-55",
+      "title": "Yardım gelene kadar",
+      "subtitle": "Ağır yaralı birini kaldırmaya çalışmadan yardım iste.",
+      "chapter": "Birine yardım ederken",
+      "icon": "item-first-aid",
+      "adult": false,
+      "exercises": [
+        {
+          "kind": "info",
+          "title": "Yardım İsterken",
+          "text": "Ağır yaralı birini hareket ettirmek yaralarını ağırlaştırabilir. Bir büyüğe ya da 112’ye haber ver ve yaralının nerede olduğunu söyle.",
+          "icon": "item-first-aid",
+          "choices": [],
+          "sceneArt": "story-aid",
+          "displayText": "Ağır yaralı birini hareket ettirmek yaralarını ağırlaştırabilir. Bir büyüğe ya da 112’ye haber ver ve yaralının nerede olduğunu söyle."
+        },
+        {
+          "kind": "question",
+          "id": "child-55/q1",
+          "prompt": "İlk ne yaparsın?",
+          "hint": "Yaralıya yardım ederken onu kımıldatmak gerekir mi?",
+          "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "tip": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "success": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "choices": [
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "correct": false,
+              "icon": "",
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/avoid-moving/safety-lift"
+            },
+            {
+              "label": "Büyüğe ve 112'ye haber veririm",
+              "correct": true,
+              "icon": "",
+              "feedback": ""
+            },
+            {
+              "label": "Yaranın üzerine su dökerim",
+              "correct": false,
+              "icon": "",
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/avoid-moving/safety-water"
+            }
+          ],
+          "skill": "Yaralıyı koruma",
+          "situation": "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "reviewSituation": "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Kalabalıkta yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Gece yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Binadan çıkarken yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor."
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "child-55/q2",
+          "prompt": "Doğru mu, yanlış mı? Ağır yaralı birini hemen sarsıp uyandırmaya çalışmak gerekir.",
+          "hint": "Onu hareket ettirmeden çağırabileceğin yardımı düşün.",
+          "text": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+          "tip": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+          "success": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+          "choices": [
+            {
+              "label": "Yanlış",
+              "correct": true,
+              "icon": "",
+              "feedback": ""
+            },
+            {
+              "label": "Doğru",
+              "correct": false,
+              "icon": "",
+              "feedback": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver.",
+              "practiceId": "daily-choice/avoid-moving/safety-shake"
+            }
+          ],
+          "skill": "Yaralıyı koruma",
+          "situation": "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "reviewSituation": "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Kalabalıkta yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Gece yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Binadan çıkarken yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor."
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "title": "",
+          "prompt": "İlk ne yaparsın?",
+          "text": "En önemli adım sakin kalıp bir yetişkine haber vermektir. Büyükler doğru yardımı düzenler.",
+          "tip": "En önemli adım sakin kalıp bir yetişkine haber vermektir. Büyükler doğru yardımı düzenler.",
+          "success": "En önemli adım sakin kalıp bir yetişkine haber vermektir. Büyükler doğru yardımı düzenler.",
+          "icon": "",
+          "choices": [
+            {
+              "label": "Yaranın üzerine su dökerim",
+              "correct": false,
+              "icon": "",
+              "feedback": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-water"
+            },
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "correct": false,
+              "icon": "",
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-lift"
+            },
+            {
+              "label": "Bir yetişkinden yardım isterim",
+              "correct": true,
+              "icon": "",
+              "feedback": ""
+            }
+          ],
+          "hint": "Yakınında yardım isteyebileceğin kim var?",
+          "id": "child-55/q3",
+          "skill": "Yardım çağırma",
+          "situation": "Sarsıntı geçti. Birinin kolu kanıyor.",
+          "reviewSituation": "Sarsıntı geçti. Deprem bitti ve etrafta yardıma ihtiyacı olan insanlar var.",
+          "sceneArt": "story-aid",
+          "previousPrompt": "Birinin kolu kanıyor. İlk ne yaparsın?"
         }
       ]
     },
@@ -8522,15 +8931,15 @@
       "id": "adult-4",
       "title": "Acil durum çantası ve belgeler",
       "subtitle": "Hazırlık",
-      "icon": "item-emergency-bag",
+      "icon": "item-first-aid",
       "adult": true,
       "exercises": [
         {
           "kind": "info",
           "title": "Afet Çantası ve Belgeler",
-          "text": "Çanta önceden hazır ve erişilebilir olmalıdır.\n\nÇantada mutlaka su olmalı.\n\nÖnemli belgelerin kopyaları afet sonrası işlemleri kolaylaştırabilir.",
+          "text": "İlk 72 saat için çanta sade, erişilebilir ve güncel olmalıdır.\n\n• Su, bozulmayan gıda, el feneri, radyo, düdük, pil ve powerbank hazırla.\n\n• Düzenli kullanılan ilaçları ve temel ilk yardım malzemesini ekle.\n\n• Kimlik, sigorta, tapu ve önemli belgelerin kopyasını su geçirmez dosyada tut.\n\n• Son kullanma tarihlerini ve pilleri belirli aralıklarla kontrol et.\n\nBugün: Çantadaki eksikleri 5 dakikalık bir listeye dök.",
           "choices": [],
-          "displayText": "Çanta önceden hazır ve erişilebilir olmalıdır.\n\nÇantada mutlaka su olmalı.\n\nÖnemli belgelerin kopyaları afet sonrası işlemleri kolaylaştırabilir."
+          "displayText": "Çantanızı evde herkesin kolayca ulaşabileceği bir yerde tutun. İlk 72 saat için su, dayanıklı gıda, fener, radyo ve pil hazırlayın. İlaçları, temel ilk yardım malzemelerini ve önemli belgelerin kopyalarını da ekleyin.\n\nÇantayı açıp eksik malzeme veya son kullanma tarihi yaklaşan bir ürün olup olmadığına bakın."
         }
       ]
     },
@@ -8549,7 +8958,7 @@
             {
               "label": "Herkes için aynı malzemeleri seçmek",
               "correct": false,
-              "feedback": "Plana evdeki herkesin ihtiyacını katın."
+              "feedback": "Evdeki kişilerin ilaç, beslenme ve bakım ihtiyaçları farklı olabilir."
             },
             {
               "label": "Belge kopyalarını çantadan çıkarmak",
@@ -8700,9 +9109,9 @@
         {
           "kind": "info",
           "title": "İlk Kontrol ve Tahliye",
-          "text": "Sarsıntı bitince çıkış yolunun açık olup olmadığına bak. Güvenli yoldan, acele etmeden ilerle.\n\nToplanma alanına giderken bina cepheleri ve enerji hatlarından uzak dur.\n\nHasarlı binaya geri dönme; artçı sarsıntı ihtimalini hesaba kat.",
+          "text": "Sarsıntı biter bitmez hızlı ama kontrollü değerlendirme yapılmalıdır.\n\n• Kendini ve çevrendekileri yaralanma açısından kontrol et.\n\n• Gaz kokusu, yangın, elektrik kaçağı veya yapısal hasar belirtisi varsa uzaklaş.\n\n• Asansör kullanma; merdiveni hasar ve kalabalık açısından kontrol ederek kullan.\n\n• Hasarlı binaya eşya almak için geri dönme.\n\nBugün: Apartman veya iş yerindeki tahliye rotasını tekrar gözden geçir.",
           "choices": [],
-          "displayText": "Sarsıntı bitince çıkış yolunun açık olup olmadığına bak. Güvenli yoldan, acele etmeden ilerle.\n\nToplanma alanına giderken bina cepheleri ve enerji hatlarından uzak dur.\n\nHasarlı binaya geri dönme; artçı sarsıntı ihtimalini hesaba kat."
+          "displayText": "Sarsıntı bittikten sonra yaralanan biri olup olmadığına ve çevredeki tehlikelere bak. Çıkış güvenliyse merdivenleri kullanarak toplanma alanına git. Bina hasarlı görünüyorsa yetkililer izin verene kadar dışarıda kal.\n\nHer zamanki çıkış kapanırsa hangi güvenli yolu kullanabileceğini öğren."
         }
       ]
     },
@@ -8848,17 +9257,69 @@
     },
     {
       "id": "adult-17",
-      "title": "İçme suyu ve çanta kontrolü",
+      "title": "Su, gıda ve ilaç hazırlığı",
       "subtitle": "İlk 72 Saat",
       "icon": "item-water",
       "adult": true,
       "exercises": [
         {
           "kind": "info",
-          "title": "İlk 72 Saat",
-          "text": "Çantada mutlaka su olmalı.\n\nÇanta önceden hazır ve erişilebilir olmalıdır.",
+          "title": "Su, Gıda ve İlaç Yönetimi",
+          "text": "Evdekilerin su, özel gıda ve düzenli ilaç ihtiyaçlarını listele. İçme suyu ve dayanıklı gıda ayır. Düzenli kullanılan ilaçları kendi saklama koşullarına göre planla.\n\nBir kişinin günlük ihtiyacından başla ve ilk 72 saat için gerekenleri yaz.",
           "choices": [],
-          "displayText": "Çantada mutlaka su olmalı.\n\nÇanta önceden hazır ve erişilebilir olmalıdır."
+          "displayText": "Evdekilerin su, özel gıda ve düzenli ilaç ihtiyaçlarını listele. İçme suyu ve dayanıklı gıda ayır. Düzenli kullanılan ilaçları kendi saklama koşullarına göre planla.\n\nBir kişinin günlük ihtiyacından başla ve ilk 72 saat için gerekenleri yaz."
+        }
+      ]
+    },
+    {
+      "id": "adult-18",
+      "title": "İlk yardım ve destek",
+      "subtitle": "İlk 72 Saat",
+      "icon": "item-first-aid",
+      "adult": true,
+      "exercises": [
+        {
+          "kind": "info",
+          "title": "İlk Yardım ve Destek",
+          "text": "İlk yardımda temel yaklaşım güvenliği sağlamak, kanamayı kontrol etmek ve yardım istemektir.\n\n• Önce ortam güvenliğini değerlendir; kendini riske atma.\n\n• Ciddi kanamada temiz bezle doğrudan bası uygula ve yardım çağır.\n\n• Bilinç, solunum ve ciddi yaralanma belirtilerini takip et.\n\n• Eğitimin yoksa ileri müdahaleye kalkışma; acil ekipleri bekle.\n\nBugün: Temel ilk yardım eğitimi alabileceğin yerleri araştır.",
+          "choices": [],
+          "displayText": "Bir yaralıya yaklaşmadan önce çevrenin güvenli olup olmadığına bak. 112’ye konumu ve gördüklerini bildir. Ciddi dış kanamada kendini koruyarak temiz bir bezle kanayan yere doğrudan bası uygula. Acil tehlike yoksa ağır yaralıyı hareket ettirme.\n\nBir yakınınla prova yap. Biriniz adresi tarif etsin, diğeri eksik bilgiyi sorsun."
+        }
+      ]
+    },
+    {
+      "id": "adult-19",
+      "title": "İlk yardım kontrolü",
+      "subtitle": "Mini Test",
+      "icon": "item-first-aid",
+      "adult": true,
+      "exercises": [
+        {
+          "kind": "question",
+          "prompt": "Yardım çağrılırken kanamayı azaltmak için ne yaparsın?",
+          "text": "",
+          "choices": [
+            {
+              "label": "Yaralıyı gerek yokken başka yere taşırım",
+              "correct": false,
+              "feedback": "Acil bir tehlike yoksa yaralıyı gereksiz yere hareket ettirme."
+            },
+            {
+              "label": "Eğitimim olmadan ileri müdahalede bulunurum",
+              "correct": false,
+              "feedback": "Eğitiminin dışında kalan müdahaleleri sağlık ekiplerine bırak."
+            },
+            {
+              "label": "Temiz bir bezle kanayan yere doğrudan bası uygularım",
+              "correct": true,
+              "feedback": "Evet. Temiz bir bezle kanayan yere doğrudan bası uygulamak kanamayı yavaşlatabilir."
+            }
+          ],
+          "skill": "Kanamada ilk yardım",
+          "situation": "Sarsıntı durdu. Çevre güvenli ve birinin kolunda ciddi kanama var.",
+          "id": "adult-19/q1",
+          "reviewSituation": "Güvenli bir alanda birinin bacağında ciddi kanama var. Yanındaki kişi 112’yi arıyor.",
+          "previousPrompt": "Ciddi kanama gördüğünde temel ve güvenli yaklaşım hangisidir?"
         }
       ]
     },
@@ -8872,9 +9333,9 @@
         {
           "kind": "info",
           "title": "Özel İhtiyaçlar",
-          "text": "Komşu, yaşlı, çocuk ve özel ihtiyaç sahipleri için görev paylaş.\n\nTahliye rotası, toplanma alanı ve sorumluları önceden öğren.\n\nKimin ne yapacağını ve tahliye sırasını önceden konuşmak karışıklığı azaltır.",
+          "text": "Afet planı, evdeki herkesin gerçek ihtiyaçlarını kapsadığında çalışır.\n\n• Yaşlı, engelli, hamile, bebek veya kronik hastalığı olan kişiler için ayrı liste hazırla.\n\n• Gözlük, işitme cihazı pili, medikal cihaz, mama ve hijyen ürünlerini planla.\n\n• Evcil hayvan için mama, su, taşıma çantası ve kimlik bilgisini hazır tut.\n\n• Komşu destek ağını önceden kur; yalnız yaşayanları plana dahil et.\n\nBugün: Destek gerektiren bir kişi için özel ihtiyaç listesi çıkar.",
           "choices": [],
-          "displayText": "Komşu, yaşlı, çocuk ve özel ihtiyaç sahipleri için görev paylaş.\n\nTahliye rotası, toplanma alanı ve sorumluları önceden öğren.\n\nKimin ne yapacağını ve tahliye sırasını önceden konuşmak karışıklığı azaltır."
+          "displayText": "Planı desteğe ihtiyacı olan kişiyle birlikte yapın. Hareket, iletişim, ilaç ve tıbbi cihaz konusunda neler gerektiğini kendisine sorun. Ulaşım ve kullanılan cihazlar için bir yedek seçenek belirleyin.\n\nPlanı uygulamaya yardım edecek ikinci kişinin de görevini bildiğinden emin olun."
         }
       ]
     },
@@ -8882,7 +9343,7 @@
       "id": "adult-21",
       "title": "Kişisel destek kontrolü",
       "subtitle": "Mini Test",
-      "icon": "item-meet-family",
+      "icon": "item-first-aid",
       "adult": true,
       "exercises": [
         {
@@ -8891,14 +9352,14 @@
           "text": "",
           "choices": [
             {
-              "label": "Görev paylaşımı ve toplanma düzeni",
+              "label": "Kullanılan ilaçları, tıbbi cihazları ve bakım ihtiyaçlarını",
               "correct": true,
-              "feedback": "Evet. Kimin hangi işi yapacağını ve nerede toplanacağınızı birlikte kararlaştırın."
+              "feedback": "Evet. Herkesin düzenli ilaçlarını, kullandığı cihazları ve destek ihtiyacını gözden geçirin."
             },
             {
-              "label": "Toplanma alanını depremden sonra aramak",
+              "label": "Herkes için aynı malzeme listesini",
               "correct": false,
-              "feedback": "Toplanma alanını aile planınızda önceden belirleyin."
+              "feedback": "İhtiyaçlar kişiden kişiye değişir. Listeyi her kişinin durumuna göre düzenleyin."
             },
             {
               "label": "Yalnızca yetişkinlerin ihtiyaçlarını",
@@ -8909,7 +9370,7 @@
           "skill": "Kişisel destek",
           "situation": "Aile planını yaparken evdeki herkesin ihtiyacını gözden geçiriyorsunuz.",
           "id": "adult-21/q1",
-          "reviewSituation": "Ailenle hazırlık planı yapıyor ve acil durum çantanızın yerini konuşuyorsunuz.",
+          "reviewSituation": "Düzenli ilaç kullanan ve tıbbi cihazla yaşayan yakınlarınız var. Hazırlık planını birlikte gözden geçiriyorsunuz.",
           "previousPrompt": "Özel ihtiyaç planı hazırlanırken hangisi mutlaka düşünülmelidir?"
         }
       ]
@@ -8924,9 +9385,9 @@
         {
           "kind": "info",
           "title": "Apartman ve İş Yeri Planı",
-          "text": "Görev paylaşımı afet öncesinde netleşmiş olmalıdır.\n\nTahliye rotası, toplanma alanı ve sorumluları önceden öğren.\n\nKapı önü, koridor ve çıkış yollarını eşya ile kapatma.\n\nHasarlı binaya girilmesine yetkililer karar verir.",
+          "text": "Yetişkin sorumluluğu sadece bireysel değil; ortak yaşam alanlarını da kapsar.\n\n• Apartman veya iş yerinde tahliye, toplanma ve görev paylaşımı konuşulmalı.\n\n• Yangın söndürücü, ilk yardım dolabı ve acil aydınlatma gibi ekipmanlar kontrol edilmeli.\n\n• Kat sorumlusu, engelli destek kişisi ve dış iletişim sorumlusu belirlenmeli.\n\n• Hasar şüphesinde binaya dönüş kararını yetkili değerlendirmesine bırak.\n\nBugün: Yönetici veya ekip lideriyle afet planı gündemi aç.",
           "choices": [],
-          "displayText": "Görev paylaşımı afet öncesinde netleşmiş olmalıdır.\n\nTahliye rotası, toplanma alanı ve sorumluları önceden öğren.\n\nKapı önü, koridor ve çıkış yollarını eşya ile kapatma.\n\nHasarlı binaya girilmesine yetkililer karar verir."
+          "displayText": "Apartmanda veya iş yerinde çıkış yollarını, toplanma alanını ve her işin sorumlusunu önceden belirleyin. Toplanınca sayımı kimin yapacağını ve bilgiyi kimin paylaşacağını konuşun.\n\nSorumlu kişi orada değilse yerine kimin geçeceğini plana yazın."
         }
       ]
     },
@@ -8976,9 +9437,9 @@
         {
           "kind": "info",
           "title": "Tatbikat ve Alışkanlık",
-          "text": "Bilgi zamanla unutulur; düzenli tekrar ve prova gerekir.\n\nTatbikat sonrası aksayan noktaları not alıp güncelle.\n\nEvet. Düzenli kontrol ve prova, eksikleri fark etmenizi sağlar.",
+          "text": "Bilgi ancak düzenli prova ile refleks haline gelir.\n\n• Evde ve işte yılda en az birkaç kez kısa Çök-Kapan-Tutun provası yap.\n\n• Tahliye rotasını, toplanma alanını ve iletişim planını birlikte test et.\n\n• Tatbikat sonrası aksayan noktaları not al ve planı güncelle.\n\n• Çanta, belge, ilaç ve pil kontrollerini takvime bağla.\n\nBugün: Telefon takvimine 6 ayda bir çanta kontrolü ekle.",
           "choices": [],
-          "displayText": "Bilgi zamanla unutulur; düzenli tekrar ve prova gerekir.\n\nTatbikat sonrası aksayan noktaları not alıp güncelle.\n\nEvet. Düzenli kontrol ve prova, eksikleri fark etmenizi sağlar."
+          "displayText": "Korunma, çıkış ve buluşma adımlarını sırayla deneyin. Tatbikat bitince nerede zorlandığınızı konuşun. Neyi kimin düzelteceğini ve yeniden ne zaman prova yapacağınızı kararlaştırın.\n\nÖrneğin koridorda çıkışı zorlaştıran bir eşya fark ettiyseniz bugün yerini değiştirin."
         }
       ]
     },
@@ -9281,6 +9742,10 @@
       "resource": "LearningApp/FieldItems/item-canfood"
     },
     {
+      "key": "item-first-aid",
+      "resource": "LearningApp/FieldItems/item-first-aid"
+    },
+    {
       "key": "item-flashlight",
       "resource": "LearningApp/FieldItems/item-flashlight"
     },
@@ -9553,6 +10018,34 @@
       "resource": "LearningApp/FieldChoices/cover-nose-mouth"
     },
     {
+      "key": "quiz-aid-call",
+      "resource": "LearningApp/FieldChoices/aid-call"
+    },
+    {
+      "key": "quiz-aid-lift",
+      "resource": "LearningApp/FieldChoices/aid-lift"
+    },
+    {
+      "key": "quiz-aid-shake",
+      "resource": "LearningApp/FieldChoices/aid-shake"
+    },
+    {
+      "key": "quiz-aid-water",
+      "resource": "LearningApp/FieldChoices/aid-water"
+    },
+    {
+      "key": "quiz-aid-cloth",
+      "resource": "LearningApp/FieldChoices/aid-cloth"
+    },
+    {
+      "key": "quiz-aid-report-place",
+      "resource": "LearningApp/FieldChoices/aid-report-place"
+    },
+    {
+      "key": "quiz-aid-well",
+      "resource": "LearningApp/FieldChoices/aid-well"
+    },
+    {
       "key": "quiz-aid-rumor",
       "resource": "LearningApp/FieldChoices/aid-rumor"
     },
@@ -9561,8 +10054,16 @@
       "resource": "LearningApp/FieldChoices/aid-kick-door"
     },
     {
+      "key": "quiz-aid-delay",
+      "resource": "LearningApp/FieldChoices/aid-delay"
+    },
+    {
       "key": "quiz-aid-run",
       "resource": "LearningApp/FieldChoices/aid-run"
+    },
+    {
+      "key": "quiz-aid-heavy-box",
+      "resource": "LearningApp/FieldChoices/aid-heavy-box"
     },
     {
       "key": "quiz-news-tell",
@@ -9681,6 +10182,10 @@
       "resource": "LearningApp/ReviewScenes/Enkaz"
     },
     {
+      "key": "story-aid",
+      "resource": "LearningApp/ReviewScenes/IlkYardim"
+    },
+    {
       "key": "story-kitchen",
       "resource": "LearningApp/ReviewScenes/MutfakEsigi"
     },
@@ -9703,10 +10208,6 @@
     {
       "key": "story-night-square",
       "resource": "LearningApp/ReviewScenes/GeceMeydan"
-    },
-    {
-      "key": "item-document-folder",
-      "resource": "LearningApp/FieldItems/item-document-folder"
     }
   ],
   "badges": [
@@ -9911,7 +10412,7 @@
       "points": [
         "Aile iletişim planını ve toplanma noktasını yazılı hale getir.",
         "Dolap, raf, kombi ve devrilebilecek eşyaları sabitle.",
-        "Çanta önceden hazır ve erişilebilir olmalıdır."
+        "Acil çanta, evrak kopyaları ve ilaç listesini erişilebilir tut."
       ],
       "adult": true,
       "iconKey": "item-emergency-bag"
@@ -9937,7 +10438,7 @@
       "accentColor": 4480363,
       "summary": "Sarsıntı bitince hızlı değil, kontrollü hareket edilir.",
       "points": [
-        "Tahliye rotası, toplanma alanı ve sorumluları önceden öğren.",
+        "Kendini ve yakınlarını yaralanma, yangın, gaz kokusu açısından kontrol et.",
         "Hasarlı binaya geri dönme; artçı sarsıntı ihtimalini hesaba kat.",
         "Toplanma alanına giderken bina cepheleri ve enerji hatlarından uzak dur."
       ],
@@ -9965,7 +10466,7 @@
       "accentColor": 7162656,
       "summary": "Yardım gelene kadar temel ihtiyaçları planlı yönetmek gerekir.",
       "points": [
-        "Çantada mutlaka su olmalı.",
+        "Su, gıda, ilaç, hijyen ve güç kaynaklarını önceliklendir.",
         "Komşu, yaşlı, çocuk ve özel ihtiyaç sahipleri için görev paylaş.",
         "Açık alev, hasarlı tesisat ve riskli yapılardan uzak dur."
       ],
@@ -10029,6 +10530,20 @@
       "iconKey": "item-report-gas"
     },
     {
+      "title": "Temel İlk Yardım",
+      "tag": "İlk Müdahale",
+      "iconType": "firstAid",
+      "accentColor": 10112837,
+      "summary": "İlk yardımda amaç güvenli kalmak, kanamayı kontrol etmek ve profesyonel yardım çağırmaktır.",
+      "points": [
+        "Önce çevre güvenliğini kontrol et; kendini riske atma.",
+        "Ciddi kanamada temiz bezle doğrudan bası uygula.",
+        "Bilinç, solunum ve kanama durumunu kısa ve net şekilde 112’ye bildir."
+      ],
+      "adult": true,
+      "iconKey": "item-first-aid"
+    },
+    {
       "title": "Komşu Dayanışması",
       "tag": "Topluluk",
       "iconType": "community",
@@ -10036,7 +10551,7 @@
       "summary": "Afet sonrası ilk destek çoğu zaman yakın çevreden gelir.",
       "points": [
         "Apartmanda yaşlı, çocuk, engelli ve yalnız yaşayan kişileri önceden belirle.",
-        "Görev paylaşımı afet öncesinde netleşmiş olmalıdır.",
+        "Görev paylaşımı yap: kontrol, iletişim, ilk yardım ve malzeme takibi.",
         "Toplanma alanında sayım ve ihtiyaç bilgisini sakin biçimde paylaş."
       ],
       "adult": true,
@@ -10060,14 +10575,19 @@
       "placeholder": "SMS grubu, mesaj uygulaması, yedek kişi..."
     },
     {
+      "key": "medicalNotes",
+      "label": "İlaç ve Sağlık Notu",
+      "placeholder": "Düzenli ilaçlar, alerji, özel durumlar"
+    },
+    {
       "key": "utilityInfo",
       "label": "Gaz / Elektrik / Su",
       "placeholder": "Vana yerleri ve sorumlu kişi"
     },
     {
       "key": "specialNeeds",
-      "label": "Tahliyede Destek",
-      "placeholder": "Çıkışta kim kime eşlik edecek?"
+      "label": "Özel İhtiyaçlar",
+      "placeholder": "Çocuk, yaşlı, engelli, evcil hayvan planı"
     }
   ],
   "checklist": [
@@ -10078,6 +10598,10 @@
     {
       "key": "waterFood",
       "label": "Su ve dayanıklı gıda en az 72 saat için planlandı."
+    },
+    {
+      "key": "firstAid",
+      "label": "İlk yardım seti ve düzenli ilaçlar kontrol edildi."
     },
     {
       "key": "lighting",
@@ -10119,7 +10643,7 @@
   "bagHints": [
     "İpucu: Acil durumda içmek, yön bulmak, haber almak ve ışık için işe yarayanları seç.",
     "İpucu: Oyuncak, parfüm, bardak gibi günlük eşyalar yerine hayatta kalmaya yardım edenleri düşün.",
-    "İpucu: Su, fener, radyo, düdük, maske, eldiven ve yiyecek iyi adaylar."
+    "İpucu: Su, fener, ilk yardım, radyo, düdük, maske, eldiven ve yiyecek iyi adaylar."
   ],
   "items": [
     {
@@ -10159,13 +10683,13 @@
       "reason": "Konserve, uzun süre bozulmadan enerji verir."
     },
     {
-      "id": "folder",
-      "label": "Belge Dosyası",
-      "textureKey": "item-document-folder",
+      "id": "firstAid",
+      "label": "İlk Yardım Çantası",
+      "textureKey": "item-first-aid",
       "sortZone": "pack",
-      "purpose": "Belgeleri korur",
+      "purpose": "Sar",
       "accentColor": 16741492,
-      "reason": "Önemli belgelerin kopyalarını su geçirmez bir dosyada saklayabilirsin."
+      "reason": "İlk yardım çantası, küçük yaralanmalara hızlı müdahale sağlar."
     },
     {
       "id": "flashlight",
@@ -10350,7 +10874,7 @@
         "map",
         "battery",
         "canfood",
-        "folder",
+        "firstAid",
         "flashlight",
         "whistle",
         "radio",
@@ -10444,7 +10968,7 @@
         "map",
         "canfood",
         "whistle",
-        "folder",
+        "firstAid",
         "flashlight",
         "radio",
         "blanket",
@@ -10483,7 +11007,7 @@
       "successMessage": "Ayırma tamam",
       "items": [
         "perfume",
-        "folder",
+        "firstAid",
         "snack",
         "battery",
         "whistle",
@@ -10500,7 +11024,7 @@
         "canfood",
         "snack",
         "battery",
-        "folder",
+        "firstAid",
         "flashlight"
       ],
       "rounds": [],
@@ -10542,7 +11066,7 @@
           "accentColor": 16756829
         },
         {
-          "itemId": "folder",
+          "itemId": "firstAid",
           "targetLabel": "Yarayı Sarar",
           "accentColor": 16741492
         },
@@ -10567,7 +11091,7 @@
       "successMessage": "Eşleştirme tamam",
       "items": [
         "map",
-        "folder",
+        "firstAid",
         "battery",
         "whistle"
       ],
@@ -10581,7 +11105,7 @@
         {
           "id": "pair-target-1",
           "label": "Yarayı Sarar",
-          "accepts": "folder",
+          "accepts": "firstAid",
           "accentColor": 16741492
         },
         {
@@ -13837,7 +14361,7 @@
               "practiceId": "daily-choice/call-help/safety-road"
             }
           ],
-          "sceneArt": "story-plaza"
+          "sceneArt": "story-aid"
         },
         {
           "kind": "question",
@@ -13871,7 +14395,75 @@
               "practiceId": "daily-choice/call-help/safety-shout"
             }
           ],
-          "sceneArt": "story-room"
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/yarali-yaninda",
+          "skill": "Yardım çağırma",
+          "situation": "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "prompt": "Ne yaparsın?",
+          "reviewSituation": "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "tip": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "success": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "choices": [
+            {
+              "label": "Su dök",
+              "icon": "quiz-aid-water",
+              "correct": false,
+              "feedback": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-water"
+            },
+            {
+              "label": "Panikle dışarı koşarım",
+              "icon": "item-run-door",
+              "correct": false,
+              "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-panic"
+            },
+            {
+              "label": "Büyüğe ve 112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/kalabalikta-yarali",
+          "skill": "Yardım çağırma",
+          "situation": "Kalabalıkta yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "prompt": "Yaralanan birini gördüğünde ilk ne yaparsın?",
+          "reviewSituation": "Sarsıntı bittiğinde bir büyüğünle birlikte kendini ve çevreni kontrol et.",
+          "text": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+          "tip": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+          "success": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+          "choices": [
+            {
+              "label": "Bir yetişkinden yardım isterim",
+              "icon": "quiz-report-gas",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Kollarımı sallarım",
+              "icon": "quiz-wave-arms",
+              "correct": false,
+              "feedback": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/call-help/safety-wave"
+            },
+            {
+              "label": "Panikle dışarı koşarım",
+              "icon": "item-run-door",
+              "correct": false,
+              "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-panic"
+            }
+          ],
+          "sceneArt": "story-aid"
         },
         {
           "kind": "question",
@@ -21762,6 +22354,243 @@
         },
         {
           "kind": "question",
+          "id": "safe-choice/call-help-safety-water",
+          "skill": "Yardım çağırma",
+          "situation": "Birinin kolu kanıyor. Yanında su var.",
+          "prompt": "İlk ne yaparsın?",
+          "reviewSituation": "Sarsıntı geçti. Birinin kolu kanıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+          "retryFor": [
+            "daily-choice/call-help/safety-water"
+          ],
+          "dailySituations": [
+            "Toplanma alanında birinin kolu kanıyor. Yanında su var.",
+            "Sınıfta birinin kolu kanıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Açık bir alanda birinin kolu kanıyor. Yanında su var.",
+            "Sokakta yürürken birinin kolu kanıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Sallanma durdu. Birinin kolu kanıyor. Yanında su var.",
+            "Evde birinin kolu kanıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Buluşma noktasında beklerken birinin kolu kanıyor. Yanında su var."
+          ],
+          "text": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste.",
+          "tip": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste.",
+          "success": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste.",
+          "choices": [
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "icon": "quiz-aid-lift",
+              "correct": false,
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-lift"
+            },
+            {
+              "label": "Panikle koşarak kaçarım",
+              "icon": "quiz-aid-run",
+              "correct": false,
+              "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-panic"
+            },
+            {
+              "label": "Bir yetişkinden yardım isterim",
+              "icon": "quiz-report-gas",
+              "correct": true,
+              "feedback": ""
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/call-help-safety-lift",
+          "skill": "Yardım çağırma",
+          "situation": "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+          "prompt": "Ne yaparsın?",
+          "reviewSituation": "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+          "retryFor": [
+            "daily-choice/call-help/safety-lift"
+          ],
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+            "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+            "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi."
+          ],
+          "text": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+          "tip": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+          "success": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+          "choices": [
+            {
+              "label": "Onu oynatmadan 112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Panikle koşarak kaçarım",
+              "icon": "quiz-aid-run",
+              "correct": false,
+              "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-panic"
+            },
+            {
+              "label": "Kollarımı sallarım",
+              "icon": "quiz-wave-arms",
+              "correct": false,
+              "feedback": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/call-help/safety-wave"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/call-help-safety-untrained",
+          "skill": "Yardım çağırma",
+          "situation": "Toplanma alanında birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var.",
+          "prompt": "Ne yapabilirsin?",
+          "reviewSituation": "Sınıfta birinin kolu kanıyor. Yardım etmek, her işi tek başına yapmak demek değildir.",
+          "retryFor": [
+            "daily-choice/call-help/safety-untrained"
+          ],
+          "dailySituations": [
+            "Birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var.",
+            "Sarsıntı geçti. Birinin kolu kanıyor. Yardım etmek, her işi tek başına yapmak demek değildir.",
+            "Açık bir alanda birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var.",
+            "Sokakta yürürken birinin kolu kanıyor. Yardım etmek, her işi tek başına yapmak demek değildir.",
+            "Sallanma durdu. Birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var.",
+            "Evde birinin kolu kanıyor. Yardım etmek, her işi tek başına yapmak demek değildir.",
+            "Buluşma noktasında beklerken birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var."
+          ],
+          "text": "İleri müdahale eğitim gerektirir; acil ekip desteği beklenmelidir.",
+          "tip": "İleri müdahale eğitim gerektirir; acil ekip desteği beklenmelidir.",
+          "success": "İleri müdahale eğitim gerektirir; acil ekip desteği beklenmelidir.",
+          "choices": [
+            {
+              "label": "Panikle koşarak kaçarım",
+              "icon": "quiz-aid-run",
+              "correct": false,
+              "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-panic"
+            },
+            {
+              "label": "Bir yetişkinden yardım isterim",
+              "icon": "quiz-report-gas",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Kollarımı sallarım",
+              "icon": "quiz-wave-arms",
+              "correct": false,
+              "feedback": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/call-help/safety-wave"
+            }
+          ],
+          "sceneArt": "story-aid",
+          "previousDailySituations": [
+            "Toplanma alanında birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+            "Birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+            "Açık bir alanda birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+            "Sallanma durdu. Birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+            "Buluşma noktasında beklerken birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle."
+          ]
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/call-help-safety-panic",
+          "skill": "Yardım çağırma",
+          "situation": "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+          "prompt": "Nasıl davranırsın?",
+          "reviewSituation": "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+          "retryFor": [
+            "daily-choice/call-help/safety-panic"
+          ],
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+            "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+            "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+            "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+            "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir."
+          ],
+          "text": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+          "tip": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+          "success": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+          "choices": [
+            {
+              "label": "Kollarımı sallarım",
+              "icon": "quiz-wave-arms",
+              "correct": false,
+              "feedback": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/call-help/safety-wave"
+            },
+            {
+              "label": "Su dök",
+              "icon": "quiz-aid-water",
+              "correct": false,
+              "feedback": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-water"
+            },
+            {
+              "label": "112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/call-help-safety-wave",
+          "skill": "Yardım çağırma",
+          "situation": "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+          "prompt": "Nasıl davranırsın?",
+          "reviewSituation": "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+          "retryFor": [
+            "daily-choice/call-help/safety-wave"
+          ],
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi."
+          ],
+          "text": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+          "tip": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+          "success": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+          "choices": [
+            {
+              "label": "Büyüğe ve 112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Su dök",
+              "icon": "quiz-aid-water",
+              "correct": false,
+              "feedback": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-water"
+            },
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "icon": "quiz-aid-lift",
+              "correct": false,
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/call-help/safety-lift"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
           "id": "safe-choice/call-help-safety-solo",
           "skill": "Yardım çağırma",
           "situation": "Sokakta yürürken yardıma ihtiyacı olan insanlar var. Yerde kırık camlar ve moloz var.",
@@ -21797,14 +22626,14 @@
               "feedback": ""
             },
             {
-              "label": "Hiçbir şey yapmam",
-              "icon": "",
+              "label": "Kollarımı sallarım",
+              "icon": "quiz-wave-arms",
               "correct": false,
-              "feedback": "Bir yetişkine haber verip yardım iste.",
-              "practiceId": "daily-choice/call-help/safety-ignore"
+              "feedback": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/call-help/safety-wave"
             }
           ],
-          "sceneArt": "story-rescue"
+          "sceneArt": "story-aid"
         },
         {
           "kind": "question",
@@ -21838,11 +22667,11 @@
               "practiceId": "daily-choice/call-help/safety-solo"
             },
             {
-              "label": "Hiçbir şey yapmam",
-              "icon": "",
+              "label": "Kollarımı sallarım",
+              "icon": "quiz-wave-arms",
               "correct": false,
-              "feedback": "Bir yetişkine haber verip yardım iste.",
-              "practiceId": "daily-choice/call-help/safety-ignore"
+              "feedback": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/call-help/safety-wave"
             },
             {
               "label": "Büyüğüme haber veririm",
@@ -21851,7 +22680,7 @@
               "feedback": ""
             }
           ],
-          "sceneArt": "story-plaza"
+          "sceneArt": "story-aid"
         },
         {
           "kind": "question",
@@ -21897,7 +22726,7 @@
               "practiceId": "daily-choice/call-help/safety-shout"
             }
           ],
-          "sceneArt": "story-room"
+          "sceneArt": "story-aid"
         },
         {
           "kind": "question",
@@ -21943,7 +22772,7 @@
               "practiceId": "daily-choice/call-help/safety-kick"
             }
           ],
-          "sceneArt": "story-room",
+          "sceneArt": "story-aid",
           "previousDailySituations": [
             "Evde yaşlı komşun kapısını açamıyor. Bir arkadaşın “Kapıya doğru koşarım” dedi."
           ]
@@ -21992,7 +22821,7 @@
               "feedback": ""
             }
           ],
-          "sceneArt": "story-room",
+          "sceneArt": "story-aid",
           "previousDailySituations": [
             "Evde yaşlı komşun kapısını açamıyor. Bir arkadaşın “Tek başıma kapıyı tekmelerim” dedi."
           ]
@@ -22041,10 +22870,389 @@
               "practiceId": "daily-choice/call-help/safety-door"
             }
           ],
-          "sceneArt": "story-room",
+          "sceneArt": "story-aid",
           "previousDailySituations": [
             "Evde yaşlı komşun kapısını açamıyor. Bir arkadaşın “Sürekli bağır” dedi."
           ]
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/avoid-moving-safety-lift",
+          "skill": "Yaralıyı koruma",
+          "situation": "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+          "prompt": "Ne yaparsın?",
+          "reviewSituation": "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+          "retryFor": [
+            "daily-choice/avoid-moving/safety-lift"
+          ],
+          "dailySituations": [
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+            "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+            "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+            "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+            "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+            "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi."
+          ],
+          "text": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+          "tip": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+          "success": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+          "choices": [
+            {
+              "label": "Sarsıp uyandırmaya çalışırım",
+              "icon": "quiz-aid-shake",
+              "correct": false,
+              "feedback": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver.",
+              "practiceId": "daily-choice/avoid-moving/safety-shake"
+            },
+            {
+              "label": "Onu oynatmadan 112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Yaranın üzerine su dökerim",
+              "icon": "quiz-aid-water",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/avoid-moving/safety-water"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/avoid-moving-safety-shake",
+          "skill": "Yaralıyı koruma",
+          "situation": "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+          "prompt": "Ne yapabilirsin?",
+          "reviewSituation": "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+          "retryFor": [
+            "daily-choice/avoid-moving/safety-shake"
+          ],
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+            "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+            "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+            "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+            "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi."
+          ],
+          "text": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver.",
+          "tip": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver.",
+          "success": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver.",
+          "choices": [
+            {
+              "label": "Yaranın üzerine su dökerim",
+              "icon": "quiz-aid-water",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/avoid-moving/safety-water"
+            },
+            {
+              "label": "Panikle koşarak kaçarım",
+              "icon": "quiz-aid-run",
+              "correct": false,
+              "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/avoid-moving/safety-panic"
+            },
+            {
+              "label": "Onu oynatmadan 112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/avoid-moving-safety-water",
+          "skill": "Yaralıyı koruma",
+          "situation": "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+          "prompt": "İlk ne yaparsın?",
+          "reviewSituation": "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+          "retryFor": [
+            "daily-choice/avoid-moving/safety-water"
+          ],
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+            "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+            "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var."
+          ],
+          "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "tip": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "success": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "choices": [
+            {
+              "label": "Büyüğe ve 112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Panikle koşarak kaçarım",
+              "icon": "quiz-aid-run",
+              "correct": false,
+              "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/avoid-moving/safety-panic"
+            },
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "icon": "quiz-aid-lift",
+              "correct": false,
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/avoid-moving/safety-lift"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/avoid-moving-safety-panic",
+          "skill": "Yaralıyı koruma",
+          "situation": "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+          "prompt": "Nasıl davranırsın?",
+          "reviewSituation": "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+          "retryFor": [
+            "daily-choice/avoid-moving/safety-panic"
+          ],
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+            "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+            "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi."
+          ],
+          "text": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+          "tip": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+          "success": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+          "choices": [
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "icon": "quiz-aid-lift",
+              "correct": false,
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/avoid-moving/safety-lift"
+            },
+            {
+              "label": "112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Sarsıp uyandırmaya çalışırım",
+              "icon": "quiz-aid-shake",
+              "correct": false,
+              "feedback": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver.",
+              "practiceId": "daily-choice/avoid-moving/safety-shake"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/bleeding-safety-water",
+          "skill": "Kanamada ilk yardım",
+          "situation": "Birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Yanında su var.",
+          "prompt": "Ne yapabilirsin?",
+          "reviewSituation": "Sarsıntı geçti. Birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+          "retryFor": [
+            "daily-choice/bleeding/safety-water"
+          ],
+          "dailySituations": [
+            "Toplanma alanında birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Yanında su var.",
+            "Sınıfta birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Açık bir alanda birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Yanında su var.",
+            "Sokakta yürürken birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Sallanma durdu. Birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Yanında su var.",
+            "Evde birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Buluşma noktasında beklerken birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Yanında su var."
+          ],
+          "text": "Kanayan yere temiz bir bezle bastırmak kanamayı yavaşlatır.",
+          "tip": "Kanayan yere temiz bir bezle bastırmak kanamayı yavaşlatır.",
+          "success": "Kanayan yere temiz bir bezle bastırmak kanamayı yavaşlatır.",
+          "choices": [
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "icon": "quiz-aid-lift",
+              "correct": false,
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/bleeding/safety-lift"
+            },
+            {
+              "label": "Panikle koşarak kaçarım",
+              "icon": "quiz-aid-run",
+              "correct": false,
+              "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/bleeding/safety-panic"
+            },
+            {
+              "label": "Temiz bezle bastırırım",
+              "icon": "quiz-aid-cloth",
+              "correct": true,
+              "feedback": ""
+            }
+          ],
+          "sceneArt": "story-aid",
+          "previousDailySituations": [
+            "Birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Yanında su var.",
+            "Sarsıntı geçti. Birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Toplanma alanında birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Yanında su var.",
+            "Sınıfta birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Açık bir alanda birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Yanında su var.",
+            "Sokakta yürürken birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Sallanma durdu. Birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Yanında su var.",
+            "Evde birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+            "Buluşma noktasında beklerken birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Yanında su var."
+          ]
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/bleeding-safety-lift",
+          "skill": "Kanamada ilk yardım",
+          "situation": "Sarsıntı geçti. Birinin kolu kanıyor. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "prompt": "İlk ne yaparsın?",
+          "reviewSituation": "Toplanma alanında birinin kolu kanıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+          "retryFor": [
+            "daily-choice/bleeding/safety-lift"
+          ],
+          "dailySituations": [
+            "Birinin kolu kanıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+            "Sınıfta birinin kolu kanıyor. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Açık bir alanda birinin kolu kanıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+            "Sokakta yürürken birinin kolu kanıyor. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Sallanma durdu. Birinin kolu kanıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+            "Evde birinin kolu kanıyor. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Buluşma noktasında beklerken birinin kolu kanıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi."
+          ],
+          "text": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+          "tip": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+          "success": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+          "choices": [
+            {
+              "label": "Bir yetişkinden yardım isterim",
+              "icon": "quiz-report-gas",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Panikle koşarak kaçarım",
+              "icon": "quiz-aid-run",
+              "correct": false,
+              "feedback": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/bleeding/safety-panic"
+            },
+            {
+              "label": "Kollarımı sallarım",
+              "icon": "quiz-wave-arms",
+              "correct": false,
+              "feedback": "Bir yetişkine haber ver ve yardım iste. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+              "practiceId": "daily-choice/bleeding/safety-wave"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/bleeding-safety-panic",
+          "skill": "Kanamada ilk yardım",
+          "situation": "Toplanma alanında birinin kolu kanıyor. Korkmak normaldir.",
+          "prompt": "Ne yaparsın?",
+          "reviewSituation": "Sınıfta birinin kolu kanıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+          "retryFor": [
+            "daily-choice/bleeding/safety-panic"
+          ],
+          "dailySituations": [
+            "Birinin kolu kanıyor. Korkmak normaldir.",
+            "Sarsıntı geçti. Birinin kolu kanıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+            "Açık bir alanda birinin kolu kanıyor. Korkmak normaldir.",
+            "Sokakta yürürken birinin kolu kanıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+            "Sallanma durdu. Birinin kolu kanıyor. Korkmak normaldir.",
+            "Evde birinin kolu kanıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+            "Buluşma noktasında beklerken birinin kolu kanıyor. Korkmak normaldir."
+          ],
+          "text": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+          "tip": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+          "success": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+          "choices": [
+            {
+              "label": "Kollarımı sallarım",
+              "icon": "quiz-wave-arms",
+              "correct": false,
+              "feedback": "Bir yetişkine haber ver ve yardım iste. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+              "practiceId": "daily-choice/bleeding/safety-wave"
+            },
+            {
+              "label": "Bir yetişkinden yardım isterim",
+              "icon": "quiz-report-gas",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Yaranın üzerine su dökerim",
+              "icon": "quiz-aid-water",
+              "correct": false,
+              "feedback": "Kanayan yere temiz bir bezle bastırmak kanamayı yavaşlatır.",
+              "practiceId": "daily-choice/bleeding/safety-water"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/bleeding-safety-wave",
+          "skill": "Kanamada ilk yardım",
+          "situation": "Sınıfta birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+          "prompt": "Nasıl davranırsın?",
+          "reviewSituation": "Açık bir alanda birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+          "retryFor": [
+            "daily-choice/bleeding/safety-wave"
+          ],
+          "dailySituations": [
+            "Birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Sarsıntı geçti. Birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Toplanma alanında birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Sokakta yürürken birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Sallanma durdu. Birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Evde birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+            "Buluşma noktasında beklerken birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi."
+          ],
+          "text": "Bir yetişkine haber ver ve yardım iste. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+          "tip": "Bir yetişkine haber ver ve yardım iste. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+          "success": "Bir yetişkine haber ver ve yardım iste. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+          "choices": [
+            {
+              "label": "Yaranın üzerine su dökerim",
+              "icon": "quiz-aid-water",
+              "correct": false,
+              "feedback": "Kanayan yere temiz bir bezle bastırmak kanamayı yavaşlatır.",
+              "practiceId": "daily-choice/bleeding/safety-water"
+            },
+            {
+              "label": "Onu kaldırmaya çalışırım",
+              "icon": "quiz-aid-lift",
+              "correct": false,
+              "feedback": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+              "practiceId": "daily-choice/bleeding/safety-lift"
+            },
+            {
+              "label": "Büyüğüme haber veririm",
+              "icon": "quiz-report-gas",
+              "correct": true,
+              "feedback": ""
+            }
+          ],
+          "sceneArt": "story-aid"
         },
         {
           "kind": "question",
@@ -22302,7 +23510,7 @@
           "choices": [
             {
               "label": "Onu kaldırmaya çalışırım",
-              "icon": "",
+              "icon": "quiz-aid-heavy-box",
               "correct": false,
               "feedback": "Ağır ve tehlikeli işleri büyükler ve kurtarma ekipleri yapar.",
               "practiceId": "daily-choice/safe-help/safety-load"
@@ -22369,6 +23577,392 @@
             "Sarsıntı geçti. Yardıma ihtiyacı olan insanlar var. Ağır eşyalar var. Bir arkadaşın “Tek başıma koşarım” dedi.",
             "Sallanma durdu. Yardıma ihtiyacı olan insanlar var. Ağır eşyalar var. Bir arkadaşın “Tek başıma koşarım” dedi."
           ]
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/emergency-call-safety-chain",
+          "skill": "112'yi arama",
+          "situation": "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+          "prompt": "İlk ne yaparsın?",
+          "reviewSituation": "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+          "retryFor": [
+            "daily-choice/emergency-call/safety-chain"
+          ],
+          "dailySituations": [
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+            "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+            "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+            "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+            "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+            "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi."
+          ],
+          "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "tip": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "success": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "choices": [
+            {
+              "label": "Hemen herkese iletmek",
+              "icon": "quiz-send-message",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/emergency-call/safety-broadcast"
+            },
+            {
+              "label": "Sonra ararım",
+              "icon": "quiz-aid-delay",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/emergency-call/safety-delay"
+            },
+            {
+              "label": "112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/emergency-call-safety-broadcast",
+          "skill": "112'yi arama",
+          "situation": "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+          "prompt": "Ne yaparsın?",
+          "reviewSituation": "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+          "retryFor": [
+            "daily-choice/emergency-call/safety-broadcast"
+          ],
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+            "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+            "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+            "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+            "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi."
+          ],
+          "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir. Nerede olduğunu ve durumunu kısaca anlat.",
+          "tip": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir. Nerede olduğunu ve durumunu kısaca anlat.",
+          "success": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir. Nerede olduğunu ve durumunu kısaca anlat.",
+          "choices": [
+            {
+              "label": "112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Sonra ararım",
+              "icon": "quiz-aid-delay",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/emergency-call/safety-delay"
+            },
+            {
+              "label": "Herkesi peş peşe aramak",
+              "icon": "quiz-spam-call",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/emergency-call/safety-chain"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/emergency-call-safety-delay",
+          "skill": "112'yi arama",
+          "situation": "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+          "prompt": "Nasıl davranırsın?",
+          "reviewSituation": "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+          "retryFor": [
+            "daily-choice/emergency-call/safety-delay"
+          ],
+          "dailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+            "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+            "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+            "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+            "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+            "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+            "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi."
+          ],
+          "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "tip": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "success": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+          "choices": [
+            {
+              "label": "Herkesi peş peşe aramak",
+              "icon": "quiz-spam-call",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/emergency-call/safety-chain"
+            },
+            {
+              "label": "Onu oynatmadan 112'ye haber veririm",
+              "icon": "quiz-aid-call",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Hemen herkese iletmek",
+              "icon": "quiz-send-message",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/emergency-call/safety-broadcast"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/emergency-call-safety-only-self",
+          "skill": "112'yi arama",
+          "situation": "Sarsıntı geçti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+          "prompt": "112'ye ne dersin?",
+          "reviewSituation": "Sarsıntı geçti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+          "retryFor": [
+            "daily-choice/emergency-call/safety-only-self"
+          ],
+          "dailySituations": [
+            "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+            "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+            "Sarsıntı geçti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+            "Sallanma durdu. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+            "Sallanma durdu. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Sallanma durdu. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+            "Artçı bitti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+            "Artçı bitti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Artçı bitti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi."
+          ],
+          "dailyChoices": [
+            {
+              "label": "Sınıfta yaralı biri var ve kımıldayamıyor.",
+              "icon": "quiz-aid-report-place",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "“İyiyim.”",
+              "icon": "quiz-aid-well",
+              "correct": false,
+              "feedback": "Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/emergency-call/safety-only-self"
+            }
+          ],
+          "text": "Nerede olduğunu ve durumunu kısaca anlat.",
+          "tip": "Nerede olduğunu ve durumunu kısaca anlat.",
+          "success": "Nerede olduğunu ve durumunu kısaca anlat.",
+          "choices": [
+            {
+              "label": "Yeni büyük deprem olacak",
+              "icon": "quiz-aid-rumor",
+              "correct": false,
+              "feedback": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/emergency-call/safety-rumor"
+            },
+            {
+              "label": "Sonra ararım",
+              "icon": "quiz-aid-delay",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/emergency-call/safety-delay"
+            },
+            {
+              "label": "Sınıfta yaralı biri var ve kımıldayamıyor.",
+              "icon": "quiz-aid-report-place",
+              "correct": true,
+              "feedback": ""
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/emergency-call-safety-rumor",
+          "skill": "112'yi arama",
+          "situation": "Deprem bitti, dışarı çıktın. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+          "prompt": "112'ye ne dersin?",
+          "reviewSituation": "Deprem bitti, dışarı çıktın. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Duyduğumuz her haber doğru olmayabilir.",
+          "retryFor": [
+            "daily-choice/emergency-call/safety-rumor"
+          ],
+          "dailySituations": [
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Duyduğumuz her haber doğru olmayabilir.",
+            "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Deprem bitti, dışarı çıktın. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+            "Sallanma durdu. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+            "Sallanma durdu. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Duyduğumuz her haber doğru olmayabilir.",
+            "Sallanma durdu. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Artçı bitti. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+            "Artçı bitti. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Duyduğumuz her haber doğru olmayabilir.",
+            "Artçı bitti. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor."
+          ],
+          "dailyChoices": [
+            {
+              "label": "Toplanma alanında yaralı biri var ve kımıldayamıyor.",
+              "icon": "quiz-aid-report-place",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Yeni büyük deprem olacak",
+              "icon": "quiz-aid-rumor",
+              "correct": false,
+              "feedback": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/emergency-call/safety-rumor"
+            }
+          ],
+          "text": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+          "tip": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+          "success": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+          "choices": [
+            {
+              "label": "Toplanma alanında yaralı biri var ve kımıldayamıyor.",
+              "icon": "quiz-aid-report-place",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Sonra ararım",
+              "icon": "quiz-aid-delay",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/emergency-call/safety-delay"
+            },
+            {
+              "label": "İyiyim",
+              "icon": "quiz-aid-well",
+              "correct": false,
+              "feedback": "Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/emergency-call/safety-only-self"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/emergency-call-report-square",
+          "skill": "112'yi arama",
+          "situation": "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+          "prompt": "112'ye ne dersin?",
+          "reviewSituation": "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+          "retryFor": [
+            "daily-choice/emergency-call/safety-only-self"
+          ],
+          "dailySituations": [
+            "Deprem bitti, dışarı çıktın. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+            "Deprem bitti, dışarı çıktın. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+            "Sallanma durdu. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+            "Sallanma durdu. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+            "Artçı bitti. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+            "Artçı bitti. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var."
+          ],
+          "dailyChoices": [
+            {
+              "label": "Toplanma alanında yaralı biri var ve kımıldayamıyor.",
+              "icon": "quiz-aid-report-place",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "“İyiyim.”",
+              "icon": "quiz-aid-well",
+              "correct": false,
+              "feedback": "Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/emergency-call/safety-only-self"
+            }
+          ],
+          "text": "Nerede olduğunu ve durumunu kısaca anlat.",
+          "tip": "Nerede olduğunu ve durumunu kısaca anlat.",
+          "success": "Nerede olduğunu ve durumunu kısaca anlat.",
+          "choices": [
+            {
+              "label": "Yeni büyük deprem olacak",
+              "icon": "quiz-aid-rumor",
+              "correct": false,
+              "feedback": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/emergency-call/safety-rumor"
+            },
+            {
+              "label": "Toplanma alanında yaralı biri var ve kımıldayamıyor.",
+              "icon": "quiz-aid-report-place",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Sonra ararım",
+              "icon": "quiz-aid-delay",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/emergency-call/safety-delay"
+            }
+          ],
+          "sceneArt": "story-aid"
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/emergency-call-report-home",
+          "skill": "112'yi arama",
+          "situation": "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+          "prompt": "112'ye ne dersin?",
+          "reviewSituation": "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+          "retryFor": [
+            "daily-choice/emergency-call/safety-rumor"
+          ],
+          "dailySituations": [
+            "Sarsıntı geçti. Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+            "Sarsıntı geçti. Evde yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Sallanma durdu. Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+            "Sallanma durdu. Evde yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+            "Artçı bitti. Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+            "Artçı bitti. Evde yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor."
+          ],
+          "dailyChoices": [
+            {
+              "label": "Evde yaralı biri var ve kımıldayamıyor.",
+              "icon": "quiz-aid-report-place",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Yeni büyük deprem olacak",
+              "icon": "quiz-aid-rumor",
+              "correct": false,
+              "feedback": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/emergency-call/safety-rumor"
+            }
+          ],
+          "text": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+          "tip": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+          "success": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+          "choices": [
+            {
+              "label": "Sonra ararım",
+              "icon": "quiz-aid-delay",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+              "practiceId": "daily-choice/emergency-call/safety-delay"
+            },
+            {
+              "label": "İyiyim",
+              "icon": "quiz-aid-well",
+              "correct": false,
+              "feedback": "Nerede olduğunu ve durumunu kısaca anlat.",
+              "practiceId": "daily-choice/emergency-call/safety-only-self"
+            },
+            {
+              "label": "Evde yaralı biri var ve kımıldayamıyor.",
+              "icon": "quiz-aid-report-place",
+              "correct": true,
+              "feedback": ""
+            }
+          ],
+          "sceneArt": "story-aid"
         },
         {
           "kind": "question",
@@ -27077,7 +28671,7 @@
       "goodItems": [
         "water",
         "flashlight",
-        "folder",
+        "firstAid",
         "whistle",
         "radio",
         "blanket",
@@ -27199,13 +28793,13 @@
         "water",
         "flashlight",
         "whistle",
-        "folder"
+        "firstAid"
       ],
       "sequenceLength": 3,
       "sequence": [
         "water",
         "whistle",
-        "folder"
+        "firstAid"
       ],
       "adult": false,
       "successMessage": "Sıra tamam",
@@ -27226,7 +28820,7 @@
         "map",
         "battery",
         "canfood",
-        "folder",
+        "firstAid",
         "flashlight",
         "whistle",
         "radio",
@@ -27286,7 +28880,7 @@
       "successMessage": "Çanta hazır",
       "items": [
         "makeup",
-        "folder",
+        "firstAid",
         "bottlecap",
         "slippers",
         "blanket",
@@ -27299,7 +28893,7 @@
         "gloves"
       ],
       "correctItems": [
-        "folder",
+        "firstAid",
         "gloves",
         "map",
         "blanket",
@@ -27325,7 +28919,7 @@
         "map",
         "canfood",
         "whistle",
-        "folder",
+        "firstAid",
         "flashlight",
         "radio",
         "blanket",
@@ -27428,7 +29022,7 @@
           "accentColor": 16756829
         },
         {
-          "itemId": "folder",
+          "itemId": "firstAid",
           "targetLabel": "Yarayı Sarar",
           "accentColor": 16741492
         },
@@ -27453,7 +29047,7 @@
       "successMessage": "Eşleştirme tamam",
       "items": [
         "flashlight",
-        "folder",
+        "firstAid",
         "water",
         "battery",
         "radio"
@@ -27468,7 +29062,7 @@
         {
           "id": "pair-target-1",
           "label": "Yarayı Sarar",
-          "accepts": "folder",
+          "accepts": "firstAid",
           "accentColor": 16741492
         },
         {
@@ -30124,6 +31718,78 @@
         },
         {
           "kind": "question",
+          "id": "safe-choice/yarali-yaninda",
+          "skill": "Yardım çağırma",
+          "situation": "Sarsıntı bitti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+          "prompt": "Nasıl yardım istersin?",
+          "reviewSituation": "Toplanma alanında ağır yaralı biri var. Kendi başına hareket edemiyor.",
+          "text": "112’yi aradığında konumu ve yaralının durumunu anlat. Acil tehlike yoksa ağır yaralıyı hareket ettirme.",
+          "tip": "112’yi aradığında konumu ve yaralının durumunu anlat. Acil tehlike yoksa ağır yaralıyı hareket ettirme.",
+          "success": "112’yi aradığında konumu ve yaralının durumunu anlat. Acil tehlike yoksa ağır yaralıyı hareket ettirme.",
+          "choices": [
+            {
+              "label": "Su dök",
+              "icon": "quiz-pour-water",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir."
+            },
+            {
+              "label": "Panikle dışarı koşarım",
+              "icon": "item-run-door",
+              "correct": false,
+              "feedback": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir."
+            },
+            {
+              "label": "Büyüğe ve 112'ye haber veririm",
+              "icon": "item-tablet",
+              "correct": true,
+              "feedback": ""
+            }
+          ],
+          "previousPrompt": "Ne yaparsın?",
+          "previousDailySituations": [
+            "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor."
+          ]
+        },
+        {
+          "kind": "question",
+          "id": "safe-choice/kalabalikta-yarali",
+          "skill": "Yardım çağırma",
+          "situation": "Toplanma alanının kenarında birinin yaralandığını görüyorsun.",
+          "prompt": "Önce ne yaparsın?",
+          "reviewSituation": "Sarsıntıdan sonra çıkışta, yerde yaralı birini fark ettin.",
+          "text": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+          "tip": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+          "success": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir.",
+          "choices": [
+            {
+              "label": "Bir yetişkinden yardım isterim",
+              "icon": "quiz-report-gas",
+              "correct": true,
+              "feedback": ""
+            },
+            {
+              "label": "Kollarımı sallarım",
+              "icon": "item-raise-dust",
+              "correct": false,
+              "feedback": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir."
+            },
+            {
+              "label": "Panikle dışarı koşarım",
+              "icon": "item-run-door",
+              "correct": false,
+              "feedback": "Ağır yaralıyı sarsmak çok tehlikelidir. Onu oynatmadan hemen yardım çağırmak gerekir."
+            }
+          ],
+          "previousPrompt": "Yaralanan birini gördüğünde ilk ne yaparsın?",
+          "previousDailySituations": [
+            "Kalabalıkta yanında ağır yaralı biri var ve kımıldayamıyor.",
+            "Sarsıntı bittiğinde bir büyüğünle birlikte kendini ve çevreni kontrol et."
+          ]
+        },
+        {
+          "kind": "question",
           "id": "safe-choice/arkadastan-gelen-soz",
           "skill": "Haberi doğrulama",
           "situation": "Bir arkadaşın “Yeni bir büyük deprem olacakmış” diyor.",
@@ -30430,7 +32096,7 @@
       "goodItems": [
         "water",
         "flashlight",
-        "folder",
+        "firstAid",
         "whistle",
         "radio",
         "blanket",
@@ -30573,11 +32239,11 @@
         "water",
         "flashlight",
         "whistle",
-        "folder"
+        "firstAid"
       ],
       "sequenceLength": 4,
       "sequence": [
-        "folder",
+        "firstAid",
         "water",
         "whistle",
         "flashlight"
@@ -30590,6 +32256,11 @@
   ],
   "dailySummaryLines": [
     {
+      "skill": "Kişisel destek",
+      "text": "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+      "reviewScene": "scene-family"
+    },
+    {
       "skill": "Artçı sarsıntı",
       "text": "Depremden sonra yeniden sarsıntı olabilir.",
       "reviewScene": "scene-outdoors"
@@ -30598,6 +32269,11 @@
       "skill": "Eşyaları sabitleme",
       "text": "Dolap ve rafların sabitlenmesini bir büyüğünden iste.",
       "reviewScene": "scene-home"
+    },
+    {
+      "skill": "Yaralıyı koruma",
+      "text": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma.",
+      "reviewScene": "scene-outdoors"
     },
     {
       "skill": "Çantanın yeri",
@@ -30618,6 +32294,11 @@
       "skill": "Balkondan uzak durma",
       "text": "Balkon ve pencerelerden uzak dur.",
       "reviewScene": "scene-home"
+    },
+    {
+      "skill": "Kanamada ilk yardım",
+      "text": "Kanayan yere temiz bir bezle bastırmak kanamayı yavaşlatır.",
+      "reviewScene": "scene-first-aid"
     },
     {
       "skill": "Yardım çağırma",
@@ -30643,6 +32324,11 @@
       "skill": "Çökme",
       "text": "Sarsıntı başladığında dizlerinin üzerine çök.",
       "reviewScene": "scene-home"
+    },
+    {
+      "skill": "112'yi arama",
+      "text": "Yanında ağır yaralı biri var ve kımıldayamıyor. Nerede olduğunu ve durumunu kısaca anlat.",
+      "reviewScene": "scene-communication"
     },
     {
       "skill": "Tozdan korunma",
@@ -33314,6 +35000,178 @@
       ]
     },
     {
+      "id": "daily-choice/call-help/safety-lift",
+      "kind": "question",
+      "skill": "Yardım çağırma",
+      "dailySituations": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi."
+      ],
+      "prompt": "Ne yaparsın?",
+      "choices": [
+        {
+          "label": "Onu oynatmadan 112'ye haber veririm",
+          "correct": true,
+          "icon": "quiz-aid-call"
+        },
+        {
+          "label": "Onu kaldırmaya çalışırım",
+          "correct": false,
+          "icon": "quiz-aid-lift",
+          "practiceId": "daily-choice/call-help/safety-lift"
+        }
+      ],
+      "text": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+      "tip": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+      "success": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste."
+    },
+    {
+      "id": "daily-choice/call-help/safety-untrained",
+      "kind": "question",
+      "skill": "Yardım çağırma",
+      "dailySituations": [
+        "Birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var.",
+        "Sarsıntı geçti. Birinin kolu kanıyor. Yardım etmek, her işi tek başına yapmak demek değildir.",
+        "Toplanma alanında birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var.",
+        "Sınıfta birinin kolu kanıyor. Yardım etmek, her işi tek başına yapmak demek değildir.",
+        "Açık bir alanda birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var.",
+        "Sokakta yürürken birinin kolu kanıyor. Yardım etmek, her işi tek başına yapmak demek değildir.",
+        "Sallanma durdu. Birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var.",
+        "Evde birinin kolu kanıyor. Yardım etmek, her işi tek başına yapmak demek değildir.",
+        "Buluşma noktasında beklerken birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var."
+      ],
+      "prompt": "Ne yapabilirsin?",
+      "choices": [
+        {
+          "label": "Bir yetişkinden yardım isterim",
+          "correct": true,
+          "icon": "quiz-report-gas"
+        },
+        {
+          "label": "Eğitimin yoksa ileri müdahale yapmak",
+          "correct": false,
+          "icon": "",
+          "practiceId": "daily-choice/call-help/safety-untrained"
+        }
+      ],
+      "text": "İleri müdahale eğitim gerektirir; acil ekip desteği beklenmelidir.",
+      "tip": "İleri müdahale eğitim gerektirir; acil ekip desteği beklenmelidir.",
+      "success": "İleri müdahale eğitim gerektirir; acil ekip desteği beklenmelidir.",
+      "previousDailySituations": [
+        "Birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+        "Toplanma alanında birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+        "Açık bir alanda birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+        "Sallanma durdu. Birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+        "Buluşma noktasında beklerken birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle."
+      ]
+    },
+    {
+      "id": "daily-choice/call-help/safety-water",
+      "kind": "question",
+      "skill": "Yardım çağırma",
+      "dailySituations": [
+        "Birinin kolu kanıyor. Yanında su var.",
+        "Sarsıntı geçti. Birinin kolu kanıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Toplanma alanında birinin kolu kanıyor. Yanında su var.",
+        "Sınıfta birinin kolu kanıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Açık bir alanda birinin kolu kanıyor. Yanında su var.",
+        "Sokakta yürürken birinin kolu kanıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Sallanma durdu. Birinin kolu kanıyor. Yanında su var.",
+        "Evde birinin kolu kanıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Buluşma noktasında beklerken birinin kolu kanıyor. Yanında su var."
+      ],
+      "prompt": "İlk ne yaparsın?",
+      "choices": [
+        {
+          "label": "Bir yetişkinden yardım isterim",
+          "correct": true,
+          "icon": "quiz-report-gas"
+        },
+        {
+          "label": "Su dök",
+          "correct": false,
+          "icon": "quiz-aid-water",
+          "practiceId": "daily-choice/call-help/safety-water"
+        }
+      ],
+      "text": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste.",
+      "tip": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste.",
+      "success": "Su dökmek yardımcı olmaz. Bir yetişkine haber ver ve yardım iste."
+    },
+    {
+      "id": "daily-choice/avoid-moving/safety-shake",
+      "kind": "question",
+      "skill": "Yaralıyı koruma",
+      "dailySituations": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sarsıp uyandırmaya çalışırım” dedi."
+      ],
+      "prompt": "Ne yapabilirsin?",
+      "choices": [
+        {
+          "label": "Onu oynatmadan 112'ye haber veririm",
+          "correct": true,
+          "icon": "quiz-aid-call"
+        },
+        {
+          "label": "Sarsıp uyandırmaya çalışırım",
+          "correct": false,
+          "icon": "quiz-aid-shake",
+          "practiceId": "daily-choice/avoid-moving/safety-shake"
+        }
+      ],
+      "text": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver.",
+      "tip": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver.",
+      "success": "Sarsmak zarar verir. Onu sabit bırakıp büyüklere haber ver."
+    },
+    {
+      "id": "daily-choice/call-help/safety-panic",
+      "kind": "question",
+      "skill": "Yardım çağırma",
+      "dailySituations": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir."
+      ],
+      "prompt": "Nasıl davranırsın?",
+      "choices": [
+        {
+          "label": "112'ye haber veririm",
+          "correct": true,
+          "icon": "quiz-aid-call"
+        },
+        {
+          "label": "Panikle koşarak kaçarım",
+          "correct": false,
+          "icon": "quiz-aid-run",
+          "practiceId": "daily-choice/call-help/safety-panic"
+        }
+      ],
+      "text": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+      "tip": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+      "success": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste."
+    },
+    {
       "id": "daily-choice/call-help/safety-ignore",
       "kind": "question",
       "skill": "Yardım çağırma",
@@ -33407,7 +35265,7 @@
         {
           "label": "Onu kaldırmaya çalışırım",
           "correct": false,
-          "icon": "",
+          "icon": "quiz-aid-heavy-box",
           "practiceId": "daily-choice/safe-help/safety-load"
         }
       ],
@@ -33743,43 +35601,6 @@
       ]
     },
     {
-      "id": "daily-choice/bag-access/document-copies",
-      "kind": "question",
-      "skill": "Çantanın yeri",
-      "dailySituations": [
-        "Acil durum çantanı açtın ve içindekilere bakıyorsun.",
-        "Ailenle küçük bir plan yapmaya ne dersin? Haydi, acil durum çantamızı tanıyalım.",
-        "Şimdi evimizdeki eşyalara bakalım. Haydi, acil durum çantamızı tanıyalım.",
-        "Öğrendiklerimizi küçük provalarla hatırlayabiliriz. Haydi, acil durum çantamızı tanıyalım.",
-        "Evde acil durum çantanı açtın ve içindekilere bakıyorsun.",
-        "Çantayı, evde herkesin kolayca bulabileceği bir yere koymak istiyorsunuz.",
-        "Ailenle küçük bir plan yapmaya ne dersin? İhtiyacımız olan eşyaları bul."
-      ],
-      "prompt": "Çantandaki belge kopyalarına gerektiğinde nasıl ulaşırsın?",
-      "choices": [
-        {
-          "label": "Çantayı herkesin kolayca ulaşacağı bir yerde tutarım",
-          "correct": true,
-          "icon": ""
-        },
-        {
-          "label": "Belge kopyalarını çantaya koymam",
-          "correct": false,
-          "icon": "",
-          "practiceId": "daily-choice/bag-access/document-copies"
-        }
-      ],
-      "text": "Önemli belge kopyaları afet sonrası işlemleri kolaylaştırabilir.",
-      "tip": "Önemli belge kopyaları afet sonrası işlemleri kolaylaştırabilir.",
-      "success": "Önemli belge kopyaları afet sonrası işlemleri kolaylaştırabilir.",
-      "previousPrompt": "Afet çantası için en doğru yaklaşım hangisidir?",
-      "previousDailySituations": [
-        "Haydi, acil durum çantamızı tanıyalım.",
-        "Evde haydi, acil durum çantamızı tanıyalım.",
-        "İhtiyacımız olan eşyaları bul."
-      ]
-    },
-    {
       "id": "daily-choice/rehearse/practise-again",
       "kind": "question",
       "skill": "Düzenli prova",
@@ -33995,6 +35816,43 @@
         "Öğrendiklerimizi küçük provalarla hatırlayabiliriz. Haydi, çantamızı birlikte hazırlayalım.",
         "Evde haydi, çantamızı birlikte hazırlayalım.",
         "Şimdi evimizdeki eşyalara bakalım."
+      ]
+    },
+    {
+      "id": "daily-choice/bag-access/document-copies",
+      "kind": "question",
+      "skill": "Çantanın yeri",
+      "dailySituations": [
+        "Acil durum çantanı açtın ve içindekilere bakıyorsun.",
+        "Ailenle küçük bir plan yapmaya ne dersin? Haydi, acil durum çantamızı tanıyalım.",
+        "Şimdi evimizdeki eşyalara bakalım. Haydi, acil durum çantamızı tanıyalım.",
+        "Öğrendiklerimizi küçük provalarla hatırlayabiliriz. Haydi, acil durum çantamızı tanıyalım.",
+        "Evde acil durum çantanı açtın ve içindekilere bakıyorsun.",
+        "Çantayı, evde herkesin kolayca bulabileceği bir yere koymak istiyorsunuz.",
+        "Ailenle küçük bir plan yapmaya ne dersin? İhtiyacımız olan eşyaları bul."
+      ],
+      "prompt": "Çantandaki belge kopyalarına gerektiğinde nasıl ulaşırsın?",
+      "choices": [
+        {
+          "label": "Çantayı, belge kopyalarını ve ilaç listesini ulaşabileceğimiz yerde tutarım",
+          "correct": true,
+          "icon": ""
+        },
+        {
+          "label": "Belge kopyalarını çantaya koymam",
+          "correct": false,
+          "icon": "",
+          "practiceId": "daily-choice/bag-access/document-copies"
+        }
+      ],
+      "text": "Önemli belge kopyaları afet sonrası işlemleri kolaylaştırabilir.",
+      "tip": "Önemli belge kopyaları afet sonrası işlemleri kolaylaştırabilir.",
+      "success": "Önemli belge kopyaları afet sonrası işlemleri kolaylaştırabilir.",
+      "previousPrompt": "Afet çantası için en doğru yaklaşım hangisidir?",
+      "previousDailySituations": [
+        "Haydi, acil durum çantamızı tanıyalım.",
+        "Evde haydi, acil durum çantamızı tanıyalım.",
+        "İhtiyacımız olan eşyaları bul."
       ]
     },
     {
@@ -34346,6 +36204,80 @@
       "success": "Buluşma yerinizi ailece önceden konuşun.",
       "previousDailySituations": [
         "Deprem olduğunda farklı yerlerde olabilirsiniz. Mesajın ulaşması zaman alabilir."
+      ]
+    },
+    {
+      "id": "daily-choice/access-needs/include-children",
+      "kind": "question",
+      "skill": "Kişisel destek",
+      "dailySituations": [
+        "Aceleyle çıkmanız gerekirse evdekilerin ilaçlarına ve kullandıkları cihazlara ihtiyaç duyabilirsiniz.",
+        "Çantayı hazırlarken evde düzenli ilaç kullanan biri olduğunu hatırladın.",
+        "Acil durum çantasını açtın. Evdeki herkesin ihtiyacı için ayrı ayrı düşünüyorsun.",
+        "Evde kullanılan ilaç ve cihazların listesini çıkarıyorsunuz.",
+        "Öğrendiklerimizi küçük provalarla hatırlayabiliriz. Deprem olduğunda sen ve ailen farklı yerlerde olabilirsiniz.",
+        "Aile planınızı konuşuyor ve acil durum çantanıza yer seçiyorsunuz."
+      ],
+      "prompt": "Ailece hazırlık yaparken kimin hangi ihtiyacını düşünürsün?",
+      "choices": [
+        {
+          "label": "Kimin hangi ilaca, cihaza veya bakıma ihtiyacı olduğunu düşünürüm",
+          "correct": true,
+          "icon": ""
+        },
+        {
+          "label": "Yalnızca yetişkinlerin ihtiyaçlarını düşünürüm",
+          "correct": false,
+          "icon": "",
+          "practiceId": "daily-choice/access-needs/include-children"
+        }
+      ],
+      "text": "Bebek, yaşlı, engelli ve evcil hayvan ihtiyaçları da plana dahil edilmelidir.",
+      "tip": "Bebek, yaşlı, engelli ve evcil hayvan ihtiyaçları da plana dahil edilmelidir.",
+      "success": "Bebek, yaşlı, engelli ve evcil hayvan ihtiyaçları da plana dahil edilmelidir.",
+      "previousPrompt": "Özel ihtiyaç planı hazırlanırken hangisi mutlaka düşünülmelidir?",
+      "previousDailySituations": [
+        "Deprem olduğunda farklı yerlerde olabilirsiniz.",
+        "Haydi, çantamızı birlikte hazırlayalım. Deprem olduğunda farklı yerlerde olabilirsiniz.",
+        "Haydi, acil durum çantamızı tanıyalım. Deprem olduğunda farklı yerlerde olabilirsiniz.",
+        "Şimdi evimizdeki eşyalara bakalım. Deprem olduğunda farklı yerlerde olabilirsiniz.",
+        "Öğrendiklerimizi küçük provalarla hatırlayabiliriz. Deprem olduğunda farklı yerlerde olabilirsiniz.",
+        "Buluşma yerinizi ve aile planınızı konuşun. Haydi, çantamızı birlikte hazırlayalım."
+      ]
+    },
+    {
+      "id": "daily-choice/access-needs/individual-needs",
+      "kind": "question",
+      "skill": "Kişisel destek",
+      "dailySituations": [
+        "Ailendeki herkesin günlük ihtiyaçlarını listelemeye başladınız.",
+        "Haydi, çantamızı birlikte hazırlayalım. İhtiyacımız olan eşyaları bul.",
+        "Haydi, acil durum çantamızı tanıyalım. İhtiyacımız olan eşyaları bul.",
+        "Ailenle küçük bir plan yapmaya ne dersin? İhtiyacımız olan eşyaları bul.",
+        "Şimdi evimizdeki eşyalara bakalım. İhtiyacımız olan eşyaları bul.",
+        "Acil durum çantanı açtın ve içindekilere bakıyorsun."
+      ],
+      "prompt": "Ailece hazırlık yaparken kimin hangi ihtiyacını düşünürsün?",
+      "choices": [
+        {
+          "label": "Kimin hangi ilaca, cihaza veya bakıma ihtiyacı olduğunu düşünürüm",
+          "correct": true,
+          "icon": ""
+        },
+        {
+          "label": "Herkesin aynı malzemeye ihtiyacı olduğunu düşünürüm",
+          "correct": false,
+          "icon": "",
+          "practiceId": "daily-choice/access-needs/individual-needs"
+        }
+      ],
+      "text": "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+      "tip": "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+      "success": "İlaç, cihaz, bakım ve beslenme ihtiyaçları kişiye göre değişir.",
+      "previousPrompt": "Özel ihtiyaç planı hazırlanırken hangisi mutlaka düşünülmelidir?",
+      "previousDailySituations": [
+        "İhtiyacımız olan eşyaları bul.",
+        "Haydi, acil durum çantamızı tanıyalım."
       ]
     },
     {
@@ -35256,6 +37188,72 @@
       "previousDailySituations": [
         "Evde yaşlı komşun kapısını açamıyor. Bir arkadaşın “Tek başıma kapıyı tekmelerim” dedi."
       ]
+    },
+    {
+      "id": "daily-choice/avoid-moving/safety-lift",
+      "kind": "question",
+      "skill": "Yaralıyı koruma",
+      "dailySituations": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi."
+      ],
+      "prompt": "Ne yaparsın?",
+      "choices": [
+        {
+          "label": "Onu oynatmadan 112'ye haber veririm",
+          "correct": true,
+          "icon": "quiz-aid-call"
+        },
+        {
+          "label": "Onu kaldırmaya çalışırım",
+          "correct": false,
+          "icon": "quiz-aid-lift",
+          "practiceId": "daily-choice/avoid-moving/safety-lift"
+        }
+      ],
+      "text": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+      "tip": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+      "success": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste."
+    },
+    {
+      "id": "daily-choice/avoid-moving/safety-water",
+      "kind": "question",
+      "skill": "Yaralıyı koruma",
+      "dailySituations": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Yanında su var."
+      ],
+      "prompt": "İlk ne yaparsın?",
+      "choices": [
+        {
+          "label": "Büyüğe ve 112'ye haber veririm",
+          "correct": true,
+          "icon": "quiz-aid-call"
+        },
+        {
+          "label": "Yaranın üzerine su dökerim",
+          "correct": false,
+          "icon": "quiz-aid-water",
+          "practiceId": "daily-choice/avoid-moving/safety-water"
+        }
+      ],
+      "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+      "tip": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+      "success": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir."
     },
     {
       "id": "daily-choice/signal/jump-to-signal",
@@ -36694,6 +38692,39 @@
       ]
     },
     {
+      "id": "daily-choice/call-help/safety-wave",
+      "kind": "question",
+      "skill": "Yardım çağırma",
+      "dailySituations": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Kollarımı sallarım” dedi."
+      ],
+      "prompt": "Nasıl davranırsın?",
+      "choices": [
+        {
+          "label": "Büyüğe ve 112'ye haber veririm",
+          "correct": true,
+          "icon": "quiz-aid-call"
+        },
+        {
+          "label": "Kollarımı sallarım",
+          "correct": false,
+          "icon": "quiz-wave-arms",
+          "practiceId": "daily-choice/call-help/safety-wave"
+        }
+      ],
+      "text": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+      "tip": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat.",
+      "success": "Bir yetişkine haber ver ve yardım iste. Nerede olduğunu ve durumunu kısaca anlat."
+    },
+    {
       "id": "daily-choice/verify-info/repeat-call",
       "kind": "question",
       "skill": "Haberi doğrulama",
@@ -37146,6 +39177,182 @@
       "success": "Kopmuş tel hâlâ elektrik taşıyor olabilir. Asla dokunma, uzak dur."
     },
     {
+      "id": "daily-choice/avoid-moving/safety-panic",
+      "kind": "question",
+      "skill": "Yaralıyı koruma",
+      "dailySituations": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi."
+      ],
+      "prompt": "Nasıl davranırsın?",
+      "choices": [
+        {
+          "label": "112'ye haber veririm",
+          "correct": true,
+          "icon": "quiz-aid-call"
+        },
+        {
+          "label": "Panikle koşarak kaçarım",
+          "correct": false,
+          "icon": "quiz-aid-run",
+          "practiceId": "daily-choice/avoid-moving/safety-panic"
+        }
+      ],
+      "text": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+      "tip": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+      "success": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste."
+    },
+    {
+      "id": "daily-choice/bleeding/safety-lift",
+      "kind": "question",
+      "skill": "Kanamada ilk yardım",
+      "dailySituations": [
+        "Birinin kolu kanıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Sarsıntı geçti. Birinin kolu kanıyor. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Toplanma alanında birinin kolu kanıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Sınıfta birinin kolu kanıyor. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Açık bir alanda birinin kolu kanıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Sokakta yürürken birinin kolu kanıyor. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Sallanma durdu. Birinin kolu kanıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi.",
+        "Evde birinin kolu kanıyor. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Buluşma noktasında beklerken birinin kolu kanıyor. Bir arkadaşın “Onu kaldırmaya çalışırım” dedi."
+      ],
+      "prompt": "İlk ne yaparsın?",
+      "choices": [
+        {
+          "label": "Bir yetişkinden yardım isterim",
+          "correct": true,
+          "icon": "quiz-report-gas"
+        },
+        {
+          "label": "Onu kaldırmaya çalışırım",
+          "correct": false,
+          "icon": "quiz-aid-lift",
+          "practiceId": "daily-choice/bleeding/safety-lift"
+        }
+      ],
+      "text": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+      "tip": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste.",
+      "success": "Ağır yaralı birini kaldırmaya ya da sarsmaya çalışma. Bir yetişkine haber ver ve yardım iste."
+    },
+    {
+      "id": "daily-choice/bleeding/safety-panic",
+      "kind": "question",
+      "skill": "Kanamada ilk yardım",
+      "dailySituations": [
+        "Birinin kolu kanıyor. Korkmak normaldir.",
+        "Sarsıntı geçti. Birinin kolu kanıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Toplanma alanında birinin kolu kanıyor. Korkmak normaldir.",
+        "Sınıfta birinin kolu kanıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Açık bir alanda birinin kolu kanıyor. Korkmak normaldir.",
+        "Sokakta yürürken birinin kolu kanıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Sallanma durdu. Birinin kolu kanıyor. Korkmak normaldir.",
+        "Evde birinin kolu kanıyor. Bir arkadaşın “Panikle koşarak kaçarım” dedi.",
+        "Buluşma noktasında beklerken birinin kolu kanıyor. Korkmak normaldir."
+      ],
+      "prompt": "Ne yaparsın?",
+      "choices": [
+        {
+          "label": "Bir yetişkinden yardım isterim",
+          "correct": true,
+          "icon": "quiz-report-gas"
+        },
+        {
+          "label": "Panikle koşarak kaçarım",
+          "correct": false,
+          "icon": "quiz-aid-run",
+          "practiceId": "daily-choice/bleeding/safety-panic"
+        }
+      ],
+      "text": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+      "tip": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste.",
+      "success": "Panikle koşmak düşüp yaralanmana neden olabilir. Bir yetişkine haber ver ve yardım iste."
+    },
+    {
+      "id": "daily-choice/bleeding/safety-wave",
+      "kind": "question",
+      "skill": "Kanamada ilk yardım",
+      "dailySituations": [
+        "Birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Sarsıntı geçti. Birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Toplanma alanında birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Sınıfta birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Açık bir alanda birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Sokakta yürürken birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Sallanma durdu. Birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Evde birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi.",
+        "Buluşma noktasında beklerken birinin kolu kanıyor. Bir arkadaşın “Kollarımı sallarım” dedi."
+      ],
+      "prompt": "Nasıl davranırsın?",
+      "choices": [
+        {
+          "label": "Büyüğüme haber veririm",
+          "correct": true,
+          "icon": "quiz-report-gas"
+        },
+        {
+          "label": "Kollarımı sallarım",
+          "correct": false,
+          "icon": "quiz-wave-arms",
+          "practiceId": "daily-choice/bleeding/safety-wave"
+        }
+      ],
+      "text": "Bir yetişkine haber ver ve yardım iste. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+      "tip": "Bir yetişkine haber ver ve yardım iste. İlk yardım bilen bir yetişkinin yönergelerini dinle.",
+      "success": "Bir yetişkine haber ver ve yardım iste. İlk yardım bilen bir yetişkinin yönergelerini dinle."
+    },
+    {
+      "id": "daily-choice/bleeding/safety-water",
+      "kind": "question",
+      "skill": "Kanamada ilk yardım",
+      "dailySituations": [
+        "Birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Yanında su var.",
+        "Sarsıntı geçti. Birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Toplanma alanında birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Yanında su var.",
+        "Sınıfta birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Açık bir alanda birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Yanında su var.",
+        "Sokakta yürürken birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Sallanma durdu. Birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Yanında su var.",
+        "Evde birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Buluşma noktasında beklerken birinin kolu kanıyor. Yanında ilk yardım bilen bir yetişkin var. Yanında su var."
+      ],
+      "prompt": "Ne yapabilirsin?",
+      "choices": [
+        {
+          "label": "Temiz bezle bastırırım",
+          "correct": true,
+          "icon": "quiz-aid-cloth"
+        },
+        {
+          "label": "Yaranın üzerine su dökerim",
+          "correct": false,
+          "icon": "quiz-aid-water",
+          "practiceId": "daily-choice/bleeding/safety-water"
+        }
+      ],
+      "text": "Kanayan yere temiz bir bezle bastırmak kanamayı yavaşlatır.",
+      "tip": "Kanayan yere temiz bir bezle bastırmak kanamayı yavaşlatır.",
+      "success": "Kanayan yere temiz bir bezle bastırmak kanamayı yavaşlatır.",
+      "previousDailySituations": [
+        "Birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Yanında su var.",
+        "Sarsıntı geçti. Birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Toplanma alanında birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Yanında su var.",
+        "Sınıfta birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Açık bir alanda birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Yanında su var.",
+        "Sokakta yürürken birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Sallanma durdu. Birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Yanında su var.",
+        "Evde birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Bir arkadaşın “Yaranın üzerine su dökerim” dedi.",
+        "Buluşma noktasında beklerken birinin kolu kanıyor. İlk yardım bilen bir yetişkinin yönergelerini dinle. Yanında su var."
+      ]
+    },
+    {
       "id": "daily-choice/safe-help/safety-solo",
       "kind": "question",
       "skill": "Güvenli yardım",
@@ -37253,6 +39460,177 @@
       ]
     },
     {
+      "id": "daily-choice/emergency-call/safety-broadcast",
+      "kind": "question",
+      "skill": "112'yi arama",
+      "dailySituations": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Korkup herkese hemen söylerim” dedi."
+      ],
+      "prompt": "Ne yaparsın?",
+      "choices": [
+        {
+          "label": "112'ye haber veririm",
+          "correct": true,
+          "icon": "quiz-aid-call"
+        },
+        {
+          "label": "Hemen herkese iletmek",
+          "correct": false,
+          "icon": "quiz-send-message",
+          "practiceId": "daily-choice/emergency-call/safety-broadcast"
+        }
+      ],
+      "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir. Nerede olduğunu ve durumunu kısaca anlat.",
+      "tip": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir. Nerede olduğunu ve durumunu kısaca anlat.",
+      "success": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir. Nerede olduğunu ve durumunu kısaca anlat."
+    },
+    {
+      "id": "daily-choice/emergency-call/safety-delay",
+      "kind": "question",
+      "skill": "112'yi arama",
+      "dailySituations": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Korkmak normaldir.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi."
+      ],
+      "prompt": "Nasıl davranırsın?",
+      "choices": [
+        {
+          "label": "Onu oynatmadan 112'ye haber veririm",
+          "correct": true,
+          "icon": "quiz-aid-call"
+        },
+        {
+          "label": "Sonra ararım",
+          "correct": false,
+          "icon": "quiz-aid-delay",
+          "practiceId": "daily-choice/emergency-call/safety-delay"
+        }
+      ],
+      "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+      "tip": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+      "success": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir."
+    },
+    {
+      "id": "daily-choice/emergency-call/safety-chain",
+      "kind": "question",
+      "skill": "112'yi arama",
+      "dailySituations": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Durmadan telefonla ararım” dedi."
+      ],
+      "prompt": "İlk ne yaparsın?",
+      "choices": [
+        {
+          "label": "112'ye haber veririm",
+          "correct": true,
+          "icon": "quiz-aid-call"
+        },
+        {
+          "label": "Herkesi peş peşe aramak",
+          "correct": false,
+          "icon": "quiz-spam-call",
+          "practiceId": "daily-choice/emergency-call/safety-chain"
+        }
+      ],
+      "text": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+      "tip": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir.",
+      "success": "Ağır yaralıyı oynatmak yaralarını ağırlaştırabilir. En doğrusu bir büyüğe veya 112'ye haber vermektir."
+    },
+    {
+      "id": "daily-choice/emergency-call/safety-rumor",
+      "kind": "question",
+      "skill": "112'yi arama",
+      "dailySituations": [
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Duyduğumuz her haber doğru olmayabilir.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Deprem bitti, dışarı çıktın. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+        "Deprem bitti, dışarı çıktın. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Duyduğumuz her haber doğru olmayabilir.",
+        "Deprem bitti, dışarı çıktın. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Sallanma durdu. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+        "Sallanma durdu. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Duyduğumuz her haber doğru olmayabilir.",
+        "Sallanma durdu. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Artçı bitti. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Yeni büyük deprem olacak” dedi.",
+        "Artçı bitti. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Duyduğumuz her haber doğru olmayabilir.",
+        "Artçı bitti. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor."
+      ],
+      "prompt": "112'ye ne dersin?",
+      "choices": [
+        {
+          "label": "Toplanma alanında yaralı biri var ve kımıldayamıyor.",
+          "correct": true,
+          "icon": "quiz-aid-report-place"
+        },
+        {
+          "label": "Yeni büyük deprem olacak",
+          "correct": false,
+          "icon": "quiz-aid-rumor",
+          "practiceId": "daily-choice/emergency-call/safety-rumor"
+        }
+      ],
+      "text": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+      "tip": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat.",
+      "success": "Depremin zamanı önceden bilinemez. Söylentiye kapılma. Nerede olduğunu ve durumunu kısaca anlat."
+    },
+    {
+      "id": "daily-choice/emergency-call/safety-only-self",
+      "kind": "question",
+      "skill": "112'yi arama",
+      "dailySituations": [
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+        "Sarsıntı geçti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+        "Sarsıntı geçti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Sarsıntı geçti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+        "Sallanma durdu. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+        "Sallanma durdu. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Sallanma durdu. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi.",
+        "Artçı bitti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “İyiyim” dedi.",
+        "Artçı bitti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Kolu kanıyor.",
+        "Artçı bitti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor. Bir arkadaşın “Sonra ararım” dedi."
+      ],
+      "prompt": "112'ye ne dersin?",
+      "choices": [
+        {
+          "label": "Sınıfta yaralı biri var ve kımıldayamıyor.",
+          "correct": true,
+          "icon": "quiz-aid-report-place"
+        },
+        {
+          "label": "“İyiyim.”",
+          "correct": false,
+          "icon": "quiz-aid-well",
+          "practiceId": "daily-choice/emergency-call/safety-only-self"
+        }
+      ],
+      "text": "Nerede olduğunu ve durumunu kısaca anlat.",
+      "tip": "Nerede olduğunu ve durumunu kısaca anlat.",
+      "success": "Nerede olduğunu ve durumunu kısaca anlat."
+    },
+    {
       "id": "daily-choice/verify-info/prediction",
       "kind": "question",
       "skill": "Haberi doğrulama",
@@ -37313,6 +39691,40 @@
       ],
       "scenes": [
         "scene-rescue"
+      ]
+    },
+    {
+      "openings": [
+        "Yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Sarsıntı geçti. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Açık bir alanda yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Sokakta yürürken yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Sallanma durdu. Yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Evde yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Buluşma noktasında beklerken yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Birinin kolu kanıyor.",
+        "Sarsıntı geçti. Birinin kolu kanıyor.",
+        "Toplanma alanında birinin kolu kanıyor.",
+        "Sınıfta birinin kolu kanıyor.",
+        "Açık bir alanda birinin kolu kanıyor.",
+        "Sokakta yürürken birinin kolu kanıyor.",
+        "Sallanma durdu. Birinin kolu kanıyor.",
+        "Evde birinin kolu kanıyor.",
+        "Buluşma noktasında beklerken birinin kolu kanıyor.",
+        "Sarsıntı geçti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Sallanma durdu. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Artçı bitti. Sınıfta yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Deprem bitti, dışarı çıktın. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Sallanma durdu. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Artçı bitti. Toplanma alanında yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Sarsıntı geçti. Evde yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Sallanma durdu. Evde yanında ağır yaralı biri var ve kımıldayamıyor.",
+        "Artçı bitti. Evde yanında ağır yaralı biri var ve kımıldayamıyor."
+      ],
+      "scenes": [
+        "scene-first-aid"
       ]
     },
     {

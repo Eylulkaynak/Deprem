@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace Deprem.Learning
@@ -285,8 +284,7 @@ namespace Deprem.Learning
             (dailyReview ??= new LearningDailyReview()).Normalize();
             completed = completed.Where(s => !string.IsNullOrEmpty(s)).Distinct().ToList();
             results.RemoveAll(r => r == null || string.IsNullOrEmpty(r.id));
-            plan.RemoveAll(p => p == null || p.key == "medicalNotes" || p.key == "firstAid:check");
-            mistakes.RemoveAll(m => m == null);
+            plan.RemoveAll(p => p == null); mistakes.RemoveAll(m => m == null);
             if (string.IsNullOrWhiteSpace(name)) name = "Oyuncu";
             voiceVolume = float.IsNaN(voiceVolume) || float.IsInfinity(voiceVolume) ? 0.9f : Mathf.Clamp01(voiceVolume);
         }
@@ -345,39 +343,23 @@ namespace Deprem.Learning
                 {
                     var loaded = JsonUtility.FromJson<LearningSave>(File.ReadAllText(candidate));
                     if (loaded == null) throw new InvalidDataException("Empty save");
-                    bool retiredPlanFields = loaded.profiles?.Any(profile => profile?.plan?.Any(
-                        value => value?.key == "medicalNotes" || value?.key == "firstAid:check") == true) == true;
-                    loaded.Normalize();
-                    Data = loaded;
-                    if (retiredPlanFields) Save();
-                    break;
+                    loaded.Normalize(); Data = loaded; break;
                 }
                 catch (Exception e) { LastError = e.Message; }
             }
             Data ??= new LearningSave();
         }
-        private static readonly Regex RetiredMistakeText = new Regex(
-            @"\bilk\s+yard[ıi]m\b|\b112\b|\byaral[ıi]\b|\bkanam|\bkan[ıi]yor\b|\bila[çc]|\bt[ıi]bbi\s+cihaz\b",
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
         public void RecoverMistakeModes(LearningCatalog catalog)
         {
-            var currentQuestions = new HashSet<string>(catalog.Questions(false).Concat(catalog.Questions(true))
-                .Select(question => question.id));
-            bool changed = false;
-            foreach (var profile in Data.profiles)
-                changed |= profile.mistakes.RemoveAll(mistake =>
-                    (!string.IsNullOrEmpty(mistake.questionId) && !currentQuestions.Contains(mistake.questionId)) ||
-                    RetiredMistakeText.IsMatch(mistake.question ?? "") || RetiredMistakeText.IsMatch(mistake.correct ?? "") ||
-                    RetiredMistakeText.IsMatch(mistake.answer ?? "")) > 0;
             var unbound = Data.profiles.SelectMany(p => p.mistakes).Where(m => string.IsNullOrEmpty(m.questionId)).ToArray();
-            if (unbound.Length == 0) { if (changed) Save(); return; }
+            if (unbound.Length == 0) return;
             // Records without an age mode predate the revised children's questions.
             var prompts = catalog.courses.SelectMany(c => c.exercises.Select(e =>
                     (prompt: string.IsNullOrEmpty(e.previousPrompt) ? e.prompt : e.previousPrompt, c.adult)))
                 .Concat(catalog.levels.Where(l => l.questions != null).SelectMany(l => l.questions.Select(e =>
                     (prompt: string.IsNullOrEmpty(e.previousPrompt) ? e.prompt : e.previousPrompt, l.adult))))
                 .Where(e => !string.IsNullOrEmpty(e.prompt)).ToLookup(e => e.prompt, e => e.adult);
+            bool changed = false;
             foreach (var mistake in unbound.Where(m => string.IsNullOrEmpty(m.mode)))
             {
                 var modes = prompts[mistake.question].Distinct().ToArray();
@@ -408,12 +390,7 @@ namespace Deprem.Learning
                 if (File.Exists(SavePath))
                 {
                     // Preserve only a valid previous generation as the recovery copy.
-                    try
-                    {
-                        var prior = JsonUtility.FromJson<LearningSave>(File.ReadAllText(SavePath));
-                        prior.Normalize();
-                        File.WriteAllText(SavePath + ".bak", JsonUtility.ToJson(prior, true));
-                    }
+                    try { var prior = JsonUtility.FromJson<LearningSave>(File.ReadAllText(SavePath)); prior.Normalize(); File.Copy(SavePath, SavePath + ".bak", true); }
                     catch { File.Copy(SavePath, SavePath + ".corrupt", true); }
                     File.Delete(SavePath);
                 }

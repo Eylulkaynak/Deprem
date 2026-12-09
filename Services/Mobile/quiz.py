@@ -15,7 +15,7 @@ CATEGORIES = {
     "hazirlik": ("Afet hazırlığı", {"Ailece plan yapma", "Eşyaları sabitleme", "Çantada aydınlatma", "İçme suyu", "Buluşma yeri"}),
     "deprem": ("Deprem anı", {"Çök, kapan, tutun", "Korunma yeri", "Baş ve enseyi koruma", "Asansörde korunma", "Sınıfta korunma"}),
     "tahliye": ("Güvenli tahliye", {"İtişmeden çıkma", "Açık alan seçimi", "Hasarlı binadan uzak durma", "Merdivenle tahliye", "Artçı sarsıntı"}),
-    "yardim": ("Afet haberleşmesi", {"Yerini sesle duyurma", "Kısa mesajla haberleşme", "Haberi doğrulama"}),
+    "yardim": ("İlk yardım ve haberleşme", {"Yardım çağırma", "Yerini sesle duyurma", "Güvenli yardım", "Kanamada ilk yardım", "112'yi arama", "Kısa mesajla haberleşme"}),
 }
 QUESTION_COUNT = 6
 QUESTION_TIME = 20
