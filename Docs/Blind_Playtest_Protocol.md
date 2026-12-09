@@ -13,8 +13,12 @@ Bu protokol, rebuild rotasının gerçek ilk oynayış süresini ve görevlerin 
 ## Örneklem
 
 - İlk kapı: projeyi daha önce görmemiş en az 5 testçi.
-- Hedef yaş doğrulaması: mümkün olduğunda 9–14 yaş grubundan en az 3 testçi ve gerekli veli/gözetmen izni.
-- Ayrıca bir yetişkin erişilebilirlik testi yapılır; bu sonuç hedef yaş medyanına karıştırılmaz.
+- İlk mağaza sürümünün hedef kitlesi 13 yaş ve üzeri öğrenciler ve yetişkinlerdir. Mümkün olduğunda 13–17 yaş grubundan en az 3 testçiyle çalışılır ve reşit olmayan katılımcılar için gerekli veli veya gözetmen izni alınır.
+- Ayrıca bir yetişkin erişilebilirlik testi yapılır. Sonucu öğrenci grubunun medyanından ayrı raporlayın.
+
+## İlk mağaza paketinin kontrolü
+
+Sürüm adayını temiz kurulumla açın. Önce başlangıç dersinin hedef yaş grubuna hitap edip etmediğini değerlendirin. Ardından iki eğitim modu arasında geçin, bir ders ve günlük tekrar açın, oda kodlu bilgi yarışmasını iki cihazla deneyin. Yan Yana, Eşik ve Sonraki Dalga'da deprem, sel ve canavar sahnelerini ses açıkken kontrol edin. İrkilme veya rahatsızlık bildirildiğinde sahneyi ve o anda çalan sesi not edin.
 
 ## Kronometre noktaları
 

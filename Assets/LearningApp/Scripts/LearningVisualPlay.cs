@@ -14,7 +14,7 @@ namespace Deprem.Learning
             var levels = catalog.Levels(Profile.adult);
             int unlocked = Profile.UnlockedGames(levels);
             var scores = Profile.results.Where(r => levels.Any(l => l.SaveId == r.id)).ToArray();
-            Text(body, "Mini oyunlar", "arcade-heading");
+            Text(body, "Tüm oyunlar", "arcade-heading");
             var summary = Box(body, "level-summary");
             Text(summary, scores.Length + "/" + levels.Length + " tamamlandı", "level-count");
             Art(summary, "icon-star", "level-total-star");
@@ -36,24 +36,23 @@ namespace Deprem.Learning
                 var tray = card.Q("Stars");
                 for (int j = 0; j < tray.childCount; j++) tray[j].EnableInClassList("won", j < (result?.stars ?? 0));
             }
-            var extra = Box(body, "extra-games");
-            Text(extra, "Oyun Maratonu", "section-title");
             void Adventure(string title, string description, string icon, string route)
             {
-                var card = Button(extra, "", () => OpenGame(route), "visual-adventure row", "Play_" + title);
-                Art(card, icon);
-                var copy = Box(card, "grow");
-                Text(copy, title, "path-name"); Text(copy, description, "small");
-                Symbol(card, "play");
+                var cell = template.Instantiate(); cell.AddToClassList("level-cell"); grid.Add(cell);
+                var card = cell.Q<Button>("Play");
+                card.name = "Play_" + title;
+                card.tooltip = title;
+                card.clicked += () => { PlayCue(clickTone); OpenGame(route); };
+                Art(card.Q("Artwork"), icon, "level-art");
+                card.Q("Number").style.display = DisplayStyle.None;
+                card.Q("Stars").style.display = DisplayStyle.None;
+                card.Q<Label>("Title").text = title;
+                card.Q<Label>("Description").text = description;
             }
             Adventure("Eşik", "Deprem ve selde ailenle yolunu bul.", "item-map", "esik");
             Adventure("Sonraki Dalga", "Şehrini yaklaşan afete karşı hazırla.", "field-house", "next-wave");
             Adventure("Kâğıt Üstünde", "Binaların belgelerini incele ve kararını kaşele.", "item-book", "kagit-ustunde");
-            Adventure("Sel Nöbeti", "Izgaraları temizle, sokağı selden koru.", "item-water", "seweriously-flooded");
             Adventure("Yeniden Yaz", "Şehirleri afetlere hazırla, yardım ekiplerini yönlendir.", "item-meet-family", "rewrite-it");
-            Text(extra, "Üç Boyutlu Maceralar", "section-title");
-            Adventure("Yan Yana", "Ailenle hazırlan, birlikte güvenliğe ulaş.", "item-meet-family", "adventure");
-            Adventure("Acil Rota", "İtfaiye aracıyla engelleri aş.", "fire-engine", "minigames");
             AddOnlineGameEntry();
         }
 

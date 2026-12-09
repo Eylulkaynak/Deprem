@@ -116,6 +116,7 @@ namespace AfetUyanisi.UI
         public override void Show(string keyLabel, string actionLabel, Transform anchor, Vector3 worldOffset)
         {
             EnsureBuilt();
+            if (Application.isMobilePlatform && keyLabel == "E") keyLabel = "Etkileş";
             bool labelChanged = shownKey != keyLabel || shownLabel != actionLabel;
             bool targetChanged = target != anchor;
             shownKey = keyLabel;
@@ -188,7 +189,8 @@ namespace AfetUyanisi.UI
         private void Resize()
         {
             previousCanvasSize = canvasRect.rect.size;
-            float fixedWidth = padding * 2f + keySize + gap;
+            float keyWidth = Mathf.Max(keySize, Mathf.Ceil(keyText.GetPreferredValues(shownKey ?? "").x) + 4f);
+            float fixedWidth = padding * 2f + keyWidth + gap;
             float available = Mathf.Max(fixedWidth + fontSize, Mathf.Min(maximumWidth, canvasRect.rect.width - screenMargin * 2f));
             float textWidth = Mathf.Max(fontSize, available - fixedWidth);
             Vector2 preferred = labelText.GetPreferredValues(shownLabel ?? "", textWidth, Mathf.Infinity);
@@ -196,10 +198,10 @@ namespace AfetUyanisi.UI
             Vector2 wrapped = labelText.GetPreferredValues(shownLabel ?? "", width - fixedWidth, Mathf.Infinity);
             float height = Mathf.Ceil(Mathf.Max(keySize, wrapped.y) + padding * 2f);
             panel.sizeDelta = new Vector2(width, height);
-            keyRect.sizeDelta = new Vector2(keySize, keySize);
+            keyRect.sizeDelta = new Vector2(keyWidth, keySize);
             keyRect.anchoredPosition = new Vector2(padding, 0);
             labelRect.sizeDelta = new Vector2(width - fixedWidth, height - padding * 2f);
-            labelRect.anchoredPosition = new Vector2(padding + keySize + gap, 0);
+            labelRect.anchoredPosition = new Vector2(padding + keyWidth + gap, 0);
         }
 
         private TextMeshProUGUI Text(string objectName, Transform parent, Color color)

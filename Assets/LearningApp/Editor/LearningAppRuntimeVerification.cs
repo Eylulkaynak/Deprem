@@ -402,7 +402,7 @@ namespace Deprem.Learning.Editor
             Press("LeaveLesson"); yield return new EditorWaitForSeconds(.5f);
             Check(UI.Q<Button>("Çocukların öğrenme durumu") != null && UI.Q<Button>("Hazırlık planım") != null, "Adult profile shortcuts unavailable");
             ScreenCapture.CaptureScreenshot(Folder + "/yetiskin-profil.png"); yield return new EditorWaitForSeconds(.2f);
-            Press("Oyunlar ve 3D maceralar"); Check(UI.Q<Button>("Play_Yan Yana") != null, "Adult profile did not open adventures");
+            App.ShowTab("games"); Check(UI.Q<Button>("Play_Eşik") != null, "Adult mode did not open the game list");
             App.ActiveProfile.adult = false;
             results.Add("PASS: adult mode and original adult lesson content.");
             App.ShowTab("games");
@@ -508,11 +508,10 @@ namespace Deprem.Learning.Editor
             App.ActiveProfile.adult = false;
             var parity = ProfileParity();
             while (parity.MoveNext()) yield return parity.Current;
-            foreach (string route in new[] { "minigames", "adventure" })
             {
+                const string route = "next-wave", title = "Sonraki Dalga";
                 App.ShowTab("games");
-                Press("Play_" + (route == "minigames" ? "Acil Rota" : "Yan Yana"));
-                if (route == "adventure") StartAdventureFromCover();
+                Press("Play_" + title);
                 Check(LearningGameBridge.Instance.IsLoading, "Scene transition did not start");
                 yield return new EditorWaitForSeconds(1);
                 while (LearningGameBridge.Instance.IsLoading) yield return null;
@@ -523,7 +522,7 @@ namespace Deprem.Learning.Editor
                 var overlay = LearningGameBridge.Instance.GetComponent<UIDocument>().rootVisualElement;
                 Click.Invoke(overlay.Q<Button>("ReturnToLearning").clickable, new object[] { null, 0 });
                 Check(Time.timeScale == 0, "Return confirmation did not pause 3D game");
-                var confirm = overlay.Q<Button>("ConfirmReturnToLearning") ?? overlay.Query<Button>().ToList().First(b => b.text == "Eğitime dön");
+                var confirm = overlay.Q<Button>("ConfirmReturnToLearning");
                 Click.Invoke(confirm.clickable, new object[] { null, 0 }); yield return new EditorWaitForSeconds(0.5f);
                 while (LearningGameBridge.Instance.IsLoading) yield return null;
                 opening = WaitForApp(); while (opening.MoveNext()) yield return opening.Current;
@@ -616,9 +615,9 @@ namespace Deprem.Learning.Editor
                 }
                 ScreenCapture.CaptureScreenshot(captures + mode + "-oyunlar.png");
                 yield return new EditorWaitForSeconds(.2f);
-                foreach (var title in new[]{"Yan Yana", "Eşik", "Acil Rota", "Sonraki Dalga", "Kâğıt Üstünde", "Sel Nöbeti", "Yeniden Yaz"})
+                foreach (var title in new[]{"Eşik", "Sonraki Dalga", "Kâğıt Üstünde", "Yeniden Yaz"})
                     Check(UI.Q<Button>("Play_" + title) != null, "Missing adventure in the game list: " + title);
-                foreach (var title in new[]{"Yardım Masası", "Sarsıntı Atölyesi"})
+                foreach (var title in new[]{"Yan Yana", "Yardım Masası", "Sarsıntı Atölyesi", "Sel Nöbeti", "Acil Rota"})
                     Check(UI.Q<Button>("Play_" + title) == null, "Removed game is still in the game list: " + title);
                 App.ShowTab("profile"); Invoke("ShowSettings");
                 yield return new EditorWaitForSeconds(.45f);

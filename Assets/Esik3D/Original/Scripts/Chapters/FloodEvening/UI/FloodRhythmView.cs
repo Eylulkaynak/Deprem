@@ -219,10 +219,12 @@ namespace AfetUyanisi.Chapters.FloodEvening
             keycap = FePixel.Icon("Keycap", panel, FePixel.KeyUp);
             FeUi.TL(keycap.rectTransform, Side, 6f, 15f, 16f);
             cmdText = FePixel.Txt("Command", panel, font, 16, FePixel.Gold, TextAnchor.MiddleLeft, FePixel.Ink);
-            FeUi.TL(cmdText.rectTransform, Side + 20f, 4f, 90f, 20f);
+            bool touch = Application.isMobilePlatform;
+            keycap.gameObject.SetActive(!touch);
+            FeUi.TL(cmdText.rectTransform, touch ? Side : Side + 20f, 4f, 90f, 20f);
             tipText = FePixel.Txt("Tip", panel, font, 8, FePixel.Cream, TextAnchor.MiddleRight, FePixel.Ink);
             RightRow(tipText.rectTransform, 8f, 12f, 110f);
-            tipText.SetPixelText(tipLabel);
+            tipText.SetPixelText(touch ? "Yeşilde Etkileş’e dokun" : tipLabel);
             missText = FePixel.Txt("Miss", panel, font, 8, FePixel.Amber, TextAnchor.MiddleRight, FePixel.Ink);
             RightRow(missText.rectTransform, 8f, 12f, 96f);
             missText.SetPixelText(missLabel);
@@ -260,7 +262,7 @@ namespace AfetUyanisi.Chapters.FloodEvening
             FeUi.TL(pipsRect, 0f, BarY + BarH + 8f, 100f, 7f);
             cancelText = FePixel.Txt("Cancel", panel, font, 8, FeUi.Muted, TextAnchor.MiddleRight, FePixel.Ink);
             RightRow(cancelText.rectTransform, BarY + BarH + 5f, 12f, 90f);
-            cancelText.SetPixelText(cancelLabel);
+            cancelText.SetPixelText(touch ? "" : cancelLabel);
 
             burst = new FePixelBurst(panel, "Sparks");
             SetPrompt(true);

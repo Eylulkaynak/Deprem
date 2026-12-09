@@ -42,6 +42,7 @@ def main():
     uses_sdk = manifest.find("uses-sdk")
     application = manifest.find("application")
     assert manifest.get("package") == args.package, "Unexpected package name"
+    assert int(uses_sdk.get(android + "minSdkVersion")) >= 24, "Play automatic protection requires minimum API 24"
     assert int(uses_sdk.get(android + "targetSdkVersion")) >= 36, "Target API must be at least 36"
     assert int(manifest.get(android + "versionCode")) >= 1, "Invalid version code"
     assert application.get(android + "debuggable", "false") == "false", "Debuggable application"

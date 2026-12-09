@@ -5,6 +5,7 @@ using Deprem.Learning;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem.OnScreen;
 
 namespace Deprem.Learning.Tests
 {
@@ -70,13 +71,18 @@ namespace Deprem.Learning.Tests
             var enabled = EditorBuildSettings.scenes.Where(s => s.enabled).ToArray();
             Assert.That(enabled.Length, Is.EqualTo(MinigameSceneCatalog.OrderedScenePaths.Length));
             Assert.That(enabled[0].path, Is.EqualTo(Editor.LearningAppBuilder.ScenePath));
-            foreach (string route in new[] { "adventure", "minigames", "esik", "next-wave", "seweriously-flooded" })
+            foreach (string route in new[] { "esik", "next-wave" })
                 Assert.That(enabled.Any(s => Path.GetFileNameWithoutExtension(s.path) == LearningGameBridge.RouteScene(route)), Is.True, route);
             Assert.That(enabled.Select(scene => scene.path), Is.EqualTo(MinigameSceneCatalog.OrderedScenePaths));
+            Assert.That(enabled.Any(scene => scene.path == MinigameSceneCatalog.AdventurePath), Is.False);
             Assert.That(enabled.Any(scene => Path.GetFileNameWithoutExtension(scene.path) == "Minigame_AidDesk"), Is.False);
             Assert.That(enabled.Any(scene => scene.path == MinigameSceneCatalog.QuakeWorkshopPath), Is.False);
             Assert.That(LearningGameBridge.RouteScene("aid-desk"), Is.Null);
             Assert.That(LearningGameBridge.RouteScene("quake-workshop"), Is.Null);
+            Assert.That(LearningGameBridge.RouteScene("seweriously-flooded"), Is.Null);
+            Assert.That(LearningGameBridge.RouteScene("minigames"), Is.Null);
+            Assert.That(enabled.Any(scene => scene.path == MinigameSceneCatalog.FiretruckPath), Is.False);
+            Assert.That(enabled.Any(scene => scene.path.StartsWith("Assets/JamGames/SeweriouslyFlooded/", StringComparison.Ordinal)), Is.False);
             Assert.That(enabled.Count(scene => scene.path.StartsWith("Assets/Esik/Scenes/")), Is.EqualTo(5));
             Assert.That(enabled.Any(scene => scene.path.StartsWith("Assets/Esik3D/Scenes/")), Is.False);
             Assert.That(Resources.Load<TextAsset>("JamGames/KagitUstunde"), Is.Not.Null);
@@ -84,6 +90,17 @@ namespace Deprem.Learning.Tests
             Assert.That(LearningGameBridge.RouteScene("story"), Is.Null);
             Assert.That(LearningGameBridge.RouteScene("../../arbitrary"), Is.Null);
         }
+
+        [Test] public void EsikPhoneControlsUseAStickAndKeepTheActionButtons()
+        {
+            var controls = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Esik/Prefabs/PhoneControls.prefab");
+            var stick = controls.GetComponentsInChildren<OnScreenStick>().Single();
+            Assert.That(stick.controlPath, Is.EqualTo("<Gamepad>/leftStick"));
+            var buttons = controls.GetComponentsInChildren<OnScreenButton>().Select(button => button.controlPath).ToArray();
+            Assert.That(buttons, Is.SupersetOf(new[] { "<Keyboard>/e", "<Keyboard>/space", "<Keyboard>/escape" }));
+            Assert.That(buttons.Intersect(new[] { "<Keyboard>/w", "<Keyboard>/a", "<Keyboard>/s", "<Keyboard>/d" }), Is.Empty);
+        }
+
         [Test] public void ReadingAnAdultArticlePreservesTheChildsUnfinishedExercise()
         {
             var profile = new LearningProfile { resumeCourse = "child-1", resumeExercise = 2, resumeMistakes = 1 };

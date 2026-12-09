@@ -30,8 +30,8 @@
 .hud-streak { height: 42px; flex-direction: row; align-items: center; }
 .hud-flame { flex-shrink: 0; width: 23px; height: 28px; margin-right: 4px; background-image: url("JourneyArt/ember.png"); -unity-background-scale-mode: scale-to-fit; }
 .hud-days { color: var(--muted); font-size: 17px; white-space: nowrap; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); }
-.journey-screen .active-streak .hud-flame { top: 0; transition-property: top; transition-duration: 1.4s; transition-timing-function: ease-in-out; }
-.journey-screen.backdrop-drift .active-streak .hud-flame { top: -2px; }
+.journey-screen .active-streak .hud-flame { translate: 0 0; transition-property: translate; transition-duration: 1.4s; transition-timing-function: ease-in-out; }
+.journey-screen.backdrop-drift .active-streak .hud-flame { translate: 0 -2px; }
 .toolbar-divider { width: 1px; height: 22px; margin: 0 12px; background-color: var(--soft-line); }
 .app-toolbar Button.toolbar-menu-button {
     min-height: 48px; height: 48px; min-width: 72px; flex-shrink: 0; flex-direction: row; align-items: center;
@@ -255,9 +255,9 @@
 .map-current .journey-node {
     width: 50px; height: 50px; border-radius: 25px; border-width: 2px; border-bottom-width: 4px;
     border-color: #df9839; background-color: #ffd172; top: 0;
-    transition-property: top; transition-duration: 0.6s; transition-timing-function: ease-in-out;
+    translate: 0 0; transition-property: translate; transition-duration: 0.6s; transition-timing-function: ease-in-out;
 }
-.map-current.map-pulse .journey-node { top: -3px; }
+.map-current.map-pulse .journey-node { translate: 0 -3px; }
 .map-complete .journey-node { border-color: #29685b; background-color: #40927a; }
 .journey-node .node-number { font-size: 24px; color: #5b6d62; -unity-text-align: middle-center; -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-Bold.ttf"); }
 .map-current .node-number { color: #653616; }

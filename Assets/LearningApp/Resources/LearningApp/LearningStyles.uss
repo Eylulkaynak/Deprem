@@ -262,6 +262,11 @@ Toggle { font-size: 19px; margin: 12px 0 18px; }
 Slider { margin: 18px 0; min-height: 44px; }
 
 /* Apply the shared surface palette to the pictorial child-game menu. */
+.game-home-button {
+    width: 64px; height: 56px; min-width: 0; min-height: 0; margin: 0; padding: 0;
+    align-items: center; justify-content: center; background-color: #235b97;
+}
+.game-home-button:hover, .game-home-button:focus { background-color: #174777; }
 .app .visual-game-card, .app .visual-adventure { background-color: var(--surface); color: var(--ink); border-color: var(--line); border-width: 1px; border-radius: 20px; }
 .app .visual-game-card:hover, .app .visual-adventure:hover { background-color: var(--tint); }
 .app .visual-game-card .small, .app .visual-adventure .small { color: var(--ink); }

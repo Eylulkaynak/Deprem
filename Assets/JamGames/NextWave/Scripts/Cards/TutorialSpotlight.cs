@@ -62,6 +62,7 @@ namespace CivilGameJam.Cards
         private Material dimmerInstance;
         private Material[] contourInstances;
         private static readonly int[] MaskIds = Properties("Mask"), XIds = Properties("X"), YIds = Properties("Y");
+        private static readonly int SpotlightRectId = Shader.PropertyToID("_SpotlightRect");
         private static readonly int ActiveId = Shader.PropertyToID("_ActiveMask");
         private static readonly int ThicknessId = Shader.PropertyToID("_ThicknessUV");
         private static readonly int PeopleEnabledId = Shader.PropertyToID("_ShowPeoplePanel");
@@ -208,6 +209,11 @@ namespace CivilGameJam.Cards
         {
             // CanvasScaler can resize the canvas before this graphic's OnEnable.
             PrepareMaterials();
+            if (material != null)
+            {
+                var rect = rectTransform.rect;
+                material.SetVector(SpotlightRectId, new Vector4(rect.xMin, rect.yMin, rect.width, rect.height));
+            }
             visibleProgress = 0;
             for (int i = 0; i < progressX.Length; i++)
             {

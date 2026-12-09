@@ -38,21 +38,32 @@ namespace AfetUyanisi.Core
         private static bool Locked => GameplayLocked && unlockDepth == 0;
 
         /// <summary>
-        /// İzometrik yürüme: W/A/S/D veya ok tuşları, ekran yönünde 8 yön. Uzunluğu en fazla 1 (çaprazda normalize).
+        /// İzometrik yürüme: klavye ya da sol analog çubuk. Uzunluğu en fazla 1.
         /// </summary>
         public static Vector2 MoveVector
         {
             get
             {
-                var v = new Vector2(MoveX, 0f);
+                var v = new Vector2(KeyboardMoveX, 0f);
                 if (Held(Key.W) || Held(Key.UpArrow)) v.y += 1f;
                 if (Held(Key.S) || Held(Key.DownArrow)) v.y -= 1f;
-                return v.sqrMagnitude > 1f ? v.normalized : v;
+                return v == Vector2.zero ? Stick : Vector2.ClampMagnitude(v, 1f);
             }
         }
 
-        /// <summary>Yatay yürüme yönü: -1 sol, 0 dur, +1 sağ (A/D veya ←/→).</summary>
+        /// <summary>Yatay yürüme ve denge girdisi, -1 ile +1 arasında.</summary>
         public static float MoveX
+        {
+            get
+            {
+                float x = KeyboardMoveX;
+                return x != 0f ? x : Stick.x;
+            }
+        }
+
+        private static Vector2 Stick => Locked ? Vector2.zero : Gamepad.current?.leftStick.ReadValue() ?? Vector2.zero;
+
+        private static float KeyboardMoveX
         {
             get
             {

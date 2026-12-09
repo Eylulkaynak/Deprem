@@ -193,7 +193,10 @@ namespace Deprem.Learning.Editor
                 }
                 PlayerSettings.Android.targetArchitectures = googlePlay ? AndroidArchitecture.ARM64 :
                     AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
-                PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)23;
+                // Google Play automatic protection requires Android 7.0 or newer.
+                PlayerSettings.Android.minSdkVersion = googlePlay
+                    ? AndroidSdkVersions.AndroidApiLevel24
+                    : AndroidSdkVersions.AndroidApiLevel23;
                 PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
                 PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
@@ -207,7 +210,7 @@ namespace Deprem.Learning.Editor
                 File.WriteAllText(Path.Combine(Path.GetDirectoryName(output), "android-build-info.txt"),
                     $"Result: {report.summary.result}\nTarget: Android {(googlePlay ? "AAB (Google Play internal)" : "APK")}\n" +
                     $"Package: {PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)}\nVersion: {PlayerSettings.bundleVersion} ({PlayerSettings.Android.bundleVersionCode})\n" +
-                    $"Architectures: {PlayerSettings.Android.targetArchitectures}\nMinimum API: 23\nTarget API: {(int)PlayerSettings.Android.targetSdkVersion}\n" +
+                    $"Architectures: {PlayerSettings.Android.targetArchitectures}\nMinimum API: {(int)PlayerSettings.Android.minSdkVersion}\nTarget API: {(int)PlayerSettings.Android.targetSdkVersion}\n" +
                     $"Signing: {(googlePlay ? "Upload key" : "Android debug key")}\nDevelopment build: false\n" +
                     $"Scenes: {scenes.Length}\nBytes: {new FileInfo(output).Length}\n\n" + string.Join("\n", scenes) + "\n");
                 Debug.Log($"[Deprem App] ANDROID BUILD SUCCEEDED: {output}; {scenes.Length} scenes.");

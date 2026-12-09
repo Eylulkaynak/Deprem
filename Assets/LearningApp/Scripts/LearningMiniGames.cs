@@ -252,7 +252,10 @@ namespace Deprem.Learning
                 miniStage.name = "SortBoard"; miniStage.AddToClassList("sort-board");
                 miniStatus.text = "Önce eşyaya, sonra yerine dokun.";
             }
-            miniStage.Q<Button>("MiniBack").clicked += () => { PlayCue(clickTone); Back(); };
+            var home = miniStage.Q<Button>("MiniBack");
+            home.tooltip = "Oyunlara dön";
+            home.Add(LearningGameBridge.NavigationPicture(true));
+            home.clicked += () => { PlayCue(clickTone); Back(); };
             var restart = miniStage.Q<Button>("RestartRound");
             var clock = miniStage.Q<Label>("RoundClock");
             var help = miniStage.Q<Button>("MiniHelp");

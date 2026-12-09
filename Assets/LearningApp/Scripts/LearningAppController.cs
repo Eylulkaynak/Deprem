@@ -34,6 +34,7 @@ namespace Deprem.Learning
         private LearningDailyReview dailyLesson;
         private Action refreshDailyEntry;
         private int reviewCorrect;
+        private int previousFrameRate;
         private Rect lastSafeArea;
         private Vector2Int lastSize;
         public LearningCatalog Catalog => catalog;
@@ -43,6 +44,11 @@ namespace Deprem.Learning
 
         private void OnEnable()
         {
+            if (Application.isMobilePlatform)
+            {
+                previousFrameRate = Application.targetFrameRate;
+                Application.targetFrameRate = 60;
+            }
             store = LearningProgress.Current;
             root = GetComponent<UIDocument>().rootVisualElement;
             root.styleSheets.Add(Resources.Load<StyleSheet>("LearningApp/LearningStyles"));
@@ -97,7 +103,11 @@ namespace Deprem.Learning
             LearningGameBridge.ReturnedFromGame = false;
             ApplySafeArea();
         }
-        private void OnDisable() { ready = false; ClearBadgeNotices(); backdropMotion?.Pause(); ShutdownFamily(); ShutdownOnline(); StopNarration(); StopAllCoroutines(); music?.Stop(); effects?.Stop(); store?.Save(); }
+        private void OnDisable()
+        {
+            if (Application.isMobilePlatform) Application.targetFrameRate = previousFrameRate;
+            ready = false; ClearBadgeNotices(); backdropMotion?.Pause(); ShutdownFamily(); ShutdownOnline(); StopNarration(); StopAllCoroutines(); music?.Stop(); effects?.Stop(); store?.Save();
+        }
         private bool appPaused;
         private void OnApplicationPause(bool pause)
         {

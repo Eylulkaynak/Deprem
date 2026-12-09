@@ -10,6 +10,7 @@ Shader "CivilGameJam/UI/Tutorial Dimmer"
         _StencilWriteMask ("Stencil Write Mask", Float) = 255
         _StencilReadMask ("Stencil Read Mask", Float) = 255
         _ColorMask ("Color Mask", Float) = 15
+        _SpotlightRect ("Spotlight local rectangle", Vector) = (0,0,1,1)
         _ActiveMask ("Active silhouettes", Float) = 0
         _ShowPeoplePanel ("Highlight authored section or blueprint", Float) = 0
         _VisibleProgress ("Visible working progress bars", Float) = 0
@@ -39,9 +40,10 @@ Shader "CivilGameJam/UI/Tutorial Dimmer"
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
-            struct appdata { float4 vertex:POSITION; fixed4 color:COLOR; };
-            struct v2f { float4 vertex:SV_POSITION; fixed4 color:COLOR; float2 local:TEXCOORD0; };
+            struct appdata { float4 vertex:POSITION; fixed4 color:COLOR; float2 uv:TEXCOORD0; };
+            struct v2f { float4 vertex:SV_POSITION; fixed4 color:COLOR; float2 local:TEXCOORD0; float2 spotlight:TEXCOORD1; };
             fixed4 _Color;
+            float4 _SpotlightRect;
             float _ActiveMask;
             float _ShowPeoplePanel;
             float _VisibleProgress;
@@ -54,7 +56,7 @@ Shader "CivilGameJam/UI/Tutorial Dimmer"
             float4 _Focus5X, _Focus5Y, _Focus6X, _Focus6Y, _Focus7X, _Focus7Y, _Focus8X, _Focus8Y;
             v2f vert(appdata v)
             {
-                v2f o; o.vertex=UnityObjectToClipPos(v.vertex); o.local=v.vertex.xy; o.color=v.color*_Color; return o;
+                v2f o; o.vertex=UnityObjectToClipPos(v.vertex); o.local=v.vertex.xy; o.spotlight=_SpotlightRect.xy+v.uv*_SpotlightRect.zw; o.color=v.color*_Color; return o;
             }
             float Mask(sampler2D image, float4 x, float4 y, float2 position)
             {
@@ -65,21 +67,21 @@ Shader "CivilGameJam/UI/Tutorial Dimmer"
             fixed4 frag(v2f i):SV_Target
             {
                 float light=0;
-                light=max(light,Mask(_Focus0Mask,_Focus0X,_Focus0Y,i.local)*fmod(floor(_ActiveMask),2));
-                light=max(light,Mask(_Focus1Mask,_Focus1X,_Focus1Y,i.local)*fmod(floor(_ActiveMask/2),2));
-                light=max(light,Mask(_Focus2Mask,_Focus2X,_Focus2Y,i.local)*fmod(floor(_ActiveMask/4),2));
-                light=max(light,Mask(_Focus3Mask,_Focus3X,_Focus3Y,i.local)*fmod(floor(_ActiveMask/8),2));
-                light=max(light,Mask(_Focus4Mask,_Focus4X,_Focus4Y,i.local)*fmod(floor(_ActiveMask/16),2));
-                light=max(light,Mask(_Focus5Mask,_Focus5X,_Focus5Y,i.local)*fmod(floor(_ActiveMask/32),2));
-                light=max(light,Mask(_Focus6Mask,_Focus6X,_Focus6Y,i.local)*fmod(floor(_ActiveMask/64),2));
-                light=max(light,Mask(_Focus7Mask,_Focus7X,_Focus7Y,i.local)*fmod(floor(_ActiveMask/128),2));
-                light=max(light,Mask(_Focus8Mask,_Focus8X,_Focus8Y,i.local)*fmod(floor(_ActiveMask/256),2));
-                float2 peopleUV=float2(dot(float3(i.local,1),_PeopleX.xyw),dot(float3(i.local,1),_PeopleY.xyw));
+                light=max(light,Mask(_Focus0Mask,_Focus0X,_Focus0Y,i.spotlight)*fmod(floor(_ActiveMask),2));
+                light=max(light,Mask(_Focus1Mask,_Focus1X,_Focus1Y,i.spotlight)*fmod(floor(_ActiveMask/2),2));
+                light=max(light,Mask(_Focus2Mask,_Focus2X,_Focus2Y,i.spotlight)*fmod(floor(_ActiveMask/4),2));
+                light=max(light,Mask(_Focus3Mask,_Focus3X,_Focus3Y,i.spotlight)*fmod(floor(_ActiveMask/8),2));
+                light=max(light,Mask(_Focus4Mask,_Focus4X,_Focus4Y,i.spotlight)*fmod(floor(_ActiveMask/16),2));
+                light=max(light,Mask(_Focus5Mask,_Focus5X,_Focus5Y,i.spotlight)*fmod(floor(_ActiveMask/32),2));
+                light=max(light,Mask(_Focus6Mask,_Focus6X,_Focus6Y,i.spotlight)*fmod(floor(_ActiveMask/64),2));
+                light=max(light,Mask(_Focus7Mask,_Focus7X,_Focus7Y,i.spotlight)*fmod(floor(_ActiveMask/128),2));
+                light=max(light,Mask(_Focus8Mask,_Focus8X,_Focus8Y,i.spotlight)*fmod(floor(_ActiveMask/256),2));
+                float2 peopleUV=float2(dot(float3(i.spotlight,1),_PeopleX.xyw),dot(float3(i.spotlight,1),_PeopleY.xyw));
                 float insidePeople=step(0,peopleUV.x)*step(peopleUV.x,1)*step(0,peopleUV.y)*step(peopleUV.y,1)*_ShowPeoplePanel;
                 light=max(light,insidePeople);
-                float2 progress0=float2(dot(float3(i.local,1),_Progress0X.xyw),dot(float3(i.local,1),_Progress0Y.xyw));
-                float2 progress1=float2(dot(float3(i.local,1),_Progress1X.xyw),dot(float3(i.local,1),_Progress1Y.xyw));
-                float2 progress2=float2(dot(float3(i.local,1),_Progress2X.xyw),dot(float3(i.local,1),_Progress2Y.xyw));
+                float2 progress0=float2(dot(float3(i.spotlight,1),_Progress0X.xyw),dot(float3(i.spotlight,1),_Progress0Y.xyw));
+                float2 progress1=float2(dot(float3(i.spotlight,1),_Progress1X.xyw),dot(float3(i.spotlight,1),_Progress1Y.xyw));
+                float2 progress2=float2(dot(float3(i.spotlight,1),_Progress2X.xyw),dot(float3(i.spotlight,1),_Progress2Y.xyw));
                 light=max(light,step(0,progress0.x)*step(progress0.x,1)*step(0,progress0.y)*step(progress0.y,1)*fmod(floor(_VisibleProgress),2));
                 light=max(light,step(0,progress1.x)*step(progress1.x,1)*step(0,progress1.y)*step(progress1.y,1)*fmod(floor(_VisibleProgress/2),2));
                 light=max(light,step(0,progress2.x)*step(progress2.x,1)*step(0,progress2.y)*step(progress2.y,1)*fmod(floor(_VisibleProgress/4),2));

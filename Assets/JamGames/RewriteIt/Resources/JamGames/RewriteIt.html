@@ -15,10 +15,11 @@ canvas{position:absolute;display:block;outline:none;touch-action:none;transform-
 dialog{width:min(540px,92vw);max-height:82vh;background:#192933;color:#f0ecd7;border:1px solid #718388;border-radius:6px;padding:14px 18px}dialog::backdrop{background:#080e12bd}
 dialog h1{font-size:1.2rem;margin:0 0 8px}dialog p{margin:8px 0}details{margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.45 monospace}dialog button{border:1px solid #899993}
 [hidden]{display:none!important}
+  header a.deprem-home { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 48px; min-height: 44px; padding: 0; background: #235b97; border: 0; border-radius: 12px; color: #fff8e3; }
 </style>
 </head>
 <body>
-<header><a href="deprem-jam://close" aria-label="Oyunlara dön">‹ Oyunlar</a><button id="zoom" aria-label="Görünümü iki kat büyüt" aria-pressed="false">2×</button><span id="zoom-note" hidden>İki parmakla kaydır</span><button id="credits">Künye</button></header>
+<header><a href="deprem-jam://close" class="deprem-home" aria-label="Oyunlara dön"><svg aria-hidden="true" viewBox="0 0 56 56" width="25" height="25" fill="#fff8e3"><path d="M5 26L28 6l23 20h-6v23H33V34H23v15H11V26z"/></svg></a><button id="zoom" aria-label="Görünümü iki kat büyüt" aria-pressed="false">2×</button><span id="zoom-note" hidden>İki parmakla kaydır</span><button id="credits">Künye</button></header>
 <main><canvas id="game" tabindex="0" aria-label="Yeniden Yaz oyun alanı"></canvas><div id="status" role="status">Yeniden Yaz açılıyor…</div></main>
 <dialog id="info"><h1>Rewrite it</h1><p>PixelSpark Games · Civil Game Jam</p><p>Godot 4.6 ile hazırlanmıştır. Telefon sürümünde etkinlik fotoğrafları ve müzik sıkıştırıldı, açılışa dokunarak geçme eklendi.</p><p>Kaynak depo: github.com/barissahin06/civil-game-jam · 19ad657</p><details><summary>Rewrite it · Apache 2.0</summary><pre>                                 Apache License
                            Version 2.0, January 2004
