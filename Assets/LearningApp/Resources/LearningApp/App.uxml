@@ -25,12 +25,14 @@
             <ui:VisualElement picking-mode="Ignore"/>
           </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="TopInset" class="screen-inset" picking-mode="Ignore" />
         <ui:VisualElement name="Header" class="header" />
         <ui:VisualElement name="MapNavigation" class="map-navigation-dock" picking-mode="Ignore" />
         <ui:ScrollView name="Body" class="body" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
         <ui:VisualElement name="LessonViewport" class="lesson-viewport" />
         <ui:VisualElement name="MapShortcuts" class="map-navigation-dock" picking-mode="Ignore" />
         <ui:VisualElement name="BottomNav" class="bottom-nav" />
+        <ui:VisualElement name="BottomInset" class="screen-inset" picking-mode="Ignore" />
       </ui:VisualElement>
       <ui:VisualElement name="ModalLayer" class="modal-layer" style="display: none;" />
       <ui:VisualElement class="badge-notice-layer" picking-mode="Ignore">

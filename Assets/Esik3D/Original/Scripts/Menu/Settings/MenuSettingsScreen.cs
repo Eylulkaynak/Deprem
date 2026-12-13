@@ -78,13 +78,13 @@ namespace AfetUyanisi.Menu
 
         private static readonly (string keys, string action)[] TouchControls =
         {
-            ("Yön okları", "Yürümek için basılı tut."),
+            ("Joystick", "Yürümek için istediğin yöne sürükle."),
             ("Etkileş", "Yakındaki nesneyi incele veya kullan."),
             ("Konuşma", "İlerlemek için ekrana dokun."),
             ("Kararlar", "Yanıtı seçmek için seçeneğe dokun."),
             ("Duraklat", "Sağ üstteki iki çizgiye dokun."),
             ("Tutun", "Önce iki kez dokun, sonra basılı tut."),
-            ("Sol ve sağ ok", "Tutunurken dengeni düzelt."),
+            ("Joystick sola / sağa", "Tutunurken dengeni düzelt."),
             ("Kapı şifresi", "Rakamları ekrandaki tuşlarla gir."),
             ("Kapı kolu", "Parmağınla kolu tutup çevir."),
         };

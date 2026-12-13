@@ -179,6 +179,7 @@ def package(checkout, exported, target):
         fields[field + '_SIZE'] = str(len(data))
         print(f'{ext}: {len(data)} bytes, Brotli {len(encoded)} bytes')
     page = (HERE / 'rewrite-phone.html').read_text(encoding='utf-8')
+    fields['PHONE_LAYOUT'] = (HERE / 'phone-layout.css').read_text(encoding='utf-8').rstrip()
     page = re.sub(r'@@([A-Z_]+)@@', lambda m: fields[m[1]], page)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(page, encoding='utf-8', newline='\n')

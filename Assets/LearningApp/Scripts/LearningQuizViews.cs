@@ -9,6 +9,7 @@ namespace Deprem.Learning
     {
         private LearningQuizClient quiz;
         private VisualElement quizView;
+        private Button quizBack, quizHome;
         private Label quizNotice, quizTimer;
         private string quizPage, quizMode, quizCategory, quizJoinCode;
         private bool returnedQuizRoom;
@@ -18,7 +19,9 @@ namespace Deprem.Learning
             EnsureOnlineProfile();
             ResetPage("Arkadaşınla yarış", "", showNav: false);
             header.Q<Button>("ModeSwitch")?.RemoveFromHierarchy();
-            Button(header, "‹ Geri", BackFromQuiz, "secondary compact", "QuizBack");
+            quizBack = Button(header, "‹ Geri", BackFromQuiz, "secondary compact", "QuizBack");
+            quizHome = Button(header, "", ExitQuizToGames, name: "QuizHome");
+            LearningGameBridge.ConfigureHomeButton(quizHome);
             backAction = BackFromQuiz;
             if (quiz == null)
             {
@@ -40,6 +43,7 @@ namespace Deprem.Learning
         {
             if (quizView == null) return;
             quizView = null;
+            quizBack = quizHome = null;
             quizNotice = quizTimer = null;
             quiz?.Stop();
         }
@@ -55,6 +59,9 @@ namespace Deprem.Learning
         private void RenderQuiz()
         {
             quizView.Clear();
+            bool showBack = quiz.Room == null && quizPage != "home";
+            quizBack.style.display = showBack ? DisplayStyle.Flex : DisplayStyle.None;
+            quizHome.style.display = showBack ? DisplayStyle.None : DisplayStyle.Flex;
             quizTimer = null;
             quizNotice.text = quiz.Error ?? "";
             quizNotice.style.display = quiz.Error == null ? DisplayStyle.None : DisplayStyle.Flex;
@@ -218,7 +225,6 @@ namespace Deprem.Learning
 
         private void BackFromQuiz()
         {
-            if (quiz.Busy) return;
             if (quiz.Room == null)
             {
                 if (quizPage == "home") ShowTab("games");
@@ -230,14 +236,25 @@ namespace Deprem.Learning
                 }
                 return;
             }
-            void Leave() => RequestQuiz(() => quiz.Leave(() =>
+            LeaveQuizRoom(() =>
             {
                 quizPage = "home";
                 returnedQuizRoom = false;
                 RenderQuiz();
-            }));
+            });
+        }
+
+        private void ExitQuizToGames()
+        {
+            if (quiz.Room == null) ShowTab("games");
+            else LeaveQuizRoom(() => ShowTab("games"));
+        }
+
+        private void LeaveQuizRoom(Action onLeft)
+        {
+            void Leave() => quiz.Leave(onLeft);
             if (quiz.Room.phase == "finished") Leave();
-            else Confirm("Odadan ayrılsın mı?", quiz.Room.isHost ? "Oda tüm oyuncular için kapanır." : "Bu odadan çıkarsın.", "Ayrıl", Leave);
+            else Confirm("Odadan ayrılsın mı?", quiz.Room.isHost ? "Bağlantı varsa oda tüm oyuncular için kapanır." : "Bu odadan çıkarsın.", "Ayrıl", Leave);
         }
 
         private void UpdateQuizTimer()

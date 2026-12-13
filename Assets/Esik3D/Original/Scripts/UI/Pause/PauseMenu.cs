@@ -64,6 +64,8 @@ namespace AfetUyanisi.UI
         private RectTransform pausePanel, confirmPanel;
         private Image blackout;
         private ButtonVisual[] pauseButtons, confirmButtons;
+        private Text pauseHint;
+        private int pauseButtonCount = 2;
         private int pauseFocus, confirmFocus = 1;
         private float fade, lastMoveY, lastMoveX, savedTimeScale = 1f, sceneLoadedAt;
         private int openedFrame = -1, unlockAfterFrame = -1;
@@ -301,7 +303,7 @@ namespace AfetUyanisi.UI
             if (view == View.Pause)
             {
                 if (back) { Resume(); return; }
-                if (prev || next) FocusPause(1 - pauseFocus);
+                if (prev || next) FocusPause((pauseFocus + (prev ? -1 : 1) + pauseButtonCount) % pauseButtonCount);
                 if (confirm) ActivatePause(pauseFocus);
             }
             else if (view == View.Confirm)
@@ -316,7 +318,12 @@ namespace AfetUyanisi.UI
         {
             if (view != View.Pause) return;
             if (index == 0) Resume();
-            else OpenConfirm();
+            else if (index == 1) OpenConfirm();
+            else
+            {
+                FindAnyObjectByType<FloodLightning>()?.ToggleSetting();
+                UpdateLightningButton();
+            }
         }
 
         private void ActivateConfirm(int index)
@@ -371,6 +378,15 @@ namespace AfetUyanisi.UI
 
         private void ShowPanel(View which)
         {
+            if (which == View.Pause)
+            {
+                bool showLightning = SceneManager.GetActiveScene().name == GameSceneRouter.FloodScene;
+                pauseButtonCount = showLightning ? 3 : 2;
+                pausePanel.sizeDelta = new Vector2(240f, showLightning ? 148f : 120f);
+                TL(pauseHint.rectTransform, 0f, showLightning ? 121f : 93f, 240f, 20f);
+                pauseButtons[2].Frame.gameObject.SetActive(showLightning);
+                if (showLightning) UpdateLightningButton();
+            }
             pausePanel.gameObject.SetActive(which == View.Pause);
             confirmPanel.gameObject.SetActive(which == View.Confirm);
             FocusPause(pauseFocus);
@@ -379,9 +395,12 @@ namespace AfetUyanisi.UI
 
         private void FocusPause(int index)
         {
-            pauseFocus = Mathf.Clamp(index, 0, 1);
-            for (int i = 0; i < pauseButtons.Length; i++) Apply(pauseButtons[i], i == pauseFocus);
+            pauseFocus = Mathf.Clamp(index, 0, pauseButtonCount - 1);
+            for (int i = 0; i < pauseButtonCount; i++) Apply(pauseButtons[i], i == pauseFocus);
         }
+
+        private void UpdateLightningButton() => pauseButtons[2].Label.text =
+            FloodEveningSettings.LightningEnabled ? "Parlamayı Kapat" : "Parlamayı Aç";
 
         private void FocusConfirm(int index)
         {
@@ -446,7 +465,7 @@ namespace AfetUyanisi.UI
             Stretch(backdrop.rectTransform);
             backdrop.raycastTarget = true;
 
-            // Duraklatma: başlık, iki buton, ipucu.
+            // Duraklatma menüsünde akşam seline ait parlama ayarı da bulunur.
             pausePanel = Window("PausePanel", root, new Vector2(240f, 120f));
             var title = Txt("Title", pausePanel, "DURAKLATILDI", 16, titleColor, TextAnchor.MiddleCenter);
             TL(title.rectTransform, 0f, 8f, 240f, 20f);
@@ -454,11 +473,12 @@ namespace AfetUyanisi.UI
             {
                 MakeButton(pausePanel, "ResumeButton", "Devam Et", 28f, 36f, 184f, () => FocusPause(0), () => ActivatePause(0)),
                 MakeButton(pausePanel, "MenuButton", "Ana Menüye Dön", 28f, 64f, 184f, () => FocusPause(1), () => ActivatePause(1)),
+                MakeButton(pausePanel, "LightningButton", "Parlamayı Kapat", 28f, 92f, 184f, () => FocusPause(2), () => ActivatePause(2)),
             };
             // Press Start 2P her harfe 8 px verir: ipucu iki satır (satır 8 px).
-            var hint = Txt("Hint", pausePanel, Application.isMobilePlatform ? "Sürdürmek için Devam Et’e dokun." : "W/S: seç · Enter: onayla\nEsc: devam et", 8, mutedColor, TextAnchor.MiddleCenter);
-            TL(hint.rectTransform, 0f, 93f, 240f, 20f);
-            hint.lineSpacing = 1.25f;
+            pauseHint = Txt("Hint", pausePanel, Application.isMobilePlatform ? "Sürdürmek için Devam Et’e dokun." : "W/S: seç · Enter: onayla\nEsc: devam et", 8, mutedColor, TextAnchor.MiddleCenter);
+            TL(pauseHint.rectTransform, 0f, 93f, 240f, 20f);
+            pauseHint.lineSpacing = 1.25f;
 
             // Onay: soru, açıklama, Evet / Vazgeç (varsayılan Vazgeç).
             confirmPanel = Window("ConfirmPanel", root, new Vector2(272f, 116f));

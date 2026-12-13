@@ -4,14 +4,14 @@
 .danger-board .kit-drop { display: none; }
 .danger-board .kit-shelf {
     min-height: 0; max-height: 765px; flex-grow: 1; margin: 0 -1px;
-    flex-direction: row; flex-wrap: wrap; align-content: flex-start;
+    flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-content: flex-start;
 }
 .danger-board .kit-feedback {
     height: 54px; min-height: 54px; margin: 0 3px 4px; padding: 0 8px;
     border-left-width: 3px; border-left-color: var(--line); background-color: var(--tint);
 }
 .danger-board .kit-retry .kit-message { color: var(--muted); }
-.danger-cell { width: 50%; min-width: 0; min-height: 0; flex-shrink: 0; padding: 3px; }
+.danger-cell { width: 49%; min-width: 0; min-height: 0; flex-shrink: 0; padding: 3px; }
 .danger-cell Button.danger-card {
     flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; margin: 0; padding: 4px 6px 5px;
     align-items: stretch; justify-content: center; background-image: none; background-color: var(--surface);

@@ -104,14 +104,26 @@ namespace Deprem.Learning
 
         internal void Leave(Action completed)
         {
-            if (Room == null) { Stop(); completed(); return; }
-            if (Busy) return;
-            Send<Reply>("POST", "rooms/" + Room.code + "/leave", null, _ =>
+            var code = Room?.code;
+            var token = credential;
+            Stop();
+            completed();
+
+            if (string.IsNullOrEmpty(code) || string.IsNullOrEmpty(token) ||
+                !LearningOnlineClient.ValidateEndpoint(endpoint, Application.isEditor || Debug.isDebugBuild, out var address))
+                return;
+
+            // Closing on the server is best effort. Its reply never changes the next room.
+            var web = new UnityWebRequest(address + Api + "rooms/" + code + "/leave", "POST")
             {
-                Stop();
-                completed();
-                return true;
-            });
+                uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes("{}")),
+                timeout = 8,
+                redirectLimit = 0
+            };
+            web.SetRequestHeader("Content-Type", "application/json");
+            web.SetRequestHeader("Authorization", "Bearer " + token);
+            try { web.SendWebRequest().completed += _ => web.Dispose(); }
+            catch (InvalidOperationException) { web.Dispose(); }
         }
 
         private bool Apply(QuizRoom snapshot)

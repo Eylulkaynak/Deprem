@@ -10,6 +10,8 @@
 - (void)closeWithMessage:(NSString *)message
 {
     NSString *target = self.receiver;
+    if (target == nil) return;
+    self.receiver = nil;
     self.navigationDelegate = nil;
     [self stopLoading];
     [self removeFromSuperview];
@@ -50,17 +52,18 @@ extern "C" void DepremOpenJamPage(const char *receiver, const char *html)
         DepremJamWebView *web = [[DepremJamWebView alloc] initWithFrame:CGRectZero configuration:[WKWebViewConfiguration new]];
         web.receiver = target;
         web.navigationDelegate = web;
-        web.opaque = NO;
+        web.opaque = YES;
         web.backgroundColor = UIColor.blackColor;
         web.scrollView.bounces = NO;
+        web.scrollView.scrollEnabled = NO;
+        web.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
         web.translatesAutoresizingMaskIntoConstraints = NO;
         [parent addSubview:web];
-        UILayoutGuide *safe = parent.safeAreaLayoutGuide;
         [NSLayoutConstraint activateConstraints:@[
-            [web.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor],
-            [web.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],
-            [web.topAnchor constraintEqualToAnchor:safe.topAnchor],
-            [web.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor]
+            [web.leadingAnchor constraintEqualToAnchor:parent.leadingAnchor],
+            [web.trailingAnchor constraintEqualToAnchor:parent.trailingAnchor],
+            [web.topAnchor constraintEqualToAnchor:parent.topAnchor],
+            [web.bottomAnchor constraintEqualToAnchor:parent.bottomAnchor]
         ]];
         [web loadHTMLString:page baseURL:[NSURL URLWithString:@"https://jam.deprem.invalid/"]];
     });

@@ -1,8 +1,8 @@
 .adventure-entry { position: absolute; left: 0; top: 0; bottom: 0; right: 0; background-color: #123b3e; }
 .adventure-art { position: absolute; left: 0; right: 0; top: 0; bottom: 6%; background-image: url("AdventureCover.jpg"); -unity-background-scale-mode: scale-and-crop; }
 .adventure-page { flex-grow: 1; justify-content: space-between; }
-.adventure-heading { margin-left: 7%; margin-top: 3%; align-items: flex-start; }
-.adventure-entry .adventure-back { align-self: flex-start; margin: 0 0 10px; min-height: 58px; padding: 0 18px; background-color: #ffdfad; color: #193d3f; border-radius: 30px; font-size: 19px; }
+.adventure-heading { margin: 3% 7% 0; align-items: flex-start; }
+.adventure-entry Button.adventure-back { align-self: flex-end; margin-bottom: 10px; }
 .adventure-title { font-size: 90px; color: #153a3d; -unity-font-definition: url("/Assets/Fonts/StoryPlayful/LilitaOne-Regular.ttf"); -unity-text-align: middle-left; margin: 0; padding: 0; }
 .adventure-footer { background-color: #123b3e; padding: 21px 7% 20px; }
 .adventure-row { flex-direction: row; align-items: center; }
@@ -10,7 +10,7 @@
 .adventure-entry .adventure-play { flex-grow: 1; flex-direction: row; align-items: center; justify-content: space-between; padding: 0 23px; background-color: #ffdc9f; color: #16393a; }
 .adventure-play > Label { font-size: 25px; -unity-font-style: bold; color: #16393a; }
 .adventure-entry .adventure-new { margin-left: 14px; padding: 0 17px; font-size: 20px; color: #fff1ce; background-color: #1f4d50; border-width: 1px; border-color: #86a09a; }
-.adventure-entry Button:active { background-color: #d9bd8b; }
+.adventure-entry .adventure-play:active, .adventure-entry .adventure-new:active { background-color: #d9bd8b; }
 .adventure-loading { display: none; height: 66px; flex-direction: row; align-items: center; }
 .adventure-loading-info { flex-grow: 1; min-width: 0; }
 .adventure-imo-logo { width: 66px; height: 66px; flex-shrink: 0; margin-left: 18px; border-radius: 12px; background-color: #fff1da; background-image: url("Brand/imo-logo-transparent.png"); background-size: 54px 54px; background-position: center; background-repeat: no-repeat; }

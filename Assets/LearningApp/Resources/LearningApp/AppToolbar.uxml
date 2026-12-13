@@ -4,7 +4,7 @@
     <ui:VisualElement class="toolbar-heading" picking-mode="Ignore">
       <ui:Label name="ToolbarTitle" class="toolbar-title" picking-mode="Ignore" />
     </ui:VisualElement>
-    <ui:Instance template="DailyStreak" picking-mode="Ignore" />
+    <ui:Instance template="DailyStreak" class="toolbar-streak" picking-mode="Ignore" />
     <ui:Button name="ToolbarModeSwitch" class="toolbar-menu-button toolbar-mode-switch" />
     <ui:VisualElement class="toolbar-divider" picking-mode="Ignore" />
     <ui:Button name="OpenHeaderMenu" class="toolbar-menu-button" tooltip="Menüyü aç">

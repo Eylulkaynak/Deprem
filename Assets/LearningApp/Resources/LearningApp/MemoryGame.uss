@@ -3,13 +3,13 @@
 .memory-board .kit-count { font-size: 16px; }
 .memory-board .kit-drop { flex-grow: 1; min-height: 0; max-height: 800px; margin: 0 1px 4px; }
 .memory-board .kit-shelf, .memory-board .kit-feedback { display: none; }
-.mem-page, .mem-grid, .mem-art-well { min-height: 0; flex-grow: 1; flex-basis: 0; }
+.mem-page, .mem-grid, .mem-row, .mem-art-well { min-height: 0; flex-grow: 1; flex-basis: 0; }
 .mem-phase, .mem-label, .mem-light-number, .mem-trace-title, .mem-slot-number, .mem-slot-name {
     -unity-font-definition: url("../../../Fonts/StoryPlayful/Lexend-SemiBold.ttf"); -unity-font-style: normal;
 }
 .mem-phase { margin: 2px 4px 0; padding: 0; font-size: 28px; color: var(--ink); flex-shrink: 0; }
 .mem-cue { min-height: 35px; margin: 0 4px 3px; padding: 0; font-size: 17px; white-space: normal; color: var(--muted); -unity-text-align: middle-left; flex-shrink: 0; }
-.mem-grid { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+.mem-row { flex-direction: row; }
 .mem-cell { width: 50%; min-width: 0; min-height: 0; flex-shrink: 0; padding: 3px; }
 .mem-cell Button.mem-pad {
     flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 0; margin: 0; padding: 6px 8px 8px;

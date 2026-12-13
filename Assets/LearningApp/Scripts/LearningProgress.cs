@@ -380,24 +380,51 @@ namespace Deprem.Learning
             }
             if (changed) Save();
         }
-        public bool Save()
+        public bool ResetLearning(bool allProfiles = false)
+        {
+            // Keep the current objects alive for the UI if writing the reset fails.
+            var previous = Data;
+            Data = JsonUtility.FromJson<LearningSave>(JsonUtility.ToJson(previous));
+            var profiles = allProfiles ? (IEnumerable<LearningProfile>)Data.profiles : new[] { Data.Active };
+            foreach (var profile in profiles) profile.ResetLearning();
+            if (Save(replaceBackup: true)) return true;
+            Data = previous;
+            return false;
+        }
+
+        public bool Save() => Save(replaceBackup: false);
+
+        private bool Save(bool replaceBackup)
         {
             try
             {
                 Data.Normalize(); Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
                 string temp = SavePath + ".tmp";
                 File.WriteAllText(temp, JsonUtility.ToJson(Data, true));
-                if (File.Exists(SavePath))
+                if (replaceBackup)
+                {
+                    // Replace any old recovery data before committing the primary reset.
+                    string backupTemp = SavePath + ".bak.tmp";
+                    File.Copy(temp, backupTemp, true);
+                    ReplaceSave(backupTemp, SavePath + ".bak");
+                    File.Delete(SavePath + ".corrupt");
+                }
+                else if (File.Exists(SavePath))
                 {
                     // Preserve only a valid previous generation as the recovery copy.
                     try { var prior = JsonUtility.FromJson<LearningSave>(File.ReadAllText(SavePath)); prior.Normalize(); File.Copy(SavePath, SavePath + ".bak", true); }
                     catch { File.Copy(SavePath, SavePath + ".corrupt", true); }
-                    File.Delete(SavePath);
                 }
-                File.Move(temp, SavePath);
+                ReplaceSave(temp, SavePath);
                 LastError = null; return true;
             }
             catch (Exception e) { LastError = e.Message; Debug.LogWarning("Learning save failed: " + e.Message); return false; }
+        }
+
+        private static void ReplaceSave(string source, string destination)
+        {
+            if (File.Exists(destination)) File.Replace(source, destination, null);
+            else File.Move(source, destination);
         }
         public void AddProfile(string name)
         {

@@ -253,8 +253,7 @@ namespace Deprem.Learning
                 miniStatus.text = "Önce eşyaya, sonra yerine dokun.";
             }
             var home = miniStage.Q<Button>("MiniBack");
-            home.tooltip = "Oyunlara dön";
-            home.Add(LearningGameBridge.NavigationPicture(true));
+            LearningGameBridge.ConfigureHomeButton(home);
             home.clicked += () => { PlayCue(clickTone); Back(); };
             var restart = miniStage.Q<Button>("RestartRound");
             var clock = miniStage.Q<Label>("RoundClock");
@@ -841,15 +840,17 @@ namespace Deprem.Learning
             }
             var pads = new Dictionary<string, Button>();
             var padTemplate = Resources.Load<VisualTreeAsset>("LearningApp/MemoryPad");
-            var height = Length.Percent(100f / Mathf.CeilToInt(miniLevel.memoryPads.Length / 2f));
+            const int columns = 2;
             bool CanAnswer() => miniActive && !memoryWatching && grid.panel != null && !appPaused && modalLayer.style.display != DisplayStyle.Flex;
             string RecallCue(int done) => done == 0 ? "İlk yanan eşyaya dokun." : $"Şimdi {done + 1}. eşyaya dokun.";
-            foreach (string id in miniLevel.memoryPads)
+            for (int i = 0; i < miniLevel.memoryPads.Length; i++)
             {
+                string id = miniLevel.memoryPads[i];
                 var item = catalog.Item(id);
-                padTemplate.CloneTree(grid);
-                var cell = grid[grid.childCount - 1]; cell.style.height = height;
-                var pad = cell.Q<Button>(); pads.Add(id, pad);
+                if (i % columns == 0) Box(grid, "mem-row");
+                var row = grid[i / columns];
+                padTemplate.CloneTree(row);
+                var pad = row[i % columns].Q<Button>(); pads.Add(id, pad);
                 pad.name = "Tile_" + id; pad.tooltip = item.label;
                 pad.Q<Image>("PadArt").image = ArtTexture(item.textureKey);
                 pad.Q<Label>("PadLabel").text = item.label;

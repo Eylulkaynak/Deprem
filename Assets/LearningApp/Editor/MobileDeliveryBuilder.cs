@@ -1,10 +1,12 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace Deprem.Learning.Editor
 {
@@ -19,6 +21,8 @@ namespace Deprem.Learning.Editor
             string path = Path.Combine(output, "Info.plist");
             var plist = new UnityEditor.iOS.Xcode.PlistDocument();
             plist.ReadFromFile(path);
+            if (PlayerSettings.insecureHttpOption == InsecureHttpOption.NotAllowed)
+                plist.root.values.Remove("NSAppTransportSecurity");
             foreach (string key in new[] { "UISupportedInterfaceOrientations", "UISupportedInterfaceOrientations~ipad" })
             {
                 var orientations = plist.root.CreateArray(key);
@@ -35,7 +39,11 @@ namespace Deprem.Learning.Editor
         }
 #endif
         [MenuItem("Tools/Deprem App/Build iOS Xcode Project")]
-        public static void BuildIOS()
+        public static void BuildIOS() => ExportIOS(iOSSdkVersion.DeviceSDK);
+
+        public static void BuildIOSSimulator() => ExportIOS(iOSSdkVersion.SimulatorSDK);
+
+        private static void ExportIOS(iOSSdkVersion sdkVersion)
         {
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.iOS, BuildTarget.iOS))
                 throw new BuildFailedException("iOS Build Support is required for Unity 6000.0.58f2.");
@@ -45,15 +53,36 @@ namespace Deprem.Learning.Editor
             Directory.CreateDirectory(output);
             var backend = PlayerSettings.GetScriptingBackend(NamedBuildTarget.iOS);
             var sdk = PlayerSettings.iOS.sdkVersion;
+            var simulatorArchitecture = PlayerSettings.iOS.simulatorSdkArchitecture;
+            var http = PlayerSettings.insecureHttpOption;
             bool fullScreen = PlayerSettings.iOS.requiresFullScreen;
             string buildNumber = PlayerSettings.iOS.buildNumber;
+            bool simulator = sdkVersion == iOSSdkVersion.SimulatorSDK;
+            var mobilePipeline = simulator
+                ? AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/Mobile_RPAsset.asset")
+                : null;
+            int msaaSamples = mobilePipeline == null ? 1 : mobilePipeline.msaaSampleCount;
             try
             {
                 using var input = new MobileInputBuildScope();
                 LearningAppBuilder.ConfigureMobile();
                 LearningAppBuilder.Validate();
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
-                PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
+                PlayerSettings.iOS.sdkVersion = sdkVersion;
+                if (simulator)
+                {
+                    PlayerSettings.iOS.simulatorSdkArchitecture = RuntimeInformation.ProcessArchitecture == Architecture.Arm64
+                        ? AppleMobileArchitectureSimulator.ARM64
+                        : AppleMobileArchitectureSimulator.X86_64;
+                    // The simulator's single-sample back buffer rejects URP's multisample render pass.
+                    if (mobilePipeline != null && msaaSamples > 1)
+                    {
+                        mobilePipeline.msaaSampleCount = 1;
+                        EditorUtility.SetDirty(mobilePipeline);
+                        AssetDatabase.SaveAssetIfDirty(mobilePipeline);
+                    }
+                }
+                PlayerSettings.insecureHttpOption = InsecureHttpOption.NotAllowed;
                 PlayerSettings.iOS.requiresFullScreen = true;
                 if (string.IsNullOrEmpty(buildNumber) || buildNumber == "0") PlayerSettings.iOS.buildNumber = "1";
                 var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
@@ -65,7 +94,7 @@ namespace Deprem.Learning.Editor
                     throw new BuildFailedException($"iOS export {report.summary.result}: {report.summary.totalErrors} errors.");
                 RemoveUnusedWindowsSymbolToolPath(output);
                 File.WriteAllText(Path.Combine(output, "ios-build-info.txt"),
-                    $"Result: {report.summary.result}\nTarget: iOS Xcode project\nUnity: {Application.unityVersion}\n" +
+                    $"Result: {report.summary.result}\nTarget: iOS Xcode project ({sdkVersion})\nUnity: {Application.unityVersion}\n" +
                     $"Version: {PlayerSettings.bundleVersion} ({PlayerSettings.iOS.buildNumber})\n" +
                     $"Bundle identifier: {PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.iOS)}\n" +
                     $"Scenes: {scenes.Length}\nSigning and device installation: pending on Mac/Xcode\n\n" + string.Join("\n", scenes) + "\n");
@@ -75,8 +104,17 @@ namespace Deprem.Learning.Editor
             {
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, backend);
                 PlayerSettings.iOS.sdkVersion = sdk;
+                if (simulator)
+                    PlayerSettings.iOS.simulatorSdkArchitecture = simulatorArchitecture;
+                PlayerSettings.insecureHttpOption = http;
                 PlayerSettings.iOS.requiresFullScreen = fullScreen;
                 PlayerSettings.iOS.buildNumber = buildNumber;
+                if (mobilePipeline != null && mobilePipeline.msaaSampleCount != msaaSamples)
+                {
+                    mobilePipeline.msaaSampleCount = msaaSamples;
+                    EditorUtility.SetDirty(mobilePipeline);
+                    AssetDatabase.SaveAssetIfDirty(mobilePipeline);
+                }
             }
         }
 
